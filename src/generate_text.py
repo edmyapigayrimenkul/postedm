@@ -22,6 +22,7 @@ import json
 import logging
 import re
 import time
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 import requests
@@ -449,6 +450,15 @@ EN ÖNEMLİ KURAL — YALNIZCA KAYNAK, SIFIR UYDURMA:
 5. Suçlama, soruşturma ya da dava içeren haberlerde "iddia edildi", "öne sürüldü",
    "hakkında soruşturma başlatıldı" dilini koru; kesin hüküm olmadan kimseyi suçlu ilan
    etme.
+6. ÇOKLU KAYNAK TEYİDİ VE ÇELİŞKİ ÇÖZÜMÜ: Kaynakta [ÇOKLU AJANS / KARDEŞ KAYNAK TEYİDİ]
+   veya [GÜNCEL BASIN TEYİT BAŞLIKLARI] verilmişse bütün kaynakları karşılaştır. Rakam,
+   skor, oran, yaş, süre, tarih veya olguda çelişki görürsen ek kaynakların ve yüksek
+   güvenilirlikli ajansların çoğunluğuna uy; tek kaynağın olası dizgi/yazım hatasını
+   taşıma. Çelişki varsa ve düzelttiysen bunu `kaynak_celiskisi` alanına tek cümleyle yaz.
+7. GÜNCEL TARİH VE ESKİ BİYOGRAFİ / SEZON KONTROLÜ: İstemde verilen `BUGÜNÜN TARİHİ (TSİ)`
+   değerini esas al. Birincil haber gövdesinin sonuna yapıştırılmış önceki dönemlere veya
+   eski sezonlara ait kalıp biyografi/arka plan cümleleri bugünün tarihiyle ve ek
+   kaynaklarla çelişiyorsa eski bilgiyi kesinlikle at, yalnızca güncel veriyi yaz.
 
 SAYILAR — KAYNAKTAKİ GİBİ, YUVARLAMADAN:
 - Kaynakta "yüzde [X]" yazıyorsa %[X] yaz; "[X] milyar [Y] milyon" yazıyorsa aynen yaz,
@@ -529,6 +539,9 @@ ALANLAR:
 - ulke_kodu / ulke_adi: Haberin GEÇTİĞİ ülke (haberi yayınlayan kaynağın ülkesi değil).
   ISO 3166-1 alpha-2, küçük harf ("tr", "us") ve Türkçe ad ("Türkiye", "ABD"). Ülkesi
   olmayan haberde ikisi de "".
+- kaynak_celiskisi: (İsteğe bağlı) İstemdeki kaynaklar arasında skor, rakam, yaş veya olgu
+  çelişkisi tespit edip ek kaynak çoğunluğuna göre düzelttiysen tek cümle açıkla; aksi
+  halde "".
 - kategori_kodu: haberin konusuna göre.
 - onem_puani: 1-10. Türkiye'deki gayrimenkul, kira, kredi ve tapu okuyucusunun bu haberi
   bilmek isteme derecesi (etki, aciliyet, konuşulurluk). Açıklama haberi ile olay
@@ -561,6 +574,7 @@ JSON:
   "etkilesim_sorusu": "",
   "ulke_kodu": "",
   "ulke_adi": "",
+  "kaynak_celiskisi": "",
   "onem_puani": 7,
   "gorsel_arama_ingilizce": "En fazla 5-7 kelimelik, konunun görsel atmosferini anlatan İNGİLİZCE fotoğraf arama terimi (örn: modern residential buildings construction architecture, turkish land parcel aerial view, modern courthouse real estate law)",
   "caption_instagram": "",
@@ -1326,12 +1340,29 @@ def konudan_uret(konu: Dict[str, Any], format_turu: Optional[str] = None,
             return None
         konu = {**konu, "_veri_blogu": blok}
 
+    ham_kaynak_uzun = len(str(konu.get("_makale") or konu.get("_dayanak") or konu.get("orijinal_ozet") or "").strip())
+    zengin_makale_eklendi: Optional[str] = None
     if format_turu in ("dailybrief", "haber", "haber_dailybrief"):
         bicim = "B5"
+        baslik_k = str(konu.get("baslik") or "").strip()
+        ana_makale = str(konu.get("_makale") or "").strip()
+        if baslik_k and (ana_makale or konu.get("_haber_id") is not None):
+            zengin = _makaleye_teyit_ekle(
+                baslik=baslik_k,
+                ozet=str(konu.get("_ozet") or konu.get("ozet") or ""),
+                makale=ana_makale,
+                kaynak=str(konu.get("kaynak") or ""),
+                haber_id=konu.get("_haber_id"),
+            )
+            if zengin and zengin != ana_makale:
+                konu = {**konu, "_makale": zengin}
+                if "[ÇOKLU AJANS" in zengin or "[GÜNCEL BASIN TEYİT" in zengin:
+                    zengin_makale_eklendi = zengin
     else:
         bicim = konu.get("bicim", "B1")
     girdi = (
-        konu_bankasi.brief_metni(konu)
+        f"BUGÜNÜN TARİHİ (TSİ): {_bugun_turkce()}\n\n"
+        + konu_bankasi.brief_metni(konu)
         + "\n\nBu brief'i yukarıdaki biçim şemasına göre işle. "
         "AÇI alanındaki bakış açısı içeriğin merkezi olsun."
     )
@@ -1387,7 +1418,7 @@ def konudan_uret(konu: Dict[str, Any], format_turu: Optional[str] = None,
             "dayanak yoksa boş bırak."
         )
         kaynak_uzun = len(str(konu.get("_makale") or konu.get("_dayanak") or konu.get("orijinal_ozet") or "").strip())
-        if kaynak_uzun < 400:
+        if ham_kaynak_uzun < 400:
             # Instabot `AZ_BILGI_UYARISI`: ince kaynakta model boşluğu genel cümlelerle dolduruyor (#171)
             girdi += (
                 "\n\n⚠️ KAYNAK ÇOK KISA (yalnızca birkaç cümle). detay_yazisi EN FAZLA 2 kısa paragraf "
@@ -1447,14 +1478,25 @@ def otorite_icerigi_uret(
         kaynak = konu_veya_haber.get("kaynak", "EDM")
         baslik = konu_veya_haber.get("orijinal_baslik") or konu_veya_haber.get("baslik", "")
         from . import fetch_article
-        ozet = (
+        ham_govde = (
             fetch_article.kuyrugu_kes(konu_veya_haber.get("makale_metni"))
             or konu_veya_haber.get("orijinal_ozet")
             or konu_veya_haber.get("ozet", "")
         )
-        girdi = (f"KAYNAK: {kaynak}\nKAYNAK BAŞLIĞI: {baslik}\n"
-                 f"KAYNAK HABERİN TAM METNİ:\n{ozet}\n")
-        if len((ozet or "").strip()) < 200:
+        ozet_zengin = _makaleye_teyit_ekle(
+            baslik=baslik,
+            ozet=str(konu_veya_haber.get("orijinal_ozet") or konu_veya_haber.get("ozet") or ""),
+            makale=ham_govde,
+            kaynak=kaynak,
+            haber_id=konu_veya_haber.get("id"),
+        )
+        ozet = ozet_zengin or ham_govde
+        girdi = (
+            f"BUGÜNÜN TARİHİ (TSİ): {_bugun_turkce()}\n"
+            f"KAYNAK: {kaynak}\nKAYNAK BAŞLIĞI: {baslik}\n"
+            f"KAYNAK HABERİN TAM METNİ:\n{ozet}\n"
+        )
+        if len((ham_govde or "").strip()) < 200:
             girdi += (
                 "\n⚠️ DİKKAT: Kaynakta bu haber hakkında çok az bilgi var. "
                 "Bilgiyi genişletme, olmayan detay/olay/sebep UYDURMA, yalnızca verilen "
@@ -1463,7 +1505,7 @@ def otorite_icerigi_uret(
             )
         bicim = "B5"
     else:
-        girdi = f"İŞLENECEK KONU: {konu_veya_haber}\n"
+        girdi = f"BUGÜNÜN TARİHİ (TSİ): {_bugun_turkce()}\nİŞLENECEK KONU: {konu_veya_haber}\n"
 
     if kategori_kodu:
         girdi += f"HEDEF KATEGORİ: {kategori_kodu}\n"
@@ -1488,8 +1530,7 @@ def otorite_icerigi_uret(
         dogrula.haber_alanlarini_sadelestir(veri, ozet)
 
     if isinstance(konu_veya_haber, dict) and konu_veya_haber.get("id"):
-        db.haber_guncelle(
-            konu_veya_haber["id"],
+        guncelle_kw = dict(
             kategori=veri.get("kategori_kodu"),
             manset=manset_birlestir(veri),
             detay_metni=json.dumps(veri, ensure_ascii=False),
@@ -1497,7 +1538,141 @@ def otorite_icerigi_uret(
             threads_metin=veri.get("caption_threads"),
             onem_puani=veri.get("onem_puani", 8),
         )
+        if bicim == "B5" and ozet and ozet != (konu_veya_haber.get("makale_metni") or ""):
+            if "[ÇOKLU AJANS" in ozet or "[GÜNCEL BASIN TEYİT" in ozet:
+                guncelle_kw["makale_metni"] = ozet
+        db.haber_guncelle(konu_veya_haber["id"], **guncelle_kw)
     return veri
+
+
+_TR_AYLAR = (
+    "", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+    "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık",
+)
+
+
+def _bugun_turkce() -> str:
+    """Türkiye yerel saatiyle (UTC+3) bugünün tarihini 'DD Ay YYYY' döndürür."""
+    now_tr = datetime.now(timezone.utc) + timedelta(hours=3)
+    return f"{now_tr.day} {_TR_AYLAR[now_tr.month]} {now_tr.year}"
+
+
+def _baslik_disi_anahtarlar(ozet: str, govde: str, baslik: str) -> List[str]:
+    """Başlıkta geçmeyen ancak giriş cümlesinde/özette sık geçen en ayırt edici 1-2 özel adı çıkarır."""
+    baslik_k = filtre.kucult(baslik or "")
+    kaynak_metin = f"{ozet or ''} {(govde or '')[:450]}"
+    sayac: Dict[str, int] = {}
+    ilk_gorunum: Dict[str, str] = {}
+    durak = {
+        "türkiye", "türk", "aralık", "kasım", "ekim", "eylül", "ocak", "şubat",
+        "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "pazartesi",
+        "salı", "çarşamba", "perşembe", "cuma", "cumartesi", "pazar",
+    }
+    for m in re.finditer(r"(?<![.!?:]\s)\b([A-ZÇĞİÖŞÜ][a-zçğıöşü]{3,})\b", kaynak_metin):
+        kelime = m.group(1)
+        kl = filtre.kucult(kelime)
+        if kl in durak or kl in baslik_k:
+            continue
+        sayac[kl] = sayac.get(kl, 0) + 1
+        ilk_gorunum.setdefault(kl, kelime)
+    sirali = sorted(sayac.items(), key=lambda x: -x[1])
+    return [ilk_gorunum[kl] for kl, _ in sirali[:2]]
+
+
+def _coklu_kaynak_teyidi_topla(
+    baslik: str,
+    ozet: str = "",
+    ana_govde: str = "",
+    kendi_kaynak: str = "",
+    haber_id: Any = None,
+) -> Tuple[Optional[str], Optional[str]]:
+    """
+    Veritabanındaki kardeş kaynakları ve gerekirse Google News TR RSS teyit
+    başlıklarını toplar. Test modunda ağa çıkmaz (haber_id varsa yalnız DB'ye bakar).
+    """
+    teyit_parcalari: List[str] = []
+    farkli_kaynak_sayisi = 0
+
+    if haber_id is not None:
+        try:
+            from . import fetch_article
+            from .cizim import kardes
+
+            haber_sozluk = {
+                "id": haber_id,
+                "orijinal_baslik": baslik,
+                "orijinal_ozet": ozet,
+                "kaynak": kendi_kaynak,
+            }
+            kardesler = kardes.kardes_kayitlar(None, haber_sozluk, azami=4, ozet_dahil=True)
+            kazinan = 0
+            gorulen_kaynak = {kendi_kaynak} if kendi_kaynak else set()
+            for k in kardesler:
+                k_ad = (k.get("kaynak") or "").strip()
+                k_agirlik = int(k.get("agirlik") or 7)
+                k_link = (k.get("link") or "").strip()
+                k_metin = (k.get("makale_metni") or "").strip()
+                if not k_metin and k_link and not config.test_modu() and kazinan < 2:
+                    try:
+                        kazinan += 1
+                        scraped = fetch_article.makale_metni_cek(k_link, baslik, zaman_asimi=12)
+                        if scraped and len(scraped) > 100:
+                            k_metin = scraped
+                    except Exception:
+                        pass
+                if not k_metin:
+                    k_metin = f"{k.get('orijinal_baslik') or ''}. {k.get('orijinal_ozet') or ''}".strip(". ")
+                if not k_metin or len(k_metin) < 35:
+                    continue
+                teyit_parcalari.append(f"--- KAYNAK: {k_ad or 'Ajans'} (ağırlık {k_agirlik}) ---\n{k_metin[:1600]}")
+                if k_ad and k_ad not in gorulen_kaynak:
+                    gorulen_kaynak.add(k_ad)
+                    farkli_kaynak_sayisi += 1
+                if len(teyit_parcalari) >= 3:
+                    break
+        except Exception as e:
+            log.debug("kardeş teyit sorgusu hatası: %s", e)
+
+    teyit_blok = (
+        "[ÇOKLU AJANS / KARDEŞ KAYNAK TEYİDİ]:\n" + "\n\n".join(teyit_parcalari)
+        if teyit_parcalari else None
+    )
+
+    basin_blok = None
+    ihtiyac_web = (not ana_govde or len(ana_govde) < 650 or farkli_kaynak_sayisi < 2)
+    if ihtiyac_web and baslik:
+        try:
+            from . import fetch_article
+            ek_anahtarlar = _baslik_disi_anahtarlar(ozet, ana_govde, baslik)
+            ek_baglam = fetch_article.basindan_teyit_basliklari(baslik, ek_anahtarlar=ek_anahtarlar)
+            if ek_baglam:
+                basin_blok = f"[GÜNCEL BASIN TEYİT BAŞLIKLARI]:\n{ek_baglam}"
+        except Exception as e:
+            log.debug("basın teyit hatası: %s", e)
+
+    return teyit_blok, basin_blok
+
+
+def _makaleye_teyit_ekle(
+    baslik: str,
+    ozet: str = "",
+    makale: str = "",
+    kaynak: str = "",
+    haber_id: Any = None,
+) -> str:
+    """Mevcut gövdeye çoklu ajans/basın teyit bloklarını kesilmeden ekler."""
+    ham = (makale or "").strip()
+    if "[ÇOKLU AJANS" in ham or "[GÜNCEL BASIN TEYİT" in ham:
+        return ham
+    teyit_blok, basin_blok = _coklu_kaynak_teyidi_topla(
+        baslik=baslik, ozet=ozet, ana_govde=ham, kendi_kaynak=kaynak, haber_id=haber_id,
+    )
+    ekler = [b for b in (teyit_blok, basin_blok) if b]
+    if not ekler:
+        return ham
+    if ham:
+        return f"{ham[:7500]}\n\n" + "\n\n".join(ekler)
+    return "\n\n".join(ekler)
 
 
 def _bankadaki_konu(haber: Dict[str, Any]) -> Optional[Dict[str, Any]]:

@@ -143,6 +143,56 @@ class TestKancaKesilmez(unittest.TestCase):
         uyarilar_zorlama = dogrula.denetle(zorlama_veri, brief)
         self.assertTrue(any("YEREL BAĞ" in u for u in uyarilar_zorlama), uyarilar_zorlama)
 
+    def test_sifir_sayisi_ve_kalin_isim_duzeltmeleri(self):
+        """'sıfır' sayılmalı ve '**İsim**' yıldızları özel isim denetiminde sahte alarm vermemeli."""
+        self.assertIn("0", dogrula.sayi_esdegerleri("Hissede değişim sıfır seviyesinde kaldı."))
+        isimler = dogrula._ozel_isimler("Tapuda **Kaşıkçı** tarafından başvuru yapıldı.")
+        self.assertIn("Kaşıkçı", isimler)
+        self.assertFalse(any("*" in ad for ad in isimler), isimler)
+
+    def test_coklu_kaynak_celiskisi_ve_tarihsel_mac_istisnasi(self):
+        """Ek ajans teyidiyle çelişen skor/yaş durdurulur; ayrı cümledeki geçmiş maç sahte alarm üretmez."""
+        kaynak_blok = (
+            "Fernando Muslera Palmeiras'a 2-0 yenildikleri finalin ardından emekli oldu. "
+            "38 yaşındaki kaleci 2021 sezonunda Manisaspor'u 4-0 yendikleri maçta da oynamıştı.\n\n"
+            "[ÇOKLU AJANS / KARDEŞ KAYNAK TEYİDİ]:\n"
+            "--- KAYNAK: Ekonomim (ağırlık 8) ---\n"
+            "Muslera 40 yaşında veda etti; Palmeiras karşısında alınan 1-0 yenilgi son maçı oldu.\n\n"
+            "--- KAYNAK: AA Spor (ağırlık 9) ---\n"
+            "Estudiantes Palmeiras'a 1-0 yenildi, 40 yaşındaki Fernando Muslera kariyerini noktaladı."
+        )
+        haber = {
+            "kaynak": "Habertürk Spor",
+            "agirlik": 7,
+            "kategori": "spor",
+            "orijinal_baslik": "Muslera emekli oldu",
+            "orijinal_ozet": "Tecrübeli kaleci veda etti.",
+            "makale_metni": kaynak_blok,
+        }
+        brief = dogrula.haberden_brief(haber)
+
+        # Vaka A: Yanlış skor (2-0) + eski yaş (38) yazılmışsa ⛔ KAYNAK ÇELİŞKİSİ üretilmeli
+        hatali = {
+            "manset": "Muslera emekli oldu",
+            "spot": "Palmeiras karşısında alınan 2-0 yenilgi son maçı oldu.",
+            "detay_yazisi": "38 yaşındaki kaleci kariyerini noktaladı.",
+            "caption_instagram": "Muslera 2-0 sonrası veda etti.",
+        }
+        uyarilar_a = dogrula.denetle(hatali, brief)
+        self.assertTrue(dogrula.kritik_var(uyarilar_a), uyarilar_a)
+        self.assertTrue(any("KAYNAK ÇELİŞKİSİ" in u for u in uyarilar_a), uyarilar_a)
+
+        # Vaka B: Çoğunluğa uyulup 1-0 ve 40 yaş yazılmışsa (geçmiş Manisaspor 4-0 cümlesi yüzünden bloklanmaz)
+        dogru = {
+            "manset": "Muslera emekli oldu",
+            "spot": "Palmeiras karşısında alınan 1-0 yenilgi son maçı oldu.",
+            "detay_yazisi": "40 yaşındaki kaleci Manisaspor'u 4-0 yendikleri maçta da forma giymişti.",
+            "caption_instagram": "Muslera 1-0 sonrası veda etti.",
+            "kaynak_celiskisi": "Birincil kaynak 2-0 ve 38 yaş yazsa da AA Spor ve Ekonomim 1-0 ve 40 yaş veriyor.",
+        }
+        uyarilar_b = dogrula.denetle(dogru, brief)
+        self.assertFalse(any("KAYNAK ÇELİŞKİSİ" in u for u in uyarilar_b), uyarilar_b)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -85,6 +85,45 @@ class TestFaz2Ozellikleri(unittest.TestCase):
             self.assertEqual(projeler[0]["proje_no"], 1)
             self.assertEqual(projeler[1]["proje_no"], 2)
 
+    def test_kardes_kayitlar_ve_google_news_teyidi(self):
+        from src import fetch_article, generate_text
+        from src.cizim import kardes
+
+        con = sqlite3.connect(":memory:")
+        con.row_factory = sqlite3.Row
+        con.execute(
+            """CREATE TABLE haberler (
+                id INTEGER PRIMARY KEY, kaynak TEXT, agirlik INTEGER,
+                orijinal_baslik TEXT, orijinal_ozet TEXT, orijinal_url TEXT,
+                gorsel_url TEXT, makale_metni TEXT, eklenme_tarihi TEXT
+            )"""
+        )
+        con.execute(
+            "INSERT INTO haberler VALUES (1, 'Habertürk', 7, 'Silivri imar planı askıya çıktı', 'Detay', 'https://ht.com/1', '', 'Ana metin 2-0 yazıyor', datetime('now'))"
+        )
+        con.execute(
+            "INSERT INTO haberler VALUES (2, 'Anadolu Ajansı', 9, 'Silivri imar planı detayları açıklandı', 'Ek özet', 'https://aa.com.tr/2', '', 'AA 1-0 diyor', datetime('now'))"
+        )
+        kayitlar = kardes.kardes_kayitlar(con, {"id": 1, "orijinal_baslik": "Silivri imar planı askıya çıktı", "orijinal_ozet": "Detay"}, ozet_dahil=True)
+        self.assertTrue(any(k["kaynak"] == "Anadolu Ajansı" for k in kayitlar))
+
+        sahte_rss = """<?xml version="1.0" encoding="UTF-8"?>
+        <rss><channel>
+          <item><title>Silivri imar planında yeni karar - Ekonomim</title><source>Ekonomim</source></item>
+          <item><title>Instagram paylaşımı - Instagram</title><source>Instagram</source></item>
+        </channel></rss>"""
+        fake_resp = MagicMock(status_code=200, text=sahte_rss)
+        with patch("src.fetch_article.requests.get", return_value=fake_resp):
+            teyit = fetch_article.basindan_teyit_basliklari("Silivri imar planı askıya çıktı", test_izin=True)
+        self.assertIsNotNone(teyit)
+        self.assertIn("[Ekonomim]", teyit)
+        self.assertNotIn("Instagram", teyit)
+
+        yakalanan = []
+        with patch.object(generate_text, "_uret", side_effect=lambda g, b: yakalanan.append(g) or {"manset": "X", "onem_puani": 7}):
+            generate_text.otorite_icerigi_uret({"kaynak": "Test", "baslik": "Silivri İmar Planı", "makale_metni": "Uzun " * 80})
+        self.assertIn("BUGÜNÜN TARİHİ (TSİ):", yakalanan[0])
+
 
 if __name__ == "__main__":
     unittest.main()

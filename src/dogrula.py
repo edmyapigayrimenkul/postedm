@@ -65,6 +65,7 @@ def _sayilar(metin: str) -> Set[str]:
 
 
 _YAZIYLA_SAYI = {
+    "sıfır": 0,
     "bir": 1, "iki": 2, "üç": 3, "dört": 4, "beş": 5, "altı": 6,
     "yedi": 7, "sekiz": 8, "dokuz": 9, "on": 10, "yirmi": 20,
     "otuz": 30, "kırk": 40, "elli": 50, "altmış": 60, "yetmiş": 70,
@@ -382,7 +383,7 @@ def _ozel_isimler(metin: str) -> List[str]:
     bulunan: List[str] = []
     kelimeler = metin.split()
     for i, kelime in enumerate(kelimeler):
-        temiz = kelime.strip(".,;:!?'\"()[]«»“”")
+        temiz = kelime.strip(".,;:!?'\"()[]«»“”*")
         if len(temiz) < 4 or not temiz[0].isupper() or temiz.isupper():
             continue
         if i == 0 or kelimeler[i - 1].endswith((".", ":", "?", "!", "//")):
@@ -517,6 +518,243 @@ def haber_alanlarini_sadelestir(veri: Dict[str, Any], kaynak: str) -> Dict[str, 
     return veri
 
 
+_SKOR_ARALIK_BIRIMLERI = re.compile(
+    r"^\s*(?:y[ıi]l|ay|g[üu]n|saat|dakika|dk|hafta|ki[şs]i|ya[şs]|kat|daire|"
+    r"m[²2]|metrekare|hektar|d[öo]n[üu]m|%|y[üu]zde|tl|lira|₺|dolar|euro|"
+    r"bin|milyon|milyar|puan|baz\s+puan|derece)\b",
+    re.IGNORECASE,
+)
+
+_SPOR_BAGLAM = re.compile(
+    r"\b(?:ma[çc]|derbi|galibiyet|ma[ğg]lubiyet|berabere|yenildi|yendi|kazand[ıi]|"
+    r"kaybetti|devirdi|final|kupa|lig|gol|skor|set|puan|deplasman|kar[şs][ıi]la[şs]ma)\b",
+    re.IGNORECASE,
+)
+
+_SKOR_DURAK = {
+    "final", "finali", "finalinde", "kupasi", "kupa", "ligi", "super", "mac",
+    "maci", "macta", "macin", "tur", "deplasman", "stadi", "stadyum", "dk",
+    "son", "ilk", "yeni", "dev", "arda", "ardindan", "sonra", "once", "karsi",
+    "futbol", "kaleci", "teknik", "direktor", "takim", "sampiyonluk",
+    "arjantin", "brezilya", "turkiye", "turk",
+}
+
+_KURUMSAL_OUTLETLER = (
+    "anadolu ajans", "aa", "trt", "bbc", "reuters", "associated press", "afp",
+    "ntv", "cnn", "bloomberg", "haberturk", "ekonomim", "dunya", "emlakkulisi",
+)
+
+
+def _skor_baglam_kokleri(metin: str, bas: int, bit: int) -> Set[str]:
+    """Skoru içeren TEK cümledeki ayırt edici takım/turnuva/aktör köklerini çıkarır."""
+    cumle_bas = max(
+        metin.rfind(".", 0, bas),
+        metin.rfind("!", 0, bas),
+        metin.rfind("?", 0, bas),
+        metin.rfind("\n", 0, bas),
+    ) + 1
+    son_adaylar = [p for p in (
+        metin.find(".", bit),
+        metin.find("!", bit),
+        metin.find("?", bit),
+        metin.find("\n", bit),
+    ) if p != -1]
+    cumle_bit = min(son_adaylar) if son_adaylar else len(metin)
+    cumle = metin[max(cumle_bas, bas - 160): min(cumle_bit, bit + 160)]
+
+    ozeller: Set[str] = set()
+    for m in re.finditer(r"\b([A-ZÇĞİÖŞÜ][a-zA-ZçğıöşüÇĞİÖŞÜ]{2,})\b", cumle):
+        k = m.group(1).split("'")[0].split("’")[0]
+        sade = _sadelestir(k).strip()
+        if len(sade) >= 4 and sade not in _SKOR_DURAK:
+            ozeller.add(_kok(k))
+    return ozeller
+
+
+def _mac_skor_detaylari(metin: str, kategori: str = "") -> Dict[str, Set[str]]:
+    """Metindeki gerçek maç skorlarını ('max-min') ve cümle bağlam köklerini döner."""
+    if not metin:
+        return {}
+    sonuc: Dict[str, Set[str]] = {}
+    spor_mu = "spor" in (kategori or "").lower()
+    for m in re.finditer(r"(?<!\d)(\d{1,2})\s*[-–]\s*(\d{1,2})(?!\d)", metin):
+        a, b = int(m.group(1)), int(m.group(2))
+        if max(a, b) > 12:
+            continue
+        if m.start() > 0 and metin[m.start() - 1] in ("%", ".", ","):
+            continue
+        sonrasi = metin[m.end(): m.end() + 22]
+        if _SKOR_ARALIK_BIRIMLERI.match(sonrasi):
+            continue
+        if not spor_mu:
+            cevre = metin[max(0, m.start() - 75): min(len(metin), m.end() + 75)]
+            if not _SPOR_BAGLAM.search(cevre):
+                continue
+        anahtar = f"{max(a, b)}-{min(a, b)}"
+        sonuc.setdefault(anahtar, set()).update(_skor_baglam_kokleri(metin, m.start(), m.end()))
+    return sonuc
+
+
+def _yaslar(metin: str) -> Set[str]:
+    """Metindeki 'XX yaşında(ki)' yaş ifadelerini çıkarır."""
+    if not metin:
+        return set()
+    return {
+        str(int(m.group(1)))
+        for m in re.finditer(r"\b(\d{1,3})\s*yaş[ıi]nda(?:ki)?\b", metin, re.IGNORECASE)
+        if 1 <= int(m.group(1)) <= 120
+    }
+
+
+def _kaynak_bolumlerini_coz(brief: Dict[str, Any]) -> List[Tuple[str, int, str]]:
+    """Birincil makale metni ile `[ÇOKLU AJANS]` / `[GÜNCEL BASIN TEYİT BAŞLIKLARI]` bloklarını ayırır."""
+    ham = str(brief.get("_ham_makale_metni") or brief.get("makale_metni") or "").strip()
+    ana_kaynak = str(brief.get("_haber_kaynak_adi") or brief.get("veri_kaynagi") or "Ana Kaynak").strip()
+    ana_agirlik = int(brief.get("_haber_agirlik") or 7)
+    ozet = str(brief.get("_orijinal_ozet") or "").strip()
+
+    ajans_bas = ham.find("[ÇOKLU AJANS")
+    basin_bas = ham.find("[GÜNCEL BASIN TEYİT")
+    ilk_kesim = min([idx for idx in (ajans_bas, basin_bas) if idx != -1] or [len(ham)])
+    ana_govde = ham[:ilk_kesim].strip()
+    ana_metin = f"{ana_govde} {ozet}".strip()
+
+    kaynaklar: List[Tuple[str, int, str]] = []
+    if ana_metin:
+        kaynaklar.append((ana_kaynak, ana_agirlik, ana_metin))
+
+    if ajans_bas != -1:
+        son = basin_bas if basin_bas > ajans_bas else len(ham)
+        ajans_blok = ham[ajans_bas:son]
+        parcalar = re.split(
+            r"---\s*KAYNAK:\s*([^\(\n]+?)\s*\(ağırlık\s*(\d+)\)\s*---\s*",
+            ajans_blok,
+        )
+        for idx in range(1, len(parcalar) - 2, 3):
+            ad = parcalar[idx].strip()
+            w = int(parcalar[idx + 1] or 7)
+            gov = parcalar[idx + 2].strip()
+            if ad and gov:
+                kaynaklar.append((ad, w, gov))
+
+    if basin_bas != -1:
+        basin_blok = ham[basin_bas:]
+        for satir in basin_blok.splitlines():
+            m = re.match(r"^\s*-\s*\[([^\]]+)\]\s*(.+)$", satir.strip())
+            if m:
+                outlet = m.group(1).strip()
+                bas = m.group(2).strip()
+                ok_k = _sadelestir(outlet)
+                w = 9 if any(k in ok_k for k in _KURUMSAL_OUTLETLER) else 7
+                kaynaklar.append((outlet, w, bas))
+
+    return kaynaklar
+
+
+def kaynak_celiskisi_denetle(veri: Dict[str, Any], brief: Optional[Dict[str, Any]]) -> Tuple[List[str], List[str]]:
+    """Çoklu kaynaklar arasındaki maç skoru ve tek-kişi yaş çelişkilerini denetler."""
+    if not brief:
+        return [], []
+    kaynaklar = _kaynak_bolumlerini_coz(brief)
+    kategori = str(brief.get("_kategori") or veri.get("kategori_kodu") or "")
+    uretilen_metin = haber_metni(veri, captionlar=True)
+
+    sorunlar: List[str] = []
+    notlar: List[str] = []
+
+    if len(kaynaklar) >= 2:
+        u_skor_detay = _mac_skor_detaylari(uretilen_metin, kategori)
+        skor_haritasi: Dict[str, List[Tuple[str, int, Set[str]]]] = {}
+        for k_ad, k_w, k_metin in kaynaklar:
+            for sk, baglam in _mac_skor_detaylari(k_metin, kategori).items():
+                skor_haritasi.setdefault(sk, []).append((k_ad, k_w, baglam))
+
+        if len(skor_haritasi) >= 2:
+            gercek_cift_var = False
+            for u_sk in sorted(u_skor_detay):
+                u_baglam = u_skor_detay[u_sk]
+                u_destek = {ad for ad, _, _ in skor_haritasi.get(u_sk, [])}
+                for d_sk, d_lst in skor_haritasi.items():
+                    if d_sk == u_sk:
+                        continue
+                    d_benzersiz: Dict[str, int] = {}
+                    d_baglam_birlesik: Set[str] = set()
+                    for ad, w, bg in d_lst:
+                        d_baglam_birlesik.update(bg)
+                        if ad not in u_destek:
+                            d_benzersiz[ad] = max(d_benzersiz.get(ad, 0), w)
+                    if not d_benzersiz:
+                        continue
+                    farkli_rakip = bool(
+                        u_baglam and d_baglam_birlesik and (u_baglam - d_baglam_birlesik)
+                        and d_sk in u_skor_detay
+                    )
+                    ortak_ozel = bool(u_baglam & d_baglam_birlesik)
+                    tek_mac = len(u_skor_detay) == 1 and len(skor_haritasi) == 2 and (
+                        not (u_baglam and d_baglam_birlesik) or ortak_ozel
+                    )
+                    ayni_mac = (not farkli_rakip) and (
+                        tek_mac or (ortak_ozel and not (u_baglam - d_baglam_birlesik and len(u_skor_detay) > 1))
+                    )
+                    if not ayni_mac:
+                        continue
+                    gercek_cift_var = True
+                    en_yuksek_d = max(d_benzersiz.values())
+                    en_yuksek_u = max((w for _, w, _ in skor_haritasi.get(u_sk, [])), default=0)
+                    if en_yuksek_d >= en_yuksek_u or len(d_benzersiz) >= 2:
+                        sorunlar.append(
+                            f"skor çelişkisi: metin '{u_sk}' diyor; "
+                            f"{', '.join(list(d_benzersiz.keys())[:3])} '{d_sk}' diyor"
+                        )
+            if not sorunlar and (gercek_cift_var or len(skor_haritasi) >= 2):
+                ana_baslik_skor = _mac_skor_detaylari(" ".join(m[:350] for _, _, m in kaynaklar), kategori)
+                if len(ana_baslik_skor) >= 2:
+                    ozet_skor = " vs ".join(
+                        f"{sk} ({', '.join(dict.fromkeys(ad for ad, _, _ in skor_haritasi[sk][:2]))})"
+                        for sk in list(ana_baslik_skor.keys())[:3]
+                        if sk in skor_haritasi
+                    )
+                    if ozet_skor:
+                        notlar.append(f"kaynaklar arasında skor farkı çözüldü: {ozet_skor}")
+
+        u_yaslar = _yaslar(uretilen_metin)
+        tekil_yas_haritasi: Dict[str, List[Tuple[str, int]]] = {}
+        for k_ad, k_w, k_metin in kaynaklar:
+            yas_kumesi = _yaslar(k_metin)
+            if len(yas_kumesi) == 1:
+                y = next(iter(yas_kumesi))
+                tekil_yas_haritasi.setdefault(y, []).append((k_ad, k_w))
+
+        if len(tekil_yas_haritasi) >= 2 and len(u_yaslar) == 1:
+            u_y = next(iter(u_yaslar))
+            u_destek = {ad for ad, _ in tekil_yas_haritasi.get(u_y, [])}
+            for d_y, d_lst in tekil_yas_haritasi.items():
+                if d_y == u_y:
+                    continue
+                d_kaynaklar = [ad for ad, _ in d_lst if ad not in u_destek]
+                if not d_kaynaklar:
+                    continue
+                en_yuksek_d = max(w for _, w in d_lst)
+                en_yuksek_u = max((w for _, w in tekil_yas_haritasi.get(u_y, [])), default=0)
+                if en_yuksek_d >= en_yuksek_u or len(d_kaynaklar) >= 2:
+                    sorunlar.append(
+                        f"yaş çelişkisi: metin '{u_y} yaş' diyor; "
+                        f"{', '.join(d_kaynaklar[:3])} '{d_y} yaş' diyor"
+                    )
+            if not sorunlar and len(tekil_yas_haritasi) >= 2:
+                ozet_yas = " vs ".join(
+                    f"{y} yaş ({', '.join(dict.fromkeys(ad for ad, _ in lst[:2]))})"
+                    for y, lst in list(tekil_yas_haritasi.items())[:3]
+                )
+                notlar.append(f"kaynaklar arasında yaş farkı çözüldü: {ozet_yas}")
+
+    model_notu = str(veri.get("kaynak_celiskisi") or "").strip()
+    if model_notu and not sorunlar and model_notu not in " ".join(notlar):
+        notlar.append(model_notu)
+
+    return sorunlar, notlar
+
+
 def haber_kaynak_denetimi(veri: Dict[str, Any], brief: Dict[str, Any]) -> List[str]:
     """Haber içeriğini KAYNAK METNE karşı denetler."""
     uyarilar: List[str] = []
@@ -524,6 +762,12 @@ def haber_kaynak_denetimi(veri: Dict[str, Any], brief: Dict[str, Any]) -> List[s
     if not kaynak.strip():
         return uyarilar
     uretilen = haber_metni(veri, captionlar=True)
+
+    celiski_sorunlari, _ = kaynak_celiskisi_denetle(veri, brief)
+    if celiski_sorunlari:
+        uyarilar.append(
+            f"⛔ KAYNAK ÇELİŞKİSİ: {'; '.join(celiski_sorunlari[:2])} — ek ajans/basın teyidiyle çelişiyor."
+        )
 
     kaynak_sayi = sayi_esdegerleri(kaynak)
     eksik = sorted({s for s in _sayilar(uretilen) if s not in kaynak_sayi},
@@ -826,6 +1070,11 @@ def haberden_brief(haber: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
         "yerel": any(a in kucuk for a in _YEREL_ADLAR),
         "makale_metni": kaynak,
         "kaynak_metin_olcut": True,
+        "_ham_makale_metni": str(haber.get("makale_metni") or ""),
+        "_orijinal_ozet": f"{haber.get('orijinal_baslik') or ''} {haber.get('orijinal_ozet') or ''}".strip(),
+        "_haber_kaynak_adi": str(haber.get("kaynak") or "Ana Kaynak"),
+        "_haber_agirlik": int(haber.get("agirlik") or 7),
+        "_kategori": str(haber.get("kategori") or ""),
     }
 
 

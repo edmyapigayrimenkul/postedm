@@ -66,6 +66,17 @@ def kart_metni(haber_id: int, haber: Dict[str, Any], uyarilar: List[str], gorsel
     # 4. İnteraktif Onay Menüsü + Kopyalanabilir Caption (Görüntülerin hemen altına düşer)
     from ... import dogrula
     denetim_basligi = dogrula.uyari_basligi(uyarilar)
+    teyit_notu_str = str(haber.get("kaynak_celiskisi") or "").strip()
+    if not teyit_notu_str and isinstance(haber.get("detay_metni"), str):
+        try:
+            import json as _json
+            _det = _json.loads(haber["detay_metni"])
+            if isinstance(_det, dict):
+                teyit_notu_str = str(_det.get("kaynak_celiskisi") or "").strip()
+        except Exception:
+            pass
+    if teyit_notu_str and not uyarilar:
+        denetim_basligi += f"ℹ️ <b>Çoklu kaynak teyit notu:</b> {html.escape(teyit_notu_str)}\n\n"
     if uyarilar:
         log.info("Denetim uyarıları (#%d): %s", haber_id, "; ".join(uyarilar))
 

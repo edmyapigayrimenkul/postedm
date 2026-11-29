@@ -387,6 +387,135 @@ def olay_baglami_cek(baslik: str, zaman_asimi: int = 10) -> Optional[str]:
     return " ".join(anlamlilar[:6]) if anlamlilar else None
 
 
+_SOSYAL_KAYNAKLAR = (
+    "instagram", "facebook", "tiktok", "twitter", "x.com",
+    "youtube", "daily brief", "dailybrief", "edmyapigayrimenkul",
+)
+
+_SORGU_DURAK_KELIMELER = TURKCE_STOPWORDS | {
+    "ilgili", "hakkında", "dev", "büyük", "flaş", "karar",
+    "açıklama", "açıkladı", "duyurdu", "belli", "etti", "yaptı", "geldi",
+    "gitti", "göre", "oldu", "ama", "işte", "neden", "nasıl",
+}
+
+
+def _sorgu_kelimeleri(baslik: str, ek_anahtarlar: Optional[list[str]] = None) -> str:
+    """Başlık ve varsa özetteki ek özel adlardan temiz arama sorgusu kurar."""
+    temiz = re.sub(r"['’`][a-zçğıöşüA-ZÇĞİÖŞÜ]+", "", baslik or "")
+    temiz = re.sub(r"[^\w\sçğıöşüÇĞİÖŞÜ]", " ", temiz)
+    kelimeler = [
+        k for k in temiz.split()
+        if len(k) >= 3 and _kucult(k) not in _SORGU_DURAK_KELIMELER
+    ]
+    ozeller = [k for k in kelimeler if k[:1].isupper()]
+    diger = [k for k in kelimeler if not k[:1].isupper()]
+    secilen: list[str] = []
+    goruldu: set[str] = set()
+    for k in (ozeller + diger)[:4]:
+        kl = _kucult(k)
+        if kl not in goruldu:
+            goruldu.add(kl)
+            secilen.append(k)
+    for ek in (ek_anahtarlar or []):
+        ek_t = re.sub(r"['’`]\w+", "", str(ek or "")).strip()
+        if len(ek_t) >= 3 and _kucult(ek_t) not in goruldu:
+            goruldu.add(_kucult(ek_t))
+            secilen.append(ek_t)
+            if len(secilen) >= 6:
+                break
+    return " ".join(secilen[:6])
+
+
+def _google_news_basliklari(sorgu: str, zaman_asimi: int = 8) -> list[str]:
+    """Google News TR RSS üzerinden olayı doğrulayan güncel Türk basını başlıklarını çeker."""
+    if not sorgu or len(sorgu.strip()) < 4:
+        return []
+    try:
+        import xml.etree.ElementTree as ET
+
+        url = (
+            "https://news.google.com/rss/search?q="
+            + urllib.parse.quote(sorgu)
+            + "&hl=tr&gl=TR&ceid=TR:tr"
+        )
+        res = requests.get(
+            url,
+            headers={"User-Agent": USER_AGENT, "Accept": "application/rss+xml, application/xml, text/xml"},
+            timeout=zaman_asimi,
+        )
+        if res.status_code != 200 or not res.text:
+            return []
+        root = ET.fromstring(res.text)
+    except Exception as e:
+        log.debug("Google News RSS hatası (%s): %s", sorgu, e)
+        return []
+
+    cikti: list[str] = []
+    gorulen_kaynak: set[str] = set()
+    gorulen_baslik: set[str] = set()
+    for item in root.findall(".//item")[:14]:
+        bas = re.sub(r"\s+", " ", (item.findtext("title") or "")).strip()
+        src_el = item.find("source")
+        kaynak = (src_el.text or "").strip() if src_el is not None else ""
+        if not bas:
+            continue
+        k_kucuk = kaynak.replace("İ", "i").replace("I", "i").replace("ı", "i").lower()
+        if any(s in k_kucuk for s in _SOSYAL_KAYNAKLAR):
+            continue
+        if kaynak and bas.endswith(f" - {kaynak}"):
+            bas = bas[: -len(f" - {kaynak}")].strip()
+        anahtar = _kucult(bas[:65])
+        if anahtar in gorulen_baslik:
+            continue
+        if kaynak and k_kucuk in gorulen_kaynak:
+            continue
+        gorulen_baslik.add(anahtar)
+        if kaynak:
+            gorulen_kaynak.add(k_kucuk)
+        cikti.append(f"- [{kaynak or 'Basın'}] {bas}")
+        if len(cikti) >= 6:
+            break
+    return cikti
+
+
+def basindan_teyit_basliklari(
+    baslik: str,
+    zaman_asimi: int = 10,
+    ek_anahtarlar: Optional[list[str]] = None,
+    test_izin: bool = False,
+) -> Optional[str]:
+    """Olayın güncel Türk basınındaki karşılığını Google News TR RSS (öncelikli) ve DuckDuckGo üzerinden tarar."""
+    from . import config
+    if (not test_izin and config.test_modu()) or not baslik or len(baslik.strip()) < 10:
+        return None
+    sorgu = _sorgu_kelimeleri(baslik, ek_anahtarlar=ek_anahtarlar)
+    gn_satirlari = _google_news_basliklari(sorgu or baslik, zaman_asimi=min(zaman_asimi, 8))
+    if gn_satirlari:
+        return "\n".join(gn_satirlari)[:1800]
+
+    try:
+        res = requests.get(
+            "https://duckduckgo.com/html/",
+            params={"q": sorgu or baslik},
+            headers={"User-Agent": USER_AGENT},
+            timeout=zaman_asimi,
+        )
+        if res.status_code != 200:
+            return None
+        corba = BeautifulSoup(res.text, "html.parser")
+        parcalar = [
+            s.get_text(" ", strip=True)
+            for s in corba.select(".result__snippet")[:5]
+            if len(s.get_text(strip=True)) > 40
+        ]
+        if parcalar:
+            toplam = " ".join(parcalar)
+            return re.sub(r"\s+", " ", toplam).strip()[:1500]
+    except Exception as e:
+        log.debug("Basın teyidi çekilemedi (%s): %s", baslik, e)
+    return None
+
+
 def og_gorseli_cek(link: str, zaman_asimi: int = 15) -> Optional[str]:
     """
     Haber sayfasından en kaliteli görsel URL'ini döner:

@@ -69,12 +69,26 @@ def haberden_icerik_hazirla(haber: Dict[str, Any], brief: Dict[str, Any]) -> boo
     makale = fetch_article.kuyrugu_kes(haber.get("makale_metni"))
     if len(makale) < fetch_article.ASGARI_UZUNLUK and str(haber.get("orijinal_url") or "").startswith("http"):
         makale = fetch_article.kuyrugu_kes(fetch_article.makale_metni_cek(haber["orijinal_url"], haber.get("orijinal_baslik", "")))
-    if len(makale) >= fetch_article.ASGARI_UZUNLUK:
-        brief["_makale"] = makale[:fetch_article.AZAMI_UZUNLUK]
-    if haber.get("orijinal_baslik"):
-        brief["baslik"] = haber["orijinal_baslik"]
-    if haber.get("kaynak"):
-        brief["kaynak"] = haber["kaynak"]
+    baslik_ham = haber.get("orijinal_baslik") or ""
+    kaynak_ham = haber.get("kaynak") or ""
+    if baslik_ham and (makale or haber.get("id") is not None):
+        zengin_makale = generate_text._makaleye_teyit_ekle(
+            baslik=baslik_ham,
+            ozet=str(haber.get("orijinal_ozet") or ""),
+            makale=makale or "",
+            kaynak=kaynak_ham,
+            haber_id=haber.get("id"),
+        )
+    else:
+        zengin_makale = None
+
+    etkin_makale = zengin_makale or makale
+    if len(etkin_makale) >= fetch_article.ASGARI_UZUNLUK:
+        brief["_makale"] = etkin_makale[:fetch_article.AZAMI_UZUNLUK]
+    if baslik_ham:
+        brief["baslik"] = baslik_ham
+    if kaynak_ham:
+        brief["kaynak"] = kaynak_ham
 
     veri = generate_text.konudan_uret(brief, format_turu="dailybrief")
     if not veri:
@@ -90,14 +104,17 @@ def haberden_icerik_hazirla(haber: Dict[str, Any], brief: Dict[str, Any]) -> boo
     if haber.get("kaynak"):
         veri["kaynak"] = haber["kaynak"]
 
-    db.haber_guncelle(
-        haber["id"],
+    guncelle_kw = dict(
         kategori=veri.get("kategori_kodu"),
         manset=generate_text.manset_birlestir(veri),
         detay_metni=json.dumps(veri, ensure_ascii=False),
         ig_caption=veri.get("caption_instagram"),
         threads_metin=veri.get("caption_threads"),
     )
+    if isinstance(zengin_makale, str) and zengin_makale != (haber.get("makale_metni") or ""):
+        if "[ÇOKLU AJANS" in zengin_makale or "[GÜNCEL BASIN TEYİT" in zengin_makale:
+            guncelle_kw["makale_metni"] = zengin_makale
+    db.haber_guncelle(haber["id"], **guncelle_kw)
     return onay.haber_onayina_sun(haber["id"])
 
 
