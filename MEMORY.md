@@ -646,7 +646,24 @@ Tüm maddelerin testi var (`tests/test_onay_kuyrugu_ve_iade.py`, `test_hata_gunl
       1. `src/dogrula.py`: `_KURUMSAL_YEREL_DESENLER` eklendi; EDM Yapı'nın Silivri ve Trakya kurumsal kapanış imzası ("Silivri ve Trakya genelindeki tüm gayrimenkul alım satım işlemlerinizde yanınızdayız", vb.) yerel bağ uydurması sayılmayarak filtrelendi; gövdede uydurulan zorlama yerel bağlar ise aynen yakalanmaya devam etti.
       2. `src/generate_text.py`: `ORTAK_KURALLAR`'a 14. madde (Yerel Bağ Kuralı) eklendi; modelin brief'inde yerel alan olmayan genel konularda slogana ("Silivri'de arsa" gibi) uydurma yerel ad yazması yasaklandı, genel kurumsal slogan ("Yatırım / ORTAĞINIZ") kuralı getirildi.
       3. `scripts/hazirla.py`: `offset` varsayılan (0) iken `slot_kwargs` içinde pas geçilerek test paritesi korundu.
+649.
     * **Testler & Doğrulama:** `tests/test_dogrula_ve_hook.py`'ye kurumsal CTA testleri eklendi; 106 Python testi ve 80 Worker JS testi %100 yeşil. #1188 ve geçmiş otorite içerikleri üzerinde sıfır uyarı sağlandığı doğrulandı.
+
+49. **Kapsamlı Sistem Denetimi & İyileştirmeleri (Threads 14/14 Hatası, LinkedIn Otomatik Yayın & Jeton Yenileme, `/ayar` Kanal Bağlantısı, Havuz Döngüsü, RSS WAF & +22 Konu) — 2026-12-03.**
+    * **250 Satır / Ölü Dal / Piyasa İmza Hataları:**
+      1. `src/cizim/kardes.py` (260 satır) → foto arama/indirme yardımcıları `src/cizim/kardes_foto.py` altına ayrıldı; `ozet_dahil` bloğundaki ulaşılamaz dead branch düzeltildi.
+      2. `src/telegram/akislar/uretim.py` (262 satır) → makale teyit yardımcısı `src/telegram/akislar/makale_teyit.py` altına taşındı (`_EV` cephesi güncellendi).
+      3. `scripts/piyasa_otomatik.py:358`: `instagram.gorselleri_4_5_yap(slayt_urlleri, ayarlar)` fazla argümanı kaldırıldı.
+    * **Threads 14/14 Sessiz Yayın Hatası (`src/yayin/kanallar/th.py`):** Otomatik 10:00 ve 12:30 postlarında zaten 4:5 olan yerel dosyaları `instagram.gorselleri_4_5_yap` aynen yerel yol olarak dönüyordu; Meta API yerel yolu reddediyordu. Yerel dönen yollar `b.public_urller` eşleşmesiyle veya `upload_image.gorsel_yukle` ile HTTPS URL'sine çözüldü; Reels modundaki yeni formatlar (`nedir_dogrusu`, `vaka`, `net_cevap`, `sozluk`) için `yeni_formatlar.slaytlari_uret(..., olcu="besleme")` bağlandı.
+    * **LinkedIn Otomatik Yayın, Reels 4:5 Kırpma ve `/ayar` Kanal Tercihleri:**
+      1. `src/yayin/kanallar/li.py`: Reels 9:16 yerel görselleri merkezden `1080x1350` (4:5) kırpan `_gorseller_linkedin` eklendi.
+      2. `src/telegram/ayarlar.py`: `hedefleri_filtrele` paylaşımlı yardımcısı eklendi (`_EV`'ye kaydedildi). `otomatik.py` (`OTO/SOZLUK/REELS_OTO_YAYIN_HEDEFLERI`), `onay_karti.py` (`onay_butonlari`) ve `finans.py` hem LinkedIn'i içerir hem `/ayar` içindeki kanal aç/kapa tercihlerine uyar (IG/Reels format kilidi korunarak).
+      3. `.github/workflows/hazirla.yml` ve `site-kuyrugu.yml` env bloklarına `LINKEDIN_ACCESS_TOKEN` ve `LINKEDIN_ORGANIZATION_URN` eklendi.
+    * **LinkedIn Jeton Sağlığı & Yenileme (`src/refresh_token.py`, `scripts/jeton_yenile.py`, `src/rapor_uretici.py`):** `linkedin_token_durumu()` ve `linkedin_token_yenile()` eklendi; `jeton-yenile.yml` ve `gunluk-rapor.yml` LinkedIn sırlarıyla donatıldı. Geçersiz/eksik jeton artık `sorunlu = True` döner.
+    * **Havuz Döngüsü Kırıldı & `ayarlar` Temizliği:** `src/telegram/akislar/onay.py` otomatik yayında uyarıyla durdurulan içerikleri `detay_metni._oto_durdu = True` ile işaretler; `src/konu_bankasi.py:havuza_alinabilir_mi` uyarılı veya `onay_istekleri`'nde >= 2 kez sunulmuş içerikleri havuza sokmaz (`zaman_asimi` + konu iadesi). `src/db.py:eski_kayitlari_temizle` 14 günden eski `youtube_gunluk_sayac_*` satırlarını da temizler.
+    * **Kaynak Sağlığı & Emlakkulisi WAF:** `config.yaml`'a `Google News Emlak & Konut` RSS beslemesi eklendi (canlı testte 28 haber, 17+ geçer aday), `Emlakkulisi` için `waf_tolerans: true` tanımlandı. `scripts/kaynak_dogrula.py` Cloudflare `403`/`522`/timeout durumunu diğer kaynaklar sağlıklıyken `WAF KISITLI` olarak raporlayıp sahte kırmızı alarmı engeller (`haber_kolu_olu` yine fail döner).
+    * **Konu Bankası (+22 Doğrulanmış Konu) & Küçük Temizlikler:** `data/konu_bankasi.yaml` 152 → 174 konuya çıkarıldı (34 → 56 bakir; TMK/TBK/KMK/İmar/TKHK/Tapu/Emlak Vergisi maddeleriyle `mevzuat-onbellek` üzerinden birebir alıntı doğrulamalı). `src/generate_text.py:722` logu `(35 sn)` yapıldı; `src/telegram/paneller.py:135` `/durum` dipnotu güncel cron takvimiyle yenilendi. `.git` boyutu `202 MB` (> 200 MB eşiği); `data/edm.db` ayrımı için özel ikinci repo/R2 geçişi kullanıcı onayına bırakıldı.
+    * **Doğrulama:** Tam Python test paketi, 80 Worker JS testi ve `scripts/gorsel_denetim.py` çalıştırılıp doğrulandı; `tests/altin/telegram.json` yalnız ilgili senaryolar için gözden geçirilerek güncellendi.
 
 
 ## 11. İŞ BÖLÜMÜ VE DEVİR — CLAUDE İLE ÇALIŞMA 2026-10-13'TE BİTTİ, DEVAM GEMİNİ İLE

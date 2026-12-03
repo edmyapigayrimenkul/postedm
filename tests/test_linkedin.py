@@ -61,6 +61,61 @@ class TestLinkedIn(unittest.TestCase):
             mock_hesap.return_value = ("fake_token", "")
             self.assertIsNone(linkedin.paylas("Test"))
 
+    def test_linkedin_token_durumu_ve_yenileme(self):
+        from src import refresh_token
+
+        with patch("src.linkedin._hesap_bilgileri", return_value=("", "urn:li:organization:1")):
+            d_eksik = refresh_token.linkedin_token_durumu()
+            self.assertFalse(d_eksik["ok"])
+
+        with patch("src.linkedin._hesap_bilgileri", return_value=("tok", "urn:li:organization:123")), \
+             patch("requests.get", return_value=MagicMock(status_code=200)):
+            d_ok = refresh_token.linkedin_token_durumu()
+            self.assertTrue(d_ok["ok"])
+            self.assertEqual(d_ok["durum_kodu"], 200)
+
+        with patch("src.linkedin._hesap_bilgileri", return_value=("tok", "urn:li:organization:123")), \
+             patch("requests.get", return_value=MagicMock(status_code=401)):
+            d_401 = refresh_token.linkedin_token_durumu()
+            self.assertFalse(d_401["ok"])
+            self.assertEqual(d_401["durum_kodu"], 401)
+
+        with patch("src.linkedin._hesap_bilgileri", return_value=("tok", "urn:li:organization:123")), \
+             patch("requests.get", side_effect=[MagicMock(status_code=403), MagicMock(status_code=401)]):
+            d_403_401 = refresh_token.linkedin_token_durumu()
+            self.assertFalse(d_403_401["ok"])
+
+        with patch("src.config.env_al", side_effect=lambda k: {"LINKEDIN_CLIENT_ID": "cid", "LINKEDIN_CLIENT_SECRET": "sec", "LINKEDIN_REFRESH_TOKEN": "ref"}.get(k, "")), \
+             patch("requests.post", return_value=MagicMock(status_code=200, json=lambda: {"access_token": "yeni_tok", "refresh_token": "yeni_ref"})), \
+             patch("src.refresh_token.env_guncelle") as env_yaz:
+            yeni = refresh_token.linkedin_token_yenile()
+            self.assertEqual(yeni, "yeni_tok")
+            self.assertEqual(env_yaz.call_count, 2)
+
+    def test_jeton_yenile_main_linkedin_sorunlu_bayragi(self):
+        from scripts import jeton_yenile
+
+        ortak = (
+            patch("scripts.jeton_yenile.refresh_token.meta_token_durumu", return_value={"gecerli": True, "mesaj": "kalıcı"}),
+            patch("scripts.jeton_yenile._insights_durumu", return_value=True),
+            patch("scripts.jeton_yenile.refresh_token.threads_token_yenile", return_value="th_yeni"),
+            patch("scripts.jeton_yenile.refresh_token.threads_token_durumu", return_value={"gecerli": True, "mesaj": "aktif"}),
+            patch("scripts.jeton_yenile._youtube_durumu", return_value={"gecerli": True, "mesaj": "aktif"}),
+            patch("src.tiktok.token_yenile", return_value="tt_ok"),
+            patch("scripts.jeton_yenile.refresh_token.github_secret_guncelle", return_value=True),
+        )
+        with ortak[0], ortak[1], ortak[2], ortak[3], ortak[4], ortak[5], ortak[6], \
+             patch("scripts.jeton_yenile.refresh_token.linkedin_token_durumu", return_value={"ok": False, "durum_kodu": 401, "sebep": "401"}), \
+             patch("scripts.jeton_yenile.refresh_token.linkedin_token_yenile", return_value=None), \
+             patch("sys.argv", ["jeton_yenile.py", "--sessiz"]):
+            self.assertEqual(jeton_yenile.main(), 1)
+
+        with ortak[0], ortak[1], ortak[2], ortak[3], ortak[4], ortak[5], ortak[6], \
+             patch("scripts.jeton_yenile.refresh_token.linkedin_token_durumu", return_value={"ok": False, "durum_kodu": 401, "sebep": "401"}), \
+             patch("scripts.jeton_yenile.refresh_token.linkedin_token_yenile", return_value="li_yeni"), \
+             patch("sys.argv", ["jeton_yenile.py", "--sessiz"]):
+            self.assertEqual(jeton_yenile.main(), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

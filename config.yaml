@@ -80,6 +80,11 @@ haberler:
       url: "https://www.emlakkulisi.com/rss"
       agirlik: 10
       kategori: "emlak"
+      waf_tolerans: true
+    - ad: "Google News Emlak & Konut"
+      url: "https://news.google.com/rss/search?q=(konut+OR+emlak+OR+kira+OR+arsa+OR+tapu+OR+imar)+T%C3%BCrkiye&hl=tr&gl=TR&ceid=TR:tr"
+      agirlik: 9
+      kategori: "emlak"
     - ad: "Google News Silivri & Trakya"
       url: "https://news.google.com/rss/search?q=Silivri+(imar+OR+arsa+OR+tapu+OR+tarla+OR+kentsel+d%C3%B6n%C3%BC%C5%9F%C3%BCm)&hl=tr&gl=TR&ceid=TR:tr"
       agirlik: 9

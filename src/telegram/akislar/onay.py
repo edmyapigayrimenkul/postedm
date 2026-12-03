@@ -63,6 +63,10 @@ def _haber_onayina_sun(haber_id: int, yeniden_ciz: bool = True, oto_yayin: bool 
     if oto_yayin and uyarilar:
         # Finanstaki kural: otomatik yayın insan onayını atlıyor, bu yüzden EN UFAK uyarıda durur
         log.warning("İçerik #%s otomatik yayını durduruldu: %s", haber_id, "; ".join(uyarilar))
+        if isinstance(otorite_verisi, dict):
+            otorite_verisi["_oto_durdu"] = True
+            haber["detay_metni"] = json.dumps(otorite_verisi, ensure_ascii=False)
+            db.haber_guncelle(haber_id, detay_metni=haber["detay_metni"])
         istemci.mesaj_gonder(
             f"🛑 <b>Otomatik yayın durduruldu (#{haber_id})</b> — {len(uyarilar)} denetim uyarısı.\n"
             "<i>İçerik onayınıza sunuluyor; uyarıları kontrol edip elle yayınlayın.</i>"

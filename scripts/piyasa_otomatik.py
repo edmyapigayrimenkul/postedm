@@ -355,7 +355,7 @@ def main() -> int:
 
     # 4:5 Formatı: Instagram Akış, Threads ve Twitter için 4:5 (1080x1350)
     # Story ise kesinlikle 9:16 (1080x1920) kalır.
-    slayt_urlleri_4_5 = instagram.gorselleri_4_5_yap(slayt_urlleri, ayarlar)
+    slayt_urlleri_4_5 = instagram.gorselleri_4_5_yap(slayt_urlleri)
     kart_url_4_5 = slayt_urlleri_4_5[0] if slayt_urlleri_4_5 else kart_url
     tablo_url_4_5 = slayt_urlleri_4_5[1] if len(slayt_urlleri_4_5) > 1 else tablo_url
 

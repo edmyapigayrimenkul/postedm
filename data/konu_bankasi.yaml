@@ -1704,3 +1704,245 @@ konular:
     mevzuat_kontrol: "2026-11-05"
     dayanak_alintisi: "Bu tutanaklarda belirtilen haklara, sınırlandırma ve tespitlere ait tutanakların kesinleştiği tarihten itibaren on yıl geçtikten sonra, kadastrodan önceki hukuki sebeplere dayanarak itiraz olunamaz ve dava açılamaz."
 
+  - kod: S1-044
+    sutun: S1
+    bicim: B1
+    baslik: "Adi yazılı satış sözleşmesi tapuda mülkiyet devri sağlamaz"
+    aci: "Arsa veya ev alımında taraflar arasında elden imzalanan adi yazılı satış sözleşmesi mülkiyeti geçirmez. Türk Medeni Kanununa göre taşınmaz mülkiyetinin devrini amaçlayan sözleşmelerin geçerli olması resmî şekilde düzenlenmiş bulunmalarına bağlıdır."
+    kanca_kalip: belge
+    mevzuat: "Türk Medeni Kanunu md. 706"
+    yerel: "Silivri ve Trakya genelinde köy içi tarla ve hisseli parsel alımlarında sık yaşanan kapora ve senet riski"
+    mevzuat_kontrol: "2026-12-03"
+    dayanak_alintisi: "Taşınmaz mülkiyetinin devrini amaçlayan sözleşmelerin geçerli olması, resmî şekilde düzenlenmiş bulunmalarına bağlıdır."
+
+  - kod: S1-045
+    sutun: S1
+    bicim: B1
+    baslik: "Satıcı tapu devrinden kaçınırsa hükmen tescil davası açılabilir"
+    aci: "Geçerli bir hukuki sebep olmasına rağmen tapu maliki ferağ vermekten kaçınırsa alıcı hakkını mahkeme yoluyla tescil ettirebilir. Türk Medeni Kanununa göre malikten mülkiyetin kendi adına tescilini istemek hususunda kişisel hakka sahip olan kimse, malikin kaçınması halinde hakimden mülkiyetin hükmen geçirilmesini isteyebilir."
+    kanca_kalip: hak
+    mevzuat: "Türk Medeni Kanunu md. 716"
+    yerel: null
+    mevzuat_kontrol: "2026-12-03"
+    dayanak_alintisi: "Mülkiyetin kazanılmasına esas olacak bir hukukî sebebe dayanarak malikten mülkiyetin kendi adına tescilini istemek hususunda kişisel hakka sahip olan kimse, malikin kaçınması hâlinde hâkimden, mülkiyetin hükmen geçirilmesini isteyebilir."
+
+  - kod: S1-046
+    sutun: S1
+    bicim: B3
+    baslik: "Tapu sicilinin yanlış tutulmasından doğan zarardan Devlet sorumludur"
+    aci: "Tapu kayıtlarındaki hatalı tescil veya sicil işlemleri yüzünden maddi zarara uğrayan mülk sahipleri tazminat talep edebilir. Türk Medeni Kanununa göre tapu sicilinin tutulmasından doğan bütün zararlardan Devlet sorumludur ve zarar kusurlu görevlilere rücu edilir."
+    kanca_kalip: hak
+    mevzuat: "Türk Medeni Kanunu md. 1007"
+    yerel: null
+    mevzuat_kontrol: "2026-12-03"
+    dayanak_alintisi: "Tapu sicilinin tutulmasından doğan bütün zararlardan Devlet sorumludur. Devlet, zararın doğmasında kusuru bulunan görevlilere rücu eder."
+
+  - kod: S1-047
+    sutun: S1
+    bicim: B1
+    baslik: "Tapudaki şerh ve ipotek kaydını bilmiyordum savunması geçersizdir"
+    aci: "Taşınmaz alımından sonra tapu kütüğündeki haciz, irtifak veya şerhlerden haberdar olunmadığı öne sürülemez. Türk Medeni Kanununa göre tapu sicili ilgisini inanılır kılan herkese açıktır ve kimse tapu sicilindeki bir kaydı bilmediğini ileri süremez."
+    kanca_kalip: belge
+    mevzuat: "Türk Medeni Kanunu md. 1020"
+    yerel: "Tapuda takyidat ve beyanlar hanesi incelemeden devir alan alıcılar için temel hukuki kural"
+    mevzuat_kontrol: "2026-12-03"
+    dayanak_alintisi: "İlgisini inanılır kılan herkes, tapu kütüğündeki ilgili sayfanın ve belgelerin tapu memuru önünde kendisine gösterilmesini veya bunların örneklerinin verilmesini isteyebilir. Kimse tapu sicilindeki bir kaydı bilmediğini ileri süremez."
+
+  - kod: S1-048
+    sutun: S1
+    bicim: B1
+    baslik: "Tapudaki oturma (sükna) hakkı devredilemez ve mirasla geçmez"
+    aci: "Bir konutta ömür boyu ikamet imkanı tanıyan oturma hakkı tapu kaydında mutlaka incelenmelidir. Türk Medeni Kanununa göre oturma hakkı bir binadan veya bölümünden konut olarak yararlanma yetkisi verir, başkasına devredilemez ve mirasçılara geçmez."
+    kanca_kalip: hak
+    mevzuat: "Türk Medeni Kanunu md. 823"
+    yerel: null
+    mevzuat_kontrol: "2026-12-03"
+    dayanak_alintisi: "Oturma hakkı, bir binadan veya onun bir bölümünden konut olarak yararlanma yetkisi verir. Oturma hakkı, başkasına devredilemez ve mirasçılara geçmez."
+
+  - kod: S1-049
+    sutun: S1
+    bicim: B1
+    baslik: "Topraktan veya projeden konut satışında noterde sözleşme şartı"
+    aci: "Henüz tamamlanmamış konut projelerinden ön ödemeli satışlarda yazılı basit sözleşmeler alıcıyı tam korumaz. Kanuna göre ön ödemeli konut satışının tapu siciline tescil edilmesi, satış vaadi sözleşmesinin ise noterde düzenleme şeklinde yapılması zorunludur; geçerli sözleşme olmadan ödeme talep edilemez."
+    kanca_kalip: belge
+    mevzuat: "6502 sayılı Kanun md. 41"
+    yerel: null
+    mevzuat_kontrol: "2026-12-03"
+    dayanak_alintisi: "Ön ödemeli konut satışının tapu siciline tescil edilmesi, satış vaadi sözleşmesinin ise noterde düzenleme şeklinde yapılması zorunludur."
+
+  - kod: S1-050
+    sutun: S1
+    bicim: B1
+    baslik: "Projeden konut alımında yirmidört aya kadar sözleşmeden dönme hakkı"
+    aci: "Ön ödemeli konut satışında tüketiciye teslimden önce sözleşmeden vazgeçme imkanı tanınmıştır. Kanuna göre tüketici sözleşme tarihinden itibaren yirmidört aya kadar gerekçe göstermeden dönebilir; satıcı ilk üç ay için sözleşme bedelinin yüzde ikisine, sonraki dönemlerde artan oranlara kadar tazminat isteyebilir."
+    kanca_kalip: sure
+    mevzuat: "6502 sayılı Kanun md. 45"
+    yerel: null
+    mevzuat_kontrol: "2026-12-03"
+    dayanak_alintisi: "Ön ödemeli konut satışında sözleşme tarihinden itibaren yirmidört aya kadar tüketicinin herhangi bir gerekçe göstermeden sözleşmeden dönme hakkı vardır."
+
+  - kod: S1-051
+    sutun: S1
+    bicim: B3
+    baslik: "Yabancı uyruklu gerçek kişilerin Türkiye'de taşınmaz edinme sınırı"
+    aci: "Yabancı gerçek kişilerin Türkiye'de edinebileceği arsa ve konut miktarı kanuni alan sınırına tabidir. Tapu Kanununa göre yabancı gerçek kişilerin edindiği taşınmaz ve sınırlı ayni hakların toplam alanı özel mülkiyete konu ilçe yüz ölçümünün yüzde onunu ve kişi başına ülke genelinde otuz hektarı geçemez."
+    kanca_kalip: tehlike
+    mevzuat: "2644 sayılı Kanun md. 35"
+    yerel: null
+    mevzuat_kontrol: "2026-12-03"
+    dayanak_alintisi: "Yabancı uyruklu gerçek kişilerin edindikleri taşınmazlar ile bağımsız ve sürekli nitelikteki sınırlı ayni hakların toplam alanı, özel mülkiyete konu ilçe yüz ölçümünün yüzde onunu ve kişi başına ülke genelinde otuz hektarı geçemez."
+
+  - kod: S2-039
+    sutun: S2
+    bicim: B1
+    baslik: "Konut kirasında sözlü veya mesajla yapılan fesih bildirimi geçersizdir"
+    aci: "Kiracının veya kiraya verenin evi boşaltma yönündeki sözlü bildirimi ileride ispat ve süre uyuşmazlığı doğurur. Türk Borçlar Kanununa göre konut ve çatılı işyeri kiralarında fesih bildiriminin geçerliliği yazılı şekilde yapılmasına bağlıdır."
+    kanca_kalip: belge
+    mevzuat: "Türk Borçlar Kanunu md. 348"
+    yerel: null
+    mevzuat_kontrol: "2026-12-03"
+    dayanak_alintisi: "Konut ve çatılı işyeri kiralarında fesih bildiriminin geçerliliği, yazılı şekilde yapılmasına bağlıdır."
+
+  - kod: S2-040
+    sutun: S2
+    bicim: B1
+    baslik: "Aile konutu olan kiralık evde eşin rızası olmadan fesih yapılamaz"
+    aci: "Aile konutu olarak kiralanan evde sözleşme tek eş üzerine olsa dahi karar tek taraflı alınamaz. Türk Borçlar Kanununa göre kiracı eşinin açık rızası olmadıkça kira sözleşmesini feshedemez; bildirimle taraf sıfatı kazanan eşe fesih ihtarları ayrı ayrı bildirilmelidir."
+    kanca_kalip: hak
+    mevzuat: "Türk Borçlar Kanunu md. 349"
+    yerel: null
+    mevzuat_kontrol: "2026-12-03"
+    dayanak_alintisi: "Aile konutu olarak kullanılmak üzere kiralanan taşınmazlarda kiracı, eşinin açık rızası olmadıkça kira sözleşmesini feshedemez."
+
+  - kod: S2-041
+    sutun: S2
+    bicim: B3
+    baslik: "Tahliye davası açma süresini yazılı bildirimle bir kira yılı uzatma"
+    aci: "Tahliye davası açma süresi dolmadan önce resmi bildirim yapan ev sahibi hakkını kaybetmez. Türk Borçlar Kanununa göre kiraya veren en geç davanın açılması için öngörülen sürede dava açacağını kiracıya yazılı olarak bildirmişse, dava açma süresi bir kira yılı için uzamış sayılır."
+    kanca_kalip: sure
+    mevzuat: "Türk Borçlar Kanunu md. 353"
+    yerel: null
+    mevzuat_kontrol: "2026-12-03"
+    dayanak_alintisi: "Kiraya veren, en geç davanın açılması için öngörülen sürede dava açacağını kiracıya yazılı olarak bildirmişse, dava açma süresi bir kira yılı için uzamış sayılır."
+
+  - kod: S2-042
+    sutun: S2
+    bicim: B1
+    baslik: "Kira sözleşmesinde kira bedeli dışında kiracı aleyhine değişiklik yasağı"
+    aci: "Sözleşme yenilenirken veya devam ederken ev sahibi tek taraflı ek yükümlülük veya ceza koşulu ekleyemez. Türk Borçlar Kanununa göre kira sözleşmelerinde kira bedelinin belirlenmesi dışında kiracı aleyhine değişiklik yapılamaz."
+    kanca_kalip: tehlike
+    mevzuat: "Türk Borçlar Kanunu md. 343"
+    yerel: null
+    mevzuat_kontrol: "2026-12-03"
+    dayanak_alintisi: "Kira sözleşmelerinde kira bedelinin belirlenmesi dışında, kiracı aleyhine değişiklik yapılamaz."
+
+  - kod: S2-043
+    sutun: S2
+    bicim: B3
+    baslik: "Sözleşmede gün yazmıyorsa kira bedeli ne zaman ödenir"
+    aci: "Kira kontratında ödeme günü belirtilmemişse kiracının peşin ödeme zorunluluğu yoktur. Türk Borçlar Kanununa göre aksine sözleşme ve yerel adet olmadıkça kiracı kira bedelini ve yan giderleri her ayın sonunda ve en geç kira süresinin bitiminde ödemekle yükümlüdür."
+    kanca_kalip: sure
+    mevzuat: "Türk Borçlar Kanunu md. 314"
+    yerel: null
+    mevzuat_kontrol: "2026-12-03"
+    dayanak_alintisi: "Kiracı, aksine sözleşme ve yerel âdet olmadıkça, kira bedelini ve gerekiyorsa yan giderleri, her ayın sonunda ve en geç kira süresinin bitiminde ödemekle yükümlüdür."
+
+  - kod: S2-044
+    sutun: S2
+    bicim: B1
+    baslik: "Çekilmez hale gelen önemli sebeplerle kirada olağanüstü fesih hakkı"
+    aci: "Sözleşme süresi dolmadan kira ilişkisinin sürdürülmesi taraflardan biri için çekilmez hale gelebilir. Türk Borçlar Kanununa göre önemli sebeplerin varlığında taraflardan her biri yasal fesih bildirim süresine uyarak sözleşmeyi feshedebilir; parasal sonuçları hakim karara bağlar."
+    kanca_kalip: hak
+    mevzuat: "Türk Borçlar Kanunu md. 331"
+    yerel: null
+    mevzuat_kontrol: "2026-12-03"
+    dayanak_alintisi: "Taraflardan her biri, kira ilişkisinin devamını kendisi için çekilmez hâle getiren önemli sebeplerin varlığı durumunda, sözleşmeyi yasal fesih bildirim süresine uyarak her zaman feshedebilir."
+
+  - kod: S2-045
+    sutun: S2
+    bicim: B1
+    baslik: "Apartman teras, garaj ve ortak alanları arsa payı oranında kullanılır"
+    aci: "Site ve apartmanlarda ortak depolama, kömürlük ve otopark alanları eşit değil arsa payına göre belirlenir. Kat Mülkiyeti Kanununa göre kat malikleri ortak yerlere arsa payları oranında ortak malik olurlar ve kullanma ölçüsü aksine sözleşme yoksa arsa payı ile oranlıdır."
+    kanca_kalip: hak
+    mevzuat: "Kat Mülkiyeti Kanunu md. 16"
+    yerel: null
+    mevzuat_kontrol: "2026-12-03"
+    dayanak_alintisi: "Kat malikleri ortak yerlerde kullanma hakkına sahiptirler; bu hakkın genel kömürlük, garaj, teras, çamaşırhane ve çamaşır kurutma alanları gibi yerlerdeki ölçüsü, aksine sözleşme olmadıkça, her kat malikine ait arsa payı ile oranlıdır."
+
+  - kod: S2-046
+    sutun: S2
+    bicim: B3
+    baslik: "Sekiz veya daha fazla bağımsız bölümü olan apartmanda yönetici mecburidir"
+    aci: "Çok daireli apartmanlarda yönetimsiz kalmak hukuki sorumluluk doğurur. Kat Mülkiyeti Kanununa göre anagayrimenkulün sekiz veya daha fazla bağımsız bölümü varsa yönetici atanması mecburidir ve yönetici kat maliklerinin hem sayı hem arsa payı bakımından çoğunluğu tarafından atanır."
+    kanca_kalip: belge
+    mevzuat: "Kat Mülkiyeti Kanunu md. 34"
+    yerel: null
+    mevzuat_kontrol: "2026-12-03"
+    dayanak_alintisi: "Anagayrimenkulün sekiz veya daha fazla bağımsız bölümü varsa, yönetici atanması mecburidir. Anagayrimenkulün bütün bölümleri bir kişinin mülkiyetinde ise, malik kanunen yönetici durumundadır."
+
+  - kod: S3-035
+    sutun: S3
+    bicim: B1
+    baslik: "Komşuya zarar veren gürültü, duman, koku ve sarsıntı taşkınlık yasağı"
+    aci: "Taşınmaz maliki mülkiyet hakkını kullanırken komşularına katlanılması beklenemeyecek rahatsızlık veremez. Türk Medeni Kanununa göre taşınmazın durumuna, niteliğine ve yerel adete göre komşular arasında hoş görülebilecek dereceyi aşan duman, buğu, kurum, toz, koku, gürültü veya sarsıntı yaparak rahatsızlık vermek yasaktır."
+    kanca_kalip: tehlike
+    mevzuat: "Türk Medeni Kanunu md. 737"
+    yerel: "Silivri ve Trakya bölgesinde villa ve tarım arazisi komşuluk uyuşmazlıklarında temel sınır kuralı"
+    mevzuat_kontrol: "2026-12-03"
+    dayanak_alintisi: "Özellikle, taşınmazın durumuna, niteliğine ve yerel âdete göre komşular arasında hoş görülebilecek dereceyi aşan duman, buğu, kurum, toz, koku çıkartarak, gürültü veya sarsıntı yaparak rahatsızlık vermek yasaktır."
+
+  - kod: S3-036
+    sutun: S3
+    bicim: B3
+    baslik: "İnşaat ruhsatı iki yılda başlanmaz veya beş yılda bitmezse hükümsüz olur"
+    aci: "Arsa üzerine alınan yapı ruhsatının geçerliliği sınırsız değildir. İmar Kanununa göre yapıya başlama müddeti ruhsat tarihinden itibaren iki yıldır; bu sürede başlanmazsa veya başlanıp beş yıl içinde bitirilmezse verilen ruhsat hükümsüz sayılır."
+    kanca_kalip: sure
+    mevzuat: "İmar Kanunu md. 29"
+    yerel: "Silivri ve Trakya'da yarım kalan inşaatlarda ve ruhsatı bekletilen arsalarda hak kaybı yaşanmaması için kritik süre"
+    mevzuat_kontrol: "2026-12-03"
+    dayanak_alintisi: "Yapıya başlama müddeti ruhsat tarihinden itibaren iki yıldır. Bu müddet zarfında yapıya başlanmadığı veya yapıya başlanıp da her ne sebeple olursa olsun, başlama müddetiyle birlikte beş yıl içinde bitirilmediği takdirde verilen ruhsat hükümsüz sayılır."
+
+  - kod: S3-037
+    sutun: S3
+    bicim: B1
+    baslik: "Apartman ortak alanında faydalı yenilik ve engelli rampası kararı"
+    aci: "Apartman ve sitede ortak alanları daha kullanışlı kılacak faydalı yenilik ve ilaveler tek başına yapılamaz. Kat Mülkiyeti Kanununa göre bu yenilikler kat maliklerinin sayı ve arsa payı çoğunluğu ile vereceği karar üzerine yapılır; engellilerin yaşamı için zorunlu tadilat talebi ise en geç üç ay içinde yapılacak toplantıda görüşülerek karara bağlanır."
+    kanca_kalip: hak
+    mevzuat: "Kat Mülkiyeti Kanunu md. 42"
+    yerel: null
+    mevzuat_kontrol: "2026-12-03"
+    dayanak_alintisi: "Engellilerin yaşamı için zorunluluk göstermesi hâlinde, proje tadili kat maliklerinin en geç üç ay içerisinde yapacağı toplantıda görüşülerek sayı ve arsa payı çoğunluğu ile karara bağlanır."
+
+  - kod: S3-038
+    sutun: S3
+    bicim: B1
+    baslik: "Apartmanda lüks ve çok masraflı yeniliğe katılmama hakkı"
+    aci: "Kat malikleri kurulu karar alsa bile her lüks harcama tüm dairelere zorla yüklenemez. Kat Mülkiyeti Kanununa göre yapılması istenen yenilik ve ilaveler çok masraflıysa veya lüks nitelik taşıyorsa bunlardan faydalanmak istemeyen kat maliki gidere katılmak zorunda değildir."
+    kanca_kalip: hak
+    mevzuat: "Kat Mülkiyeti Kanunu md. 43"
+    yerel: null
+    mevzuat_kontrol: "2026-12-03"
+    dayanak_alintisi: "Yapılması arzu edilen yenilik ve ilaveler çok masraflı ise veya yapının özel durumuna göre lüks bir nitelik taşıyorsa veya anagayrimenkulün bütün kat malikleri tarafından kullanılması mutlaka gerekli olan yerlerinde veya geçitlerinde bulunmıyorsa, bunlardan faydalanmak istemiyen kat maliki, gidere katılmak zorunda değildir"
+
+  - kod: S4-022
+    sutun: S4
+    bicim: B1
+    baslik: "Satılan arsanın gerçek metrekaresi tapudaki ölçümden eksik çıkarsa ne olur"
+    aci: "Satın alınan tarla veya arsanın yüzölçümünde fark çıkması halinde sorumluluk ölçümün kaynağına göre değişir. Türk Borçlar Kanununa göre satılan taşınmaz resmî bir ölçüme dayanılarak tapu siciline yazılmış olan yüzölçümü tutarını içermiyorsa satıcı özellikle üstlenmiş olmadıkça tazminat ile yükümlü değildir; ancak binanın ayıplı olması davaları mülkiyetin geçmesinden beş yıl ve ağır kusur varsa yirmi yıl geçmekle zamanaşımına uğrar."
+    kanca_kalip: tehlike
+    mevzuat: "Türk Borçlar Kanunu md. 244"
+    yerel: "Silivri köy tarla ve parsellerinde devir öncesi zemin aplikasyonu yaptırmamanın mali sonucu"
+    mevzuat_kontrol: "2026-12-03"
+    dayanak_alintisi: "Satılan taşınmaz, resmî bir ölçüme dayanılarak tapu siciline yazılmış olan yüzölçümü tutarını içermiyorsa satıcı, özellikle üstlenmiş olmadıkça tazminat ile yükümlü değildir."
+
+  - kod: S4-023
+    sutun: S4
+    bicim: B3
+    baslik: "Yeni biten veya değişikliğe uğrayan bina için emlak vergisi bildirimi"
+    aci: "Yeni inşaatı biten ya da değerini değiştiren bir durum oluşan taşınmazlarda belediyeye bildirim geciktirilmemelidir. Emlak Vergisi Kanununa göre yeni inşa edilen binalarda inşaatın sona erdiği veya kısmen kullanılmaya başlandığı bütçe yılı içerisinde ilgili belediyeye emlak vergisi bildirimi verilmesi zorunludur."
+    kanca_kalip: sure
+    mevzuat: "1319 sayılı Kanun md. 23"
+    yerel: null
+    mevzuat_kontrol: "2026-12-03"
+    dayanak_alintisi: "Yeni inşa edilen binalar için, inşaatın sona erdiği veya inşaatın sona ermesinden evvel kısmen kullanılmaya başlanmış ise her kısmın kullanılmasına başlandığı bütçe yılı içerisinde,"
+

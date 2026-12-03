@@ -23,9 +23,16 @@ def _threads_gorselleri(b: YayinBaglami) -> list:
 
     if not threads_urller and (b.reels_modu or b.tur == "reels") and b.detay:
         try:
-            besleme_slaytlar = make_image.otorite_gonderi_slaytlari_uret(
-                b.detay, cikti_onek=f"threads_4x5_{b.ref_id}", olcu="besleme"
-            )
+            fmt = str(b.detay.get("bicim") or b.detay.get("format_turu") or b.detay.get("format") or "").lower()
+            if fmt in ("nedir_dogrusu", "vaka", "net_cevap", "sozluk"):
+                from src import yeni_formatlar
+                besleme_slaytlar = yeni_formatlar.slaytlari_uret(
+                    b.detay, cikti_onek=f"threads_4x5_{b.ref_id}", format_turu=fmt, olcu="besleme"
+                )
+            else:
+                besleme_slaytlar = make_image.otorite_gonderi_slaytlari_uret(
+                    b.detay, cikti_onek=f"threads_4x5_{b.ref_id}", olcu="besleme"
+                )
             if besleme_slaytlar:
                 threads_urller = upload_image.coklu_gorsel_yukle([str(p) for p in besleme_slaytlar])
                 log.info("Threads için native 4:5 slaytlar üretildi ve yüklendi (%d adet)", len(threads_urller))
@@ -34,7 +41,29 @@ def _threads_gorselleri(b: YayinBaglami) -> list:
 
     if not threads_urller and b.slayt_yollari and any(Path(p).exists() for p in b.slayt_yollari):
         try:
-            threads_urller = instagram.gorselleri_4_5_yap(b.slayt_yollari)
+            ham = instagram.gorselleri_4_5_yap(b.slayt_yollari) or []
+            yuklenen = []
+            for idx, u in enumerate(ham):
+                if isinstance(u, str) and u.startswith("http"):
+                    yuklenen.append(u)
+                    continue
+                yerel = str(u)
+                public_aday = str(b.public_urller[idx]) if idx < len(b.public_urller) else ""
+                eslesiyor = idx < len(b.slayt_yollari) and str(b.slayt_yollari[idx]) == yerel
+                if eslesiyor and public_aday.startswith("http"):
+                    yuklenen.append(public_aday)
+                elif Path(yerel).exists():
+                    cdn_url = upload_image.gorsel_yukle(yerel)
+                    if isinstance(cdn_url, str) and cdn_url.startswith("http"):
+                        yuklenen.append(cdn_url)
+                    else:
+                        yuklenen.append(yerel)
+                else:
+                    yuklenen.append(yerel)
+            if yuklenen and all(isinstance(u, str) and u.startswith("http") for u in yuklenen):
+                threads_urller = yuklenen
+            elif yuklenen:
+                log.warning("Threads 4:5 görseller HTTP URL'ye çözülemedi, public_urller kullanılacak")
         except Exception as c_err:  # noqa: BLE001
             log.warning("Threads yerel dosya 4:5 kırpma hatası: %s", c_err)
 

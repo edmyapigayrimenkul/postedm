@@ -144,15 +144,18 @@ def finans_icerigi_hazirla_ve_yayinla(oto_yayin: bool = True) -> bool:
     except Exception as me:
         log.warning("Finans albümü Telegram'a iletilemedi: %s", me)
 
+    from .. import ayarlar
+
     # Otomatik Yayın Akışı (Bana sormadan paylaşılsın)
-    # Hedefler: ig,threads,story,tiktok,facebook,youtube
+    # Hedefler: ig,threads,story,tiktok,facebook,youtube,linkedin (/ayar tercihleriyle filtrelenir)
     # reels_modu = False olduğu için YouTube video alır, Facebook dahil diğer tüm kanallar standart post alır.
+    hedef_str = ayarlar.hedefleri_filtrele("ig,threads,story,tiktok,facebook,youtube,linkedin")
     komut = [
         sys.executable,
         str(KOK / "scripts/yayinla.py"),
         "--tur", "haber",
         "--id", str(haber_id),
-        "--hedef", "ig,threads,story,tiktok,facebook,youtube",
+        "--hedef", hedef_str,
     ]
     log.info("Finans bülteni otomatik yayınlanıyor: %s", komut)
     calisma = subprocess.run(komut, cwd=KOK, capture_output=True, text=True, timeout=15 * 60)

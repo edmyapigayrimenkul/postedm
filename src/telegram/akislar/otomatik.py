@@ -21,11 +21,11 @@ log = logging.getLogger(__name__)
 
 KOK = Path(__file__).resolve().parents[3]
 
-# Otomatik yayında kullanılan kanallar: LinkedIn hariç tüm aktif kanallar + ElevenLabs seslendirme (ses_muzikli).
+# Otomatik yayında kullanılan kanallar: LinkedIn dahil tüm aktif kanallar + ElevenLabs seslendirme (ses_muzikli).
 # Kullanıcı kuralı: "facebook da da instaya nasıl atıyosam öyle gitsin; youtube da her zaman içerik seslendirmeli video gidicek shorts olarak"
-OTO_YAYIN_HEDEFLERI = "ig,threads,story,tiktok,facebook,youtube,ses_muzikli"
-SOZLUK_OTO_YAYIN_HEDEFLERI = "ig,threads,story,tiktok,facebook,youtube,ses_muzikli"
-REELS_OTO_YAYIN_HEDEFLERI = "reels,threads,story,tiktok,facebook,youtube,ses_muzikli"
+OTO_YAYIN_HEDEFLERI = "ig,threads,story,tiktok,facebook,youtube,linkedin,ses_muzikli"
+SOZLUK_OTO_YAYIN_HEDEFLERI = "ig,threads,story,tiktok,facebook,youtube,linkedin,ses_muzikli"
+REELS_OTO_YAYIN_HEDEFLERI = "reels,threads,story,tiktok,facebook,youtube,linkedin,ses_muzikli"
 
 
 def _oto_yayinla(haber_id: int, slayt_yollari: List[str], haber: Dict[str, Any],
@@ -62,12 +62,15 @@ def _oto_yayinla(haber_id: int, slayt_yollari: List[str], haber: Dict[str, Any],
     # Sözlük kartı IG 4:5 + Story + Threads yanında ElevenLabs sesli YouTube Shorts, Facebook Reels ve TikTok Video olarak çıkar;
     # Reels ise 9:16 seslendirmeli dikey video modunda çıkar:
     tur_arg = "reels" if is_reels else "haber"
+    from .. import ayarlar
+
     if is_sozluk:
         hedefler = SOZLUK_OTO_YAYIN_HEDEFLERI
     elif is_reels:
         hedefler = REELS_OTO_YAYIN_HEDEFLERI
     else:
         hedefler = OTO_YAYIN_HEDEFLERI
+    hedefler = ayarlar.hedefleri_filtrele(hedefler, is_reels=is_reels)
     komut = [sys.executable, str(KOK / "scripts/yayinla.py"), "--tur", tur_arg, "--id", str(haber_id), "--hedef", hedefler]
     log.info("İçerik #%s otomatik yayınlanıyor: %s", haber_id, komut)
     try:

@@ -237,6 +237,40 @@ class TestUcdanUca(Temel):
             hatirlat.main(argv=[])
         self.assertEqual(db.haber_getir(hid)["durum"], "havuzda")
 
+    def test_uyarili_veya_iki_kez_sunulan_icerik_havuza_donmez_donguye_girmez(self):
+        """Otomatik yayında uyarı almış veya havuzdan 2. kez sunulmuş içerik zaman_asimi olur + konu iade edilir."""
+        hid_uyari = self.ekle(durum="onay_bekliyor", yas_gun=1.5, detay='{"manset_vurgu": "x", "_oto_durdu": true}')
+        self.assertFalse(konu_bankasi.havuza_alinabilir_mi(db.haber_getir(hid_uyari)))
+
+        hid_dongu = self.ekle(durum="onay_bekliyor", yas_gun=1.5)
+        eski_2 = (datetime.now(timezone.utc) - timedelta(hours=25)).isoformat()
+        with db._baglanti_al() as conn:
+            for mid in (111, 222):
+                conn.execute(
+                    "INSERT INTO onay_istekleri (tur, referans_id, telegram_mesaj_id, durum, olusturma_tarihi) VALUES ('haber', ?, ?, 'bekliyor', ?)",
+                    (str(hid_dongu), mid, eski_2),
+                )
+            conn.commit()
+        self.assertFalse(konu_bankasi.havuza_alinabilir_mi(db.haber_getir(hid_dongu)))
+
+        gercek_getir = db.onay_bekleyen_haberleri_getir
+        with mock.patch.object(hatirlat.db, "onay_bekleyen_haberleri_getir",
+                               side_effect=lambda limit=5: [h for h in gercek_getir(limit=500) if h["id"] in (hid_uyari, hid_dongu)]), \
+             mock.patch("src.telegram.temizlik.icerik_onceki_mesajlarini_temizle"), \
+             mock.patch.object(hatirlat.db, "wal_bosalt"):
+            hatirlat.main(argv=[])
+        self.assertEqual(db.haber_getir(hid_uyari)["durum"], "zaman_asimi")
+        self.assertEqual(db.haber_getir(hid_dongu)["durum"], "zaman_asimi")
+
+    def test_eski_youtube_sayaclari_ayarlar_tablosundan_temizlenir(self):
+        eski_gun = (datetime.now(timezone.utc) - timedelta(days=20)).strftime("%Y-%m-%d")
+        taze_gun = (datetime.now(timezone.utc) - timedelta(days=2)).strftime("%Y-%m-%d")
+        db.ayar_yaz(f"youtube_gunluk_sayac_{eski_gun}", "1")
+        db.ayar_yaz(f"youtube_gunluk_sayac_{taze_gun}", "1")
+        db.eski_kayitlari_temizle(gun=14)
+        self.assertIsNone(db.ayar_oku(f"youtube_gunluk_sayac_{eski_gun}"))
+        self.assertEqual(db.ayar_oku(f"youtube_gunluk_sayac_{taze_gun}"), "1")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

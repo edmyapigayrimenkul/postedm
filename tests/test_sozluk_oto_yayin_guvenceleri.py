@@ -373,9 +373,33 @@ class TestOtoYayinla(unittest.TestCase):
         self.assertEqual(komut[komut.index("--id") + 1], "77")
         self.assertEqual(komut[komut.index("--tur") + 1], "haber")
 
-    def test_hedeflerde_linkedin_yok(self):
-        # LinkedIn sırları hazirla.yml'de tanımlı değil; finans bülteniyle aynı kanallar
-        self.assertNotIn("linkedin", tb.OTO_YAYIN_HEDEFLERI)
+    def test_hedeflerde_linkedin_var(self):
+        # LinkedIn sırları hazirla.yml ve site-kuyrugu.yml'e eklendi; tüm otomatik hedeflerde var
+        self.assertIn("linkedin", tb.OTO_YAYIN_HEDEFLERI)
+        self.assertIn("linkedin", tb.SOZLUK_OTO_YAYIN_HEDEFLERI)
+        self.assertIn("linkedin", tb.REELS_OTO_YAYIN_HEDEFLERI)
+
+    def test_kanal_tercihi_otomatik_ve_onay_kartinda_gecerli(self):
+        with patch("src.telegram.ayarlar.varsayilan_kanallar", return_value={
+            "ig": True, "reels": False, "story": True, "threads": False,
+            "facebook": True, "youtube": True, "tiktok": True, "linkedin": False,
+        }):
+            ok, run, _ = self._calistir(return_value=subprocess.CompletedProcess([], 0, stdout="", stderr=""))
+            self.assertTrue(ok)
+            komut = run.call_args.args[0]
+            self.assertNotIn("threads", komut[komut.index("--hedef") + 1].split(","))
+            self.assertNotIn("linkedin", komut[komut.index("--hedef") + 1].split(","))
+
+            reels_filtreli = tb.hedefleri_filtrele(tb.REELS_OTO_YAYIN_HEDEFLERI, is_reels=True)
+            self.assertIn("reels", reels_filtreli.split(","))
+            self.assertNotIn("ig", reels_filtreli.split(","))
+            self.assertNotIn("linkedin", reels_filtreli.split(","))
+
+            kart = tb.onay_butonlari(["a.jpg"], is_reels=False, is_haber=True)
+            buton_metinleri = [b["text"] for satir in kart["inline_keyboard"] for b in satir]
+            self.assertIn("⬜ Threads", buton_metinleri)
+            self.assertIn("⬜ LI", buton_metinleri)
+            self.assertIn("✅ IG", buton_metinleri)
 
     def test_basari_ve_sonuc_satiri(self):
         self.assertTrue(self._calistir(return_value=subprocess.CompletedProcess([], 0, stdout="", stderr=""))[0])

@@ -200,3 +200,78 @@ def github_secret_guncelle(yeni: str, ad: str, repo: Optional[str] = None) -> bo
         log.warning("GitHub secret güncellenemedi: %s", e)
     return False
 
+
+def linkedin_token_durumu() -> Dict[str, Any]:
+    """LinkedIn Organization API üzerinden mevcut ACCESS_TOKEN ve URN geçerliliğini test eder."""
+    from . import linkedin
+
+    token, org_urn = linkedin._hesap_bilgileri()
+    if not token:
+        return {"ok": False, "durum_kodu": None, "sebep": "LINKEDIN_ACCESS_TOKEN eksik"}
+    if not org_urn.startswith("urn:li:organization:"):
+        return {"ok": False, "durum_kodu": None, "sebep": "LINKEDIN_ORGANIZATION_URN eksik"}
+
+    org_id = org_urn.rsplit(":", 1)[-1]
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "LinkedIn-Version": linkedin.LINKEDIN_VERSION,
+        "X-Restli-Protocol-Version": "2.0.0",
+    }
+    try:
+        r = requests.get(f"{linkedin.LINKEDIN_REST_BASE}/organizations/{org_id}", headers=headers, timeout=10)
+        if r.status_code == 200:
+            return {"ok": True, "durum_kodu": 200, "sebep": "geçerli (org)"}
+        if r.status_code == 401:
+            return {"ok": False, "durum_kodu": 401, "sebep": "401 Unauthorized (süresi dolmuş veya geçersiz)"}
+        if r.status_code == 403:
+            r2 = requests.get(
+                f"{linkedin.LINKEDIN_V2_BASE}/userinfo",
+                headers={"Authorization": f"Bearer {token}"},
+                timeout=10,
+            )
+            if r2.status_code == 401:
+                return {"ok": False, "durum_kodu": 401, "sebep": "401 Unauthorized (süresi dolmuş veya geçersiz)"}
+            return {"ok": True, "durum_kodu": r2.status_code, "sebep": "geçerli (sınırlı okuma)"}
+        return {"ok": False, "durum_kodu": r.status_code, "sebep": f"HTTP {r.status_code}"}
+    except Exception as e:
+        return {"ok": False, "durum_kodu": None, "sebep": str(e)}
+
+
+def linkedin_token_yenile() -> Optional[str]:
+    """LINKEDIN_REFRESH_TOKEN kullanarak yeni LinkedIn access_token alır."""
+    client_id = config.env_al("LINKEDIN_CLIENT_ID")
+    client_secret = config.env_al("LINKEDIN_CLIENT_SECRET")
+    refresh_tok = config.env_al("LINKEDIN_REFRESH_TOKEN")
+    if not (client_id and client_secret and refresh_tok):
+        log.warning("LinkedIn yenileme kimlikleri eksik (LINKEDIN_CLIENT_ID/SECRET/REFRESH_TOKEN).")
+        return None
+    try:
+        r = requests.post(
+            "https://www.linkedin.com/oauth/v2/accessToken",
+            data={
+                "grant_type": "refresh_token",
+                "refresh_token": refresh_tok,
+                "client_id": client_id,
+                "client_secret": client_secret,
+            },
+            timeout=15,
+        )
+        if r.status_code != 200:
+            log.warning("LinkedIn jeton yenileme başarısız [%s]: %s", r.status_code, r.text[:250])
+            return None
+        veri = r.json()
+        yeni_token = veri.get("access_token")
+        if not yeni_token:
+            log.warning("LinkedIn yanıtında access_token yok: %s", veri)
+            return None
+        env_guncelle("LINKEDIN_ACCESS_TOKEN", yeni_token)
+        os.environ["LINKEDIN_ACCESS_TOKEN"] = yeni_token
+        if veri.get("refresh_token"):
+            env_guncelle("LINKEDIN_REFRESH_TOKEN", veri["refresh_token"])
+            os.environ["LINKEDIN_REFRESH_TOKEN"] = veri["refresh_token"]
+        return yeni_token
+    except Exception as e:
+        log.warning("LinkedIn jeton yenileme istisnası: %s", e)
+        return None
+
+

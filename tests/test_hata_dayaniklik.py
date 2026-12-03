@@ -475,6 +475,22 @@ class TestHataDayaniklik(unittest.TestCase):
         self.assertTrue(d3.rehber_mi)
         self.assertIn("rehber içerik — konu bankası adayı", d3.isaretler)
 
+    def test_15_kaynak_dogrula_waf_kisitli_ve_digerleri_saglikli(self):
+        """Tek WAF kısıtlı kaynak (Cloudflare 403/522) varken sağlıklı diğer kaynaklar günü kurtarır (exit=0)."""
+        from scripts import kaynak_dogrula
+
+        waf_resp = MagicMock(status_code=522, headers={"cf-mitigated": "challenge"})
+        with patch("scripts.kaynak_dogrula.requests.get", return_value=waf_resp):
+            res = kaynak_dogrula.kaynagi_olc({"ad": "Emlakkulisi", "url": "https://x.test/rss", "waf_tolerans": True})
+        self.assertEqual(res["durum"], "WAF KISITLI")
+        with patch.object(kaynak_dogrula.config, "ayar_al", return_value=[{"ad": "WAF", "url": "u1"}, {"ad": "OK", "url": "u2"}]), \
+             patch.object(kaynak_dogrula, "kaynagi_olc", side_effect=[
+                 {"ad": "WAF", "durum": "WAF KISITLI", "haber": 0, "aday": 0, "rehber": 0, "not": "522"},
+                 {"ad": "OK", "durum": "SAĞLIKLI", "haber": 10, "aday": 6, "rehber": 1},
+             ]), \
+             patch("sys.argv", ["kaynak_dogrula.py", "--sessiz"]):
+            self.assertEqual(kaynak_dogrula.main(), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -14,7 +14,7 @@ from typing import Any, Dict, Optional
 
 from ... import db, generate_text, konu_bankasi
 from .. import ayarlar, istemci
-from . import havuz, onay, reels, sozluk
+from . import havuz, makale_teyit, onay, reels, sozluk
 
 log = logging.getLogger(__name__)
 
@@ -65,30 +65,7 @@ def haberden_icerik_hazirla(haber: Dict[str, Any], brief: Dict[str, Any]) -> boo
     if not brief.get("_dayanak"):
         brief["_dayanak"] = haber.get("orijinal_ozet") or haber.get("orijinal_baslik") or ""
     brief["bicim"] = "B5"
-    from ... import fetch_article
-    makale = fetch_article.kuyrugu_kes(haber.get("makale_metni"))
-    if len(makale) < fetch_article.ASGARI_UZUNLUK and str(haber.get("orijinal_url") or "").startswith("http"):
-        makale = fetch_article.kuyrugu_kes(fetch_article.makale_metni_cek(haber["orijinal_url"], haber.get("orijinal_baslik", "")))
-    baslik_ham = haber.get("orijinal_baslik") or ""
-    kaynak_ham = haber.get("kaynak") or ""
-    if baslik_ham and (makale or haber.get("id") is not None):
-        zengin_makale = generate_text._makaleye_teyit_ekle(
-            baslik=baslik_ham,
-            ozet=str(haber.get("orijinal_ozet") or ""),
-            makale=makale or "",
-            kaynak=kaynak_ham,
-            haber_id=haber.get("id"),
-        )
-    else:
-        zengin_makale = None
-
-    etkin_makale = zengin_makale or makale
-    if len(etkin_makale) >= fetch_article.ASGARI_UZUNLUK:
-        brief["_makale"] = etkin_makale[:fetch_article.AZAMI_UZUNLUK]
-    if baslik_ham:
-        brief["baslik"] = baslik_ham
-    if kaynak_ham:
-        brief["kaynak"] = kaynak_ham
+    zengin_makale = makale_teyit.makale_ve_brief_hazirla(haber, brief)
 
     veri = generate_text.konudan_uret(brief, format_turu="dailybrief")
     if not veri:

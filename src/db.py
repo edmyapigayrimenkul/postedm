@@ -311,6 +311,10 @@ def eski_kayitlari_temizle(gun: int = 14) -> int:
             "DELETE FROM onay_istekleri WHERE olusturma_tarihi < ?",
             (esik,)
         )
+        conn.execute(
+            "DELETE FROM ayarlar WHERE anahtar LIKE 'youtube_gunluk_sayac_%' AND length(anahtar) = 31 AND substr(anahtar, 22) < ?",
+            (esik[:10],),
+        )
         conn.commit()
         silinen = cursor.rowcount
         if silinen > 0:

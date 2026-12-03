@@ -89,7 +89,7 @@ class TestFinansVeOtoYayin(unittest.TestCase):
             mock_subproc.assert_called_once()
             komut = mock_subproc.call_args.args[0]
             self.assertIn("yayinla.py", komut[1])
-            self.assertIn("ig,threads,story,tiktok,facebook,youtube", komut)
+            self.assertIn("ig,threads,story,tiktok,facebook,youtube,linkedin", komut)
 
             # Telegram'a bilgilendirme mesajı ve albüm gitmeli
             mock_mesaj.assert_called()

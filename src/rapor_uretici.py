@@ -427,6 +427,18 @@ def jeton_durumlari() -> List[Tuple[str, str]]:
     except Exception as e:
         satirlar.append(("Threads", f"denenemedi ({type(e).__name__})"))
 
+    try:
+        from . import refresh_token
+        li_d = refresh_token.linkedin_token_durumu()
+        if li_d.get("ok"):
+            satirlar.append(("LinkedIn", "geçerli ✓"))
+        elif li_d.get("durum_kodu"):
+            satirlar.append(("LinkedIn", f"HATA ({li_d['durum_kodu']}) ✗"))
+        else:
+            satirlar.append(("LinkedIn", "tanımsız ✗" if "eksik" in str(li_d.get("sebep", "")) else "HATA ✗"))
+    except Exception as e:
+        satirlar.append(("LinkedIn", f"denenemedi ({type(e).__name__})"))
+
     # TikTok erişim jetonu 24 saatlik ve her yayında yenileniyor; burada yalnızca
     # yenileme kimliklerinin tanımlı olduğuna bakılır.
     tt = all(config.env_al(k) for k in ("TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET", "TIKTOK_REFRESH_TOKEN"))

@@ -15,6 +15,31 @@ log = logging.getLogger(__name__)
 KANAL = "linkedin"
 
 
+def _gorseller_linkedin(b: YayinBaglami) -> list[str]:
+    """Reels 9:16 yerel görsellerini LinkedIn için merkezden 4:5 kırpar; diğerlerini aynen döner."""
+    yereller = [str(p) for p in b.slayt_yollari if Path(p).exists()]
+    if not yereller:
+        return []
+    from PIL import Image
+
+    cikti: list[str] = []
+    for idx, yol in enumerate(yereller):
+        try:
+            with Image.open(yol) as im:
+                w, h = im.size
+                if h > w * 1.25:
+                    yeni_h = int(w * 1350 / 1080)
+                    ust = max(0, (h - yeni_h) // 2)
+                    hedef = Path(yol).parent / f"linkedin_4x5_{b.ref_id}_{idx}.jpg"
+                    im.convert("RGB").crop((0, ust, w, ust + yeni_h)).save(hedef, "JPEG", quality=95)
+                    cikti.append(str(hedef))
+                    continue
+        except Exception:  # noqa: BLE001
+            pass
+        cikti.append(yol)
+    return cikti
+
+
 def yayinla(b: YayinBaglami, ilerleme: Ilerleme) -> KanalSonucu:
     ilerleme.bildir(KANAL, "⏳ Yükleniyor...")
     s = KanalSonucu(KANAL, etiket="❌ Hata")
@@ -26,8 +51,13 @@ def yayinla(b: YayinBaglami, ilerleme: Ilerleme) -> KanalSonucu:
     try:
         li_veri = b.detay if (b.detay and isinstance(b.detay, dict)) else (b.haber if isinstance(b.haber, dict) else {})
         li_metin = linkedin.linkedin_metni_hazirla(li_veri, manset=b.baslik)
-        gorseller_li = [str(p) for p in b.slayt_yollari if Path(p).exists()]
-        lid = linkedin.paylas(li_metin, gorsel_urlleri=b.public_urller, dosya_yollari=gorseller_li or None)
+        gorseller_li = _gorseller_linkedin(b)
+        li_urller = (
+            b.detay["slayt_4x5_urlleri"]
+            if (b.reels_modu or b.tur == "reels") and isinstance(b.detay, dict) and b.detay.get("slayt_4x5_urlleri")
+            else b.public_urller
+        )
+        lid = linkedin.paylas(li_metin, gorsel_urlleri=li_urller, dosya_yollari=gorseller_li or None)
         s.kimlik = lid
         if lid:
             s.ekle("💼 <b>LinkedIn:</b> Paylaşıldı ✓", YAYINDA)

@@ -164,3 +164,28 @@ def kanal_toggle(klavye: List[List[Dict[str, Any]]], hedef_kanal: str) -> List[L
             yeni_satir.append(b)
         yeni_klavye.append(yeni_satir)
     return yeni_klavye
+
+
+def hedefleri_filtrele(ham: str, is_reels: bool = False) -> str:
+    """Virgüllü hedef listesini /ayar içindeki aktif kanal tercihlerine göre süzer."""
+    tercih = varsayilan_kanallar() or {}
+    kanal_adlari = {"ig", "reels", "story", "threads", "facebook", "youtube", "tiktok", "linkedin"}
+    takma_ad = {"fb": "facebook", "yt": "youtube", "tt": "tiktok", "li": "linkedin", "th": "threads", "instagram": "ig"}
+    sonuc: List[str] = []
+    for parca in str(ham or "").split(","):
+        p = parca.strip()
+        if not p:
+            continue
+        anahtar = takma_ad.get(p.lower(), p.lower())
+        if anahtar == "ig":
+            if not is_reels and not (tercih.get("ig") is False and tercih.get("reels") is False):
+                sonuc.append(p)
+        elif anahtar == "reels":
+            if is_reels or tercih.get("reels", False):
+                sonuc.append(p)
+        elif anahtar in kanal_adlari:
+            if tercih.get(anahtar, True):
+                sonuc.append(p)
+        else:
+            sonuc.append(p)
+    return ",".join(sonuc)

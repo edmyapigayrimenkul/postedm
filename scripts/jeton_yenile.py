@@ -166,6 +166,30 @@ def main() -> int:
         sorunlu = True
         satirlar.append(f"❌ TikTok — Hata: {tt_err}")
 
+    # ── 4. LinkedIn ───────────────────────────────────────────────
+    try:
+        li_durum = refresh_token.linkedin_token_durumu()
+        if li_durum.get("ok"):
+            satirlar.append(f"✅ LinkedIn — {li_durum.get('sebep', 'Geçerli')}")
+        elif args.sadece_kontrol:
+            sorunlu = True
+            satirlar.append(f"❌ LinkedIn — {li_durum.get('sebep', 'Geçersiz/eksik')}")
+        else:
+            yeni_li = refresh_token.linkedin_token_yenile()
+            if yeni_li:
+                satirlar.append("✅ LinkedIn — Yenilendi (yeni jeton alındı)")
+                if refresh_token.github_secret_guncelle(yeni_li, "LINKEDIN_ACCESS_TOKEN"):
+                    satirlar.append("   ↳ GitHub Secret (LINKEDIN_ACCESS_TOKEN) güncellendi")
+                yeni_li_ref = os.environ.get("LINKEDIN_REFRESH_TOKEN")
+                if yeni_li_ref:
+                    refresh_token.github_secret_guncelle(yeni_li_ref, "LINKEDIN_REFRESH_TOKEN")
+            else:
+                sorunlu = True
+                satirlar.append(f"❌ LinkedIn — Geçersiz ve yenilenemedi ({li_durum.get('sebep', 'hata')})")
+    except Exception as li_err:
+        sorunlu = True
+        satirlar.append(f"❌ LinkedIn — Hata: {li_err}")
+
     baslik = "🔑 <b>JETON RAPORU</b>" + ("  ⚠️ MÜDAHALE GEREKİYOR" if sorunlu else "")
     rapor = baslik + "\n\n" + "\n".join(satirlar)
 

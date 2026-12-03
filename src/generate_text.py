@@ -719,7 +719,7 @@ def _gemini_cagri(
                     log.warning("%s hata [%d]: %s", model, resp.status_code, resp.text[:120])
                     break
                 except requests.Timeout:
-                    log.warning("%s zaman aşımına uğradı (25 sn), sıradaki modele geçiliyor", model)
+                    log.warning("%s zaman aşımına uğradı (35 sn), sıradaki modele geçiliyor", model)
                     break
                 except Exception as e:
                     log.warning("%s istek istisnası: %s, sıradaki modele geçiliyor", model, e)

@@ -261,6 +261,104 @@ class TestKanalStandartlari(unittest.TestCase):
             gonderilen_urller = [s["gorsel_url"] for s in gonderilen_sayfalar]
             self.assertEqual(gonderilen_urller, ["https://cdn.com/yeni_4x5_1.jpg", "https://cdn.com/yeni_4x5_2.jpg"])
 
+    def test_threads_4x5_yerel_dosyadan_public_url_iletir(self):
+        """Gerçek 4:5 yerel görselde gorselleri_4_5_yap yerel yol dönse bile Threads'e HTTP URL gitmeli."""
+        from PIL import Image
+
+        img_4x5 = KOK / "data/output/test_th_4x5.jpg"
+        Image.new("RGB", (1080, 1350), color="navy").save(img_4x5, "JPEG")
+        try:
+            haber = {
+                "id": 893,
+                "manset": "Threads Gerçek 4:5 Testi",
+                "ig_caption": "Açıklama",
+                "detay_metni": json.dumps({"giris": "a"}),
+                "slayt_yollari": json.dumps([str(img_4x5)]),
+                "slayt_urlleri": json.dumps(["https://cdn.com/4x5_ok.jpg"]),
+            }
+            with (
+                patch.object(yayinla.sys, "argv", ["yayinla.py", "--tur", "haber", "--id", "893", "--hedef", "threads"]),
+                patch.object(yayinla.db, "haber_getir", return_value=haber),
+                patch.object(yayinla.db, "haber_guncelle"),
+                patch.object(yayinla.db, "onay_istegi_sonuclandir"),
+                patch.object(yayinla.threads, "paylas", return_value="th-ok-893") as th_paylas,
+                patch("src.telegram.istemci.mesaj_gonder"),
+                patch("src.telegram.sonuc_mesaji.sonucu_yaz"),
+            ):
+                yayinla.main()
+            th_paylas.assert_called_once()
+            self.assertEqual(th_paylas.call_args.args[1], ["https://cdn.com/4x5_ok.jpg"])
+        finally:
+            img_4x5.unlink(missing_ok=True)
+
+    def test_threads_4x5_public_url_yoksa_cdn_yukler(self):
+        """public_urller boşsa Threads yerel 4:5 görseli upload_image üzerinden CDN'e yüklemeli."""
+        from PIL import Image
+
+        img_4x5 = KOK / "data/output/test_th_cdn_4x5.jpg"
+        Image.new("RGB", (1080, 1350), color="green").save(img_4x5, "JPEG")
+        try:
+            haber = {
+                "id": 894,
+                "manset": "Threads CDN Fallback Testi",
+                "ig_caption": "Açıklama",
+                "detay_metni": json.dumps({"giris": "a"}),
+                "slayt_yollari": json.dumps([str(img_4x5)]),
+                "slayt_urlleri": json.dumps([]),
+            }
+            with (
+                patch.object(yayinla.sys, "argv", ["yayinla.py", "--tur", "haber", "--id", "894", "--hedef", "threads"]),
+                patch.object(yayinla.db, "haber_getir", return_value=haber),
+                patch.object(yayinla.db, "haber_guncelle"),
+                patch.object(yayinla.db, "onay_istegi_sonuclandir"),
+                patch.object(yayinla.upload_image, "gorsel_yukle", return_value="https://cdn.com/yuklenen_4x5.jpg") as yukle,
+                patch.object(yayinla.threads, "paylas", return_value="th-ok-894") as th_paylas,
+                patch("src.telegram.istemci.mesaj_gonder"),
+                patch("src.telegram.sonuc_mesaji.sonucu_yaz"),
+            ):
+                yayinla.main()
+            yukle.assert_called_once()
+            th_paylas.assert_called_once()
+            self.assertEqual(th_paylas.call_args.args[1], ["https://cdn.com/yuklenen_4x5.jpg"])
+        finally:
+            img_4x5.unlink(missing_ok=True)
+
+    def test_linkedin_reels_9x16_gorseli_4x5_kirpar(self):
+        """LinkedIn Reels modunda 9:16 görseli 4:5'e (1080x1350) kırparak iletmeli."""
+        from PIL import Image
+
+        img_9x16 = KOK / "data/output/test_li_9x16.jpg"
+        kirpilmis = KOK / "data/output/linkedin_4x5_895_0.jpg"
+        Image.new("RGB", (1080, 1920), color="red").save(img_9x16, "JPEG")
+        try:
+            haber = {
+                "id": 895,
+                "manset": "LinkedIn 9:16 Testi",
+                "ig_caption": "Açıklama",
+                "detay_metni": json.dumps({"giris": "reels", "spot": "Özet"}),
+                "slayt_yollari": json.dumps([str(img_9x16)]),
+                "slayt_urlleri": json.dumps(["https://cdn.com/r916.jpg"]),
+            }
+            with (
+                patch.object(yayinla.sys, "argv", ["yayinla.py", "--tur", "reels", "--id", "895", "--hedef", "linkedin"]),
+                patch.object(yayinla.db, "haber_getir", return_value=haber),
+                patch.object(yayinla.db, "haber_guncelle"),
+                patch.object(yayinla.db, "onay_istegi_sonuclandir"),
+                patch("src.linkedin.kullanilabilir_mi", return_value=True),
+                patch.object(yayinla.linkedin, "paylas", return_value="li-ok-895") as li_paylas,
+                patch("src.telegram.istemci.mesaj_gonder"),
+                patch("src.telegram.sonuc_mesaji.sonucu_yaz"),
+            ):
+                yayinla.main()
+            li_paylas.assert_called_once()
+            dosyalar = li_paylas.call_args.kwargs.get("dosya_yollari")
+            self.assertEqual(dosyalar, [str(kirpilmis)])
+            with Image.open(dosyalar[0]) as sonuc_im:
+                self.assertEqual(sonuc_im.size, (1080, 1350))
+        finally:
+            img_9x16.unlink(missing_ok=True)
+            kirpilmis.unlink(missing_ok=True)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -552,10 +552,25 @@ def icerik_formati(haber_id: int) -> Optional[str]:
 def havuza_alinabilir_mi(haber: Dict[str, Any]) -> bool:
     """Süresi dolan içerik havuza mı (hazır içerik saklanır), yoksa arşive mi gider (eskisi gibi)?
 
-    Havuza: konu bankasından modelle yazılmış, metni tam, formatı `HAVUZ_FORMATLARI`'nda olan içerik."""
+    Havuza: konu bankasından modelle yazılmış, metni tam, formatı `HAVUZ_FORMATLARI`'nda,
+    otomatik yayında uyarıyla durmamış ve daha önce havuzdan yeniden sunulmamış içerik."""
     if not str(haber.get("kaynak") or "").startswith("EDM Konu Bankası") or not haber.get("manset") or not haber.get("detay_metni"):
         return False
-    return icerik_formati(int(haber["id"])) in HAVUZ_FORMATLARI
+    try:
+        detay = haber["detay_metni"] if isinstance(haber["detay_metni"], dict) else json.loads(haber["detay_metni"])
+        if isinstance(detay, dict) and detay.get("_oto_durdu"):
+            return False
+    except (TypeError, ValueError):
+        pass
+    hid = int(haber["id"])
+    if icerik_formati(hid) not in HAVUZ_FORMATLARI:
+        return False
+    with db._baglanti_al() as conn:
+        sunum = conn.execute(
+            "SELECT COUNT(*) FROM onay_istekleri WHERE referans_id = ? AND tur IN ('haber', 'reels')",
+            (str(hid),),
+        ).fetchone()[0]
+    return sunum < 2
 
 
 def havuzdaki_hazir_icerik(format_turu: Optional[str]) -> Optional[Dict[str, Any]]:

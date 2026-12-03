@@ -58,6 +58,8 @@ _EV = {
     "reels_slotu_hazirla_ve_sun": "akislar.reels",
     # akislar.havuz
     "havuzdan_sun": "akislar.havuz",
+    # akislar.makale_teyit
+    "makale_ve_brief_hazirla": "akislar.makale_teyit",
     # akislar.sozluk
     "_OTO_YAYIN_KAPALI_DEGERLER": "akislar.sozluk",
     "_sozluk_karti_sec": "akislar.sozluk",
@@ -94,6 +96,7 @@ _EV = {
     "bot_devam_et": "ayarlar",
     "bot_duraklat": "ayarlar",
     "bot_duraklatildi_mi": "ayarlar",
+    "hedefleri_filtrele": "ayarlar",
     "kanal_ayarla": "ayarlar",
     "kanal_toggle": "ayarlar",
     "oto_yayin_modu_acik_mi": "ayarlar",

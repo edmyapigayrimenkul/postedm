@@ -57,12 +57,19 @@ def kaynagi_olc(kaynak: Dict[str, Any]) -> Dict[str, Any]:
     try:
         r = requests.get(url, headers={"User-Agent": fetch_news.USER_AGENT}, timeout=20)
     except Exception as e:
-        sonuc["durum"] = "ERİŞİLEMİYOR"
-        sonuc["not"] = type(e).__name__
+        if kaynak.get("waf_tolerans"):
+            sonuc["durum"] = "WAF KISITLI"
+            sonuc["not"] = f"waf/{type(e).__name__}"
+        else:
+            sonuc["durum"] = "ERİŞİLEMİYOR"
+            sonuc["not"] = type(e).__name__
         return sonuc
 
     if r.status_code != 200:
-        sonuc["durum"] = "HTTP HATASI"
+        waf_mi = r.status_code in (403, 520, 521, 522, 523, 524, 525, 526) and (
+            kaynak.get("waf_tolerans") or "cf-mitigated" in r.headers or "cloudflare" in str(r.headers.get("server", "")).lower()
+        )
+        sonuc["durum"] = "WAF KISITLI" if waf_mi else "HTTP HATASI"
         sonuc["not"] = str(r.status_code)
         return sonuc
 
@@ -112,7 +119,7 @@ def main() -> int:
         print(f"{s['ad'][:24]:24} {s['durum']:16} {s['haber']:>6} {s['aday']:>5} {s['rehber']:>7}"
               + (f"  ({s['not']})" if s.get("not") else ""))
 
-    sorunlu = [s for s in sonuclar if s["durum"] != "SAĞLIKLI"]
+    sorunlu = [s for s in sonuclar if s["durum"] not in ("SAĞLIKLI", "WAF KISITLI")]
     toplam_aday = sum(s["aday"] for s in sonuclar)
     toplam_rehber = sum(s["rehber"] for s in sonuclar)
 
@@ -123,9 +130,11 @@ def main() -> int:
     haber_kolu_olu = toplam_aday == 0 and toplam_rehber == 0
 
     if not args.sessiz and (sorunlu or haber_kolu_olu):
-        satirlar = [f"{'❌' if s['durum'] != 'SAĞLIKLI' else '✅'} <b>{s['ad']}</b> — "
-                    f"{s['durum']}{' (' + s['not'] + ')' if s.get('not') else ''}"
-                    for s in sonuclar]
+        satirlar = [
+            f"{'❌' if s['durum'] not in ('SAĞLIKLI', 'WAF KISITLI') else ('⚠️' if s['durum'] == 'WAF KISITLI' else '✅')} <b>{s['ad']}</b> — "
+            f"{s['durum']}{' (' + s['not'] + ')' if s.get('not') else ''}"
+            for s in sonuclar
+        ]
         basligi = "📡 <b>KAYNAK SAĞLIĞI</b>"
         if haber_kolu_olu:
             basligi += "  ⚠️ HABER KOLU ÖLÜ"
