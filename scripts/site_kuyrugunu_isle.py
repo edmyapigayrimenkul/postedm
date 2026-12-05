@@ -168,7 +168,8 @@ def isi_isle(is_kaydi: dict, mod: str) -> bool:
 def main(kuru_calisma: bool = False) -> int:
     mod = "deneme" if kuru_calisma else "onayli"
     adres, basliklar = _ayarlar()
-    hazirlik = requests.head(adres, headers=basliklar, timeout=25, allow_redirects=False)
+    # HEAD eski Astro sürümünde GET'e düşebilir ve eski kuyruktan iş alabilir.
+    hazirlik = requests.options(adres, headers=basliklar, timeout=25, allow_redirects=False)
     if hazirlik.status_code != 204 or hazirlik.headers.get("X-EDM-Yayin-Sozlesmesi") != "2":
         raise RuntimeError(f"EDM yayın kuyruğu doğrulanamadı (HTTP {hazirlik.status_code}).")
     baslangic = monotonic()

@@ -114,13 +114,13 @@ class TestSiteKuyrugu(unittest.TestCase):
     def test_hazirlik_kapisi_ve_is_grubu(self):
         paket = self._paket()
         with patch.dict(os.environ, {"EDM_SITE_API_ANAHTARI": "test"}, clear=True), \
-                patch.object(site_kuyrugu.requests, "head", return_value=Mock(status_code=401)), \
+                patch.object(site_kuyrugu.requests, "options", return_value=Mock(status_code=401)), \
                 patch.object(site_kuyrugu, "siradaki_isi_al") as sahiplen:
             with self.assertRaisesRegex(RuntimeError, "doğrulanamadı"):
                 site_kuyrugu.main(kuru_calisma=True)
             sahiplen.assert_not_called()
         with patch.dict(os.environ, {"EDM_SITE_API_ANAHTARI": "test"}, clear=True), \
-                patch.object(site_kuyrugu.requests, "head", return_value=Mock(status_code=204, headers={"X-EDM-Yayin-Sozlesmesi": "2"})), \
+                patch.object(site_kuyrugu.requests, "options", return_value=Mock(status_code=204, headers={"X-EDM-Yayin-Sozlesmesi": "2"})), \
                 patch.object(site_kuyrugu, "siradaki_isi_al", side_effect=[paket, paket, None]) as sahiplen, \
                 patch.object(site_kuyrugu, "isi_isle", return_value=True) as isle:
             self.assertEqual(site_kuyrugu.main(kuru_calisma=True), 0)
