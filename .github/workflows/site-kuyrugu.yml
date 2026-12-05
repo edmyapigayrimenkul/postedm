@@ -51,3 +51,30 @@ jobs:
           THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
           THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
         run: python scripts/site_kuyrugunu_isle.py --onayli-yayin
+
+      - name: Canlı yayın hatasını bildir
+        if: failure() && (github.event.action == 'edm_yayin_onayli' || (github.event_name == 'workflow_dispatch' && !inputs.kuru_calisma))
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          token = os.environ.get("TELEGRAM_BOT_TOKEN")
+          sohbet = os.environ.get("TELEGRAM_CHAT_ID")
+          if token and sohbet:
+              kosu = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+              istek = urllib.request.Request(
+                  f"https://api.telegram.org/bot{token}/sendMessage",
+                  data=json.dumps({"chat_id": sohbet, "text": f"EDM onaylı yayın işlemi kontrol bekliyor.\n{kosu}"}).encode(),
+                  headers={"Content-Type": "application/json"},
+              )
+              try:
+                  with urllib.request.urlopen(istek, timeout=15):
+                      pass
+              except Exception:
+                  print("Telegram hata bildirimi gönderilemedi.")
+          PY
