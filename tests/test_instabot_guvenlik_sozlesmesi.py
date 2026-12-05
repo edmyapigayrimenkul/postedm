@@ -180,7 +180,7 @@ class TestInstabotGuvenlikSozlesmesi(unittest.TestCase):
         2. 'python scripts/db_kaydet.py' adımını if: always() ile çalıştırmalı.
         """
         workflows_dir = KOK / ".github" / "workflows"
-        db_yazan_scriptler = ["hazirla.py", "yayinla.py", "site_kuyrugunu_isle.py", "hatirlat.py"]
+        db_yazan_scriptler = ["hazirla.py", "yayinla.py", "hatirlat.py"]
 
         for yml_yol in workflows_dir.glob("*.yml"):
             icerik = yml_yol.read_text(encoding="utf-8")
@@ -198,6 +198,14 @@ class TestInstabotGuvenlikSozlesmesi(unittest.TestCase):
                     "if: always()", icerik,
                     f"{yml_yol.name} içinde db_kaydet adımı 'if: always()' güvencesinde değil!"
                 )
+
+    def test_site_isleyicisi_sonucu_yalniz_siteye_yazar(self):
+        """Onaylı ilan kaydı D1'de kalır, Postedm SQLite dosyası için Git yazma izni gerekmez."""
+        workflow = (KOK / ".github" / "workflows" / "site-kuyrugu.yml").read_text(encoding="utf-8")
+        self.assertIn("contents: read", workflow)
+        self.assertIn("id-token: write", workflow)
+        self.assertNotIn("contents: write", workflow)
+        self.assertNotIn("scripts/db_kaydet.py", workflow)
 
     def test_10_turkce_noktali_i_kucultme_ve_filtre_sozlesmesi(self):
         """
