@@ -1814,7 +1814,9 @@ def _toplu_gemini_puan_cagir(prompt: str, ayarlar: Optional[Dict[str, Any]] = No
     if not anahtarlar:
         return None
     g = (ayarlar or config.AYARLAR).get("gemini", {}) or {}
-    modeller = [m for m in dict.fromkeys([g.get("model"), g.get("yedek_model"), *MODELLER]) if m]
+    # Başlık/popülerlik puanlaması basit JSON sınıflandırmasıdır: önce hızlı/lite
+    # zincirini dene ki kıt `gemini-3.8-flash` (20 RPD) kotası üretim ve görsele kalsın.
+    modeller = [m for m in dict.fromkeys([*MODELLER_HIZLI, g.get("yedek_model"), g.get("model"), *MODELLER]) if m]
     zaman_asimi = int(g.get("zaman_asimi", 35) or 35)
     for anahtar_adi, anahtar in anahtarlar:
         for model in modeller:
@@ -1844,6 +1846,9 @@ def _toplu_gemini_puan_cagir(prompt: str, ayarlar: Optional[Dict[str, Any]] = No
                 except Exception:
                     pass
                 continue
+            if cevap.status_code in (400, 403):
+                log.warning("toplu puanlama anahtar/yetki hatası HTTP %s (%s/%s)", cevap.status_code, anahtar_adi, model)
+                break
             if cevap.status_code != 200:
                 log.warning("toplu puanlama HTTP %s (%s)", cevap.status_code, model)
                 continue

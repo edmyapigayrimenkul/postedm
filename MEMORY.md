@@ -681,6 +681,15 @@ Tüm maddelerin testi var (`tests/test_onay_kuyrugu_ve_iade.py`, `test_hata_gunl
     * **Bilinçli Alan/Tasarım Farkları (Instabot dışı kapsam):** EDM'nin görsel şablonları (`src/yeni_formatlar.py`, `src/cizim/*`, videodaki Kapanış CTA slaytı üzerinde kapanış sesi + `2.8–3.5 sn` detay slayt temposu), 6 günde bir Sözlük ve 10:00/19:00 Konu Bankası slotları, LinkedIn & `/ayar` kanal filtrelemesi korundu; spor/piyasa modülleri, `/` genel haber kaynakları ve OzBorn Studio D1 köprüsü kapsam dışında bırakıldı.
     * **Doğrulama:** `node --check worker/index.js` + `node --test tests/*.test.mjs` (`82/82` geçti), `POSTEDM_TEST_MODU=1 .venv/bin/python -m unittest discover tests` (`1287` test `OK`), `scripts/gorsel_denetim.py` (`226 vaka · 0 hata`).
 
+52. **Gemini Ücretsiz Kota Tasarrufu & Mükerrer LLM Çağrısı Koruması — 2026-12-05.**
+    * **Bağlam (`instabot` ↔ `postedm` Kota Farkı):** `instabot` workflow'ları (`son-dakika.yml`, `hazirla.yml`, `yayinla.yml`) text ve vision fallback zincirinde faturalı GCP projesindeki `GEMINI_IMAGE_API_KEY`'i geçerken, `postedm` workflow'ları yalnızca `GEMINI_API_KEY`, `GEMINI_API_KEY_YEDEK`, `GEMINI_API_KEY_YEDEK2` ile çalışır. Ücretsiz katman sınırı (`~20 RPD/model`) API anahtarına değil **Google Cloud Projesine** uygulanır; anahtarlar aynı GCP projesindeyse ortak havuzdan düşer.
+    * **4 Ücretsiz Kota İsrafı Düzeltmesi:**
+      1. `src/haber_oneri.py` (`_oto_yayin_degerlendir`): Ücretsiz `otomatik_onay.ban_riski_var_mi` ve `katman0_mukerrer_denetimi` kontrolleri `_haber_hazirla_ve_dogrula` (`triyaj_et` + `konudan_uret`) çağrısının **önüne** alındı; reddedilen adayda sıfır LLM çağrısı harcanır.
+      2. `src/otomatik_onay.py` (`katman3_llm_capraz`) + `src/dogrula.py` (`k3_onayli_isaretle` / `_k3_onayli_tuket`): K3 çapraz denetim temiz geçtiğinde aynı `(id, manset)` için `haber_onayina_sun` → `icerigi_denetle` içindeki ikinci `capraz_denetim` Gemini çağrısı atlanır. Ayrıca `katman3_llm_capraz` içinde `429 PerDay` hataları `generate_text._TUKENMIS`'e işlenir ve `400`/`403` hatalarında model zinciri erken kırılır; `yedek_model` + `MODELLER` önceliklendirilerek kıt `gemini-3.8-flash` kotası korunur.
+      3. `src/generate_text.py` (`_toplu_gemini_puan_cagir`) + `src/haber_oneri.py` (`toplu_haberleri_puanla`): Saatlik 24 başlıklı toplu puanlama öncelikle `MODELLER_HIZLI` (`flash-lite` katmanı) kullanır, `400`/`403`'te döngüyü kırar; `basliklari_puanla` başarılı olduğunda `paylasim=0` veya eksik dönen satırları `paylasim_puani = 1` ile işaretleyerek her saat başı tekrar Gemini'ye sorulmasını önler.
+      4. `src/gorsel_denetim.py` (`_gemini_json_cagir`): `429 PerDay` yanıtlarını `generate_text._TUKENMIS` kümesine işler ve aynı süreçte tükenmiş `(model, anahtar)` çiftlerini atlar.
+    * **Doğrulama:** `tests/test_instabot_tam_parite.py` (`test_gemini_kota_tasarrufu_ve_tukenmis_takibi` eklendi), `POSTEDM_TEST_MODU=1 .venv/bin/python -m unittest discover tests` (`Ran 1288 tests · OK`), `node --test tests/*.test.mjs` (`82/82` geçti), `scripts/gorsel_denetim.py` (`exit 0`).
+
 
 ## 11. İŞ BÖLÜMÜ VE DEVİR — CLAUDE İLE ÇALIŞMA 2026-10-13'TE BİTTİ, DEVAM GEMİNİ İLE
 

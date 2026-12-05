@@ -183,11 +183,20 @@ def toplu_haberleri_puanla(taze_saat: int = 12, azami_aday: int = 24) -> int:
     if not secilen:
         return 0
     puanlar = generate_text.basliklari_puanla(secilen, config.AYARLAR)
-    for hid, (onem, paylasim) in puanlar.items():
-        try:
-            db.haber_guncelle(int(hid), onem_puani=int(onem), paylasim_puani=int(paylasim))
-        except Exception as e:
-            log.debug("Puan DB güncelleme hatası #%s: %s", hid, e)
+    if puanlar:
+        for hid, (onem, paylasim) in puanlar.items():
+            try:
+                # Paylaşım 0 dönerse her saat başı yeniden Gemini çağrısı tetiklenmesin
+                db.haber_guncelle(int(hid), onem_puani=int(onem), paylasim_puani=max(1, int(paylasim)))
+            except Exception as e:
+                log.debug("Puan DB güncelleme hatası #%s: %s", hid, e)
+        for h in secilen:
+            hid = int(h["id"])
+            if hid not in puanlar:
+                try:
+                    db.haber_guncelle(hid, paylasim_puani=1)
+                except Exception as e:
+                    log.debug("Eksik puan işaretleme hatası #%s: %s", hid, e)
     return len(puanlar)
 
 
@@ -455,6 +464,17 @@ def _oto_yayin_degerlendir(adaylar: List[Dict[str, Any]]) -> Optional[Dict[str, 
     with db._baglanti_al() as conn:
         for aday_h in sirali[:2]:
             hid = int(aday_h["id"])
+            # LLM üretimine (triyaj + metin) girmeden ücretsiz K0/ban elemelerini uygula
+            ban_var, ban_not = otomatik_onay.ban_riski_var_mi(aday_h)
+            if ban_var:
+                log.info("Haber #%d oto-yayından önce elendi (ban riski): %s", hid, ban_not)
+                _oto_elendi_ekle(hid)
+                continue
+            ok_m, not_m = otomatik_onay.katman0_mukerrer_denetimi(conn, aday_h, config.AYARLAR)
+            if not ok_m:
+                log.info("Haber #%d oto-yayından önce elendi (K0 mükerrer): %s", hid, not_m)
+                _oto_elendi_ekle(hid)
+                continue
             hazir = _haber_hazirla_ve_dogrula(hid)
             if not hazir:
                 _oto_elendi_ekle(hid)

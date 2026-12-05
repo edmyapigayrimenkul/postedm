@@ -218,10 +218,15 @@ def _gemini_json_cagir(
             "temperature": temperature,
         },
     }
+    from . import generate_text
+    anahtar_adlari = {k: ad for ad, k in generate_text._anahtarlari_al()}
     baslangic = time.monotonic()
     son_hata = "yanıt alınamadı"
     for model in modeller:
-        for anahtar in anahtarlar:
+        for idx, anahtar in enumerate(anahtarlar):
+            anahtar_adi = anahtar_adlari.get(anahtar, f"gd:{idx}:{anahtar[:8]}")
+            if (model, anahtar_adi) in generate_text._TUKENMIS:
+                continue
             if time.monotonic() - baslangic > AZAMI_TOPLAM_SURE:
                 log.warning("%s süre sınırını aştı, atlanıyor", etiket)
                 return None, "süre sınırı"
@@ -244,6 +249,12 @@ def _gemini_json_cagir(
                     log.warning("%s cevabı çözülemedi (%s): %s", etiket, model, e)
                     son_hata = f"cevap çözülemedi: {e}"
                     continue
+            if cevap.status_code == 429:
+                try:
+                    if generate_text._gunluk_kota_hatasi(cevap.json()):
+                        generate_text._TUKENMIS.add((model, anahtar_adi))
+                except Exception:
+                    pass
             son_hata = f"HTTP {cevap.status_code}"
             log.info("%s %s HTTP %s: %s", etiket, model, cevap.status_code, cevap.text[:120])
     return None, son_hata

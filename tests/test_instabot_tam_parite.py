@@ -307,6 +307,117 @@ class TestInstabotTamParite(unittest.TestCase):
             yayin_calistir(["--tur", "haber", "--id", str(hid), "--hedef", "foto_degistir"])
         self.assertEqual(db.haber_getir(hid)["odak_kilitli"], 0)
 
+    def test_gemini_kota_tasarrufu_ve_tukenmis_takibi(self):
+        """Ücretsiz Gemini kotası korumaları: erken K0/ban elemesi, tekil K3, hızlı toplu puanlama, _TUKENMIS."""
+        from src import capraz_denetim, dogrula, gorsel_denetim, haber_triyaj
+
+        taze_iso = datetime.now(timezone.utc).isoformat()
+        with db._baglanti_al() as conn:
+            cur1 = conn.execute(
+                "INSERT INTO haberler (kaynak, orijinal_baslik, orijinal_url, orijinal_ozet, makale_metni, "
+                "yayin_tarihi, eklenme_tarihi, onem_puani, paylasim_puani, kategori, durum) "
+                "VALUES ('AA', 'Siyasette yeni polemik ve parti tartışması', 'https://a.test/1', 'Özet', 'Makale', ?, ?, 9, 9, 'turkiye', 'yeni')",
+                (taze_iso, taze_iso),
+            )
+            ban_id = cur1.lastrowid
+            cur2 = conn.execute(
+                "INSERT INTO haberler (kaynak, orijinal_baslik, orijinal_url, orijinal_ozet, makale_metni, "
+                "yayin_tarihi, eklenme_tarihi, onem_puani, paylasim_puani, kategori, durum) "
+                "VALUES ('TRT', 'Konut kredisi faiz oranlarında yeni adım', 'https://a.test/2', 'Özet', 'Makale', ?, ?, 8, 8, 'ekonomi', 'yeni')",
+                (taze_iso, taze_iso),
+            )
+            puan_id_1 = cur2.lastrowid
+            cur3 = conn.execute(
+                "INSERT INTO haberler (kaynak, orijinal_baslik, orijinal_url, orijinal_ozet, makale_metni, "
+                "yayin_tarihi, eklenme_tarihi, onem_puani, paylasim_puani, kategori, durum) "
+                "VALUES ('TRT', 'İmar yönetmeliğinde emsal karar açıklandı', 'https://a.test/3', 'Özet', 'Makale', ?, ?, 8, 0, 'emlak', 'yeni')",
+                (taze_iso, taze_iso),
+            )
+            puan_id_2 = cur3.lastrowid
+            conn.commit()
+
+        try:
+            # 1) _oto_yayin_degerlendir: ban/K0 varken triyaj ve konudan_uret HİÇ çağrılmamalı
+            ban_satiri = db.haber_getir(ban_id)
+            with patch("src.config.test_modu", return_value=False), \
+                 patch("src.otomatik_onay.ban_riski_var_mi", return_value=(True, "siyaset")), \
+                 patch.object(haber_triyaj, "triyaj_et") as mock_triyaj, \
+                 patch.object(generate_text, "konudan_uret") as mock_uret:
+                sonuc = haber_oneri._oto_yayin_degerlendir([ban_satiri])
+            self.assertIsNone(sonuc)
+            mock_triyaj.assert_not_called()
+            mock_uret.assert_not_called()
+            self.assertIn(ban_id, haber_oneri._oto_elendi_oku())
+
+            # 2) katman3_llm_capraz 429 PerDay -> _TUKENMIS işaretler; sonraki çağrıda atlanır
+            generate_text._TUKENMIS.clear()
+            dogrula._K3_TEMIZ_ONBELLEK.clear()
+            gunluk_429 = MagicMock(status_code=429)
+            gunluk_429.json.return_value = {"error": {"message": "Quota exceeded GenerateRequestsPerDayPerProjectPerModel-FreeTier"}}
+            ok_200 = MagicMock(status_code=200)
+            ok_200.json.return_value = {"candidates": [{"content": {"parts": [{"text": '{"tutarli": true, "gerekce": "Tutarlı"}'}]}}]}
+            h_k3 = {
+                "id": puan_id_1,
+                "manset": "Konut Kredisi Düzenlemesi",
+                "orijinal_baslik": "Konut kredisi faiz oranlarında yeni adım",
+                "makale_metni": "Bankalar konut kredisi faiz oranlarını güncelledi. " * 10,
+                "orijinal_ozet": "Kredi düzenlemesi.",
+            }
+            cagrilar = []
+            def sahte_post(url, headers=None, **kw):
+                cagrilar.append(url)
+                return gunluk_429 if len(cagrilar) == 1 else ok_200
+
+            with patch("src.config.test_modu", return_value=False), \
+                 patch("src.generate_text._anahtarlari_al", return_value=[("birincil", "k1")]), \
+                 patch("src.otomatik_onay.requests.post", side_effect=sahte_post):
+                ok_k3, _ = otomatik_onay.katman3_llm_capraz(h_k3, config.AYARLAR)
+            self.assertTrue(ok_k3)
+            self.assertGreaterEqual(len(generate_text._TUKENMIS), 1)
+            self.assertEqual(len(cagrilar), 2)
+
+            # 3) K3 az önce geçtiyse dogrula.icerigi_denetle(anlam=True) ikinci LLM çağrısı yapmamalı
+            veri_kapi = {"manset": "Konut Kredisi Düzenlemesi", "spot": "Bankalar faiz oranlarını güncelledi."}
+            with patch.object(capraz_denetim, "denetle") as mock_cd:
+                dogrula.icerigi_denetle(veri_kapi, h_k3, anlam=True)
+            mock_cd.assert_not_called()
+
+            # 4) gorsel_denetim 429 PerDay -> _TUKENMIS işaretler
+            generate_text._TUKENMIS.clear()
+            with patch.object(gorsel_denetim, "_anahtarlar", return_value=["vk1"]), \
+                 patch.object(gorsel_denetim.requests, "post", side_effect=[gunluk_429, ok_200]) as vpost:
+                _res, _err = gorsel_denetim._gemini_json_cagir(
+                    [{"text": "x"}], {"type": "object"}, ["gemini-3.8-flash", "gemini-3.6-flash"], ["vk1"]
+                )
+            self.assertTrue(any(m == "gemini-3.8-flash" for m, _ in generate_text._TUKENMIS))
+            with patch.object(gorsel_denetim, "_anahtarlar", return_value=["vk1"]), \
+                 patch.object(gorsel_denetim.requests, "post", return_value=ok_200) as vpost2:
+                gorsel_denetim._gemini_json_cagir(
+                    [{"text": "x"}], {"type": "object"}, ["gemini-3.8-flash", "gemini-3.6-flash"], ["vk1"]
+                )
+            self.assertNotIn("gemini-3.8-flash", vpost2.call_args[0][0])
+
+            # 5) _toplu_gemini_puan_cagir önce MODELLER_HIZLI[0] kullanmalı (3.8-flash yerine)
+            generate_text._TUKENMIS.clear()
+            puan_200 = MagicMock(status_code=200)
+            puan_200.json.return_value = {"candidates": [{"content": {"parts": [{"text": '{"puanlar": [{"no": 1, "puan": 8, "paylasim": 0}]}'}]}}]}
+            with patch("src.config.test_modu", return_value=False), \
+                 patch("src.generate_text._anahtarlari_al", return_value=[("birincil", "k1")]), \
+                 patch.object(generate_text.requests, "post", return_value=puan_200) as ppost:
+                generate_text._toplu_gemini_puan_cagir("puanla", config.AYARLAR)
+            self.assertIn(generate_text.MODELLER_HIZLI[0], ppost.call_args[0][0])
+
+            # 6) toplu_haberleri_puanla paylaşım=0 dönen/atlanan satırları paylasim_puani=1 yaparak döngüyü keser
+            with patch("src.config.test_modu", return_value=False), \
+                 patch("src.secim.oneri_adaylari", return_value=[db.haber_getir(puan_id_2)]), \
+                 patch("src.generate_text.basliklari_puanla", return_value={puan_id_2: (8, 0)}):
+                islenen = haber_oneri.toplu_haberleri_puanla(taze_saat=12)
+            self.assertEqual(islenen, 1)
+            self.assertEqual(db.haber_getir(puan_id_2)["paylasim_puani"], 1)
+        finally:
+            generate_text._TUKENMIS.clear()
+            dogrula._K3_TEMIZ_ONBELLEK.clear()
+
 
 if __name__ == "__main__":
     unittest.main()

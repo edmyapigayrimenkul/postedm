@@ -1148,9 +1148,34 @@ def icerigi_denetle(veri: Dict[str, Any], haber: Optional[Dict[str, Any]] = None
     uyarıları kullanmadığı için modeli boşuna çağırmaz."""
     brief = _birlesik_brief(veri, haber)
     uyarilar = kaynak_denetle(haber) + denetle(veri, brief)
-    if anlam and not kritik_var(uyarilar):
+    if anlam and not _k3_onayli_tuket(haber, veri) and not kritik_var(uyarilar):
         uyarilar += _anlam_denetimi(veri, brief)
     return uyarilar
+
+
+# Aynı süreçte `otomatik_onay.katman3_llm_capraz` az önce temiz dediyse
+# `haber_onayina_sun` içindeki ikinci `capraz_denetim` Gemini çağrısını atlar.
+_K3_TEMIZ_ONBELLEK: set[tuple[int, str]] = set()
+
+
+def k3_onayli_isaretle(haber: Any) -> None:
+    """K3 çapraz denetimi temiz geçen içeriği bellek önbelleğine işler."""
+    if not isinstance(haber, dict) or haber.get("id") is None:
+        return
+    manset = str(haber.get("manset") or haber.get("ig_baslik") or haber.get("orijinal_baslik") or "").strip()
+    _K3_TEMIZ_ONBELLEK.add((int(haber["id"]), manset))
+
+
+def _k3_onayli_tuket(haber: Any, veri: Dict[str, Any]) -> bool:
+    if not isinstance(haber, dict) or haber.get("id") is None:
+        return False
+    hid = int(haber["id"])
+    manset = str((veri or {}).get("manset") or haber.get("manset") or haber.get("ig_baslik") or haber.get("orijinal_baslik") or "").strip()
+    anahtar = (hid, manset)
+    if anahtar in _K3_TEMIZ_ONBELLEK:
+        _K3_TEMIZ_ONBELLEK.discard(anahtar)
+        return True
+    return False
 
 
 def otomatik_yayina_uygun_mu(veri: Dict[str, Any], haber: Optional[Dict[str, Any]] = None) -> Tuple[bool, List[str]]:

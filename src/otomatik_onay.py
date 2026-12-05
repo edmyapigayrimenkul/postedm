@@ -220,7 +220,7 @@ def katman3_llm_capraz(haber: Any, ayarlar: dict) -> Tuple[bool, str]:
         ozet=_alan(haber, "slayt_ozet", "orijinal_ozet"),
         caption=_alan(haber, "ig_caption"),
     )
-    modeller = [m for m in dict.fromkeys([g.get("model"), g.get("yedek_model"), *generate_text.MODELLER]) if m]
+    modeller = [m for m in dict.fromkeys([g.get("yedek_model"), *generate_text.MODELLER, g.get("model")]) if m]
     son_hata = "denetim yapılamadı"
 
     for anahtar_adi, anahtar in anahtarlar:
@@ -249,11 +249,27 @@ def katman3_llm_capraz(haber: Any, ayarlar: dict) -> Tuple[bool, str]:
                     ham = cevap.json()["candidates"][0]["content"]["parts"][0]["text"]
                     sonuc = json.loads(ham)
                     if sonuc.get("tutarli"):
+                        try:
+                            from . import dogrula
+                            dogrula.k3_onayli_isaretle(haber)
+                        except Exception:
+                            pass
                         return True, f"LLM doğruladı: {sonuc.get('gerekce', '')}"
                     return False, f"LLM tutarsızlık buldu: {sonuc.get('gerekce', '')}"
                 except Exception as e:
                     son_hata = f"cevap okunamadı: {e}"
                     continue
+            if cevap.status_code == 429:
+                try:
+                    if generate_text._gunluk_kota_hatasi(cevap.json()):
+                        generate_text._TUKENMIS.add((model, anahtar_adi))
+                except Exception:
+                    pass
+                son_hata = "HTTP 429"
+                continue
+            if cevap.status_code in (400, 403):
+                son_hata = f"HTTP {cevap.status_code}"
+                break
             son_hata = f"HTTP {cevap.status_code}"
     return False, f"çapraz denetim yapılamadı ({son_hata})"
 
