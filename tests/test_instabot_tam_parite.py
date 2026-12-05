@@ -244,6 +244,69 @@ class TestInstabotTamParite(unittest.TestCase):
         self.assertIsNotNone(fid)
         self.assertEqual(db.haber_getir(fid)["odak_kilitli"], 1)
 
+    def test_audit_parite_buglari_duzeltildi(self):
+        """683c4edd, 49319117 HTML/odak-kilidi ve oto-plan kart butonları."""
+        from types import SimpleNamespace
+        from PIL import Image as PILImage
+        from src import gorsel_denetim, haber_oneri, otomatik_onay, secim
+        from src.cizim import stok
+        from scripts.yayinla import calistir as yayin_calistir
+
+        # 1) 683c4edd: Tek özel isim + tek genel kelime yalancı mükerrer üretmemeli
+        i1 = secim.konu_imzasi("Silivri konut satışları yılın ilk çeyreğinde yükseldi")
+        i2 = secim.konu_imzasi("Silivri arsa piyasasında yeni imar düzenlemesi açıklandı")
+        self.assertFalse(secim.olay_tekrari_mi(i1, i2, ortak_esik=1, gecmis_esik=3, tek_ozel_ve_kelime=True))
+        i3 = secim.konu_imzasi("Silivri konut satışları beklentinin üzerine çıktı")
+        self.assertTrue(secim.olay_tekrari_mi(i1, i3, ortak_esik=2, gecmis_esik=3, tek_ozel_ve_kelime=True))
+
+        # 2) 49319117: _foto_indir_veya_ac HTML Content-Type'ı reddetmeli & GorselDenetim AA/TRT istisnalı olmalı
+        stok._basarisiz_gorsel_urlleri.clear()
+        html_resp = SimpleNamespace(status_code=200, headers={"Content-Type": "text/html; charset=utf-8"}, content=b"<html></html>")
+        with patch("src.cizim.stok.requests.get", return_value=html_resp):
+            self.assertIsNone(stok._foto_indir_veya_ac("https://example.com/sahte.jpg"))
+        self.assertIn("https://example.com/sahte.jpg", stok._basarisiz_gorsel_urlleri)
+        self.assertIn("çoklu bölünmüş kolaj", gorsel_denetim.FOTO_EDITORU_ISTEM)
+
+        # 3) _oto_zamanli_planla kartı doğru ID ve callback_data basmalı + oto_plan_iptal temizlenmeli
+        taze_iso = datetime.now(timezone.utc).isoformat()
+        with db._baglanti_al() as conn:
+            cur = conn.execute(
+                "INSERT INTO haberler (kaynak, orijinal_baslik, orijinal_url, orijinal_ozet, makale_metni, "
+                "yayin_tarihi, eklenme_tarihi, onem_puani, paylasim_puani, kategori, durum, manset, slayt_yollari) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'emlak', 'onay_bekliyor', ?, ?)",
+                ("Emlakkulisi", "Test Emlak Haberi", "https://emlak.test/99", "Özet", "Makale",
+                 taze_iso, taze_iso, 8, 8, "Test Başlık", json.dumps(["s1.jpg", "s2.jpg"])),
+            )
+            hid = cur.lastrowid
+            conn.commit()
+        haber = db.haber_getir(hid)
+        gonderilen = {}
+        def sahte_mesaj(metin, **kw):
+            gonderilen["metin"] = metin
+            gonderilen["markup"] = kw.get("reply_markup")
+            return 999
+        with patch("src.telegram.akislar.onay_slayt.mevcut_slaytlar", return_value=["s1.jpg", "s2.jpg"]), \
+             patch("src.telegram.akislar.onay_slayt.cdn_yukle", return_value=["https://cdn.test/1.jpg", "https://cdn.test/2.jpg"]), \
+             patch("src.telegram.istemci.mesaj_gonder", side_effect=sahte_mesaj):
+            ok = haber_oneri._oto_zamanli_planla(haber, ["K0 ✓"], dakika=30)
+        self.assertTrue(ok)
+        self.assertIn(f"#{hid}", gonderilen["metin"])
+        buton_cbleri = [b["callback_data"] for b in gonderilen["markup"]["inline_keyboard"][0]]
+        self.assertEqual(buton_cbleri, [f"onayla:haber:hepsi:{hid}", f"oto_plan_iptal:{hid}"])
+        self.assertTrue(otomatik_onay.oto_planli_mi(999))
+
+        yayin_calistir(["--tur", "haber", "--id", str(hid), "--mesaj-id", "999", "--hedef", "plan_iptal"])
+        self.assertIsNone(db.haber_getir(hid)["planlanan_yayin"])
+        self.assertFalse(otomatik_onay.oto_planli_mi(999))
+
+        # 4) foto_degistir odak kilidini açmalı
+        db.odak_kaydet(hid, 20, kilitle=True)
+        self.assertEqual(db.haber_getir(hid)["odak_kilitli"], 1)
+        with patch("src.telegram.akislar.onay.haber_onayina_sun", return_value=True), \
+             patch("src.telegram.istemci.mesaj_gonder", return_value={"message_id": 998}):
+            yayin_calistir(["--tur", "haber", "--id", str(hid), "--hedef", "foto_degistir"])
+        self.assertEqual(db.haber_getir(hid)["odak_kilitli"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -933,6 +933,19 @@ export default {
           return new Response("OK");
         }
 
+        // E2b. SAATLİK OTO-PLANLI HABER YAYININI İPTAL ET (SQLite planlanan_yayin temizlenir)
+        if (data.startsWith("oto_plan_iptal:")) {
+          const hid = data.split(":")[1];
+          if (!/^\d{1,8}$/.test(hid || "")) {
+            await cevapVer("Geçersiz haber numarası");
+            return new Response("OK");
+          }
+          await cevapVer("Oto yayın planı iptal edildi");
+          await tetikle(env, chatId, "yayinla", { tur: "haber", id: hid, hedef: "plan_iptal", mesaj_id: messageId });
+          await mesajiGuncelle(`⏹ <b>#${hid} Nolu Otomatik Yayın İptal Edildi</b>\n\nİçerik onay bekliyor durumuna alındı.`);
+          return new Response("OK");
+        }
+
         // E3. PLANLANAN İÇERİĞİ BEKLETMEDEN HEMEN YAYINLA
         if (data.startsWith("plan_hemen:")) {
           const hedefMsgId = data.split(":")[1];

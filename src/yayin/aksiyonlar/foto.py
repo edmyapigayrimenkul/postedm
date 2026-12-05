@@ -157,6 +157,12 @@ def foto(istek: Istek) -> None:
     else:
         detay["foto_degistir"] = True
 
+    if hedef not in ("foto_editoryal",) and not hedef.startswith("foto_odak:"):
+        detay.pop("odak_x_yuzde", None)
+        detay.pop("odak_kilitli", None)
+        haber["odak_kilitli"] = 0
+        db.haber_guncelle(int(ref_id), odak_kilitli=0, odak_x_yuzde=50)
+
     db.haber_guncelle(int(ref_id), detay_metni=json.dumps(detay, ensure_ascii=False), slayt_yollari=None, slayt_urlleri=None, video_yolu=None)
     if tur == "reels":
         telegram_bot.reels_hazirla_ve_sun()

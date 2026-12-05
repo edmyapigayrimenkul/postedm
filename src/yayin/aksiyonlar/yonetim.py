@@ -33,6 +33,9 @@ def plan_kaydi(istek: Istek) -> None:
             log.warning("Geçersiz plan zamanı: %s", istek.plan_an)
             return
     db.haber_guncelle(int(istek.ref_id), planlanan_yayin=an)
+    if istek.hedef == "plan_iptal" and istek.mesaj_id:
+        from ... import otomatik_onay
+        otomatik_onay.oto_plan_temizle(istek.mesaj_id)
     db.wal_bosalt()
 
 

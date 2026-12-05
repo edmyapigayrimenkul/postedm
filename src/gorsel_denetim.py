@@ -105,7 +105,7 @@ GÜNCEL BAĞLAM: {baglam}
 ADAYLARI DEĞERLENDİRME VE ELEME KURALLARI:
 1) YAZILI BANNER / FİLİGRAN / EKRAN GÖRÜNTÜSÜ KESİN YASAK (yazili_banner_mi=true, puan=1..2):
    - Üzerine haber sitesi veya YouTube kapak metni, kırmızı/renkli manşet kutusu, dev site logosu, TV alt bandı (chyron) sonradan basılmış görselleri REDDET.
-   - Getty Images / Shutterstock / iStock / Alamy çapraz filigranlarını, sosyal medya ekran görüntülerini, video play ▶ ikonlu kareleri ve çoklu kolajları REDDET.
+   - Getty Images / Shutterstock / iStock / Alamy çapraz filigranlarını, sosyal medya ekran görüntülerini, video play ▶ ikonlu kareleri ve çoklu bölünmüş kolajları REDDET.
    - ⚠️ İSTİSNA: Anadolu Ajansı (AA), TRT, İHA, DHA gibi ajansların yalnızca köşedeki küçük logosu/filigranı sorun DEĞİLDİR (gerçek basın karesi kabul edilir; yalnızca dev metin banner'ları yasaktır).
 
 2) ANA ÖZNE TAM KADRAJ KURALI (detay_kirpinti_mi):
@@ -114,7 +114,7 @@ ADAYLARI DEĞERLENDİRME VE ELEME KURALLARI:
    - Kişi/kurum haberlerinde (TCMB, Bakan, Belediye Başkanı) yüzün/yapının net göründüğü temiz kareye yüksek puan ver.
 
 3) KONU VE GÜNCEL BAĞLAM UYUMU (konu_uygun_mu):
-   - Konuyla ilgisiz stok, belge taraması, aşırı bulanık kare veya yanlış bölge/kişi görseli varsa konu_uygun_mu=false ve puan=1 ver.
+   - Konuyla ilgisiz stok, belge taraması, aşırı bulanık kare, düz zemin üstünde sadece şirket logosu (gerçek fotoğraf varken) veya yanlış bölge/kişi görseli varsa konu_uygun_mu=false ve puan=1 ver.
 
 4) KAZANAN SEÇİMİ (en_iyi_id):
    - Yalnızca yazili_banner_mi=false ve konu_uygun_mu=true olan adaylardan en yüksek puanlı (>=6) olanı seç. detay_kirpinti_mi=false olan uygun kare varsa DAİMA onu tercih et.

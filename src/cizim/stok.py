@@ -96,6 +96,13 @@ def _foto_indir_veya_ac(foto_url_veya_yol: str, deneme_adedi: int = 2) -> Option
             try:
                 resp = requests.get(s, headers=headers, timeout=8)
                 if resp.status_code == 200:
+                    ct = (getattr(resp, "headers", None) or {}).get("Content-Type", "")
+                    if isinstance(ct, str) and "text/html" in ct.lower():
+                        _basarisiz_gorsel_urlleri.add(s)
+                        return None
+                    if len(resp.content) > 25 * 1024 * 1024:
+                        _basarisiz_gorsel_urlleri.add(s)
+                        return None
                     with Image.open(io.BytesIO(resp.content)) as img:
                         return ImageOps.exif_transpose(img).convert("RGB")
                 if resp.status_code in (404, 410, 403):

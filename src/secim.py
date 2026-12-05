@@ -486,9 +486,9 @@ def olay_tekrari_mi(
     k2, i2 = imza2
     ortak_k = ortak_kelime(k1, k2)
     ortak_i = ortak_kelime(i1, i2)
-    if (len(ortak_k) >= ortak_esik and ortak_i) or len(ortak_k) >= gecmis_esik:
+    if tek_ozel_ve_kelime and ortak_i and (len(ortak_k) >= 2 or len(ortak_i) >= 2):
         return True
-    if tek_ozel_ve_kelime and ortak_i and len(ortak_k) >= 1:
+    if (len(ortak_k) >= max(2, ortak_esik) and ortak_i) or len(ortak_k) >= gecmis_esik:
         return True
     if ikili1 and ikili2 and (ikili1 & ikili2):
         return True
@@ -925,19 +925,20 @@ def oneri_adaylari(havuz: list, ayarlar: dict, azami: int) -> list:
     tasan.sort(key=lambda x: x[0], reverse=True)
 
     ortak_esik = s.get("konu_ortak_kelime_esigi", 2)
-    secilen, imzalar = [], []
+    secilen, imzalar, ozetler = [], [], []
     for _, h in oncelikli + tasan:
         if len(secilen) >= azami:
             break
-        kelimeler, isimler = konu_imzasi(_baslik_orj(h))
-        if any(len(ortak_kelime(kelimeler, pk)) >= ortak_esik
-               and ortak_kelime(isimler, pi)
-               for pk, pi in imzalar):
+        imza = konu_imzasi(_baslik_orj(h))
+        oz_imza = ozet_konu_imzasi(h)
+        if any(olay_tekrari_mi(imza, pk, ortak_esik, gecmis_esik=999, oz1=oz_imza, oz2=po)
+               for pk, po in zip(imzalar, ozetler)):
             log.debug("öneri havuzunda mükerrer, atlanıyor: %s",
                       _baslik_orj(h)[:60])
             continue
         secilen.append(h)
-        imzalar.append((kelimeler, isimler))
+        imzalar.append(imza)
+        ozetler.append(oz_imza)
 
     log.info("öneri havuzu: %d haberden %d aday (%d kategori, %d kaynak)",
              len(havuz), len(secilen),

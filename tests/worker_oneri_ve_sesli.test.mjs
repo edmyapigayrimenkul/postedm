@@ -256,4 +256,26 @@ test("Instabot parity: /populer, /sondakika, /guncelle, /bulten, alt menü, ham 
   await tikla("cope_neden:hata", kanallar(["ig"]));
   assert.equal(dispatchler[0].event_type, "yayinla");
   assert.equal(dispatchler[0].client_payload.hedef, "cope_neden:hata");
+
+  // Oto-planlı haber kartı: hemen yayınla (onayla:haber:hepsi:<id>) + oto_plan_iptal:<id>
+  dispatchler = [];
+  telegramlar = [];
+  await tikla("onayla:haber:hepsi:88", []);
+  assert.equal(dispatchler.length, 1);
+  assert.equal(dispatchler[0].event_type, "yayinla");
+  assert.equal(dispatchler[0].client_payload.tur, "haber");
+  assert.equal(dispatchler[0].client_payload.hedef, "hepsi");
+  assert.equal(dispatchler[0].client_payload.id, "88");
+
+  dispatchler = [];
+  await tikla("oto_plan_iptal:88", []);
+  assert.equal(dispatchler.length, 1);
+  assert.equal(dispatchler[0].event_type, "yayinla");
+  assert.equal(dispatchler[0].client_payload.id, "88");
+  assert.equal(dispatchler[0].client_payload.hedef, "plan_iptal");
+  assert.match(telegramlar.filter((t) => t.yontem === "editMessageText").pop().govde.text, /#88 Nolu Otomatik Yayın İptal Edildi/);
+
+  dispatchler = [];
+  await tikla("oto_plan_iptal:bad;id", []);
+  assert.equal(dispatchler.length, 0);
 });
