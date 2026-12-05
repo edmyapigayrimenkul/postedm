@@ -5,13 +5,13 @@ from __future__ import annotations
 import os
 os.environ.setdefault("POSTEDM_TEST_MODU", "1")  # üretim .env/DB'sine dokunma — bkz. src/config.py
 
+import hashlib
 import importlib.util
+import io
 import json
-import os
 import tempfile
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 KOK = Path(__file__).resolve().parent.parent
@@ -27,7 +27,9 @@ assert YAYIN_OZELLIGI and YAYIN_OZELLIGI.loader
 yayinla = importlib.util.module_from_spec(YAYIN_OZELLIGI)
 YAYIN_OZELLIGI.loader.exec_module(yayinla)
 
+from PIL import Image
 from src import db
+from src.yayin import onayli_ilan
 
 
 class TestSiteKuyrugu(unittest.TestCase):
@@ -67,92 +69,80 @@ class TestSiteKuyrugu(unittest.TestCase):
         self.assertEqual(basliklar, {"Authorization": "Bearer github-oidc-jetonu"})
         self.assertEqual(istek.call_args.kwargs["params"]["audience"], "edm-postedm-site")
 
-    def test_basarili_is_guncel_ilani_kaydeder_ve_sonucu_yazar(self) -> None:
-        is_kaydi = {
-            "kuyrukId": 42,
-            "platformlar": ["ig", "facebook"],
-            "ilan": {"id": "elle-test", "baslik": "Sezonluk Yazlık"},
-        }
-        with (
-            patch.object(site_kuyrugu, "siradaki_isi_al", return_value=is_kaydi),
-            patch.object(site_kuyrugu.db, "ilan_kaydet_veya_guncelle") as kaydet,
-            patch.object(site_kuyrugu.subprocess, "run", return_value=SimpleNamespace(returncode=0, stdout="tamam", stderr="")) as calistir,
-            patch.object(site_kuyrugu, "sonucu_yaz") as sonuc,
-        ):
-            self.assertEqual(site_kuyrugu.main(), 0)
+    def _paket(self, *, mod="deneme", platformlar=("ig",), bicim="gonderi"):
+        return {"surum": 2, "mod": mod, "kuyrukId": 42, "islemJetonu": "test-islem-jetonu",
+                "ilanId": "elle-test", "bicim": bicim, "platformlar": list(platformlar),
+                "gorselAdresi": "https://edmyapigayrimenkul.com/api/postedm/kuyruk?dosya=test",
+                "metin": "EDM: satılık daire\n#Silivri" if bicim == "gonderi" else ""}
 
-        kaydet.assert_called_once_with(is_kaydi["ilan"])
-        komut = calistir.call_args.args[0]
-        self.assertIn("ig,facebook", komut)
-        self.assertIn("--yeniden-ciz", komut)
-        sonuc.assert_called_once_with(42, "yayinlandi", sonuc="tamam")
+    def test_deneme_kuyrugu_gorseli_bayt_bayt_dogrular_ve_platforma_cikmaz(self):
+        gorsel = io.BytesIO()
+        Image.new("RGB", (1080, 1350)).save(gorsel, format="JPEG")
+        baytlar = gorsel.getvalue()
+        paket = self._paket()
+        paket["gorselOzeti"] = hashlib.sha256(baytlar).hexdigest()
+        cevap = Mock(status_code=200, headers={"Content-Type": "image/jpeg"})
+        cevap.iter_content.return_value = [baytlar]
+        from unittest.mock import MagicMock
+        govde = MagicMock()
+        govde.__enter__.return_value = cevap
+        with patch.dict(os.environ, {"EDM_SITE_API_ANAHTARI": "test"}, clear=True), \
+                patch.object(site_kuyrugu.requests, "get", return_value=govde), \
+                patch.object(site_kuyrugu, "sonucu_yaz") as sonuc, \
+                patch.object(onayli_ilan, "gonder") as gonder:
+            self.assertTrue(site_kuyrugu.isi_isle(paket, "deneme"))
+            gonder.assert_not_called()
+            self.assertEqual(sonuc.call_args.args[:2], (paket, "kuru"))
+            self.assertFalse(json.loads(sonuc.call_args.kwargs["sonuc"])["disPlatformCagrisi"])
+            paket["gorselOzeti"] = "0" * 64
+            self.assertFalse(site_kuyrugu.isi_isle(paket, "deneme"))
+            self.assertEqual(sonuc.call_args.args[:2], (paket, "hata"))
+            gonder.assert_not_called()
 
-    def test_yayin_hatasi_d1e_geri_yazilir(self) -> None:
-        is_kaydi = {
-            "kuyrukId": 9,
-            "platformlar": ["youtube"],
-            "ilan": {"id": "elle-hata", "baslik": "Test"},
-        }
-        with (
-            patch.object(site_kuyrugu, "siradaki_isi_al", return_value=is_kaydi),
-            patch.object(site_kuyrugu.db, "ilan_kaydet_veya_guncelle"),
-            patch.object(site_kuyrugu.subprocess, "run", return_value=SimpleNamespace(returncode=3, stdout="", stderr="yükleme başarısız")),
-            patch.object(site_kuyrugu, "sonucu_yaz") as sonuc,
-        ):
-            self.assertEqual(site_kuyrugu.main(), 3)
+    def test_onayli_icerik_aynen_iletilir_ve_bir_kanal_hatasi_yeniden_gonderilmez(self):
+        paket = self._paket(mod="onayli", platformlar=("ig", "facebook"))
+        with patch.object(site_kuyrugu, "gorseli_dogrula"), \
+                patch.object(site_kuyrugu, "sonucu_yaz") as sonuc, \
+                patch.object(onayli_ilan, "gonder", side_effect=[OSError("ağ"), "fb-42"]) as gonder:
+            self.assertFalse(site_kuyrugu.isi_isle(paket, "onayli"))
+        self.assertEqual([args.args for args in gonder.call_args_list], [
+            ("ig", paket["gorselAdresi"], paket["metin"]), ("facebook", paket["gorselAdresi"], paket["metin"]),
+        ])
+        self.assertEqual(sonuc.call_args.args[1], "hata")
+        self.assertIn("fb-42", sonuc.call_args.args[2])
 
-        sonuc.assert_called_once_with(
-            9,
-            "hata",
-            sonuc="yükleme başarısız",
-            hata="Yayın komutu 3 koduyla bitti.",
-        )
-
-    def test_kuru_calisma_isi_sahiplenir_ama_dis_platformu_cagirmaz(self) -> None:
-        is_kaydi = {
-            "kuyrukId": 43,
-            "platformlar": ["ig", "threads"],
-            "ilan": {"id": "elle-kuru", "baslik": "Kuru test", "fiyat": 12500000, "gorseller": ["1.jpg", "2.jpg"]},
-        }
-        with (
-            patch.object(site_kuyrugu, "siradaki_isi_al", return_value=is_kaydi),
-            patch.object(site_kuyrugu.db, "ilan_kaydet_veya_guncelle") as kaydet,
-            patch.object(site_kuyrugu.subprocess, "run") as calistir,
-            patch.object(site_kuyrugu, "sonucu_yaz") as sonuc,
-        ):
+    def test_hazirlik_kapisi_ve_is_grubu(self):
+        paket = self._paket()
+        with patch.dict(os.environ, {"EDM_SITE_API_ANAHTARI": "test"}, clear=True), \
+                patch.object(site_kuyrugu.requests, "options", return_value=Mock(status_code=401)), \
+                patch.object(site_kuyrugu, "siradaki_isi_al") as sahiplen:
+            with self.assertRaisesRegex(RuntimeError, "doğrulanamadı"):
+                site_kuyrugu.main(kuru_calisma=True)
+            sahiplen.assert_not_called()
+        with patch.dict(os.environ, {"EDM_SITE_API_ANAHTARI": "test"}, clear=True), \
+                patch.object(site_kuyrugu.requests, "options", return_value=Mock(status_code=204, headers={"X-EDM-Yayin-Sozlesmesi": "2"})), \
+                patch.object(site_kuyrugu, "siradaki_isi_al", side_effect=[paket, paket, None]) as sahiplen, \
+                patch.object(site_kuyrugu, "isi_isle", return_value=True) as isle:
             self.assertEqual(site_kuyrugu.main(kuru_calisma=True), 0)
-        kaydet.assert_called_once_with(is_kaydi["ilan"])
-        calistir.assert_not_called()
-        self.assertEqual(sonuc.call_args.args[:2], (43, "kuru"))
-        rapor = json.loads(sonuc.call_args.kwargs["sonuc"])
-        self.assertEqual(rapor["fotografSayisi"], 2)
-        self.assertFalse(rapor["disPlatformCagrisi"])
+            self.assertEqual([c.args for c in sahiplen.call_args_list], [("deneme",)] * 3)
+            self.assertEqual(isle.call_count, 2)
 
-    def test_platformu_olmayan_is_yayinlanmaz(self) -> None:
-        is_kaydi = {"kuyrukId": 7, "platformlar": [], "ilan": {"id": "elle-bos"}}
-        with (
-            patch.object(site_kuyrugu, "siradaki_isi_al", return_value=is_kaydi),
-            patch.object(site_kuyrugu, "sonucu_yaz") as sonuc,
-            patch.object(site_kuyrugu.subprocess, "run") as calistir,
-        ):
-            self.assertEqual(site_kuyrugu.main(), 1)
-        sonuc.assert_called_once_with(7, "hata", hata="Kuyrukta platform seçimi yok.")
-        calistir.assert_not_called()
+    def test_video_bicimi_dik_gorsel_yerine_yayinlanmaz(self):
+        with patch.object(site_kuyrugu, "gorseli_dogrula") as dogrula, \
+                patch.object(site_kuyrugu, "sonucu_yaz") as sonuc:
+            self.assertFalse(site_kuyrugu.isi_isle(self._paket(platformlar=("youtube",)), "deneme"))
+            dogrula.assert_not_called()
+            self.assertEqual(sonuc.call_args.args[1], "hata")
 
-    def test_yerel_kayit_hatasi_da_kuyruga_geri_bildirilir(self) -> None:
-        is_kaydi = {
-            "kuyrukId": 12,
-            "platformlar": ["threads"],
-            "ilan": {"id": "elle-db-hata", "baslik": "Test"},
-        }
-        with (
-            patch.object(site_kuyrugu, "siradaki_isi_al", return_value=is_kaydi),
-            patch.object(site_kuyrugu.db, "ilan_kaydet_veya_guncelle", side_effect=ValueError("bozuk veri")),
-            patch.object(site_kuyrugu, "sonucu_yaz") as sonuc,
-        ):
-            with self.assertRaisesRegex(ValueError, "bozuk veri"):
-                site_kuyrugu.main()
-        sonuc.assert_called_once_with(12, "hata", hata="ValueError: bozuk veri")
+    def test_facebook_gonderiminde_onayli_metin_korunur_ve_ag_hatasi_tekrar_edilmez(self):
+        paket = self._paket()
+        with patch.object(onayli_ilan.facebook, "_page_bilgileri", return_value=("test", "123")), \
+                patch.object(onayli_ilan.config, "env_al", return_value=""), \
+                patch.object(onayli_ilan.requests, "post", side_effect=TimeoutError) as post:
+            with self.assertRaises(TimeoutError):
+                onayli_ilan.gonder("facebook", paket["gorselAdresi"], paket["metin"])
+        post.assert_called_once()
+        self.assertEqual(post.call_args.kwargs["data"]["caption"], paket["metin"])
 
     def test_null_fiyat_ve_m2_sqlite_kaydini_bozmaz(self) -> None:
         eski_yol = db.DB_YOLU
