@@ -28,7 +28,7 @@ name: Haber Önerisi
 
 on:
   repository_dispatch:
-    types: [haber_oneri]
+    types: [haber_oneri, haber_saatlik]
   workflow_dispatch:
 
 # Veritabanına yazar (öneri durumu + günlük sayaç): içerik akışlarıyla aynı kuyruk
@@ -55,10 +55,11 @@ jobs:
 
       - name: Zamanlı koruma (günde bir kez)
         id: koruma
+        if: github.event.action != 'haber_saatlik'
         run: python scripts/zamanli_koruma.py kontrol
 
       - name: Haberleri tara ve öner
-        if: steps.koruma.outputs.atla != 'true'
+        if: github.event.action != 'haber_saatlik' && steps.koruma.outputs.atla != 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -73,8 +74,58 @@ jobs:
           fi
 
       - name: Zamanlı işi işaretle
-        if: success() && steps.koruma.outputs.atla != 'true'
+        if: success() && steps.koruma.outputs.atla != 'true' && github.event.action != 'haber_saatlik'
         run: python scripts/zamanli_koruma.py isaretle
+
+      - name: Saatlik Haber Turu & 7/24 Akıllı Oto-Yayın
+        if: github.event.action == 'haber_saatlik'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_YEDEK: ${{ secrets.GEMINI_API_KEY_YEDEK }}
+          GEMINI_API_KEY_YEDEK2: ${{ secrets.GEMINI_API_KEY_YEDEK2 }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          IMGBB_API_KEY: ${{ secrets.IMGBB_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          FISH_AUDIO_API_KEY: ${{ secrets.FISH_AUDIO_API_KEY }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_ACCOUNT_ID: ${{ secrets.INSTAGRAM_ACCOUNT_ID }}
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_ORGANIZATION_URN: ${{ secrets.LINKEDIN_ORGANIZATION_URN }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          R2_PUBLIC_DOMAIN: ${{ secrets.R2_PUBLIC_DOMAIN }}
+          EDM_SITE_ICERIK_AKTARIMI: "1"
+          POPULER: ${{ github.event.client_payload.populer == true }}
+          GUNCELLE: ${{ github.event.client_payload.guncelle == true }}
+          BULTEN: ${{ github.event.client_payload.bulten == true }}
+          SONDAKIKA: ${{ github.event.client_payload.sondakika == true }}
+          OFFSET: ${{ github.event.client_payload.offset || 0 }}
+        run: |
+          if [ "$POPULER" = "true" ]; then
+            python scripts/haber_saatlik.py --populer
+          elif [ "$GUNCELLE" = "true" ]; then
+            python scripts/haber_saatlik.py --guncelle
+          elif [ "$BULTEN" = "true" ]; then
+            python scripts/haber_saatlik.py --bulten
+          elif [ "$SONDAKIKA" = "true" ]; then
+            python scripts/haber_saatlik.py --sondakika --offset "$OFFSET"
+          else
+            python scripts/haber_saatlik.py --offset "$OFFSET"
+          fi
 
       - name: Veritabanını Kaydet
         if: always()

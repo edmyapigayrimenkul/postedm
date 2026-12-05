@@ -148,10 +148,9 @@ def _foto_ac_veya_indir(kaynak: Path | str, deneme_adedi: int = 3) -> Optional[I
         except Exception as e:
             log.warning("Yerel görsel açılamadı (%s): %s", p, e)
     return None
-# Kullanıcı kararı 2026-09-29: Detay slaytları çok uzun bekliyordu; Reels ve Shorts
-# temposuna uygun akıcı, dinamik süreler (3.2 - 5.5 sn).
+# Kullanıcı kararı 2026-12-05: Hızlı fon müzikli akış temposuna uygun dinamik detay süreleri (2.8 - 3.5 sn).
 OKUMA_HIZI_KELIME_SN = 5.0            # telefonda hızlı okuma
-DETAY_ASGARI_SN, DETAY_AZAMI_SN = 3.2, 5.5
+DETAY_ASGARI_SN, DETAY_AZAMI_SN = 2.8, 3.5
 GECIS_SN = 0.5
 _SLAYT_METNI = ("detay_maddeleri", "uzman_notu", "detay_yazisi", "neden_onemli", "sana_etkisi", "sirada_ne_var", "alinti", "cikarilacak_ders", "stratejist_notu", "olay_detay",
                 "yargitay_hukmu", "puf_maddeleri", "maddeler", "adimlar", "altin_kural", "tavsiye", "tavsiye_metin")

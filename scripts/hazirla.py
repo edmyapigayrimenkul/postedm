@@ -97,6 +97,10 @@ def main() -> None:
                         help="Mevcut bir haber/içerik kaydının formatını değiştirip yeniden sunar")
     parser.add_argument("--haber-oneri", action="store_true",
                         help="Taze haberleri tarihleriyle Telegram'a öneri olarak düşürür (içerik üretmez)")
+    parser.add_argument("--haber-saatlik", action="store_true",
+                        help="Saatlik akıllı tarama, Gemini skorlama ve 7/24 oto-yayın turunu çalıştırır")
+    parser.add_argument("--populer", action="store_true",
+                        help="/populer: Sosyal medya etkileşimi yüksek popüler haberleri sunar")
     parser.add_argument("--offset", type=int, default=0,
                         help="Haber öneri havuzunda başlangıç ofseti")
     parser.add_argument("--haberden", dest="haberden_id",
@@ -154,6 +158,16 @@ def main() -> None:
         log.info("Onay bekleyen konu adayı: %d", len(bekleyen))
         for a in bekleyen[:8]:
             log.info("   [%s/%s] %s", a.get("sutun"), a.get("bicim"), (a.get("baslik") or "")[:64])
+        return
+
+    if args.haber_saatlik:
+        from src import haber_oneri
+        haber_oneri.saatlik_haber_dongusu(tara=True, offset=args.offset, oto_yayin=True, zorla=not zamanlanmis)
+        return
+
+    if args.populer:
+        from src import haber_oneri
+        haber_oneri.populer_onerileri_gonder(tara=True)
         return
 
     if args.haber_oneri:

@@ -89,7 +89,7 @@ def haber_dailybrief_slayti_ciz(
         bg_img = _haber_arkaplan_hazirla(haber, foto_yolu=foto_yolu, cikti_yolu=cikti_yolu)
 
         if bg_img:
-            bg_kirp = _akilli_sigdir(bg_img, (genislik, yukseklik))
+            bg_kirp = _akilli_sigdir(bg_img, (genislik, yukseklik), odak_x_yuzde=haber.get("odak_x_yuzde"))
             canvas = Image.new("RGB", (genislik, yukseklik), RENK_MUREKKEP)
             canvas.paste(bg_kirp, (0, 0))
         else:

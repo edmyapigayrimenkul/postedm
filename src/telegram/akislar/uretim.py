@@ -12,7 +12,7 @@ import time
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
-from ... import db, generate_text, konu_bankasi
+from ... import db, generate_text, konu_bankasi, sozluk_arsivi
 from .. import ayarlar, istemci
 from . import havuz, makale_teyit, onay, reels, sozluk
 
@@ -137,7 +137,7 @@ def _sozluk_slotu(oto_yayin: Optional[bool] = None) -> bool:
     """Sözlük: önce hazır kart; kart kalmadıysa modelle üretilip HER ZAMAN onaya sunulur."""
     zamanli_tur = oto_yayin is True
     if zamanli_tur and not sozluk.sozluk_zamanli_gunu_mu():
-        log.info("Zamanlanmış sözlük bugün atlanıyor: iki günde bir çıkar.")
+        log.info("Zamanlanmış sözlük bugün atlanıyor: %d günde bir çıkar.", sozluk_arsivi.YAYIN_ARALIK_GUN)
         return True
     sonuc = sozluk.sozluk_karti_hazirla_ve_sun() if oto_yayin is None else sozluk.sozluk_karti_hazirla_ve_sun(oto_yayin=oto_yayin)
     if sonuc is None:

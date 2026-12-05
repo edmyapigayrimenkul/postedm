@@ -1,7 +1,7 @@
 """
 tests/test_instabot_haber_paritesi.py — Instabot Paritesi Doğrulama Testleri:
 1. Haberin orijinal görselinin (URL/yerel) slaytlara 1:1 aktarımı ve kilitlenmesi.
-2. Detay slaytlarının akıcı bekleme süreleri (3.2 - 5.5 sn).
+2. Detay slaytlarının akıcı bekleme süreleri (2.8 - 3.5 sn).
 3. Onay aşamasında video üretilmemesi (yalnızca slayt albümü ve metin).
 4. Yayınla dendiğinde videonun ve kopyalanabilir açıklamanın Telegram'a iletilmesi.
 """
@@ -60,7 +60,7 @@ class TestHaberGorselVeOnayAkisi(unittest.TestCase):
             mock_stok.assert_not_called()
 
     def test_detay_slaytlari_bekleme_sureleri_akici(self):
-        """Detay slaytları kullanıcı talebi doğrultusunda 3.2 ile 5.5 sn arasında akıcı olmalı."""
+        """Detay slaytları Instabot hız paritesiyle 2.8 ile 3.5 sn arasında akıcı olmalı."""
         haber = {
             "detay_maddeleri": [
                 {"etiket": "MADDE 1", "metin": "Kısa ve net bilgilendirme cümlesi."},
@@ -70,8 +70,8 @@ class TestHaberGorselVeOnayAkisi(unittest.TestCase):
         sureler = video.slayt_surelerini_hesapla(3, haber=haber)
         self.assertEqual(len(sureler), 3)
         self.assertEqual(sureler[0], 4.2)  # Kapak süresi
-        self.assertTrue(3.2 <= sureler[1] <= 5.5)
-        self.assertTrue(3.2 <= sureler[2] <= 5.5)
+        self.assertTrue(2.8 <= sureler[1] <= 3.5)
+        self.assertTrue(2.8 <= sureler[2] <= 3.5)
 
     def test_onay_asamasinda_video_uretici_ve_video_gonder_cagrilmaz(self):
         """Haber onay aşamasında video üretilmemeli ve video gönderilmemeli (Instabot mantığı)."""

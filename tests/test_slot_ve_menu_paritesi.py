@@ -178,7 +178,9 @@ class TestSlotVeMenuParitesi(unittest.TestCase):
         self.assertIn("manuel_paket", callbackler)
         self.assertNotIn("ertele", callbackler)  # ⏰ 1 saat ertele kaldırıldı (hatırlatma yok, 24 saat kuralı)
         self.assertIn("iptal", callbackler)
-        self.assertIn("cope_at", callbackler)
+        self.assertIn("cope_menu:3", callbackler)
+        self.assertIn("cope_menu:3", [b["callback_data"] for r in telegram_bot.ana_menu(adet=3)["inline_keyboard"] for b in r])
+        self.assertIn("cope_at", [b["callback_data"] for r in telegram_bot.cope_secim_menusu(adet=3)["inline_keyboard"] for b in r])
 
         # Kontrol paneli butonları
         panel = telegram_bot.kontrol_merkezi_menusu()

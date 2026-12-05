@@ -120,6 +120,10 @@ def kontrol_merkezi_menusu(duraklatildi: bool = False, kalan_sure: str = "") -> 
                 {"text": "🏛️ Klasik Otorite (B1)", "callback_data": "hizli_uret:b1"},
             ],
             [
+                {"text": "🔥 Popüler Haberler", "callback_data": "populer_tara"},
+                {"text": "☕ Kahve Bülteni", "callback_data": "bulten_derle"},
+            ],
+            [
                 {"text": "📊 Sıradaki Post & Durum", "callback_data": "durum"},
                 {"text": "📰 Son Postlar", "callback_data": "sonpostlar"},
             ],
@@ -142,6 +146,47 @@ def kontrol_merkezi_menusu(duraklatildi: bool = False, kalan_sure: str = "") -> 
                 {"text": "⏰ Bekleyen Planlar", "callback_data": "planlar"},
                 {"text": "📋 Komut Menüsü", "callback_data": "komut_guncelle"},
             ],
+            [
+                {"text": "⌨️ Alt Hızlı Menüyü Aç", "callback_data": "altmenu_ac"},
+            ],
+        ]
+    }
+
+
+def kalici_alt_menu_klavyesi() -> Dict[str, Any]:
+    """Ekranın en altında duran kalıcı hızlı erişim klavyesi (ReplyKeyboardMarkup)."""
+    return {
+        "keyboard": [
+            [{"text": "⚡ Son Dakika"}, {"text": "🔥 Popüler Haberler"}],
+            [{"text": "📖 Sözlük"}, {"text": "✍️ Günün Gönderisi"}],
+            [{"text": "🎛 Kontrol Paneli"}, {"text": "📊 Durum"}],
+        ],
+        "resize_keyboard": True,
+        "is_persistent": True,
+        "input_field_placeholder": "Komut seçin, haber linki yapıştırın veya fotoğraflı metin atın...",
+    }
+
+
+def cope_secim_menusu(adet: int = 2, kanallar: Optional[Dict[str, bool]] = None) -> Dict[str, Any]:
+    """Red sebebi kayıt menüsü (db.red_gunlugu tablosunu besler)."""
+    from . import menuler
+    return {
+        "inline_keyboard": [
+            *menuler.kanal_butonlari(kanallar),
+            [{"text": "❌ Olgusal hata / yanlış bilgi", "callback_data": "cope_neden:hata"}],
+            [
+                {"text": "😐 İlgi çekmez / sıkıcı", "callback_data": "cope_neden:ilgisiz"},
+                {"text": "🔁 Zaten paylaştık", "callback_data": "cope_neden:tekrar"},
+            ],
+            [
+                {"text": "🖼 Görsel kötü / alakasız", "callback_data": "cope_neden:gorsel"},
+                {"text": "✍️ Başlık / metin kötü", "callback_data": "cope_neden:dil"},
+            ],
+            [
+                {"text": "⚠️ Hassas / riskli konu", "callback_data": "cope_neden:riskli"},
+                {"text": "🗑️ Sebepsiz çöpe at", "callback_data": "cope_at"},
+            ],
+            [{"text": "↩️ Ana Menüye Dön", "callback_data": f"geri:{adet}"}],
         ]
     }
 

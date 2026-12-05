@@ -67,7 +67,7 @@ def ana_menu(adet: int = 2, kanallar: Optional[Dict[str, bool]] = None) -> Dict[
             ],
             [
                 {"text": "❌ Bu turu atla (Havuza döner)", "callback_data": "iptal"},
-                {"text": "🗑️ Çöpe At", "callback_data": "cope_at"},
+                {"text": "🗑️ Çöpe At", "callback_data": f"cope_menu:{adet}"},
             ],
         ]
     }
@@ -165,6 +165,7 @@ def foto_menusu(adet: int = 2, kanallar: Optional[Dict[str, bool]] = None) -> Di
                 {"text": "⬅️ Sol", "callback_data": "foto_odak:sol"},
                 {"text": "🎯 Orta", "callback_data": "foto_odak:orta"},
                 {"text": "➡️ Sağ", "callback_data": "foto_odak:sag"},
+                {"text": "🔒 Sabitle", "callback_data": "foto_odak:kilitle"},
             ],
             [
                 {"text": "↩️ İlk Görsele Dön", "callback_data": "foto_ilk"},

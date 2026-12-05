@@ -171,14 +171,26 @@ def tablolari_olustur() -> None:
             kayit_tarihi TEXT NOT NULL
         );
 
+        CREATE TABLE IF NOT EXISTS red_gunlugu (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            haber_id INTEGER,
+            baslik TEXT,
+            konu TEXT,
+            neden TEXT,
+            kaynak TEXT DEFAULT 'telegram',
+            tarih TEXT NOT NULL
+        );
+
         CREATE INDEX IF NOT EXISTS idx_haber_durum ON haberler(durum);
         CREATE INDEX IF NOT EXISTS idx_haber_url ON haberler(orijinal_url);
+        CREATE INDEX IF NOT EXISTS idx_haber_eklenme ON haberler(eklenme_tarihi);
         CREATE INDEX IF NOT EXISTS idx_ilan_durum ON ilanlar(durum);
         CREATE INDEX IF NOT EXISTS idx_metrik_haber ON icerik_metrikleri(haber_id);
         CREATE INDEX IF NOT EXISTS idx_metrik_medya ON icerik_metrikleri(medya_id);
         CREATE INDEX IF NOT EXISTS idx_onay_istekleri_ref ON onay_istekleri(referans_id, durum);
         CREATE INDEX IF NOT EXISTS idx_gorsel_hash ON kullanilan_gorsel_hashleri(dhash);
         CREATE INDEX IF NOT EXISTS idx_gorsel_tarih ON kullanilan_gorsel_hashleri(kayit_tarihi);
+        CREATE INDEX IF NOT EXISTS idx_red_tarih ON red_gunlugu(tarih);
         """)
 
         # Dinamik şema göçü: Git geçmişindeki eski SQLite dosyaları da yeni
@@ -203,10 +215,31 @@ def tablolari_olustur() -> None:
                 # Planlı yayının zamanı (ISO). Plan Worker KV'sinde; bu yalnızca hatırlatıcının
                 # planı bekleyen içeriğe "onay bekliyor" kartı atmaması için (2026-09-26)
                 ("planlanan_yayin", "TEXT"),
+                # Instabot tam parite kolonları (2026-12-05): skorlama, kümeleme, AI Foto Editörü odak/kaynak, 7/24 oto-yayın
+                ("paylasim_puani", "INTEGER DEFAULT 0"),
+                ("oneri_gonderildi", "INTEGER DEFAULT 0"),
+                ("sadece_tur", "INTEGER DEFAULT 0"),
+                ("slayt_ozet", "TEXT"),
+                ("gorsel_konu", "TEXT"),
+                ("gorsel_ozne_tipi", "TEXT"),
+                ("gorsel_baglam", "TEXT"),
+                ("gorsel_kaynagi", "TEXT"),
+                ("foto_atif", "TEXT"),
+                ("odak_x_yuzde", "INTEGER DEFAULT 50"),
+                ("odak_kilitli", "INTEGER DEFAULT 0"),
+                ("golge_karar", "TEXT"),
+                ("agirlik", "INTEGER DEFAULT 5"),
+                ("atlanma_zamani", "TEXT"),
+                ("daha_once_yayinlandi", "INTEGER DEFAULT 0"),
+                ("son_dakika", "INTEGER DEFAULT 0"),
+                ("tur", "TEXT"),
+                ("yayin_kanallari", "TEXT"),
+                ("gonderim_zamani", "TEXT"),
             ]
             for ad, tip in haber_ek_kolonlar:
                 if ad not in kolonlar:
                     conn.execute(f"ALTER TABLE haberler ADD COLUMN {ad} {tip}")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_haber_son_dakika ON haberler(son_dakika, durum)")
 
             # Sütunu boş kayıtları doldur. INSERT'ler birçok yerde ham SQL ile
             # yapıldığı için tek tek yakalamak yerine burada tamamlanıyor.
@@ -860,6 +893,57 @@ def gorsel_hash_benzer_mi(dhash: str, esik: int = 6, gun_siniri: int = 45) -> bo
         except (ValueError, TypeError):
             continue
     return False
+
+
+def odak_kaydet(haber_id: int, odak_x: int, kilitle: bool = False) -> int:
+    """Haber görseli için yatay odak yüzdesini (0-100) ve opsiyonel kilit durumunu kaydeder."""
+    temiz_x = max(0, min(100, int(odak_x)))
+    with _baglanti_al() as conn:
+        if kilitle:
+            conn.execute(
+                "UPDATE haberler SET odak_x_yuzde = ?, odak_kilitli = 1 WHERE id = ?",
+                (temiz_x, int(haber_id)),
+            )
+        else:
+            conn.execute(
+                "UPDATE haberler SET odak_x_yuzde = ? WHERE id = ? AND COALESCE(odak_kilitli, 0) = 0",
+                (temiz_x, int(haber_id)),
+            )
+        conn.commit()
+    return temiz_x
+
+
+def red_gunlugu_ekle(
+    haber_id: Optional[int],
+    neden: str,
+    kaynak: str = "telegram",
+    baslik: str = "",
+    konu: str = "",
+) -> int:
+    """Kullanıcı/kapı red sebebini `red_gunlugu` tablosuna kaydeder."""
+    simdi = datetime.now(timezone.utc).isoformat()
+    if haber_id and (not baslik or not konu):
+        kayit = haber_getir(int(haber_id))
+        if kayit:
+            baslik = baslik or (kayit.get("manset") or kayit.get("orijinal_baslik") or "")
+            konu = konu or (kayit.get("kategori") or "")
+    with _baglanti_al() as conn:
+        cur = conn.execute(
+            "INSERT INTO red_gunlugu (haber_id, baslik, konu, neden, kaynak, tarih) VALUES (?, ?, ?, ?, ?, ?)",
+            (int(haber_id) if haber_id else None, baslik[:300], konu[:120], neden[:500], kaynak[:60], simdi),
+        )
+        conn.commit()
+        return cur.lastrowid or 0
+
+
+def son_redler(limit: int = 12) -> List[Dict[str, Any]]:
+    """Son reddedilen içerik/haber kayıtlarını döner."""
+    with _baglanti_al() as conn:
+        rows = conn.execute(
+            "SELECT * FROM red_gunlugu ORDER BY id DESC LIMIT ?",
+            (int(limit),),
+        ).fetchall()
+        return [dict(r) for r in rows]
 
 
 # Başlangıçta tabloları hazırla

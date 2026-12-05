@@ -376,7 +376,7 @@ class TestStokVeBekleme(unittest.TestCase):
         ozet = sa.durum_ozeti(gecmis={})
         self.assertEqual(ozet["toplam"], len(self.kartlar))
         self.assertEqual(ozet["bakir"], len(self.kartlar))
-        self.assertEqual(ozet["eksik"], sa.HEDEF_KART - len(self.kartlar))
+        self.assertEqual(ozet["eksik"], max(0, sa.HEDEF_KART - len(self.kartlar)))
 
     def test_stok_kalan_bu_kart_dusulerek_sayilir(self):
         ilk, ikinci = self.kartlar[0], self.kartlar[1]

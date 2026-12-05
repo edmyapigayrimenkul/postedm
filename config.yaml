@@ -26,12 +26,80 @@ kurum:
 genel:
   zaman_dilimi: "Europe/Istanbul"
   kayit_saklama_gun: 30
+  sozluk_aralik_gun: 6
+  otomatik_yayin_aktif: true
+  golge_mod: true
+  golge_llm: false
+  basliklari_once_sor: true
+  atlanan_bekleme_saat: 12
+  asgari_govde_karakter: 300
+  yayin_yasi_siniri_saat: 36
+  son_dakika_puan_esigi: 7
+  son_dakika_etiket_esigi: 9
+  son_dakika_asgari_agirlik: 6
+  son_dakika_gunluk_asgari: 1
+  son_dakika_gunluk_azami: 5
+  son_dakika_kategori_azami: 3
+  son_dakika_tazelik_saat: 12
+  oneri_aday_adedi: 24
+  oneri_otomatik_uretim_esigi: 8
+  oneri_kategori_esikleri:
+    emlak: 6
+    yerel_emlak: 5
+    gundem_emlak: 6
+    ekonomi: 6
+  son_dakika_kategori_esikleri:
+    emlak: 7
+    yerel_emlak: 7
+    gundem_emlak: 7
+    ekonomi: 7
+  paylasim_esigi: 8
+  paylasim_taban_onem: 5
+  paylasim_siralama_agirligi: 0.5
+  tek_basina_yeterli_agirlik: 8
+  kaynak_basina_limit: 15
+  istek_zaman_asimi: 15
   varsayilan_platformlar:
     - "instagram"
     - "threads"
+    - "linkedin"
+
+secim:
+  asgari_onem_puani: 6
+  kategori_katsayilari:
+    yerel_emlak: 1.00
+    emlak: 0.95
+    gundem_emlak: 0.85
+    ekonomi: 0.80
+  kategori_varsayilan_katsayi: 0.70
+  kategori_sira_azalmasi: 0.88
+  agirlik_katsayisi: 1.5
+  kategori_slot_boleni: 40
+  kategori_slot_tavani: 6
+  mutabakat_kaynak_puani: 8.0
+  mutabakat_azami_puan: 30.0
+  konu_ortak_kelime_esigi: 2
+  gecmis_konu_gun: 2
+  gecmis_ortak_kelime_esigi: 3
+  gecmis_muafiyet_puani: 9
+
+gemini:
+  model: "gemini-3.8-flash"
+  yedek_model: "gemini-3.6-flash"
+  foto_editor_model: "gemini-3.8-flash"
+  sicaklik: 0.6
+  deneme_sayisi: 3
+  zaman_asimi: 90
+  azami_makale_uzunlugu: 12000
+
+gorsel:
+  vision_denetim: true
+  haber_gorseli_kullan: true
 
 haberler:
   aktif: true
+  gunluk_asgari_oto: 1
+  gunluk_azami_oto: 5
   gunluk_azami_oneri: 5
   onem_puani_esigi: 7
   haber_yasi_saat: 36
@@ -46,6 +114,7 @@ haberler:
     - "kentsel dönüşüm"
     - "konut kredisi"
     - "faiz"
+    - "merkez bankası"
     - "tcmb"
     - "bddk"
     - "banka"
@@ -57,6 +126,12 @@ haberler:
     - "mevduat"
     - "konut fiyat"
     - "kira"
+    - "vergi"
+    - "yeniden değerleme"
+    - "harç"
+    - "asgari ücret"
+    - "belediye"
+    - "altyapı"
     - "silivri"
     - "trakya"
     - "çorlu"
@@ -215,6 +290,41 @@ seslendirme:
     use_speaker_boost: true
     speed: 1.22
   hedef_lufs: -14          # telefon hoparlöründe cılız kalmasın; sosyal medya standardı (-14 LUFS)
+  detay_okunsun: false     # tek haberli videoda yalnızca kapak okunur (hızlı ritim)
+  fon_muzik_seviyesi: 0.55
+  muzik_haritasi:
+    varsayilan:
+      dosya: "assets/audio/1_emlak_haber_fonu.mp3"
+      ad: "Klasik Emlak Bülteni"
+      atif: ""
+    son_dakika_klasik:
+      dosya: "assets/audio/breaking_news_1.mp3"
+      ad: "Breaking News 1"
+      atif: "Müzik: Breaking News 1 - Sascha Ende (CC BY 4.0)"
+    kriz:
+      dosya: "assets/audio/epical_drums_05.mp3"
+      ad: "Epical Drums 05"
+      atif: ""
+    basari:
+      dosya: "assets/audio/driving_ambition.mp3"
+      ad: "Driving Ambition"
+      atif: ""
+    arastirma:
+      dosya: "assets/audio/shark_thank.mp3"
+      ad: "Shark Thank"
+      atif: ""
+    piyasa:
+      dosya: "assets/audio/breaking_news_5.mp3"
+      ad: "Breaking News 5"
+      atif: "Müzik: Breaking News 5 - Sascha Ende (CC BY 4.0)"
+    teknoloji:
+      dosya: "assets/audio/uplifting_bass.mp3"
+      ad: "Uplifting Bass"
+      atif: ""
+    spor:
+      dosya: "assets/audio/i_wont_surrender.mp3"
+      ad: "I Won't Surrender"
+      atif: ""
   # Son slaytta okunur. Önce gerekçe, sonra çağrı ("…istemiyorsanız"): emir değil
   # öneri gibi duyulsun. "Beğenin" bilerek yok: yalvarır gibi duruyor ve Reels'te
   # beğeniden çok kaydetme/paylaşma öne çıkarıyor.

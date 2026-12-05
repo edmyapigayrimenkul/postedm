@@ -23,6 +23,7 @@ TASLAK_ISLEMLERI = frozenset({
     "reddet", "iptal", "cope_at", "yenile",
     "metin_ozetle", "metin_detaylandir", "metin_yenile",
     "foto_degistir", "foto_editoryal", "foto_gercek", "foto_stok", "foto_ai", "foto_ilk", "foto_adaylar",
+    "foto_odak:sol", "foto_odak:orta", "foto_odak:sag", "foto_odak:kilitle",
 })
 # Her durumda anlamlı olan yönetim işlemleri. "tamamla" elle paylaşılan içeriği
 # kaydetmenin yolu; kaldırma ise kendi içinde yayında olup olmadığına bakar.
@@ -40,7 +41,7 @@ def kontrol(istek: Istek) -> Tuple[bool, Optional[Dict[str, Any]]]:
     if not mevcut:
         return True, None
 
-    if hedef in TASLAK_ISLEMLERI:
+    if hedef in TASLAK_ISLEMLERI or hedef.startswith("cope_neden:") or hedef.startswith("foto_odak:"):
         engel = durum_kurali.taslak_islem_engeli(mevcut, hedef)
     elif hedef in YONETIM_ISLEMLERI:
         engel = None
@@ -53,7 +54,12 @@ def kontrol(istek: Istek) -> Tuple[bool, Optional[Dict[str, Any]]]:
         return False, mevcut
 
     # Elle paylaşım paketi de yayındır — insan onu doğrudan paylaşıyor.
-    if hedef not in TASLAK_ISLEMLERI and (hedef not in YONETIM_ISLEMLERI or hedef == "manuel_paket"):
+    if (
+        hedef not in TASLAK_ISLEMLERI
+        and not hedef.startswith("cope_neden:")
+        and not hedef.startswith("foto_odak:")
+        and (hedef not in YONETIM_ISLEMLERI or hedef == "manuel_paket")
+    ):
         try:
             detay = json.loads(mevcut.get("detay_metni") or "null")
         except ValueError:

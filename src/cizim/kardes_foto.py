@@ -96,8 +96,15 @@ def _haber_gorseli_alternatifi(
 
     for link in aday_linkler[max(0, sira):]:
         try:
-            url = fetch_article.og_gorseli_cek(link) or ((fetch_article.tum_gorselleri_cek(link) or [None])[0])
-            if url:
+            urller = (
+                fetch_article.haber_gorsel_adaylari_cek(link, azami=4)
+                if hasattr(fetch_article, "haber_gorsel_adaylari_cek")
+                else []
+            )
+            if not urller:
+                tek = fetch_article.og_gorseli_cek(link) or ((fetch_article.tum_gorselleri_cek(link) or [None])[0])
+                urller = [tek] if tek else []
+            for url in urller:
                 net = _kaliteli_indir(url)
                 if net:
                     return net, _kaynak_adi_linkten(link)
@@ -106,7 +113,11 @@ def _haber_gorseli_alternatifi(
 
     if ana_link.startswith("http"):
         try:
-            tum = fetch_article.tum_gorselleri_cek(ana_link) or []
+            tum = (
+                fetch_article.haber_gorsel_adaylari_cek(ana_link, azami=6)
+                if hasattr(fetch_article, "haber_gorsel_adaylari_cek")
+                else (fetch_article.tum_gorselleri_cek(ana_link) or [])
+            )
             for url in tum[1 + max(0, sira):]:
                 net = _kaliteli_indir(url)
                 if net:

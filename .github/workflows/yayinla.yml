@@ -167,8 +167,9 @@ jobs:
           TUR: ${{ github.event.client_payload.tur }}
           URL: ${{ github.event.client_payload.url || '' }}
           METIN: ${{ github.event.client_payload.metin || '' }}
+          FILE_ID: ${{ github.event.client_payload.file_id || '' }}
         run: |
-          python scripts/ozel_uret.py --tur "$TUR" ${URL:+--url "$URL"} ${METIN:+--metin "$METIN"}
+          python scripts/ozel_uret.py --tur "$TUR" ${URL:+--url "$URL"} ${METIN:+--metin "$METIN"} ${FILE_ID:+--file-id "$FILE_ID"}
 
       - name: Slayt Operasyonu (Taşıma / Silme / AI Başlık)
         if: github.event.action == 'slayt_islem'

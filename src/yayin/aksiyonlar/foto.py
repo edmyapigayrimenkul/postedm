@@ -126,13 +126,21 @@ def foto(istek: Istek) -> None:
                     cp.unlink()
                 except OSError:
                     pass
-    elif hedef in ("foto_odak:sol", "foto_odak:orta", "foto_odak:sag"):
+    elif hedef in ("foto_odak:sol", "foto_odak:orta", "foto_odak:sag", "foto_odak:kilitle"):
         if hedef == "foto_odak:sol":
             detay["odak_x_yuzde"] = 20
         elif hedef == "foto_odak:sag":
             detay["odak_x_yuzde"] = 80
-        else:
+        elif hedef == "foto_odak:orta":
             detay["odak_x_yuzde"] = 50
+        yeni_x = int(detay.get("odak_x_yuzde") or haber.get("odak_x_yuzde") or 50)
+        kilit = True if hedef != "foto_odak:kilitle" else not bool(haber.get("odak_kilitli"))
+        detay["odak_x_yuzde"] = yeni_x
+        detay["odak_kilitli"] = 1 if kilit else 0
+        try:
+            db.odak_kaydet(int(ref_id), yeni_x, kilitle=kilit)
+        except Exception as e:
+            log.warning("Odak veritabanına yazılamadı (#%s): %s", ref_id, e)
     elif hedef == "foto_editoryal":
         detay["saf_editoryal"] = True
         detay.pop("foto_kaynak", None)

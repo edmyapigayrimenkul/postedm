@@ -183,7 +183,18 @@ def hazirla(b: YayinBaglami) -> List[Satir]:
             b.sesli_video_yolu = b.v_yolu
         else:
             try:
-                b.sesli_video_yolu = ses.sesli_video_hazirla(b.v_yolu, ses_seviyesi=0.20, muzik=(b.ses_modu != "muziksiz"))
+                haber_bilgi = {**(b.haber if isinstance(b.haber, dict) else {}), **(b.detay if isinstance(b.detay, dict) else {})}
+                if not b.ses_sonucu.get("fon_muzik_atif") and b.ses_modu != "muziksiz":
+                    m_sec = ses.fon_muzigi_sec(haber_bilgi)
+                    b.ses_sonucu["fon_muzik_anahtar"] = m_sec["anahtar"]
+                    b.ses_sonucu["fon_muzik_ad"] = m_sec["ad"]
+                    b.ses_sonucu["fon_muzik_atif"] = m_sec["atif"]
+                b.sesli_video_yolu = ses.sesli_video_hazirla(
+                    b.v_yolu,
+                    ses_seviyesi=0.20,
+                    muzik=(b.ses_modu != "muziksiz"),
+                    veri=haber_bilgi,
+                )
             except Exception as se:  # noqa: BLE001
                 log.warning("Fon müziği mikslenemedi: %s", se)
                 b.sesli_video_yolu = b.v_yolu

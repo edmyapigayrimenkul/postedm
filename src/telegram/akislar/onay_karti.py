@@ -95,6 +95,9 @@ def kart_metni(haber_id: int, haber: Dict[str, Any], uyarilar: List[str], gorsel
     temiz_caption = html_lib.escape(caption_metin) if caption_metin else ""
 
     puan_degeri = min(10, int(haber.get("onem_puani", 8))) if str(haber.get("onem_puani", "")).isdigit() else 8
+    paylasim_val = haber.get("paylasim_puani")
+    puan_ek = f" · Etkileşim {int(paylasim_val)}/10" if str(paylasim_val or "").isdigit() and int(paylasim_val or 0) > 0 else ""
+    ozet_metin = str(haber.get("slayt_ozet") or haber.get("orijinal_ozet") or "").strip()
     mesaj_metni = (
         gorsel_notu
         + denetim_basligi
@@ -102,9 +105,12 @@ def kart_metni(haber_id: int, haber: Dict[str, Any], uyarilar: List[str], gorsel
         + f"<b>Kategori:</b> {html.escape(str(rozet), quote=False)}\n"
         f"<b>Dayanak:</b> {html.escape(str(dayanak), quote=False)}\n"
         f"<b>Manşet:</b> {manset_h}\n"
-        f"<b>Önem Puanı:</b> {puan_degeri}/10\n"
+        f"<b>Önem Puanı:</b> {puan_degeri}/10{puan_ek}\n"
         f"<b>İçerik No:</b> #{haber_id}\n\n"
     )
+    if ozet_metin and (str(haber.get("orijinal_url") or "").startswith("http")):
+        kisa_ozet = html.escape(ozet_metin[:450], quote=False)
+        mesaj_metni += f"<blockquote expandable>📰 {kisa_ozet}</blockquote>\n\n"
     if temiz_caption:
         mesaj_metni += f"<pre><code>{temiz_caption}</code></pre>\n\n"
     mesaj_metni += "<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"

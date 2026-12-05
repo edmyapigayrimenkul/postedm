@@ -132,7 +132,7 @@ def durum_raporu_gonder(mesaj_id: Optional[int] = None) -> Optional[Dict[str, An
         f"• <b>Konu Bankası:</b> {ozet['bakir']}/{ozet['toplam']} bakir konu (~{ozet['kalan_hafta']} hafta)\n"
         f"• <b>Sütun Dağılımı:</b> S1:{ozet['bakir_sutun_dagilimi'].get('S1',0)} · S2:{ozet['bakir_sutun_dagilimi'].get('S2',0)} · S3:{ozet['bakir_sutun_dagilimi'].get('S3',0)} · S4:{ozet['bakir_sutun_dagilimi'].get('S4',0)}\n"
         f"• <b>Son Yayın:</b> {son_post_str}\n\n"
-        "<i>Otomatik akış: 10:00 Günün Gönderisi · 12:30 Sözlük (iki günde bir) · 19:00 Reels.</i>"
+        "<i>Otomatik akış: 10:00 Günün Gönderisi · 12:30 Sözlük (6 günde bir) · 19:00 Reels · Saatlik Akıllı Haber (günde 1-5 oto-yayın).</i>"
     )
 
     geri_menu = {"inline_keyboard": [[{"text": "← Kontrol Paneline Dön", "callback_data": "panel"}]]}
@@ -191,3 +191,12 @@ def komut_menusu_kaydet() -> bool:
 
     log.info("Telegram komut menüsü %d/%d kapsama yazıldı.", basarili, len(kapsamlar))
     return basarili == len(kapsamlar)
+
+
+def kalici_alt_menu_gonder() -> Optional[Dict[str, Any]]:
+    """Ekranın altında sabit duran hızlı erişim klavyesini sohbete gönderir."""
+    return istemci.mesaj_gonder(
+        "⌨️ <b>EDM Hızlı Erişim Menüsü Açıldı</b>\n"
+        "<i>Alttaki kısayollarla tek dokunuşta Son Dakika, Popüler Haberler, Sözlük ve Panel'e ulaşabilirsiniz.</i>",
+        reply_markup=menuler_panel.kalici_alt_menu_klavyesi(),
+    )

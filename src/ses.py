@@ -32,10 +32,106 @@ SES_DIZINI = config.yol_al("assets/audio")
 # Mevcut Telifsiz Emlak Fon Müzikleri Kataloğu
 FON_MUZIKLERI = {
     "emlak_klasik": "1_emlak_haber_fonu.mp3",
+    "varsayilan": "1_emlak_haber_fonu.mp3",
     "prestij_ambiyans": "2_prestij_gayrimenkul_ambiyans.mp3",
     "kurumsal_lofi": "3_sakin_kurumsal_lofi.mp3",
     "modern_akustik": "4_modern_bulten_akustik.mp3",
+    "kriz": "epical_drums_05.mp3",
+    "son_dakika_klasik": "breaking_news_1.mp3",
+    "basari": "driving_ambition.mp3",
+    "spor": "i_wont_surrender.mp3",
+    "teknoloji": "uplifting_bass.mp3",
+    "arastirma": "shark_thank.mp3",
+    "piyasa": "breaking_news_5.mp3",
 }
+
+_VARSAYILAN_MUZIK_HARITASI: Dict[str, Dict[str, str]] = {
+    "varsayilan": {"dosya": "1_emlak_haber_fonu.mp3", "ad": "Klasik Emlak Bülteni", "atif": ""},
+    "son_dakika_klasik": {
+        "dosya": "breaking_news_1.mp3",
+        "ad": "Breaking News 1",
+        "atif": "Müzik: Breaking News 1 - Sascha Ende (CC BY 4.0)",
+    },
+    "kriz": {"dosya": "epical_drums_05.mp3", "ad": "Epical Drums 05", "atif": ""},
+    "basari": {"dosya": "driving_ambition.mp3", "ad": "Driving Ambition", "atif": ""},
+    "spor": {"dosya": "i_wont_surrender.mp3", "ad": "I Won't Surrender", "atif": ""},
+    "teknoloji": {"dosya": "uplifting_bass.mp3", "ad": "Uplifting Bass", "atif": ""},
+    "arastirma": {"dosya": "shark_thank.mp3", "ad": "Shark Thank", "atif": ""},
+    "piyasa": {
+        "dosya": "breaking_news_5.mp3",
+        "ad": "Breaking News 5",
+        "atif": "Müzik: Breaking News 5 - Sascha Ende (CC BY 4.0)",
+    },
+}
+
+_KRIZ_KELIMELERI = (
+    "deprem", "afet", "yıkım", "çök", "yangın", "tahliye", "haciz", "mühür",
+    "iptal", "ceza", "dava", "mağdur", "kaçak", "risk", "tehlike", "uyarı", "yasak",
+)
+_PIYASA_KELIMELERI = (
+    "faiz", "tcmb", "merkez bankası", "enflasyon", "tüfe", "üfe", "kredi",
+    "mortgage", "bddk", "ovp", "bütçe", "vergi", "harç", "rayiç", "değerleme",
+    "mevduat", "ekonomi", "asgari ücret", "konut fiyat", "kira artış",
+)
+_ARASTIRMA_KELIMELERI = (
+    "yargıtay", "danıştay", "kanun", "yönetmelik", "mevzuat", "tebliğ",
+    "vaka", "sözlük", "nedir doğrusu", "emsal", "şufa", "önalım", "izale",
+    "zilyetlik", "imar planı", "parsel", "tapu iptal",
+)
+_BASARI_KELIMELERI = (
+    "rekor", "açılış", "temel at", "teslim", "hızlı tren", "metro",
+    "marmaray", "köprü", "otoyol", "sosyal konut", "toki", "yarısı bizden",
+    "proje", "yatırım",
+)
+
+
+def _kalip_var_mi(metin: str, kaliplar: tuple[str, ...]) -> bool:
+    m = (metin or "").replace("İ", "i").replace("I", "ı").lower()
+    return any(re.search(rf"(?<![a-z0-9çğıöşü]){re.escape(k)}", m) for k in kaliplar)
+
+
+def _muzik_anahtari_sec(veri: Optional[Dict[str, Any]] = None) -> str:
+    """İçeriğin format/kategori/haber profiline göre 8'li müzik bankasından anahtar seçer."""
+    if not isinstance(veri, dict) or not veri:
+        return "varsayilan"
+    tur = str(veri.get("format_turu") or veri.get("format") or veri.get("bicim") or "").lower().strip()
+    kategori = str(veri.get("kategori") or veri.get("kategori_kodu") or "").lower().strip()
+    baslik = str(veri.get("manset") or veri.get("orijinal_baslik") or veri.get("terim") or veri.get("soru") or "").lower()
+    spot = str(veri.get("spot") or veri.get("tanim_metni") or veri.get("tanim") or veri.get("orijinal_ozet") or "").lower()
+    metin = f"{baslik} {spot}"
+    onem = int(veri.get("onem_puani") or 0)
+
+    if tur == "ekonomi":
+        return "piyasa"
+    if onem >= 9 or _kalip_var_mi(baslik, ("son dakika", "flaş", "az önce", "resmi gazete")):
+        return "son_dakika_klasik"
+    if _kalip_var_mi(metin, _KRIZ_KELIMELERI):
+        return "kriz"
+    if tur in ("vaka", "sozluk", "nedir_dogrusu", "net_cevap", "B1", "b1") or _kalip_var_mi(metin, _ARASTIRMA_KELIMELERI):
+        return "arastirma"
+    if _kalip_var_mi(metin, _PIYASA_KELIMELERI) or "ekonomi" in kategori:
+        return "piyasa"
+    if _kalip_var_mi(metin, _BASARI_KELIMELERI):
+        return "basari"
+    if "teknoloji" in kategori or "eids" in metin or "web tapu" in metin:
+        return "teknoloji"
+    return "varsayilan"
+
+
+def fon_muzigi_sec(veri: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """İçeriğe uygun fon müziği parçasını ve CC BY 4.0 atıf metnini döner."""
+    anahtar = _muzik_anahtari_sec(veri)
+    yapilandirma = _ses_ayari("muzik_haritasi", {}) or {}
+    kayit = (yapilandirma.get(anahtar) if isinstance(yapilandirma, dict) else None) or _VARSAYILAN_MUZIK_HARITASI.get(anahtar) or _VARSAYILAN_MUZIK_HARITASI["varsayilan"]
+    dosya_adi = str(kayit.get("dosya") or "1_emlak_haber_fonu.mp3")
+    yol = Path(dosya_adi) if Path(dosya_adi).is_absolute() else config.yol_al(dosya_adi)
+    if not yol.exists():
+        yol = SES_DIZINI / Path(dosya_adi).name
+    if not yol.exists():
+        yol = ses_sec() or (SES_DIZINI / "1_emlak_haber_fonu.mp3")
+    ad = str(kayit.get("ad") or anahtar)
+    atif = str(kayit.get("atif") or "").strip()
+    return {"anahtar": anahtar, "yol": yol, "ad": ad, "atif": atif}
 
 
 def ses_listesi() -> List[Path]:
@@ -494,7 +590,20 @@ def anlatimli_video_uret(
         sonuc["tts_motoru"] = son_kullanilan_motor() if anlatim else None
 
     son_hedef = cikti_yolu or config.yol_al(f"data/output/video_{os.getpid()}_sesli.mp4")
-    karisik = sesli_video_hazirla(sessiz, konusma_sesi=anlatim, ses_seviyesi=0.14 if anlatim else 0.20, muzik=muzik, hedef_yol=son_hedef)
+    muzik_secim = fon_muzigi_sec(veri) if muzik else {"anahtar": "yok", "yol": None, "ad": "", "atif": ""}
+    secilen_ses = muzik_secim["yol"] if muzik else None
+    karisik = sesli_video_hazirla(
+        sessiz,
+        ses_dosyasi=secilen_ses,
+        konusma_sesi=anlatim,
+        ses_seviyesi=0.14 if anlatim else 0.20,
+        muzik=muzik,
+        hedef_yol=son_hedef,
+    )
+    if sonuc is not None and muzik:
+        sonuc["fon_muzik_anahtar"] = muzik_secim["anahtar"]
+        sonuc["fon_muzik_ad"] = muzik_secim["ad"]
+        sonuc["fon_muzik_atif"] = muzik_secim["atif"]
     if karisik and Path(karisik) != Path(sessiz) and Path(karisik).exists():
         # Ara dosyalar: geçici sessiz video ve anlatım izi artık gerekmiyor
         for ara in (Path(sessiz), anlatim):
@@ -513,6 +622,7 @@ def sesli_video_hazirla(
     ses_seviyesi: float = 0.10,
     hedef_yol: Optional[Path | str] = None,
     muzik: bool = True,
+    veri: Optional[Dict[str, Any]] = None,
 ) -> Path:
     """
     Videoya ElevenLabs seslendirmesi ve/veya kurumsal fon müziği miksler.
@@ -536,7 +646,14 @@ def sesli_video_hazirla(
     else:
         cikti_yolu = Path(hedef_yol)
 
-    secilen_muzik = (Path(ses_dosyasi) if ses_dosyasi else ses_sec()) if muzik else None
+    if ses_dosyasi:
+        secilen_muzik = Path(ses_dosyasi)
+    elif muzik and veri is not None:
+        secilen_muzik = fon_muzigi_sec(veri)["yol"]
+    elif muzik:
+        secilen_muzik = ses_sec()
+    else:
+        secilen_muzik = None
     secilen_konusma = Path(konusma_sesi) if konusma_sesi and Path(konusma_sesi).exists() else None
     if not muzik and not secilen_konusma:
         # "Fon müziksiz" seçildi ve ses yok: yedek ambiyans akoru da eklenmez

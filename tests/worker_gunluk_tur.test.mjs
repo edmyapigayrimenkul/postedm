@@ -143,6 +143,14 @@ test("bilinmeyen cron hiçbir şey yollamaz", async () => {
   assert.equal(telegramlar.length, 0);
 });
 
+test("saatlik haber cron'u haber_saatlik dispatch'i yollar", async () => {
+  await cron("12 2,5-20,23 * * *");
+  assert.equal(dispatchler.length, 1);
+  assert.equal(dispatchler[0].event_type, "haber_saatlik");
+  assert.equal(dispatchler[0].client_payload.saatlik, true);
+  assert.equal(dispatchler[0].client_payload.kaynak, "cloudflare_cron");
+});
+
 test("GitHub geçici hata verirse yeniden dener, düzelince gruba haber vermez", async () => {
   githubDurumlari = [502, 503];
   await cron("0 7 * * *");

@@ -1,0 +1,249 @@
+"""tests/test_instabot_tam_parite.py — Instabot tam mimari paritesi entegrasyon & birim testleri."""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+from PIL import Image
+
+os.environ.setdefault("POSTEDM_TEST_MODU", "1")
+
+KOK = Path(__file__).resolve().parent.parent
+if str(KOK) not in sys.path:
+    sys.path.insert(0, str(KOK))
+
+from src import (
+    config,
+    db,
+    fetch_article,
+    generate_text,
+    gorsel_denetim,
+    haber_oneri,
+    haber_puanlama,
+    otomatik_onay,
+    ozel_icerik,
+    secim,
+    ses,
+    sozluk_arsivi,
+    video,
+)
+from src.yayin import calistir as yayin_calistir
+
+
+class TestInstabotTamParite(unittest.TestCase):
+    def setUp(self):
+        self.tmpdir = tempfile.TemporaryDirectory()
+        self.tmp_db = Path(self.tmpdir.name) / "test_instabot_parite.db"
+        self.db_patch = patch("src.db.DB_YOLU", self.tmp_db)
+        self.db_patch.start()
+        db.tablolari_olustur()
+
+    def tearDown(self):
+        self.db_patch.stop()
+        self.tmpdir.cleanup()
+
+    def test_01_db_instabot_sutunlari_ve_red_gunlugu(self):
+        with db._baglanti_al() as conn:
+            cols = {r["name"] for r in conn.execute("PRAGMA table_info(haberler)").fetchall()}
+        for beklenen in (
+            "paylasim_puani", "oneri_gonderildi", "sadece_tur", "slayt_ozet",
+            "gorsel_konu", "gorsel_ozne_tipi", "gorsel_baglam", "gorsel_kaynagi",
+            "foto_atif", "odak_x_yuzde", "odak_kilitli", "golge_karar",
+            "agirlik", "atlanma_zamani", "daha_once_yayinlandi", "son_dakika",
+            "tur", "yayin_kanallari", "gonderim_zamani",
+        ):
+            self.assertIn(beklenen, cols, f"Eksik DB sütunu: {beklenen}")
+
+        with db._baglanti_al() as conn:
+            conn.execute(
+                "INSERT INTO haberler (kaynak, orijinal_baslik, orijinal_url, eklenme_tarihi, durum) "
+                "VALUES ('Test', 'Test Manşet', 'https://ornek.test/1', ?, 'onay_bekliyor')",
+                (datetime.now(timezone.utc).isoformat(),),
+            )
+            hid = conn.execute("SELECT last_insert_rowid()").fetchone()[0]
+            conn.commit()
+
+        db.odak_kaydet(hid, 20, kilitle=True)
+        h = db.haber_getir(hid)
+        self.assertEqual(h["odak_x_yuzde"], 20)
+        self.assertEqual(h["odak_kilitli"], 1)
+
+        db.red_gunlugu_ekle(hid, "hata", "telegram", h["orijinal_baslik"], "TAPU")
+        redler = db.son_redler(limit=5)
+        self.assertEqual(len(redler), 1)
+        self.assertEqual(redler[0]["neden"], "hata")
+
+    def test_02_sozluk_6_gun_ve_genisletilmis_puanlama(self):
+        self.assertEqual(sozluk_arsivi.YAYIN_ARALIK_GUN, 6)
+        d_tcmb = haber_puanlama.degerlendir("TCMB faiz kararını açıkladı: konut kredilerine yeni düzenleme", "Bankalar faiz oranını güncelledi.")
+        self.assertGreaterEqual(d_tcmb.puan, 5)
+        d_asgari = haber_puanlama.degerlendir("Asgari ücret, enflasyon ve kira artış oranı açıklandı", "2026 yılı emlak ve kira piyasasına etkisi.")
+        self.assertGreaterEqual(d_asgari.puan, 5)
+
+    def test_03_link_karti_filtresi_ve_ai_foto_editoru(self):
+        html_ornek = """
+        <html><head><meta property="og:image" content="https://cdn.site.tr/kapak.jpg"></head>
+        <body>
+          <article>
+            <h1>Merkez Bankası Konut Kredisi Düzenlemesi</h1>
+            <img src="/uploads/merkez-bankasi-konut.jpg" alt="Haber içi fotoğraf">
+          </article>
+          <aside class="related-posts">
+            <a href="https://site.tr/bambaska-bir-haber-123">
+              <img src="https://cdn.site.tr/yanlis-kardes.jpg" alt="Alakasız öneri">
+            </a>
+          </aside>
+        </body></html>
+        """
+        from bs4 import BeautifulSoup as _BS
+        soup = _BS(html_ornek, "html.parser")
+        urller = fetch_article._corbadan_gorsel_adaylari(
+            soup, "https://site.tr/merkez-bankasi-konut-kredisi-duzenlemesi", azami=8
+        )
+        self.assertIn("https://cdn.site.tr/kapak.jpg", urller)
+        self.assertIn("https://site.tr/uploads/merkez-bankasi-konut.jpg", urller)
+        self.assertNotIn("https://cdn.site.tr/yanlis-kardes.jpg", urller)
+
+        self.assertEqual(gorsel_denetim.MODELLER[0], "gemini-3.8-flash")
+        img1 = Image.new("RGB", (600, 400), (10, 20, 30))
+        img2 = Image.new("RGB", (800, 600), (40, 50, 60))
+        sahte_editor = {
+            "en_iyi_id": 1,
+            "en_iyi_puan": 9,
+            "odak_x_yuzde": 35,
+            "gerekce": "En net",
+            "degerlendirmeler": [
+                {"id": 0, "puan": 5, "yazili_banner_mi": False, "konu_uygun_mu": True},
+                {"id": 1, "puan": 9, "yazili_banner_mi": False, "konu_uygun_mu": True},
+            ],
+        }
+        with patch("src.gorsel_denetim._anahtarlar", return_value=["fake-key"]), \
+             patch("src.gorsel_denetim._gemini_json_cagir", return_value=(sahte_editor, "")):
+            sec = gorsel_denetim.en_iyi_gorseli_sec(
+                [{"url": "https://cdn.site.tr/a.jpg", "foto": img1, "kaynak": "og"},
+                 {"url": "https://cdn.site.tr/b.jpg", "foto": img2, "kaynak": "article"}],
+                "Merkez Bankası Konut Kredisi",
+                konu="konut",
+            )
+        self.assertEqual(sec["en_iyi_id"], 1)
+        self.assertEqual(sec["odak_x_yuzde"], 35)
+
+    def test_04_sekiz_parca_ses_bankasi_ve_videolar(self):
+        self.assertEqual((video.DETAY_ASGARI_SN, video.DETAY_AZAMI_SN), (2.8, 3.5))
+        s = ses.fon_muzigi_sec({"manset": "SON DAKİKA: Kredi oranları düştü", "kategori": "EKONOMİ"})
+        self.assertIn("Sascha Ende", s["atif"])
+        self.assertTrue(Path(s["yol"]).exists())
+        s_calm = ses.fon_muzigi_sec({"manset": "Sakin mevzuat rehberi", "kategori": "REHBER"})
+        self.assertTrue(Path(s_calm["yol"]).exists())
+
+    def test_05_gizli_oncelik_kumeleme_ve_toplu_puanlama(self):
+        taze = datetime.now(timezone.utc).isoformat()
+        h1 = {"id": 1, "onem_puani": 8, "paylasim_puani": 9, "kategori": "EKONOMI", "orijinal_baslik": "Konut kredisi faizi %2.59 oldu!", "yayin_tarihi": taze}
+        h2 = {"id": 2, "onem_puani": 8, "paylasim_puani": None, "kategori": "GENEL", "orijinal_baslik": "Genel değerlendirme açıklaması", "yayin_tarihi": taze}
+        self.assertGreater(secim.gizli_oncelik(h1, mutabakat=2), secim.gizli_oncelik(h2, mutabakat=1))
+
+        benzer1 = dict(h1, orijinal_baslik="Konut kredisi faiz oranlarında yeni indirim kararı açıklandı")
+        benzer2 = dict(h2, id=3, onem_puani=7, orijinal_baslik="Konut kredisi faiz oranlarında yeni indirim kararı duyuruldu")
+        kumeler = haber_oneri._kume_tekillestir([benzer1, benzer2])
+        self.assertEqual(len(kumeler), 1)
+        self.assertGreaterEqual(kumeler[0].get("mutabakat", 1), 2)
+
+        with patch("src.generate_text._toplu_gemini_puan_cagir", return_value={"puanlar": [{"no": 1, "puan": 9, "paylasim": 8}]}):
+            puanlar = generate_text.basliklari_puanla([h1], config.AYARLAR)
+        self.assertEqual(puanlar[1], (9, 8))
+
+    def test_06_otomatik_onay_kapisi_ve_golge_mod(self):
+        taze = datetime.now(timezone.utc).isoformat()
+        with db._baglanti_al() as conn:
+            haber = {
+                "id": 42,
+                "orijinal_baslik": "Tapu Harcı Düzenlemesi Yürürlükte",
+                "manset": "TAPU HARCI DÜZENLEMESİ",
+                "orijinal_ozet": "Resmi Gazete'de yayımlanan kararla yeni muafiyet başladı.",
+                "makale_metni": "Resmi Gazete'de yayımlanan kararla konut alıcıları için yeni muafiyet düzenlemesi resmen yürürlüğe girdi. " * 6,
+                "kategori": "TAPU_VE_HUKUK",
+                "onem_puani": 9,
+                "paylasim_puani": 8,
+                "agirlik": 9,
+                "kaynak": "AA",
+                "yayin_tarihi": taze,
+                "slayt_yollari": '["/tmp/a.jpg"]',
+                "detay_metni": json.dumps({"manset": "TAPU HARCI DÜZENLEMESİ", "spot": "Yeni düzenleme", "format_turu": "dailybrief"}),
+            }
+            # Test modunda fail-closed çalışır
+            ok_test, _ = otomatik_onay.otomatik_yayinlanabilir(conn, haber, config.AYARLAR)
+            self.assertFalse(ok_test)
+
+            # Üretim benzeri K0-K4 geçişi (K3 mocked LLM tutarlı)
+            sahte_resp = MagicMock(status_code=200)
+            sahte_resp.json.return_value = {"candidates": [{"content": {"parts": [{"text": '{"tutarli": true, "gerekce": "Tutarlı"}'}]}}]}
+            with patch("src.config.test_modu", return_value=False), \
+                 patch("src.generate_text._anahtarlari_al", return_value=[("GEMINI_API_KEY", "fake")]), \
+                 patch("requests.post", return_value=sahte_resp), \
+                 patch("src.dogrula.icerigi_denetle", return_value=[]):
+                ok_prod, rapor = otomatik_onay.otomatik_yayinlanabilir(conn, haber, config.AYARLAR)
+        self.assertTrue(ok_prod, f"K0-K4 geçmeliydi: {rapor}")
+
+    def test_07_saatlik_dongu_populer_bulten_ve_aksiyonlar(self):
+        taze = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+        with db._baglanti_al() as conn:
+            haberler_ek = [
+                ("Ajans1", "Silivri Yeni İmar Planı Düzenlemesi Onaylandı", "https://ornek.tr/h1", 9),
+                ("Ajans2", "TCMB Konut Kredisi Faiz Kararını Açıkladı", "https://ornek.tr/h2", 8),
+            ]
+            for kaynak, baslik, url, p in haberler_ek:
+                conn.execute(
+                    "INSERT INTO haberler (kaynak, orijinal_baslik, orijinal_url, orijinal_ozet, makale_metni, yayin_tarihi, eklenme_tarihi, onem_puani, paylasim_puani, kategori, durum) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'EMLAK', 'yeni')",
+                    (kaynak, baslik, url,
+                     f"{baslik} ile ilgili resmi açıklama yapıldı.",
+                     f"{baslik} kapsamında piyasa ve mevzuat detayları paylaşıldı. " * 2,
+                     taze, taze, p, p),
+                )
+            conn.commit()
+
+        with patch("src.fetch_news.rss_tara", return_value=[]), \
+             patch("src.generate_text.basliklari_populerlik_puanla", return_value={1: 10, 2: 7}), \
+             patch("src.telegram.istemci.mesaj_gonder", return_value={"message_id": 777}):
+            adet = haber_oneri.populer_onerileri_gonder(tara=True)
+        self.assertEqual(adet, 2)
+
+        with patch("src.fetch_news.rss_tara", return_value=[]), \
+             patch("src.generate_text.konudan_uret", return_value={"manset": "KAHVE BÜLTENİ", "spot": "Günün özeti", "format_turu": "dailybrief", "caption_instagram": "C", "caption_threads": "T"}), \
+             patch("src.telegram.akislar.onay.haber_onayina_sun", return_value=True):
+            bid = haber_oneri.kahve_bulteni_derle(tara=False)
+        self.assertIsNotNone(bid)
+
+        # cope_neden:hata -> red_gunlugu kaydı + iptal
+        with patch("src.telegram.istemci.mesaj_gonder", return_value={"message_id": 778}), \
+             patch("src.telegram.akislar.kapi.yayin_kapisi", return_value=(True, [])), \
+             patch("src.konu_bankasi.konuyu_havuza_iade_et", return_value=0):
+            yayin_calistir(["--tur", "haber", "--id", "1", "--hedef", "cope_neden:hata"])
+        self.assertEqual(db.haber_getir(1)["durum"], "iptal")
+        self.assertEqual(db.son_redler(limit=1)[0]["neden"], "hata")
+
+        # foto_odak:sol & foto_odak:kilitle
+        with patch("src.telegram.akislar.onay.haber_onayina_sun", return_value=True), \
+             patch("src.telegram.istemci.mesaj_gonder", return_value={"message_id": 779}):
+            yayin_calistir(["--tur", "haber", "--id", "2", "--hedef", "foto_odak:sol"])
+        h2 = db.haber_getir(2)
+        self.assertEqual(h2["odak_x_yuzde"], 20)
+        self.assertEqual(h2["odak_kilitli"], 1)
+
+        with patch("src.generate_text.konudan_uret", return_value={"manset": "ÖZEL FOTO", "spot": "Deneme", "format_turu": "dailybrief", "caption_instagram": "C", "caption_threads": "T"}), \
+             patch("src.telegram.akislar.onay.haber_onayina_sun", return_value=True), \
+             patch("src.telegram.istemci.mesaj_gonder", return_value={"message_id": 780}):
+            fid = ozel_icerik.fotodan_ozel_icerik_uret("fake_file_id", "Silivri sahil parsel düzenlemesi incelendi.")
+        self.assertIsNotNone(fid)
+        self.assertEqual(db.haber_getir(fid)["odak_kilitli"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

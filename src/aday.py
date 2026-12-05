@@ -94,15 +94,20 @@ class Baglam:
     liste_esigi: int                   # aynı listede tekrar denetimi
     muafiyet_puani: int                # bu puanın üstü geçmiş denetiminden muaf
     atlanan_bekleme: float = 12.0       # atlanan haber kaç saat beklesin
+    # ⚠️ GÖVDE KAPISI (23 Kas 2026) — yalnızca YAYIN bağlamlarında (tur/tekil) uygulanır.
+    asgari_govde: int = 0
     # ⚠️ PAYLAŞIM MUAFİYETİ (18 Eyl 2026) — bkz. uygun_mu adım 2.
     paylasim_esigi: int = 8            # 0 = muafiyet kapalı
     paylasim_taban_onem: int = 4       # bunun altındaki haber muaf olamaz
     gece: bool = False
     # Aynı çağrı içinde seçilenler — liste içi mükerrer denetimi için
     _secilenler: list = field(default_factory=list)
+    _secilen_ikililer: list = field(default_factory=list)
+    _secilen_ozetler: list = field(default_factory=list)
+    gecmis_ozetler: list = field(default_factory=list)
 
     @classmethod
-    def kur(cls, ad: str, ayarlar: dict, con) -> "Baglam":
+    def kur(cls, ad: str, ayarlar: dict, con, dahil_onerilen: bool = False) -> "Baglam":
         if ad not in GECERLI_BAGLAMLAR:
             raise ValueError(f"bilinmeyen bağlam: {ad!r} "
                              f"(geçerli: {GECERLI_BAGLAMLAR})")
@@ -149,19 +154,20 @@ class Baglam:
             kategori_azami=(g.get("son_dakika_kategori_azami", 3)
                             if ad in (TEKIL, ONERI) else None),
             kategori_sayaci=_bugunku_kategoriler(con),
-            gecmis_konular=secim.yayinlanmis_konular(con, ayarlar),
+            gecmis_konular=secim.yayinlanmis_konular(con, ayarlar, dahil_onerilen=dahil_onerilen),
+            gecmis_ozetler=(
+                secim.yayinlanmis_ozetler(con, ayarlar, dahil_onerilen=dahil_onerilen)
+                if ad in (ONERI, TEKIL) else []
+            ),
             gecmis_esik=s.get("gecmis_ortak_kelime_esigi",
                               s.get("konu_ortak_kelime_esigi", 2) + 1),
             liste_esigi=s.get("konu_ortak_kelime_esigi", 2),
             muafiyet_puani=s.get("gecmis_muafiyet_puani", 9),
             atlanan_bekleme=g.get("atlanan_bekleme_saat", 12),
-            # ⚠️ Muafiyet YALNIZCA öneri ve tekil akışında. TUR
-            # bağlamında kapalı (0): akşam özeti "günün önemli
-            # haberleri" demek, oraya paylaşılabilirlik yüzünden
-            # haber sokmak özetin tanımını bozar.
             paylasim_esigi=(g.get("paylasim_esigi", 8)
                             if ad in (TEKIL, ONERI) else 0),
             paylasim_taban_onem=g.get("paylasim_taban_onem", 4),
+            asgari_govde=(g.get("asgari_govde_karakter", 300) if ad in (TEKIL, TUR) else 0),
             gece=gece,
         )
 
@@ -171,13 +177,16 @@ class Baglam:
 
 def _bugunku_kategoriler(con) -> dict:
     """Bugün her kategoriden kaç tekil post yayınlandı?"""
-    return {
-        r[0]: r[1] for r in con.execute(
-            "SELECT kategori, COUNT(*) FROM haberler "
-            "WHERE son_dakika = 1 AND durum = 'yayinlandi' "
-            "AND date(gonderim_zamani) = date('now') GROUP BY kategori"
-        )
-    }
+    try:
+        return {
+            r[0]: r[1] for r in con.execute(
+                "SELECT kategori, COUNT(*) FROM haberler "
+                "WHERE son_dakika = 1 AND durum = 'yayinlandi' "
+                "AND date(COALESCE(gonderim_zamani, yayin_zamani, eklenme_tarihi)) = date('now') GROUP BY kategori"
+            )
+        }
+    except Exception:
+        return {}
 
 
 def _saat_gecti(zaman_metni: str) -> float | None:
@@ -218,10 +227,19 @@ def _yas_saat(haber) -> float:
 
 
 def _baslik(haber) -> str:
-    anahtarlar = haber.keys()
-    if "ig_baslik" in anahtarlar and haber["ig_baslik"]:
-        return haber["ig_baslik"]
-    return haber["baslik_orj"] or ""
+    anahtarlar = haber.keys() if hasattr(haber, "keys") else ()
+    for ad in ("manset", "ig_baslik", "orijinal_baslik", "baslik_orj"):
+        if ad in anahtarlar and haber[ad]:
+            return str(haber[ad])
+    return ""
+
+
+def _ozet(haber) -> str:
+    anahtarlar = haber.keys() if hasattr(haber, "keys") else ()
+    for ad in ("orijinal_ozet", "ozet_orj", "slayt_ozet"):
+        if ad in anahtarlar and haber[ad]:
+            return str(haber[ad])
+    return ""
 
 
 def uygun_mu(haber, baglam: Baglam) -> tuple[bool, str]:
@@ -264,7 +282,9 @@ def uygun_mu(haber, baglam: Baglam) -> tuple[bool, str]:
     # tuzağının ALTINCI tekrarı (_sadelestir Commons soyadı · dogrula İ ·
     # _buyuk_harf TÜRKIYE · caption._etiket_anahtari keşfet · hook_motoru).
     ham_metin = dogrula._sadelestir(
-        f"{h.get('baslik_orj', '')} {h.get('ig_baslik', '')} {h.get('ozet_orj', '')}"
+        f"{h.get('orijinal_baslik') or h.get('baslik_orj', '')} "
+        f"{h.get('manset') or h.get('ig_baslik', '')} "
+        f"{_ozet(h)}"
     )
     for yasakli in YASAKLI_KONULAR:
         if dogrula._sadelestir(yasakli).strip() in ham_metin:
@@ -274,6 +294,12 @@ def uygun_mu(haber, baglam: Baglam) -> tuple[bool, str]:
     yas = _yas_saat(haber)
     if yas > baglam.tazelik_saat:
         return False, f"bayat ({yas:.1f} sa > {baglam.tazelik_saat} sa)"
+
+    # 1b) KAYNAK GÖVDESİ — gövdesi olmayan haber yayınlanamaz (öneride kapalı).
+    if baglam.asgari_govde:
+        govde = (h.get("makale_metni") or "").strip()
+        if len(govde) < baglam.asgari_govde:
+            return False, f"kaynak gövdesi yetersiz ({len(govde)} kr < {baglam.asgari_govde}) — havuzda bekliyor"
 
     # 2) Önem eşiği
     #
@@ -337,34 +363,45 @@ def uygun_mu(haber, baglam: Baglam) -> tuple[bool, str]:
     # "ceza"/"cezası", "kulübe"/"kulüplere" düz kesişimde farklı
     # kelime sayılıyordu ve aynı PFDK kararının iki haberi tek tura
     # girdi (20 Ağu 2026).
-    for onceki_k, onceki_i in baglam._secilenler:
-        if (len(secim.ortak_kelime(kelimeler, onceki_k)) >= baglam.liste_esigi
-                and secim.ortak_kelime(isimler, onceki_i)):
+    ikililer = secim.ikili_ifadeler(baslik) if baglam.ad in (ONERI, TEKIL) else set()
+    oz_imza = secim.ozet_konu_imzasi(h) if baglam.ad in (ONERI, TEKIL) else None
+    for idx, onceki_imza in enumerate(baglam._secilenler):
+        onceki_k, _ = onceki_imza
+        ortak_k = secim.ortak_kelime(kelimeler, onceki_k)
+        onceki_ikili = baglam._secilen_ikililer[idx] if idx < len(baglam._secilen_ikililer) else None
+        onceki_ozet = baglam._secilen_ozetler[idx] if idx < len(baglam._secilen_ozetler) else None
+        if len(ortak_k) >= baglam.gecmis_esik or secim.olay_tekrari_mi(
+            (kelimeler, isimler), onceki_imza,
+            ortak_esik=baglam.liste_esigi, gecmis_esik=baglam.gecmis_esik,
+            oz1=oz_imza, oz2=onceki_ozet,
+            ikili1=ikililer, ikili2=onceki_ikili,
+        ):
             return False, "bu seçimde aynı olay zaten var"
 
-    # 5) Son günlerde YAYINLANMIŞ veya ONAYDA OLAN bir olayın tekrarı mı?
-    #
-    # ⚠️ Muafiyet: 9+ puanlık çok büyük olaylar akşam özetine girebilsin diye
-    # muafiyet uygulanır. Tekil postlar ve gece otomatik yayını ise
-    # katman0_mukerrer_denetimi ile ayrıca korunur.
     if puan < baglam.muafiyet_puani:
         for onceki_k, onceki_i in baglam.gecmis_konular:
             ortak_k = secim.ortak_kelime(kelimeler, onceki_k)
             ortak_i = secim.ortak_kelime(isimler, onceki_i)
-            if (ortak_i and len(ortak_k) >= 1) or len(ortak_k) >= baglam.gecmis_esik:
+            if secim.olay_tekrari_mi(
+                (kelimeler, isimler), (onceki_k, onceki_i),
+                ortak_esik=2, gecmis_esik=baglam.gecmis_esik,
+                tek_ozel_ve_kelime=True, ikili1=ikililer, ikili2=None,
+            ):
                 cakisan = ", ".join(ortak_i or list(ortak_k)[:2])
                 return False, f"bu konu son günlerde yayınlandı ({cakisan})"
+        if oz_imza and baglam.gecmis_ozetler:
+            for onceki_oz in baglam.gecmis_ozetler:
+                if secim.olay_tekrari_mi(
+                    (kelimeler, isimler), onceki_oz,
+                    ortak_esik=999, gecmis_esik=999,
+                    oz1=oz_imza, oz2=onceki_oz,
+                ):
+                    return False, "bu konu son günlerde yayınlandı (özet eşleşmesi)"
 
     return True, "uygun"
 
 
 def sec(haberler, baglam: Baglam, adet: int | None = None) -> list:
-    """
-    Havuzdan uygun haberleri seçer; seçtiklerini bağlama işler.
-
-    `adet` verilirse o sayıda haber seçilince durur. Elenen her haber
-    DEBUG seviyesinde sebebiyle loglanıyor.
-    """
     secilen = []
     sebepler: dict[str, int] = {}
     for haber in haberler:
@@ -378,9 +415,11 @@ def sec(haberler, baglam: Baglam, adet: int | None = None) -> list:
         secilen.append(haber)
         baslik = _baslik(haber)
         baglam._secilenler.append(secim.konu_imzasi(baslik))
+        if baglam.ad in (ONERI, TEKIL):
+            baglam._secilen_ikililer.append(secim.ikili_ifadeler(baslik))
+            baglam._secilen_ozetler.append(secim.ozet_konu_imzasi(haber))
     if sebepler:
-        log.info("[%s] eleme: %s", baglam.ad,
-                 ", ".join(f"{k}={v}" for k, v in sorted(sebepler.items())))
+        log.info("[%s] eleme: %s", baglam.ad, ", ".join(f"{k}={v}" for k, v in sorted(sebepler.items())))
     return secilen
 
 

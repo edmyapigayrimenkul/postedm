@@ -19,7 +19,7 @@ def isle(istek: Istek, mevcut: Optional[Dict[str, Any]]) -> bool:
     hedef = istek.hedef
     if hedef in ("reddet", "iptal"):
         taslak.reddet(istek, mevcut)
-    elif hedef == "cope_at":
+    elif hedef == "cope_at" or hedef.startswith("cope_neden:"):
         taslak.cope_at(istek, mevcut)
     elif hedef == "ertele":
         yonetim.ertele(istek)
@@ -35,7 +35,7 @@ def isle(istek: Istek, mevcut: Optional[Dict[str, Any]]) -> bool:
         taslak.yenile(istek)
     elif hedef in ("metin_ozetle", "metin_detaylandir", "metin_yenile"):
         taslak.metin(istek)
-    elif hedef in ("foto_degistir", "foto_editoryal", "foto_gercek", "foto_stok", "foto_ai", "foto_ilk", "foto_adaylar") or hedef.startswith("gorsel_sec:"):
+    elif hedef in ("foto_degistir", "foto_editoryal", "foto_gercek", "foto_stok", "foto_ai", "foto_ilk", "foto_adaylar") or hedef.startswith("gorsel_sec:") or hedef.startswith("foto_odak:"):
         foto.foto(istek)
     else:
         return False

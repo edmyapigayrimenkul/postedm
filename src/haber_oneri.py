@@ -23,23 +23,26 @@ seçilenleri sırayla içeriğe çevirir. Seçim Worker'da yapılır, GitHub'a g
 from __future__ import annotations
 
 import html
+import json
 import logging
 import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from . import config, db, fetch_news, sutun
+from . import aday, config, db, fetch_article, fetch_news, generate_text, otomatik_onay, secim, sutun
 
 log = logging.getLogger(__name__)
 
-# Kural tabanlı önem puanı (haber_puanlama). Eski içerik eşiği 9'du; öneriye
-# insan baktığı için eşik daha düşük — config'deki haberler.onem_puani_esigi.
+# Kural tabanlı önem puanı (haber_puanlama). Öneriye insan/otomasyon baktığı için config'den okunur.
 ONERI_ESIGI = config.ayar_al("haberler.onem_puani_esigi", 6)
-TAZELIK_SAAT = 36
-TUR_BASI_AZAMI = 5      # Instabot'taki gibi: tek mesajda beş numara (1️⃣–5️⃣)
-GUNLUK_AZAMI = 10       # günde iki tur
+TAZELIK_SAAT = config.ayar_al("haberler.yayin_yasi_siniri_saat", 36)
+TUR_BASI_AZAMI = config.ayar_al("haberler.gunluk_azami_oneri", 5)      # Tek mesajda en fazla 5 haber (1️⃣–5️⃣)
+GUNLUK_AZAMI = 25       # Saatlik akış için esnek üst öneri tavanı (oto yayın max 5 ayrı)
+OTO_GUNLUK_ASGARİ = 1
+OTO_GUNLUK_AZAMI = 5
 _RAKAMLAR = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"]
+_OTO_ELENDI_ANAHTAR = "oto_elendi_idler"
 
 _AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz",
           "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
@@ -116,43 +119,132 @@ def _sayaci_artir(simdi: datetime, adet: int) -> None:
     db.ayar_yaz("haber_oneri_gunluk", f"{_gunluk_sayac_anahtari(simdi)}:{_bugun_onerilen(simdi) + adet}")
 
 
-def adaylari_sec(limit: int, offset: int = 0) -> List[Dict[str, Any]]:
-    """Önerilecek haberler: taze, rehber değil, eşiği geçen; en yüksek puan önce.
+def bugunku_haber_oto_sayisi() -> int:
+    """Bugün (TR günü) otomatik/tekil yayınlanmış haber sayısını döner (kotalar buna bakar)."""
+    try:
+        with db._baglanti_al() as conn:
+            row = conn.execute(
+                "SELECT COUNT(*) FROM haberler "
+                "WHERE COALESCE(son_dakika, 0) = 1 AND durum = 'yayinlandi' "
+                "AND date(COALESCE(gonderim_zamani, yayin_zamani, eklenme_tarihi), '+3 hours') = date('now', '+3 hours')"
+            ).fetchone()
+            return int(row[0]) if row else 0
+    except Exception:
+        return 0
 
-    Aynı konuyu işleyen farklı ajans haberleri kümelenir; en yüksek puanlı olan
-    aday listesine girerken diğerleri 'mutabakat' (consensus) sayacını artırır.
-    Böylece 5 slot aynı konunun kopyalarıyla işgal edilmez, kaç kaynağın
-    bu konuyu yazdığı rozetle (🔥 n kaynak) gösterilir.
-    """
-    esik = config.ayar_al("haberler.onem_puani_esigi", ONERI_ESIGI)
-    ham_adaylar = []
-    for h in db.bekleyen_haberleri_getir(limit=60):
-        if (h.get("kategori") or "") == "rehber":
-            continue  # rehber makaleleri haftalık konu madenciliğine gidiyor
-        if fetch_news._saat_farki_saat(h.get("yayin_tarihi") or "") > TAZELIK_SAAT:
-            continue
-        if int(h.get("onem_puani") or 0) < esik:
-            continue
-        ham_adaylar.append(h)
 
-    ham_adaylar.sort(key=lambda h: (int(h.get("onem_puani") or 0), h.get("yayin_tarihi") or ""), reverse=True)
+def _oneri_genis_ozet(h: Dict[str, Any], kuru: bool = False) -> str:
+    """Öneri kartı genişleyen bloğu için tam makaleden zenginleştirilmiş özet döner."""
+    govde = (h.get("makale_metni") or "").strip()
+    url = str(h.get("orijinal_url") or h.get("link") or "").strip()
+    baslik = str(h.get("orijinal_baslik") or h.get("baslik_orj") or "").strip()
+    if len(govde) < 120 and not kuru and not config.test_modu() and url.startswith("http"):
+        try:
+            cekilen = fetch_article.makale_metni_cek(url, baslik=baslik, zaman_asimi=8)
+            if cekilen and len(cekilen.strip()) >= 120:
+                govde = cekilen.strip()
+                if h.get("id"):
+                    db.haber_guncelle(int(h["id"]), makale_metni=govde)
+                h["makale_metni"] = govde
+        except Exception as e:
+            log.debug("Öneri özeti çekilemedi #%s: %s", h.get("id"), e)
 
-    # Konu kümeleme ve mutabakat hesabı
-    kume_listesi: List[Tuple[Dict[str, Any], Set[str]]] = []
+    if len(govde) >= 120:
+        satirlar = [s.strip() for s in re.split(r"\n+", govde) if s.strip() and not s.strip().startswith("[")]
+        temiz = " ".join(satirlar)
+        if baslik and temiz.lower().startswith(baslik.lower()):
+            temiz = temiz[len(baslik):].lstrip(" :.-—")
+        if temiz:
+            return temiz[:480]
+    return str(h.get("slayt_ozet") or h.get("orijinal_ozet") or h.get("ozet_orj") or "")
+
+
+def toplu_haberleri_puanla(taze_saat: int = 12, azami_aday: int = 24) -> int:
+    """Havuzdaki taze ve henüz LLM puanı almamış haberleri TEK Gemini çağrısıyla puanlar."""
+    if config.test_modu():
+        return 0
+    with db._baglanti_al() as conn:
+        sinir = (datetime.now(timezone.utc) - timedelta(hours=taze_saat)).isoformat()
+        havuz = [
+            dict(r) for r in conn.execute(
+                """SELECT * FROM haberler
+                   WHERE durum = 'yeni'
+                     AND COALESCE(kategori, '') != 'rehber'
+                     AND COALESCE(sadece_tur, 0) = 0
+                     AND COALESCE(paylasim_puani, 0) = 0
+                     AND COALESCE(yayin_tarihi, eklenme_tarihi) >= ?
+                   ORDER BY id DESC LIMIT 120""",
+                (sinir,),
+            ).fetchall()
+        ]
+    if not havuz:
+        return 0
+    secilen = secim.oneri_adaylari(havuz, config.AYARLAR, azami=int(config.ayar_al("genel.oneri_aday_adedi", azami_aday) or azami_aday))
+    if not secilen:
+        return 0
+    puanlar = generate_text.basliklari_puanla(secilen, config.AYARLAR)
+    for hid, (onem, paylasim) in puanlar.items():
+        try:
+            db.haber_guncelle(int(hid), onem_puani=int(onem), paylasim_puani=int(paylasim))
+        except Exception as e:
+            log.debug("Puan DB güncelleme hatası #%s: %s", hid, e)
+    return len(puanlar)
+
+
+def _kume_tekillestir(ham_adaylar: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Konu bazlı kümeleme + mutabakat sayımı (en yüksek gizli_oncelik temsilcisi seçilir)."""
+    ham_adaylar.sort(
+        key=lambda h: (secim.gizli_oncelik(h, config.AYARLAR), h.get("yayin_tarihi") or ""),
+        reverse=True,
+    )
+    kume_listesi: List[Tuple[Dict[str, Any], Set[str], Tuple[Set[str], Set[str]]]] = []
     for h in ham_adaylar:
-        kelimeler = _haber_kelimeleri(h.get("orijinal_baslik") or "")
+        bas = h.get("orijinal_baslik") or h.get("baslik_orj") or ""
+        kelimeler = _haber_kelimeleri(bas)
+        imza = secim.konu_imzasi(bas)
         eslesen_kok = None
-        for kok_h, kok_kelimeler in kume_listesi:
-            if _ayni_konu_mu(kelimeler, kok_kelimeler):
+        for kok_h, kok_kelimeler, kok_imza in kume_listesi:
+            if _ayni_konu_mu(kelimeler, kok_kelimeler) or secim.olay_tekrari_mi(imza, kok_imza, ortak_esik=2, gecmis_esik=3):
                 eslesen_kok = kok_h
                 break
         if eslesen_kok:
             eslesen_kok["mutabakat"] = eslesen_kok.get("mutabakat", 1) + 1
         else:
             h["mutabakat"] = 1
-            kume_listesi.append((h, kelimeler))
+            kume_listesi.append((h, kelimeler, imza))
 
-    tekil_adaylar = [kok_h for kok_h, _ in kume_listesi]
+    tekil = [kok_h for kok_h, _, _ in kume_listesi]
+    tekil.sort(
+        key=lambda h: (secim.gizli_oncelik(h, config.AYARLAR, mutabakat=h.get("mutabakat", 1)), h.get("yayin_tarihi") or ""),
+        reverse=True,
+    )
+    return tekil
+
+
+def adaylari_sec(limit: int, offset: int = 0) -> List[Dict[str, Any]]:
+    """Önerilecek haberler: taze, rehber değil, eşiği geçen; `gizli_oncelik` + mutabakat sıralı.
+
+    Aynı konuyu işleyen farklı ajans haberleri kümelenir; en yüksek puanlı olan
+    aday listesine girerken diğerleri 'mutabakat' (consensus) sayacını artırır.
+    """
+    esik = config.ayar_al("haberler.onem_puani_esigi", ONERI_ESIGI)
+    pay_esik = int(config.ayar_al("genel.paylasim_esigi", 8) or 8)
+    pay_taban = int(config.ayar_al("genel.paylasim_taban_onem", 5) or 5)
+    ham_adaylar = []
+    for h in db.bekleyen_haberleri_getir(limit=80):
+        if (h.get("kategori") or "") == "rehber":
+            continue  # rehber makaleleri haftalık konu madenciliğine gidiyor
+        yas = fetch_news._saat_farki_saat(h.get("yayin_tarihi") or h.get("eklenme_tarihi") or "")
+        if yas > TAZELIK_SAAT:
+            continue
+        puan = int(h.get("onem_puani") or 0)
+        paylasim = int(h.get("paylasim_puani") or 0)
+        muaf = pay_esik > 0 and paylasim >= pay_esik and puan >= pay_taban
+        if puan < esik and not muaf:
+            continue
+        ham_adaylar.append(h)
+
+    tekil_adaylar = _kume_tekillestir(ham_adaylar)
     return tekil_adaylar[offset:offset + max(0, limit)]
 
 
@@ -185,7 +277,7 @@ def oneri_listesi_mesaji(haberler: List[Dict[str, Any]], offset: int = 0) -> Tup
         else:
             satirlar.append(f"{rakam} <b>{puan}{baslik}</b>")
         ham_baslik = (h.get("orijinal_baslik") or "").lower()
-        spot = _tek_cumle(h.get("orijinal_ozet") or h.get("makale_metni") or "")
+        spot = _tek_cumle(h.get("makale_metni") or h.get("orijinal_ozet") or "")
         spot_str = f"💬 <i>{html.escape(spot)}</i>\n" if (spot and spot.lower().rstrip(".…") not in ham_baslik and ham_baslik not in spot.lower()) else ""
         sutun_adi = sutun.SUTUN_ADLARI.get(sutun.sutun_bul(h.get("kategori")) or "", "")
         kunye = " · ".join(html.escape(x) for x in (h.get("kaynak") or "", sutun_adi) if x)
@@ -193,6 +285,10 @@ def oneri_listesi_mesaji(haberler: List[Dict[str, Any]], offset: int = 0) -> Tup
         mut = h.get("mutabakat") or 1
         if mut >= 2:
             rozetler.append(f"🔥 {mut} kaynak")
+        if int(h.get("paylasim_puani") or 0) >= 8:
+            rozetler.append("💾 paylaşımlık")
+        if h.get("_oto_rozet"):
+            rozetler.append(str(h["_oto_rozet"]))
         rozet_str = (" · " + " · ".join(rozetler)) if rozetler else ""
         tarih_str = f" · 🗓 {tarih_kisa(h.get('yayin_tarihi'))}" if h.get("yayin_tarihi") else ""
         satirlar.append(
@@ -218,13 +314,229 @@ def oneri_listesi_mesaji(haberler: List[Dict[str, Any]], offset: int = 0) -> Tup
     return "\n".join(satirlar), klavye
 
 
-def onerileri_gonder(tara: bool = True, bos_ise_bildir: bool = False, offset: int = 0) -> int:
-    """RSS'i tarar, taze adayları gruba öneri olarak gönderir. Gönderilen adedi döner."""
+def _oto_elendi_oku() -> Set[int]:
+    try:
+        ham = json.loads(str(db.ayar_oku(_OTO_ELENDI_ANAHTAR) or "[]"))
+        return {int(x) for x in ham if str(x).isdigit()}
+    except Exception:
+        return set()
+
+
+def _oto_elendi_ekle(haber_id: int) -> None:
+    if not haber_id:
+        return
+    try:
+        mevcut = list(_oto_elendi_oku())
+        if int(haber_id) not in mevcut:
+            mevcut.append(int(haber_id))
+        db.ayar_yaz(_OTO_ELENDI_ANAHTAR, json.dumps(mevcut[-150:]))
+    except Exception:
+        pass
+
+
+def _haber_hazirla_ve_dogrula(haber_id: int) -> Optional[Dict[str, Any]]:
+    """Haber için gövde + triyaj + metin üretir, güncel DB kaydını döner."""
+    from . import haber_triyaj
+    haber = db.haber_getir(haber_id)
+    if not haber:
+        return None
+    _oneri_genis_ozet(haber, kuru=False)
+    if not haber.get("detay_metni") or not haber.get("manset"):
+        brief = haber_triyaj.triyaj_et(haber, asgari_guven=0, zorla=True)
+        if not brief:
+            return None
+        veri = generate_text.konudan_uret(brief, format_turu="dailybrief")
+        if not veri:
+            return None
+        db.haber_guncelle(
+            haber_id,
+            manset=generate_text.manset_birlestir(veri),
+            detay_metni=json.dumps(veri, ensure_ascii=False),
+            ig_caption=veri.get("caption_instagram"),
+            threads_metin=veri.get("caption_threads"),
+            slayt_ozet=veri.get("spot"),
+            gorsel_konu=veri.get("gorsel_arama_ingilizce"),
+            son_dakika=1,
+        )
+    return db.haber_getir(haber_id)
+
+
+def _oto_zamanli_planla(haber: Dict[str, Any], katman_raporu: List[str], dakika: int = 30, etiket: str = "") -> bool:
+    """8+ veya gün sonu taban (7+) haberini dakika sonrası için planlar; kullanıcı müdahale düğmeleriyle bildirir."""
+    from . import telegram_bot
+    from .telegram.akislar import onay_slayt
+
+    haber_id = int(haber["id"])
+    oto_veri, fmt = onay_slayt.otorite_verisini_oku(haber)
+    slaytlar = onay_slayt.mevcut_slaytlar(haber, yeniden_ciz=False) or onay_slayt.slaytlari_ciz(haber_id, haber, oto_veri, fmt)
+    urller = onay_slayt.cdn_yukle(slaytlar)
+    if not urller:
+        return False
+
+    utc_hedef = datetime.now(timezone.utc) + timedelta(minutes=dakika)
+    tr_hedef = utc_hedef.astimezone(TR)
+    saat_str = f"{tr_hedef:%H:%M}"
+    baslik_esc = html.escape(str(haber.get("manset") or haber.get("orijinal_baslik") or ""))
+    rapor_metin = "\n".join(html.escape(r) for r in katman_raporu)
+    etiket_satir = f" ({html.escape(etiket)})" if etiket else ""
+
+    mesaj_id = telegram_bot.mesaj_gonder(
+        f"⏳ <b>OTOMATİK YAYIN PLANLANDI ({dakika} dk sonra)</b>\n\n"
+        f"📰 <b>{baslik_esc}</b>\n"
+        f"📊 Puan: <b>{haber.get('onem_puani')}/10</b>{etiket_satir} · "
+        f"🕒 <b>Yayın saati: TR {saat_str}</b>\n\n"
+        f"{rapor_metin}\n\n"
+        "<i>Durdurmak veya hemen yayınlamak için:</i>",
+        reply_markup={
+            "inline_keyboard": [[
+                {"text": "🚀 Beklemeden Şimdi Yayınla", "callback_data": "yayinla"},
+                {"text": "⏹ Oto Yayını İptal Et", "callback_data": "plan_iptal"},
+            ]]
+        },
+    )
+    db.haber_guncelle(
+        haber_id,
+        durum="onay_bekliyor",
+        son_dakika=1,
+        slayt_yollari=json.dumps(slaytlar),
+        slayt_urlleri=json.dumps(urller),
+        planlanan_yayin=utc_hedef.isoformat(),
+        gonderim_zamani=datetime.now(timezone.utc).isoformat(),
+    )
+    if mesaj_id:
+        mid = int(mesaj_id) if not isinstance(mesaj_id, dict) else int(mesaj_id.get("message_id") or 0)
+        if mid:
+            with db._baglanti_al() as conn:
+                conn.execute(
+                    "INSERT INTO onay_istekleri (tur, referans_id, telegram_mesaj_id, durum, olusturma_tarihi) VALUES (?, ?, ?, 'bekliyor', ?)",
+                    ("haber", str(haber_id), mid, datetime.now(timezone.utc).isoformat()),
+                )
+                conn.commit()
+            otomatik_onay.oto_plan_isaretle(mid)
+    return True
+
+
+def _oto_yayin_degerlendir(adaylar: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """7/24 Akıllı Haber Oto-Yayın Yöneticisi (günde asgari 1, azami 5 haber):
+    - 9+ puan + K0-K5 temiz -> anında tüm kanallara (LinkedIn dahil) oto-yayın.
+    - 8+ puan -> 30 dk müdahale süresiyle planlı oto-yayın.
+    - Gün içinde 0 yayın + (2+ boş tur veya TR >= 18) -> en iyi 7+ haberle taban telafisi."""
+    from . import telegram_bot
+    if not telegram_bot.oto_yayin_modu_acik_mi():
+        return None
+    durak, _ = telegram_bot.bot_duraklatildi_mi()
+    if durak or not config.ayar_al("genel.otomatik_yayin_aktif", True):
+        return None
+
+    azami = int(config.ayar_al("haberler.gunluk_azami_oto", OTO_GUNLUK_AZAMI) or OTO_GUNLUK_AZAMI)
+    asgari = int(config.ayar_al("haberler.gunluk_asgari_oto", OTO_GUNLUK_ASGARİ) or OTO_GUNLUK_ASGARİ)
+    bugunku = bugunku_haber_oto_sayisi()
+    if bugunku >= azami:
+        log.info("Günlük haber oto-yayın sınırı dolu (%d/%d).", bugunku, azami)
+        return None
+
+    elendi = _oto_elendi_oku()
+    if bugunku == 0 and otomatik_onay.bos_tur_sayaci_oku() >= 2:
+        asgari_puan = 7
+    elif bugunku == 0 and datetime.now(TR).hour >= 18:
+        asgari_puan = 7
+    else:
+        asgari_puan = int(config.ayar_al("genel.oneri_otomatik_uretim_esigi", 8) or 8)
+
+    sirali = sorted(
+        [a for a in adaylar if int(a.get("onem_puani") or 0) >= asgari_puan and int(a["id"]) not in elendi],
+        key=lambda x: secim.gizli_oncelik(x, config.AYARLAR, mutabakat=x.get("mutabakat", 1)),
+        reverse=True,
+    )
+    if not sirali:
+        otomatik_onay.bos_tur_sayaci_artir()
+        return None
+
+    with db._baglanti_al() as conn:
+        for aday_h in sirali[:2]:
+            hid = int(aday_h["id"])
+            hazir = _haber_hazirla_ve_dogrula(hid)
+            if not hazir:
+                _oto_elendi_ekle(hid)
+                continue
+            ok, rapor = otomatik_onay.otomatik_yayinlanabilir(conn, hazir, config.AYARLAR, gorsel_kontrol=True)
+            if not ok:
+                log.info("Haber #%d oto-yayın kapısından geçemedi: %s", hid, "; ".join(rapor))
+                _oto_elendi_ekle(hid)
+                continue
+
+            puan = int(hazir.get("onem_puani") or 0)
+            if puan >= 9:
+                if telegram_bot.haber_onayina_sun(hid, yeniden_ciz=True, oto_yayin=True):
+                    otomatik_onay.bos_tur_sayaci_sifirla()
+                    aday_h["_oto_rozet"] = "⚡ OTO YAYIN (9+)"
+                    return {"id": hid, "mod": "hemen", "puan": puan}
+            elif _oto_zamanli_planla(hazir, rapor, dakika=30, etiket="gündem tabanı" if puan == 7 and bugunku < asgari else ""):
+                otomatik_onay.bos_tur_sayaci_sifirla()
+                aday_h["_oto_rozet"] = "⏳ 30 DK PLANLI OTO"
+                return {"id": hid, "mod": "planli", "puan": puan}
+    otomatik_onay.bos_tur_sayaci_artir()
+    return None
+
+
+def bekleyen_oto_planlari_yayinla() -> int:
+    """Vakti gelen 30 dk planlı otomatik haber yayınlarını tetikler (4 saati aşmışsa iptal eder)."""
+    from . import telegram_bot
+    simdi = datetime.now(timezone.utc)
+    yayinlanan = 0
+    with db._baglanti_al() as conn:
+        bekleyen = conn.execute(
+            "SELECT id, manset, orijinal_baslik, planlanan_yayin FROM haberler "
+            "WHERE planlanan_yayin IS NOT NULL AND durum IN ('onay_bekliyor', 'ertelendi')"
+        ).fetchall()
+    for satir in bekleyen:
+        hid = int(satir["id"])
+        try:
+            hedef_dt = datetime.fromisoformat(str(satir["planlanan_yayin"]))
+            if hedef_dt.tzinfo is None:
+                hedef_dt = hedef_dt.replace(tzinfo=timezone.utc)
+        except (TypeError, ValueError):
+            db.haber_guncelle(hid, planlanan_yayin=None)
+            continue
+        if simdi < hedef_dt:
+            continue
+        gecikme_saat = (simdi - hedef_dt).total_seconds() / 3600.0
+        db.haber_guncelle(hid, planlanan_yayin=None)
+        if gecikme_saat > 4.0:
+            log.info("Planlı oto yayın #%d zaman aşımı (%.1f sa), onay kuyruğunda bekliyor.", hid, gecikme_saat)
+            continue
+        durak, _ = telegram_bot.bot_duraklatildi_mi()
+        if durak or not telegram_bot.oto_yayin_modu_acik_mi():
+            continue
+        haber = db.haber_getir(hid)
+        if not haber:
+            continue
+        with db._baglanti_al() as conn:
+            ok_m, not_m = otomatik_onay.katman0_mukerrer_denetimi(conn, haber, config.AYARLAR)
+        if not ok_m:
+            log.info("Planlı oto yayın #%d mükerrer engeline takıldı: %s", hid, not_m)
+            continue
+        if telegram_bot.haber_onayina_sun(hid, yeniden_ciz=False, oto_yayin=True):
+            yayinlanan += 1
+    return yayinlanan
+
+
+def onerileri_gonder(
+    tara: bool = True,
+    bos_ise_bildir: bool = False,
+    offset: int = 0,
+    oto_yayin: bool = False,
+) -> int:
+    """RSS'i tarar, taze adayları (ve istenirse Gemini toplu puanlama + oto yayını) çalıştırıp Telegram'a önerir."""
     from . import telegram_bot
 
     if tara:
         yeni = fetch_news.rss_tara()
         log.info("RSS taraması: %d yeni kayıt", len(yeni))
+
+    if oto_yayin:
+        bekleyen_oto_planlari_yayinla()
+        toplu_haberleri_puanla()
 
     simdi = datetime.now(timezone.utc)
     if offset == 0:
@@ -239,18 +551,16 @@ def onerileri_gonder(tara: bool = True, bos_ise_bildir: bool = False, offset: in
     gonderilen = 0
     adaylar = adaylari_sec(istenen, offset=offset)
     if adaylar:
-        secilen_aday = None
-        ilk_gorsel = None
-        for a in adaylar:
-            g = a.get("gorsel_url")
-            if g and (str(g).startswith("http") or Path(str(g)).exists()):
-                ilk_gorsel = g
-                secilen_aday = a
-                break
-        if not secilen_aday and adaylar:
-            secilen_aday = adaylar[0]
-            ilk_gorsel = secilen_aday.get("gorsel_url")
-
+        if oto_yayin and offset == 0:
+            _oto_yayin_degerlendir(adaylar)
+        if not config.test_modu():
+            for a in adaylar:
+                _oneri_genis_ozet(a, kuru=False)
+        secilen_aday = next(
+            (a for a in adaylar if a.get("gorsel_url") and (str(a["gorsel_url"]).startswith("http") or Path(str(a["gorsel_url"])).exists())),
+            adaylar[0],
+        )
+        ilk_gorsel = secilen_aday.get("gorsel_url")
         if ilk_gorsel and (str(ilk_gorsel).startswith("http") or Path(str(ilk_gorsel)).exists()):
             try:
                 baslik_kisa = html.escape(secilen_aday.get("orijinal_baslik") or "")
@@ -267,7 +577,8 @@ def onerileri_gonder(tara: bool = True, bos_ise_bildir: bool = False, offset: in
         metin, klavye = oneri_listesi_mesaji(adaylar, offset=offset)
         if telegram_bot.mesaj_gonder(metin, reply_markup=klavye):
             for h in adaylar:
-                db.haber_guncelle(h["id"], durum="onerildi")
+                if not h.get("_oto_rozet"):
+                    db.haber_guncelle(h["id"], durum="onerildi", oneri_gonderildi=1)
             gonderilen = len(adaylar)
     if gonderilen and offset == 0:
         _sayaci_artir(simdi, gonderilen)
@@ -276,8 +587,125 @@ def onerileri_gonder(tara: bool = True, bos_ise_bildir: bool = False, offset: in
         telegram_bot.mesaj_gonder(
             f"📭 Şu an önerilecek taze haber yok (son {TAZELIK_SAAT} saat, puan ≥ {esik})."
         )
-    log.info("%d haber önerisi gönderildi (offset=%d).", gonderilen, offset)
+    log.info("%d haber önerisi gönderildi (offset=%d, oto_yayin=%s).", gonderilen, offset, oto_yayin)
     return gonderilen
+
+
+def populer_onerileri_gonder(tara: bool = True, limit: int = 5) -> int:
+    """`/populer`: Sosyal medya etkileşim & merak potansiyeli yüksek en iyi haberleri tarar ve sunar."""
+    from . import telegram_bot
+    if tara:
+        fetch_news.rss_tara()
+    sinir = (datetime.now(timezone.utc) - timedelta(hours=TAZELIK_SAAT)).isoformat()
+    with db._baglanti_al() as conn:
+        havuz = [
+            dict(r) for r in conn.execute(
+                "SELECT * FROM haberler WHERE durum IN ('yeni', 'onerildi') "
+                "AND COALESCE(kategori, '') != 'rehber' AND COALESCE(yayin_tarihi, eklenme_tarihi) >= ? "
+                "ORDER BY id DESC LIMIT 60",
+                (sinir,),
+            ).fetchall()
+        ]
+    if not havuz:
+        telegram_bot.mesaj_gonder("📭 Popülerlik için değerlendirilecek taze haber bulunamadı.")
+        return 0
+    pop_puanlar = generate_text.basliklari_populerlik_puanla(havuz[:24], config.AYARLAR)
+    for h in havuz:
+        hid = int(h["id"])
+        pop = pop_puanlar.get(hid, int(h.get("paylasim_puani") or h.get("onem_puani") or 5))
+        h["onem_puani"] = pop
+        h["_oto_rozet"] = f"🔥 Popülerlik {pop}/10"
+    havuz.sort(key=lambda h: (h.get("onem_puani", 0), h.get("yayin_tarihi") or ""), reverse=True)
+    secilen = havuz[:max(1, min(limit, 5))]
+    metin, klavye = oneri_listesi_mesaji(secilen, offset=0)
+    metin = metin.replace("📰 <b>Günün Öne Çıkan Haber Adayları</b>", "🔥 <b>Sosyal Medya Etkileşimi Yüksek Popüler Haberler</b>", 1)
+    if telegram_bot.mesaj_gonder(metin, reply_markup=klavye):
+        return len(secilen)
+    return 0
+
+
+def kahve_bulteni_derle(tara: bool = True, limit: int = 5) -> Optional[int]:
+    """`/bulten`: Taze sektör ve ekonomi haberlerinden 1 adet özet 'Kahve Bülteni' carouseli üretip onaya sunar."""
+    from . import generate_text, telegram_bot
+    if tara:
+        fetch_news.rss_tara()
+    sinir = (datetime.now(timezone.utc) - timedelta(hours=TAZELIK_SAAT)).isoformat()
+    with db._baglanti_al() as conn:
+        adaylar = [
+            dict(r) for r in conn.execute(
+                "SELECT * FROM haberler WHERE durum IN ('yeni', 'onerildi') "
+                "AND COALESCE(kategori, '') != 'rehber' AND COALESCE(yayin_tarihi, eklenme_tarihi) >= ? "
+                "AND onem_puani >= 6 ORDER BY onem_puani DESC, yayin_tarihi DESC LIMIT 12",
+                (sinir,),
+            ).fetchall()
+        ]
+    secilen = _kume_tekillestir(adaylar)[:max(3, min(limit, 5))]
+    if len(secilen) < 2:
+        telegram_bot.mesaj_gonder("📭 Kahve bülteni için yeterli taze haber adayı bulunamadı.")
+        return None
+    maddeler = [f"• {h.get('orijinal_baslik', '').strip()} ({h.get('kaynak', '')})" for h in secilen]
+    ozet_metin = "\n".join(maddeler)
+    konu = {
+        "kod": f"BULTEN_{int(datetime.now(timezone.utc).timestamp())}",
+        "sutun": "S4",
+        "kategori": "SEKTOREL_HABER_VE_ANALIZ",
+        "bicim": "B5",
+        "baslik": "Günün Emlak & Ekonomi Kahve Bülteni",
+        "aci": f"Günün öne çıkan gelişmelerini tek kısa bültende özetle:\n{ozet_metin}",
+        "kaynak": "EDM Kahve Bülteni",
+        "_dayanak": ozet_metin[:800],
+        "_makale": "\n\n".join(str(h.get("makale_metni") or h.get("orijinal_ozet") or h.get("orijinal_baslik") or "") for h in secilen)[:7000],
+    }
+    veri = generate_text.konudan_uret(konu, format_turu="dailybrief")
+    if not veri:
+        telegram_bot.mesaj_gonder("❌ Kahve bülteni üretilemedi.")
+        return None
+    veri["format_turu"] = "dailybrief"
+    veri["bicim"] = "B5"
+    veri["kaynak"] = "EDM Kahve Bülteni"
+    gorsel = next((h.get("gorsel_url") for h in secilen if h.get("gorsel_url")), None)
+    if gorsel:
+        veri["gorsel_url"] = gorsel
+    manset = generate_text.manset_birlestir(veri) or konu["baslik"]
+    simdi = datetime.now(timezone.utc).isoformat()
+    with db._baglanti_al() as conn:
+        cur = conn.execute(
+            """INSERT INTO haberler (kaynak, orijinal_baslik, orijinal_url, orijinal_ozet, makale_metni,
+                                     eklenme_tarihi, onem_puani, kategori, manset, detay_metni,
+                                     ig_caption, threads_metin, durum, gorsel_url)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'onay_bekliyor', ?)""",
+            (
+                "EDM Kahve Bülteni",
+                konu["baslik"],
+                f"edm://bulten/{konu['kod']}",
+                ozet_metin[:400],
+                konu["_makale"],
+                simdi,
+                8,
+                veri.get("kategori_kodu") or "SEKTOREL_HABER_VE_ANALIZ",
+                manset,
+                json.dumps(veri, ensure_ascii=False),
+                veri.get("caption_instagram", ""),
+                veri.get("caption_threads", ""),
+                gorsel,
+            ),
+        )
+        hid = int(cur.lastrowid)
+        conn.commit()
+    telegram_bot.haber_onayina_sun(hid)
+    return hid
+
+
+def saatlik_haber_dongusu(tara: bool = True, offset: int = 0, oto_yayin: bool = True, zorla: bool = False) -> int:
+    """Saatlik Cloudflare/Actions çalıştırması (15 dk tekrar korumalı): tarar, puanlar, oto-yayınlar ve önerir."""
+    simdi_ts = int(datetime.now(timezone.utc).timestamp())
+    if not zorla and offset == 0 and not config.test_modu():
+        son_ts = int(db.ayar_oku("son_dakika_calisma_zamani", 0) or 0)
+        if simdi_ts - son_ts < 15 * 60:
+            log.info("Saatlik haber turu 15 dk bekleme süresi içinde (%d sn), atlanıyor.", simdi_ts - son_ts)
+            return 0
+        db.ayar_yaz("son_dakika_calisma_zamani", simdi_ts)
+    return onerileri_gonder(tara=tara, bos_ise_bildir=False, offset=offset, oto_yayin=oto_yayin)
 
 
 def ham_haber_mi(h: Optional[Dict[str, Any]]) -> bool:

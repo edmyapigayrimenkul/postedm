@@ -406,3 +406,85 @@ def dosya_icerik_uret(konu: str) -> Optional[int]:
     db_senkron.hemen_kaydet(f"db: dosya haberi #{haber_id} olusturuldu")
     telegram_bot.haber_onayina_sun(haber_id)
     return haber_id
+
+
+def _telegram_foto_indir(file_id: str) -> Optional[str]:
+    """Telegram `file_id` üzerinden fotoğrafı yerele indirir ve dosya yolunu döner."""
+    token, _ = telegram_bot._bot_bilgileri()
+    if not token or not file_id or config.test_modu():
+        return None
+    try:
+        r = requests.get(f"https://api.telegram.org/bot{token}/getFile", params={"file_id": file_id}, timeout=15)
+        r.raise_for_status()
+        file_path = ((r.json() or {}).get("result") or {}).get("file_path")
+        if not file_path:
+            return None
+        img_resp = requests.get(f"https://api.telegram.org/file/bot{token}/{file_path}", timeout=20)
+        img_resp.raise_for_status()
+        c_dir = config.yol_al("data/output/ozel_foto")
+        c_dir.mkdir(parents=True, exist_ok=True)
+        out = c_dir / f"tg_foto_{int(time.time())}.jpg"
+        out.write_bytes(img_resp.content)
+        return str(out)
+    except Exception as e:
+        log.warning("Telegram fotoğrafı indirilemedi (%s): %s", file_id[:20], e)
+        return None
+
+
+def fotodan_ozel_icerik_uret(file_id: str, metin: str) -> Optional[int]:
+    """Telegram'a atılan fotoğraf + açıklama metninden DailyBrief / EDM gönderisi üretir."""
+    log.info("Fotoğraflı özel içerik üretimi başladı: %s", metin[:50])
+    telegram_bot.mesaj_gonder(f"📸 <b>Fotoğraflı İçerik Hazırlanıyor:</b>\n<i>\"{html.escape(metin[:120])}\"</i>")
+    gorsel_yol = _telegram_foto_indir(file_id)
+    baslik = metin.split("\n")[0][:90] or "EDM Gündem Paylaşımı"
+    konu_kodu = f"FOTO_{int(time.time())}"
+    konu_dict = {
+        "kod": konu_kodu,
+        "sutun": "S1",
+        "kategori": "TAPU_VE_HUKUK",
+        "baslik": baslik,
+        "aci": metin[:2500],
+        "bicim": "B5",
+        "onem_puani": 9,
+        "kaynak": "EDM Özel Fotoğraf Masası",
+        "mevzuat": mevzuat.atif_satiri(metin),
+        "_dayanak": metin[:600],
+    }
+    veri = generate_text.konudan_uret(konu_dict, format_turu="dailybrief")
+    if not veri:
+        telegram_bot.mesaj_gonder("❌ Fotoğraflı içerik için metin üretilemedi.")
+        return None
+    veri.setdefault("format_turu", "dailybrief")
+    veri.setdefault("bicim", "B5")
+    if gorsel_yol:
+        veri["gorsel_url"] = gorsel_yol
+        veri["gorsel_yolu"] = gorsel_yol
+        veri["foto_yolu"] = gorsel_yol
+    manset = generate_text.manset_birlestir(veri) or baslik
+    simdi = datetime.now(timezone.utc).isoformat()
+    with db._baglanti_al() as conn:
+        cur = conn.execute(
+            """INSERT INTO haberler (kaynak, orijinal_baslik, orijinal_url, orijinal_ozet,
+                                     eklenme_tarihi, onem_puani, kategori, manset, detay_metni,
+                                     ig_caption, threads_metin, durum, gorsel_url, odak_kilitli)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'onay_bekliyor', ?, 1)""",
+            (
+                "EDM Özel Fotoğraf Masası",
+                baslik,
+                f"edm://foto/{konu_kodu}",
+                metin[:400],
+                simdi,
+                9,
+                veri.get("kategori_kodu") or "TAPU_VE_HUKUK",
+                manset,
+                json.dumps(veri, ensure_ascii=False),
+                veri.get("caption_instagram", ""),
+                veri.get("caption_threads", ""),
+                gorsel_yol,
+            ),
+        )
+        haber_id = int(cur.lastrowid)
+        conn.commit()
+    db_senkron.hemen_kaydet(f"db: fotografli haber #{haber_id} olusturuldu")
+    telegram_bot.haber_onayina_sun(haber_id)
+    return haber_id

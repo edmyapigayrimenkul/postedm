@@ -56,10 +56,17 @@ def reddet(istek: Istek, mevcut: Optional[Dict[str, Any]]) -> None:
 
 
 def cope_at(istek: Istek, mevcut: Optional[Dict[str, Any]]) -> None:
-    """Taslak atılır; kullanıcı isteğiyle KONU ASLA KİLİTLENMEZ, havuza iade edilir."""
+    """Taslak atılır; red sebebi (cope_neden:<kod>) varsa red_gunlugu tablosuna kaydedilir."""
     tur, ref_id = istek.tur, istek.ref_id
+    sebep = istek.hedef.split(":", 1)[1].strip() if istek.hedef.startswith("cope_neden:") else ""
     if tur in ("haber", "reels"):
-        taslagi_at(tur, ref_id, mevcut, "taslağı çöpe atıldı", "🗑️")
+        if sebep:
+            try:
+                db.red_gunlugu_ekle(int(ref_id), sebep)
+            except Exception as e:
+                log.warning("Red günlüğü kaydı atlandı (#%s): %s", ref_id, e)
+        neden_ek = f" (neden: {sebep})" if sebep else ""
+        taslagi_at(tur, ref_id, mevcut, f"taslağı çöpe atıldı{neden_ek}", "🗑️")
     elif tur == "ilan":
         db.ilan_reddedildi_isaretle(ref_id)
         db.onay_istegi_sonuclandir(tur, str(ref_id), "engellendi")

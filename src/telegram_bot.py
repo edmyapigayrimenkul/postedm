@@ -150,14 +150,17 @@ _EV = {
     "yayin_zamani_menusu": "menuler",
     # menuler_panel
     "ayar_menusu": "menuler_panel",
+    "cope_secim_menusu": "menuler_panel",
     "duraklatma_secenekleri_menusu": "menuler_panel",
     "format_secim_menusu": "menuler_panel",
+    "kalici_alt_menu_klavyesi": "menuler_panel",
     "kontrol_merkezi_menusu": "menuler_panel",
     "slayt_islem_menusu": "menuler_panel",
     "slayt_secim_menusu": "menuler_panel",
     # paneller
     "detayli_rapor_gonder": "paneller",
     "durum_raporu_gonder": "paneller",
+    "kalici_alt_menu_gonder": "paneller",
     "komut_menusu_kaydet": "paneller",
     "kota": "paneller",
     "kota_gonder": "paneller",

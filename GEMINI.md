@@ -20,8 +20,8 @@ EDM Yapı & Gayrimenkul (Silivri/Trakya) için otonom sosyal medya botu. İçeri
 
 ## Canlıda ne çalışıyor (saatler TR; ayrıntı MEMORY.md §12.2)
 
-08:40 rapor · 09:17 ve 18:17 haber önerisi · **10:00 günün içeriği** (onay kartı; önce havuzdaki hazır içerik) · **12:30 sözlük** (iki günde bir, kapıdan temiz geçerse ONAYSIZ otomatik yayın) · 13:30 ve 21:30 sessiz kuyruk bakımı (hatırlatma YOK) · 10 dk'da bir planlı yayın çalar saati.
-Hepsini **Cloudflare cron'u** tetikler (`worker/index.js › ZAMANLI_ISLER`); GitHub `schedule` yedeği gecikmeli durur, `scripts/zamanli_koruma.py` aynı işin günde iki kez çalışmasını önler. Elle: `/sozluk /dogrusu /vaka /soru /reels /haber /rapor /hatirlat /panel`; hepsi (finans hariç) albüm + düğmeli onay kartı olarak düşer.
+08:40 rapor · 09:17 ve 18:17 haber önerisi · **10:00 günün içeriği** (onay kartı; önce havuzdaki hazır içerik) · **12:30 sözlük** (6 günde bir, kapıdan temiz geçerse ONAYSIZ otomatik yayın) · 13:30 ve 21:30 sessiz kuyruk bakımı (hatırlatma YOK) · **19:00 reels** · **Saatlik Akıllı Haber** (`12 2,5-20,23 * * *`, günde 1–5 haber oto-yayın: 9+ anında, 8+ 30 dk planlı, 7+ taban) · 10 dk'da bir planlı yayın çalar saati.
+Hepsini **Cloudflare cron'u** tetikler (`worker/index.js › ZAMANLI_ISLER` & `SAATLIK_HABER_CRON`); GitHub `schedule` yedeği gecikmeli durur, `scripts/zamanli_koruma.py` aynı günlük işin günde iki kez çalışmasını önler. Elle: `/sozluk /dogrusu /vaka /soru /reels /haber /sondakika /populer /guncelle /bulten /altmenu /rapor /hatirlat /panel` + ham link / foto+açıklama yapıştırma; hepsi (finans hariç) albüm + düğmeli onay kartı olarak düşer.
 
 ## Komutlar
 

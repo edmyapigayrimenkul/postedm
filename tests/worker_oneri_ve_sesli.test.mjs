@@ -188,3 +188,72 @@ test("uydurma ses kipi reddedilir", async () => {
 });
 
 // Planlı (sesli) yayın: tests/worker_planli_yayin.test.mjs
+
+test("Instabot parity: /populer, /sondakika, /guncelle, /bulten, alt menü, ham URL, photo ve cope_neden", async () => {
+  await yaz("/populer");
+  await yaz("/sondakika");
+  await yaz("/guncelle");
+  await yaz("/bulten");
+  await yaz("⚡ Son Dakika");
+  await yaz("🔥 Popüler Haberler");
+  assert.deepEqual(
+    dispatchler.map((d) => d.event_type),
+    ["haber_saatlik", "haber_saatlik", "haber_saatlik", "haber_saatlik", "haber_saatlik", "haber_saatlik"]
+  );
+  assert.equal(dispatchler[0].client_payload.populer, true);
+  assert.equal(dispatchler[1].client_payload.sondakika, true);
+  assert.equal(dispatchler[2].client_payload.guncelle, true);
+  assert.equal(dispatchler[3].client_payload.bulten, true);
+
+  dispatchler = [];
+  telegramlar = [];
+  await yaz("/altmenu");
+  assert.equal(dispatchler.length, 0);
+  assert.ok(telegramlar[0].govde.reply_markup.keyboard, "kalıcı alt menü dönmeli");
+
+  // Ham URL algılama ve tıkla → ozel_uret(link)
+  telegramlar = [];
+  await yaz("Şu habere bakalım https://emlak.example.com/haber/123");
+  assert.equal(dispatchler.length, 0);
+  const urlKart = telegramlar.pop().govde;
+  assert.equal(urlKart.reply_markup.inline_keyboard[0][0].callback_data, "oto_link_uret");
+  await worker.fetch(istek({
+    callback_query: {
+      id: "cb_link", data: "oto_link_uret", from: { id: 1, first_name: "Test" },
+      message: { message_id: 21, text: urlKart.text + "\nhttps://emlak.example.com/haber/123", chat: { id: Number(GRUP) } },
+    },
+  }), ENV);
+  assert.equal(dispatchler[0].event_type, "ozel_uret");
+  assert.equal(dispatchler[0].client_payload.tur, "link");
+  assert.equal(dispatchler[0].client_payload.url, "https://emlak.example.com/haber/123");
+
+  // Photo + caption algılama → ozel_uret(foto)
+  dispatchler = [];
+  await worker.fetch(istek({
+    message: {
+      message_id: 35,
+      chat: { id: Number(GRUP) },
+      photo: [{ file_id: "small_id" }, { file_id: "large_id" }],
+      caption: "Silivri sahil imar değişikliği son durum incelemesi.",
+    },
+  }), ENV);
+  const fotoKart = telegramlar.pop().govde;
+  assert.equal(fotoKart.reply_markup.inline_keyboard[0][0].callback_data, "oto_foto_uret:35");
+  await worker.fetch(istek({
+    callback_query: {
+      id: "cb_foto", data: "oto_foto_uret:35", from: { id: 1, first_name: "Test" },
+      message: { message_id: 36, text: fotoKart.text, chat: { id: Number(GRUP) } },
+    },
+  }), ENV);
+  assert.equal(dispatchler[0].event_type, "ozel_uret");
+  assert.equal(dispatchler[0].client_payload.tur, "foto");
+
+  // cope_menu -> cope_neden:hata
+  dispatchler = [];
+  await tikla("cope_menu:3", kanallar(["ig"]));
+  assert.equal(dispatchler.length, 0);
+  assert.ok(cbler(sonKlavye()).includes("cope_neden:hata"));
+  await tikla("cope_neden:hata", kanallar(["ig"]));
+  assert.equal(dispatchler[0].event_type, "yayinla");
+  assert.equal(dispatchler[0].client_payload.hedef, "cope_neden:hata");
+});

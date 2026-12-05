@@ -1750,3 +1750,164 @@ def ilan_metinleri_uret(ilan: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     except Exception as e:
         log.error("İlan JSON ayrıştırma hatası: %s", e)
         return None
+
+
+# ---------------------------------------------------------------------------
+# Instabot Toplu Başlık & Popülerlik Puanlama (Önem + Paylaşım, 2026-12-05)
+# ---------------------------------------------------------------------------
+
+TOPLU_PUAN_SEMASI = {
+    "type": "object",
+    "properties": {
+        "puanlar": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "no": {"type": "integer"},
+                    "puan": {"type": "integer"},
+                    "paylasim": {"type": "integer"},
+                },
+                "required": ["no", "puan", "paylasim"],
+            },
+        },
+    },
+    "required": ["puanlar"],
+}
+
+TOPLU_PUAN_PROMPT = """Sen EDM Yapı & Gayrimenkul'ün (Silivri & Trakya gayrimenkul, emlak hukuku ve makro ekonomi masası) Kıdemli Yayın Yönetmenisin.
+Aşağıda numaralı haber başlıkları var. Her birine 1-10 arası ÖNEM PUANI (puan) ve 1-10 arası PAYLAŞILABİLİRLİK PUANI (paylasim) ver.
+
+⚠️ HER HABERİ KENDİ BAŞINA DEĞERLENDİR — listedeki diğerleriyle KIYASLAMA.
+
+1) puan (1-10) — Gayrimenkul, kiracı/ev sahibi, tapu/imar, konut kredisi, faiz, enflasyon, vergi, Silivri/Trakya ve belediye/altyapı takipçisinin bilme gereksinimi:
+  9-10 — Kritik etki: tapu/kira/imar yasasında köklü değişiklik · TCMB PPK faiz kararı · Yargıtay/Anayasa Mahkemesi emsal gayrimenkul/kira kararı · Silivri/Trakya/İstanbul'da büyük imar/kentsel dönüşüm/sosyal konut hamlesi · herkesin cebini etkileyen büyük vergi/harç/asgari ücret kararı.
+  7-8  — Yüksek fayda: konut kredisi kampanyası/BDDK adımı · belediye meclisi/askıya çıkan imar planı · TOKİ/Emlak Konut sosyal konut veya arsa ihalesi · TÜİK enflasyon/konut satış istatistikleri · somut rakamlı altyapı/ulaşım yatırımı.
+  4-6  — Orta: genel ekonomi değerlendirmesi, rutin demeç, bölgesel olmayan küçük gelişme.
+  1-3  — Niş, yalnızca demeç/ziyaret, özel şirket proje reklamı.
+
+2) paylasim (1-10) — "Okuyan bunu KAYDEDER ya da bir yakınına DM'den GÖNDERİR mi?"
+  8-10 — Son başvuru tarihli TOKİ/yarısı bizden/destek ödemesi, kira artış üst sınırı, tapu harcı/vergi düzenlemesi, Silivri-Trakya özel parsel/imar uyarısı, herkesin uygulayabileceği somut hak.
+  4-7  — İlgilisine yararlı sektörel/ekonomik gelişme.
+  1-3  — Rutin demeç, genel yorum veya tekil proje reklamı (ÖZEL FİRMA SATIŞ/KAMPANYA REKLAMINA DAİMA 1 VER!).
+
+HABERLER
+{liste}
+"""
+
+TOPLU_POPULERLIK_PROMPT = """Aşağıda numaralı haber başlıkları var. Her birine 1-10 arası SOSYAL MEDYA ETKİLEŞİM & MERAK PUANI ver.
+
+ÖLÇÜT: Gayrimenkul sahipleri, kiracılar, yatırımcılar ve bölge halkı görünce TIKLAYACAK, KAYDEDECEK veya ARKADAŞINA GÖNDERECEK mi?
+  8-10 — Çok yüksek etkileşim: kira/tapu/kredi/TOKİ/imar kararı, vergi/asgari ücret/faiz adımı, somut başvuru veya kritik uyarı.
+  6-7  — Güçlü ilgi: konut piyasası verisi, belediye altyapı projesi, önemli yargı kararı.
+  1-5  — Rutin protokol, genel demeç veya dar kapsamlı içerik.
+
+HABERLER
+{liste}
+"""
+
+
+def _toplu_gemini_puan_cagir(prompt: str, ayarlar: Optional[Dict[str, Any]] = None) -> Optional[Dict[str, Any]]:
+    if config.test_modu():
+        return None
+    anahtarlar = _anahtarlari_al()
+    if not anahtarlar:
+        return None
+    g = (ayarlar or config.AYARLAR).get("gemini", {}) or {}
+    modeller = [m for m in dict.fromkeys([g.get("model"), g.get("yedek_model"), *MODELLER]) if m]
+    zaman_asimi = int(g.get("zaman_asimi", 35) or 35)
+    for anahtar_adi, anahtar in anahtarlar:
+        for model in modeller:
+            if (model, anahtar_adi) in _TUKENMIS:
+                continue
+            try:
+                cevap = requests.post(
+                    GEMINI_API_URL.format(model=model),
+                    headers={"x-goog-api-key": anahtar},
+                    json={
+                        "contents": [{"parts": [{"text": prompt}]}],
+                        "generationConfig": {
+                            "responseMimeType": "application/json",
+                            "responseSchema": TOPLU_PUAN_SEMASI,
+                            "temperature": 0.2,
+                        },
+                    },
+                    timeout=zaman_asimi,
+                )
+            except requests.RequestException as e:
+                log.warning("toplu puanlama ağ hatası (%s): %s", model, e)
+                continue
+            if cevap.status_code == 429:
+                try:
+                    if _gunluk_kota_hatasi(cevap.json()):
+                        _TUKENMIS.add((model, anahtar_adi))
+                except Exception:
+                    pass
+                continue
+            if cevap.status_code != 200:
+                log.warning("toplu puanlama HTTP %s (%s)", cevap.status_code, model)
+                continue
+            try:
+                ham = cevap.json()["candidates"][0]["content"]["parts"][0]["text"]
+                return json.loads(ham)
+            except Exception as e:
+                log.warning("toplu puanlama çözümlenemedi (%s): %s", model, e)
+                continue
+    return None
+
+
+def _satir_okuma(h: Any, *adlar: str) -> str:
+    keys = h.keys() if hasattr(h, "keys") else ()
+    for ad in adlar:
+        if ad in keys and h[ad]:
+            return str(h[ad])
+    return ""
+
+
+def basliklari_puanla(haberler: list, ayarlar: Optional[Dict[str, Any]] = None) -> Dict[int, Tuple[int, int]]:
+    """Birden çok haber başlığına TEK Gemini isteğiyle (onem_puani, paylasim_puani) verir."""
+    if not haberler:
+        return {}
+    satirlar, sira_id = [], {}
+    for i, h in enumerate(haberler, 1):
+        sira_id[i] = int(h["id"])
+        baslik = _satir_okuma(h, "orijinal_baslik", "baslik_orj", "manset")
+        ozet = _satir_okuma(h, "orijinal_ozet", "ozet_orj")[:200].replace("\n", " ")
+        kaynak = _satir_okuma(h, "kaynak") or "Haber"
+        satirlar.append(f"{i}. [{kaynak}] {baslik}\n   {ozet}")
+
+    veri = _toplu_gemini_puan_cagir(TOPLU_PUAN_PROMPT.format(liste="\n".join(satirlar)), ayarlar=ayarlar)
+    if not isinstance(veri, dict):
+        return {}
+    sonuc: Dict[int, Tuple[int, int]] = {}
+    for kayit in veri.get("puanlar", []):
+        no, puan = kayit.get("no"), kayit.get("puan")
+        if no in sira_id and isinstance(puan, int) and 1 <= puan <= 10:
+            pay = kayit.get("paylasim")
+            sonuc[sira_id[no]] = (puan, pay if (isinstance(pay, int) and 1 <= pay <= 10) else 0)
+    log.info("toplu puanlama: %d başlığın %d tanesi puanlandı", len(haberler), len(sonuc))
+    return sonuc
+
+
+def basliklari_populerlik_puanla(haberler: list, ayarlar: Optional[Dict[str, Any]] = None) -> Dict[int, int]:
+    """Birden çok haber başlığına TEK Gemini isteğiyle popülerlik & etkileşim puanı verir."""
+    if not haberler:
+        return {}
+    satirlar, sira_id = [], {}
+    for i, h in enumerate(haberler, 1):
+        sira_id[i] = int(h["id"])
+        baslik = _satir_okuma(h, "orijinal_baslik", "baslik_orj", "manset")
+        ozet = _satir_okuma(h, "orijinal_ozet", "ozet_orj")[:200].replace("\n", " ")
+        kaynak = _satir_okuma(h, "kaynak") or "Haber"
+        satirlar.append(f"{i}. [{kaynak}] {baslik}\n   {ozet}")
+
+    veri = _toplu_gemini_puan_cagir(TOPLU_POPULERLIK_PROMPT.format(liste="\n".join(satirlar)), ayarlar=ayarlar)
+    if not isinstance(veri, dict):
+        return {}
+    sonuc: Dict[int, int] = {}
+    for kayit in veri.get("puanlar", []):
+        no, puan = kayit.get("no"), kayit.get("puan")
+        if no in sira_id and isinstance(puan, int) and 1 <= puan <= 10:
+            sonuc[sira_id[no]] = puan
+    log.info("popülerlik puanlama: %d başlığın %d tanesi puanlandı", len(haberler), len(sonuc))
+    return sonuc

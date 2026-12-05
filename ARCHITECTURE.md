@@ -76,6 +76,7 @@ Sırayı kullanıcı belirler; aşağıdaki liste devir anındaki durumdur ve ye
 
 | Alan | İş | Not / kaynak |
 |---|---|---|
+| Zamanlama | **Instabot Saatlik Haber & Oto-Yayın Mimarisi** | **Tamamlandı** (2026-12-05): `12 2,5-20,23 * * *` (10. cron), saatlik skorlama + kümeleme + K0–K5 `otomatik_onay` (1–5 haber/gün), AI Foto Editörü (`gemini-3.8-flash`), 8 parça ses bankası, `/populer` `/guncelle` `/bulten` `/altmenu`, `cope_neden` red günlüğü | MEMORY.md §10 madde 50 |
 | Zamanlama | **Otomatik Otorite & Reels Takvimi** | **Tamamlandı** (2026-11-04): 10:00 Gönderi (`b1` ⇄ `net_cevap`) ve 19:00 Reels (`nedir_dogrusu` ⇄ `vaka`) slotları kuruldu; Cloudflare Worker'a 9. cron (`0 16 * * *`) eklendi; Telegram mod anahtarı (/otomatik, /onayli) bağlandı | MEMORY.md §10 madde 40 |
 | Zamanlama | **Yedek GitHub cron'larını sil** | **Tamamlandı** (2026-10-21): `hazirla.yml`, `hatirlat.yml`, `haber-oneri.yml`, `gunluk-rapor.yml`'deki gecikmeli `schedule` blokları silindi. Tek tetikleyici kuralı tam sağlandı | MEMORY.md §10 madde 32 |
 | Telegram · Worker | **`worker/index.js` bölmek** (2142 satır tek dosya). Dikkat: JS testleri (`tests/*.test.mjs`) `worker/index.js`'i TEK dosya olarak kopyalayıp import eder; `tests/test_buton_sozlesmesi.py`, `test_zamanli_isler.py`, `test_sozlesme.py` kaynağı metin olarak okur → bölünce hepsi birleştirilmiş kaynağı okumalı. `wrangler deploy` birden çok dosyayı kendisi paketler. Bölme sonrası Worker Dağıt gerekir | Bu belge §2 kural 5 |

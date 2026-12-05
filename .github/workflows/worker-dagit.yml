@@ -84,6 +84,7 @@ jobs:
               "*/10 * * * *",
               "40 5 * * *", "17 6 * * *", "0 7 * * *", "30 9 * * *",
               "30 10 * * *", "17 15 * * *", "0 16 * * *", "30 18 * * *",
+              "12 2,5-20,23 * * *",
           }
           kayitli = {s["cron"] for s in json.load(open("cron.json"))["result"]["schedules"]}
           print("Cloudflare'deki cron'lar:", sorted(kayitli))
@@ -108,8 +109,9 @@ jobs:
               raise SystemExit(0)
           url = "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           if os.environ.get("SONUC") == "success":
-              metin = ("✅ <b>Worker dağıtıldı</b>\nCloudflare cron'ları doğrulandı (9): 10 dakikada bir planlı yayın; "
-                       "08:40 rapor, 09:17/18:17 haber önerisi, 10:00 içerik, 12:30 sözlük, 19:00 reels, 13:30/21:30 bakım.\n"
+              metin = ("✅ <b>Worker dağıtıldı</b>\nCloudflare cron'ları doğrulandı (10): 10 dakikada bir planlı yayın · "
+                       "saatlik akıllı haber (1-5/gün) · 08:40 rapor · 09:17/18:17 öneri · 10:00 içerik · "
+                       "12:30 sözlük (6 günde 1) · 19:00 reels · 13:30/21:30 bakım.\n"
                        f'<a href="{url}">Log</a>')
           else:
               metin = f'🔴 <b>Worker dağıtımı BAŞARISIZ</b>\n\n<a href="{url}">Log</a>'

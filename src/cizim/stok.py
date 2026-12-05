@@ -133,8 +133,18 @@ def _konu_havuzu(konu_metni: Optional[str], kategori_kodu: Optional[str]) -> str
     return "KONUT"
 
 
-def _akilli_sigdir(img: Image.Image, boyut: Tuple[int, int]) -> Image.Image:
-    """Kenar enerjisi odaklı akıllı kırpma ile hedef boyuta uydurur."""
+def _akilli_sigdir(
+    img: Image.Image,
+    boyut: Tuple[int, int],
+    odak_x_yuzde: Optional[int | float] = None,
+) -> Image.Image:
+    """Yatay odak yüzdesi (veya kenar enerjisi) odaklı akıllı kırpma ile hedef boyuta uydurur."""
+    if odak_x_yuzde is not None:
+        try:
+            odak_x = max(0.0, min(1.0, float(odak_x_yuzde) / 100.0))
+            return ImageOps.fit(img, boyut, Image.Resampling.LANCZOS, centering=(odak_x, 0.5))
+        except (TypeError, ValueError):
+            pass
     from .. import gorsel_kalite
     odak_x = gorsel_kalite.akilli_odak_x(img)
     return ImageOps.fit(img, boyut, Image.Resampling.LANCZOS, centering=(odak_x, 0.5))

@@ -30,10 +30,10 @@ from . import config
 log = logging.getLogger(__name__)
 
 ARSIV_YOLU = config.yol_al("data/sozluk_kartlari.yaml")
-YAYIN_ARALIK_GUN = 2          # zamanlanmış (12:30) sözlük iki günde bir çıkar (kullanıcı kararı, 2026-10-13; eskiden her gün)
+YAYIN_ARALIK_GUN = 6          # zamanlanmış (12:30) sözlük 6 günde bir çıkar (kullanıcı kararı, 2026-12-05; eskiden 2 günde bir)
 BEKLEME_GUN = 730            # aynı kart bu süre geçmeden yeniden yayınlanmaz: EN AZ 2 YIL tekrar yok
                              # (kullanıcı şartı, 2026-10-09; önceki 180 gün 34 kartla 6 ayda tekrara düşürüyordu)
-HEDEF_KART = BEKLEME_GUN // YAYIN_ARALIK_GUN   # iki günde bir kart × 2 yıl = 365: tekrarsız yayın için gereken kart sayısı
+HEDEF_KART = BEKLEME_GUN // YAYIN_ARALIK_GUN   # 6 günde bir kart × 2 yıl = 121: tekrarsız yayın için gereken kart sayısı
 STOK_UYARI_ESIGI = 14        # hiç yayınlanmamış kart bu sayıya inince her yayında Telegram'a hatırlatma gider
 KOD_KALIBI = re.compile(r"^SZ-\d{3}$")
 ZORUNLU = ("kod", "terim", "kategori_kodu", "tanim", "puf", "mevzuat", "dayanak_alintisi", "kontrol")

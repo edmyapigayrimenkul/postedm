@@ -26,6 +26,10 @@ def yayinla(b: YayinBaglami, ilerleme: Ilerleme) -> KanalSonucu:
         manset=b.baslik,
     )
     if fb_reels_mi:
+        atif = str((b.ses_sonucu or {}).get("fon_muzik_atif") or "").strip()
+        if atif and atif not in fb_caption:
+            fb_caption = f"{fb_caption}\n\n{atif}".strip()
+    if fb_reels_mi:
         if b.sesli_video_yolu and b.sesli_video_yolu.exists():
             try:
                 f_id = facebook.video_yayinla(b.sesli_video_yolu, description=fb_caption)

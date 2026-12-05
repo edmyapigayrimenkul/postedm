@@ -1,7 +1,7 @@
 """
-tests/test_sozluk_iki_gunde_bir.py — zamanlanmış (12:30, onaysız) sözlük turu İKİ GÜNDE BİR çıkar (kullanıcı kararı, 2026-10-13)
+tests/test_sozluk_iki_gunde_bir.py — zamanlanmış (12:30, onaysız) sözlük turu 6 GÜNDE BİR çıkar (kullanıcı kararı, 2026-12-05; eskiden 2 günde bir)
 
-Kural: son TESLİM edilen zamanlanmış turdan (`ayarlar › sozluk_zamanli_son_gun`) beri `sozluk_arsivi.YAYIN_ARALIK_GUN` gün geçmediyse
+Kural: son TESLİM edilen zamanlanmış turdan (`ayarlar › sozluk_zamanli_son_gun`) beri `sozluk_arsivi.YAYIN_ARALIK_GUN` (6) gün geçmediyse
 12:30 turu sessizce atlanır (kart tüketilmez, model çalışmaz, Telegram'a mesaj düşmez). Başarısız tur işaretlenmez, ertesi gün yeniden denenir.
 Elle tetiklenen sözlük (/sozluk) ve diğer çağrılar aralığa girmez.
 """
@@ -58,27 +58,28 @@ class Temel(unittest.TestCase):
 
 
 class TestAralik(Temel):
-    def test_aralik_iki_gun(self):
-        self.assertEqual(sozluk_arsivi.YAYIN_ARALIK_GUN, 2)
+    def test_aralik_alti_gun(self):
+        self.assertEqual(sozluk_arsivi.YAYIN_ARALIK_GUN, 6)
 
     def test_hedef_kart_aralikla_uyumlu(self):
-        """İki günde bir kartla 2 yıl tekrarsız = 365 kart (eskiden günde bir kartla 730)."""
-        self.assertEqual(sozluk_arsivi.HEDEF_KART, 365)
+        """Altı günde bir kartla 2 yıl tekrarsız = 121 kart."""
+        self.assertEqual(sozluk_arsivi.HEDEF_KART, 730 // 6)
         self.assertEqual(sozluk_arsivi.BEKLEME_GUN, 730)
 
     def test_hic_tur_yoksa_calisir(self):
         self.assertTrue(sozluk.sozluk_zamanli_gunu_mu())
 
-    def test_dun_teslim_edildiyse_bugun_atlanir(self):
-        self.ayar.veri[ANAHTAR] = "2026-10-13"
-        self.assertFalse(sozluk.sozluk_zamanli_gunu_mu())
+    def test_dun_veya_bes_gun_once_teslim_edildiyse_bugun_atlanir(self):
+        for son in ("2026-10-13", "2026-10-12", "2026-10-09"):
+            self.ayar.veri[ANAHTAR] = son
+            self.assertFalse(sozluk.sozluk_zamanli_gunu_mu(), f"{son} için 6 gün dolmadan atlanmalı")
 
     def test_ayni_gun_teslim_edildiyse_atlanir(self):
         self.ayar.veri[ANAHTAR] = "2026-10-14"
         self.assertFalse(sozluk.sozluk_zamanli_gunu_mu())
 
-    def test_iki_gun_once_teslim_edildiyse_calisir(self):
-        self.ayar.veri[ANAHTAR] = "2026-10-12"
+    def test_alti_gun_once_teslim_edildiyse_calisir(self):
+        self.ayar.veri[ANAHTAR] = "2026-10-08"
         self.assertTrue(sozluk.sozluk_zamanli_gunu_mu())
 
     def test_bozuk_ya_da_gelecek_tarih_turu_kilitlemez(self):
@@ -148,15 +149,18 @@ class TestSozlukSlotu(Temel):
 
 
 class TestAltiGunluSimulasyon(Temel):
-    def test_alti_gunde_uc_sozluk_birer_gun_arayla(self):
+    def test_alti_gunde_bir_sozluk_bes_gun_bekler(self):
         yayin_gunleri = []
-        for gun in ("2026-10-14", "2026-10-15", "2026-10-16", "2026-10-17", "2026-10-18", "2026-10-19"):
+        for gun in (
+            "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-17",
+            "2026-10-18", "2026-10-19", "2026-10-20", "2026-10-21",
+        ):
             self.gun = gun
             self.kart.reset_mock()
             uretim._sozluk_slotu(oto_yayin=True)
             if self.kart.called:
                 yayin_gunleri.append(gun)
-        self.assertEqual(yayin_gunleri, ["2026-10-14", "2026-10-16", "2026-10-18"])
+        self.assertEqual(yayin_gunleri, ["2026-10-14", "2026-10-20"])
 
     def test_slot_icerigi_uzerinden_de_ayni(self):
         """Gerçek giriş noktası: hazirla.py → slot_icerigi_hazirla_ve_sun(slot='sozluk', oto_yayin=True)."""

@@ -28,9 +28,10 @@ log = logging.getLogger("ozel_uret")
 
 def main():
     parser = argparse.ArgumentParser(description="Dış Kaynaklı Özel İçerik Üretimi")
-    parser.add_argument("--tur", choices=["link", "ozel", "arastir", "dosya"], required=True, help="link, ozel, arastir veya dosya")
+    parser.add_argument("--tur", choices=["link", "ozel", "arastir", "dosya", "foto"], required=True, help="link, ozel, arastir, dosya veya foto")
     parser.add_argument("--url", default="", help="Taranacak web sitesi / haber linki")
     parser.add_argument("--metin", default="", help="Özel konu / duyuru / soru metni")
+    parser.add_argument("--file-id", default="", help="Telegram photo file_id (tur=foto için)")
     args = parser.parse_args()
 
     if args.tur == "link":
@@ -72,6 +73,16 @@ def main():
         if not haber_id:
             sys.exit(1)
         log.info("Dosya içeriği başarıyla üretildi: #%d", haber_id)
+
+    elif args.tur == "foto":
+        metin = args.metin.strip()
+        if len(metin) < 3:
+            telegram_bot.mesaj_gonder("⚠️ Fotoğrafla birlikte açıklayıcı kısa bir metin yazın.")
+            sys.exit(1)
+        haber_id = ozel_icerik.fotodan_ozel_icerik_uret(args.file_id.strip(), metin)
+        if not haber_id:
+            sys.exit(1)
+        log.info("Fotoğraflı özel içerik başarıyla üretildi: #%d", haber_id)
 
 
 if __name__ == "__main__":

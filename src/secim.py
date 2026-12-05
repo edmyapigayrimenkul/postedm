@@ -96,6 +96,83 @@ def _icerik_puani(baslik: str) -> float:
     return puan
 
 
+def _alan(h: Any, *adlar: str, varsayilan: Any = None) -> Any:
+    """sqlite3.Row veya dict nesnesinden ilk dolu alanı döner (şema köprüsü)."""
+    if h is None:
+        return varsayilan
+    try:
+        anahtarlar = h.keys() if hasattr(h, "keys") else ()
+    except Exception:
+        anahtarlar = ()
+    for ad in adlar:
+        if ad in anahtarlar:
+            val = h[ad]
+            if val is not None and val != "":
+                return val
+    return varsayilan
+
+
+def _baslik_orj(h: Any) -> str:
+    return str(_alan(h, "orijinal_baslik", "baslik_orj", "manset", "ig_baslik") or "")
+
+
+def _ig_baslik(h: Any) -> str:
+    return str(_alan(h, "manset", "ig_baslik", "orijinal_baslik", "baslik_orj") or "")
+
+
+def _ozet_orj(h: Any) -> str:
+    return str(_alan(h, "orijinal_ozet", "ozet_orj", "slayt_ozet") or "")
+
+
+    if any(k in b for k in ACIKLAMA_SINYALLERI):
+        puan -= 10
+    return puan
+
+
+_ETKILESIM_BONUS_DESEN = re.compile(
+    r"\b(tapu|kira|kirac[iı]|tahliye|imar|arsa|tarla|parsel|kentsel|toki|"
+    r"silivri|trakya|[cç]orlu|[cç]atalca|b[uü]y[uü]k[cç]ekmece|"
+    r"konut|faiz|tcmb|bddk|enflasyon|vergi|har[cç]|rayi[cç]|ekspertiz|"
+    r"asgari|maa[sş]|emekli|ikramiye|zam|indirim|deprem|belediye|altyap[iı]|"
+    r"eids|zilyetlik|[sş]ufa|[oö]nal[iı]m|miras|ipotek|kredi|b[uü]t[cç]e|ovp)\b",
+    re.IGNORECASE,
+)
+
+_KATEGORI_BONUS = {
+    "yerel_emlak": 0.22,
+    "emlak": 0.20,
+    "gundem_emlak": 0.16,
+    "ekonomi": 0.15,
+    "turkiye": 0.12,
+    "dunya": 0.08,
+    "teknoloji": 0.08,
+    "bilim": 0.06,
+    "yasam": 0.05,
+    "kultur": 0.03,
+}
+
+
+def gizli_oncelik(haber: Any, ayarlar: dict | None = None, mutabakat: int = 1) -> float:
+    """Aynı tam sayı önem bandındaki haberleri ince hassasiyetle ayıran öncelik skoru."""
+    onem = float(_alan(haber, "onem_puani", varsayilan=0) or 0)
+    paylasim = float(_alan(haber, "paylasim_puani", varsayilan=0) or 0)
+    baslik = _ig_baslik(haber)
+    kategori = str(_alan(haber, "kategori") or "").lower()
+
+    puan = onem
+    puan += max(0.0, paylasim - 5.0) * 0.28
+    puan += min(3, max(0, (mutabakat or 1) - 1)) * 0.22
+    puan += _KATEGORI_BONUS.get(kategori, 0.05)
+    if re.search(r"\d", baslik):
+        puan += 0.18
+    if _ETKILESIM_BONUS_DESEN.search(baslik):
+        puan += 0.28
+    ic = _icerik_puani(baslik)
+    puan += max(-0.45, min(0.45, ic * 0.025))
+    puan -= min(0.40, _yas_saat(haber) * 0.035)
+    return round(puan, 3)
+
+
 def _kategori_katsayilari(ayarlar: dict) -> dict:
     return (ayarlar.get("secim", {}) or {}).get("kategori_katsayilari", {}) or {}
 
@@ -124,9 +201,9 @@ def on_skor(haber) -> float:
     kod yolunda uygulanmamış** (1j · 1p · 1f · tazelik sabiti). Formül
     artık tek yerde; yeni bir akış eklerken burayı çağır.
     """
-    return ((haber["agirlik"] or 1) * 10
+    return (int(_alan(haber, "agirlik", varsayilan=5) or 5) * 10
             - _yas_saat(haber)
-            + _icerik_puani(haber["baslik_orj"]))
+            + _icerik_puani(_baslik_orj(haber)))
 
 
 def on_eleme(con, ayarlar: dict, kac: int | None = None) -> list:
@@ -214,23 +291,11 @@ def skor(haber, ayarlar: dict) -> float:
         onem_puani * 10 + agirlik - yaş_saat
         - 15  eğer kategori == 'dunya' ve onem_puani < 8
     """
-    onem = haber["onem_puani"] or 0
-    deger = onem * 10 + (haber["agirlik"] or 1) - _yas_saat(haber)
-    if haber["kategori"] == "dunya" and onem < 8:
+    onem = int(_alan(haber, "onem_puani", varsayilan=0) or 0)
+    deger = onem * 10 + int(_alan(haber, "agirlik", varsayilan=5) or 5) - _yas_saat(haber)
+    if _alan(haber, "kategori") == "dunya" and onem < 8:
         deger -= 15
-
-    # ⚠️ ATLANAN HABER BİR SONRAKİ TURDA ÖNE ÇIKMASIN.
-    #
-    # 20 Ağu 2026: kullanıcı bir turu "bu haberleri istemiyorum" diye
-    # atladı, haberler havuza döndü ve skor değişmediği için AYNI
-    # haberler yeni turda yine ilk sıralardaydı. "Atla" düğmesi
-    # pratikte hiçbir şey değiştirmiyordu.
-    #
-    # Ceza kalıcı eleme DEĞİL: haber havuzda kalıyor, sadece bir tur
-    # geri düşüyor. Önem puanı yüksek bir haber iki atlamadan sonra
-    # bile yarışabiliyor (10 puanlık haber 100 - 30 = 70, ortalama
-    # 7 puanlık haberin 70'iyle başa baş).
-    deger -= (haber["ertelenme_sayisi"] or 0) * ERTELEME_CEZASI
+    deger -= int(_alan(haber, "ertelenme_sayisi", varsayilan=0) or 0) * ERTELEME_CEZASI
     return deger
 
 
@@ -272,119 +337,249 @@ ETKISIZ_OZEL_ISIMLER = {
     # İdari ve kurumsal ekler
     "federasyonu", "belediyesi", "valiliği", "müdürlüğü", "kulübü", "derneği",
     "komisyonu", "heyeti", "kurulu",
+    # Genel coğrafi adlar tekil bir olayı temsil etmez
+    "istanbul", "ankara", "izmir", "bursa", "antalya",
+    "türkiye", "turkiye", "türk", "abd", "rusya", "çin", "almanya", "fransa", "ingiltere",
 }
+
+_KISA_ETKISIZ = {
+    "bir", "iki", "üç", "dört", "altı", "yedi", "yüz", "bin", "milyon",
+    "ile", "veya", "ama", "ise", "her", "tüm", "çok", "son", "ilk", "bu",
+    "şu", "var", "yok", "yıl", "gün", "ay", "saat", "kez", "lira", "dolar",
+    "avro", "euro", "olan", "kaç", "kim", "nasıl", "neden", "hangi",
+}
+_KISA_BUYUK_IZINLI = {"ab", "bm", "f1", "x"}
+_KISA_ONEMLI_3 = {"kar", "sel", "zam", "çin", "van", "muş", "gaz", "aşı", "kur", "bor", "şok", "maç", "gol", "dev", "ev"}
+_IKILI_ENGELLI = {"son dakika", "hayatını kaybetti", "gözaltına alındı", "kişi tutuklandı", "belli oldu"}
+_AYRAC_DESEN = re.compile(r"[\"'’`´/|:;,!?()\[\]{}«»“”„]+")
+_TIRE_DESEN = re.compile(r"[-–—]+")
+
+
+def _kucult(metin: str) -> str:
+    """Türkçe büyük I/İ dönüşümünü birleşen nokta (`\\u0307`) bırakmadan küçültür."""
+    return (metin or "").replace("I", "ı").replace("İ", "i").lower().replace("\u0307", "")
+
+
+def _parcalara_ayir(baslik: str) -> list[str]:
+    """Başlığı eklerden, tırnaklardan ve tireli birleşiklerden temiz biçimde böler."""
+    metin = _AYRAC_DESEN.sub(" ", baslik or "")
+    parcalar: list[str] = []
+    for blok in metin.split():
+        if "-" in blok or "–" in blok or "—" in blok:
+            bolumler = [b for b in _TIRE_DESEN.split(blok) if b]
+            if len(bolumler) >= 2 and all(len("".join(c for c in b if c.isalnum())) >= 3 for b in bolumler):
+                parcalar.extend(bolumler)
+            elif len(bolumler) >= 2:
+                parcalar.append("".join(bolumler))
+            else:
+                parcalar.extend(bolumler)
+        else:
+            parcalar.append(blok)
+    return parcalar
+
+
+def _token_siniflandir(ham: str, ilk_mi: bool = False) -> tuple[str | None, bool, bool]:
+    """Tek sözcüğü `(kucuk, kelime_mi, ozel_mi)` olarak sınıflandırır."""
+    temiz = "".join(k for k in ham if k.isalnum())
+    if not temiz:
+        return None, False, False
+    kucuk = _kucult(temiz)
+    if kucuk in ETKISIZ_KELIMELER or kucuk in _KISA_ETKISIZ:
+        return kucuk, False, False
+
+    buyuk_kisaltma = (
+        temiz.isupper()
+        and any(c.isalpha() for c in temiz)
+        and (len(temiz) >= 3 or kucuk in _KISA_BUYUK_IZINLI)
+    )
+    karma_kod = len(temiz) >= 2 and any(c.isalpha() for c in temiz) and any(c.isdigit() for c in temiz)
+    karma_marka = len(temiz) >= 3 and any(c.islower() for c in temiz[:1]) and any(c.isupper() for c in temiz[1:])
+    iki_basamak = temiz.isdigit() and len(temiz) >= 2
+
+    kelime_mi = (
+        len(kucuk) >= 4
+        or buyuk_kisaltma
+        or karma_kod
+        or karma_marka
+        or iki_basamak
+        or kucuk in _KISA_ONEMLI_3
+    )
+    ozel_aday = (
+        not ilk_mi
+        and not temiz.isdigit()
+        and (temiz[:1].isupper() or buyuk_kisaltma or karma_kod or karma_marka)
+        and (len(temiz) >= 4 or buyuk_kisaltma or karma_kod or karma_marka)
+        and kucuk not in ETKISIZ_OZEL_ISIMLER
+    )
+    return kucuk, kelime_mi, ozel_aday
 
 
 def _ozel_isimler(baslik: str) -> set[str]:
-    """
-    Başlıktaki özel isimler (kişi, yer, kurum) — küçük harfe indirilmiş.
-
-    ⚠️ NEDEN GEREKTİ: geçmiş-tekrar denetimi yalnızca ortak kelime
-    sayarken YANLIŞ POZİTİF veriyordu. Ölçüldü (18 Ağu 2026):
-    "Yeni çözüm sürecinin ... çerçeve yasa Resmi Gazete'de yayımlandı"
-    ile bambaşka bir yasa haberi `resmi + gazete + yayımlandı` üzerinden
-    eşleşiyordu — o kalıp neredeyse her mevzuat haberinde geçiyor.
-
-    Aynı OLAY olduğunu gösteren şey ortak kalıp değil, ortak ÖZEL
-    İSİMDİR: "Bozbey", "Mustafa". Bu yüzden geçmiş denetiminde
-    eşleşmenin en az bir özel isim taşıması aranıyor.
-
-    İlk kelime atlanıyor: başlık her zaman büyük harfle başlıyor, o
-    yüzden büyük harf orada özel isim işareti değil.
-    """
+    """Başlıktaki özel isimler (kişi, yer, kurum) — küçük harfe indirilmiş."""
     isimler = set()
-    for ham in (baslik or "").replace("'", " ").split()[1:]:
+    for idx, ham in enumerate(_parcalara_ayir(baslik)):
         temiz = "".join(k for k in ham if k.isalnum())
-        # Karşılaştırma _anahtar_kelimeler ile AYNI biçimde yapılmalı:
-        # o da düz .lower() kullanıyor ve Türkçe karakterleri koruyor.
-        # İki taraf farklı sadeleştirme uygularsa ETKISIZ_KELIMELER
-        # listesi bir tarafta hiç tutmaz ve eleme sessizce çalışmaz.
-        kucuk = temiz.lower()
-        if len(temiz) >= 4 and temiz[:1].isupper() \
-                and kucuk not in ETKISIZ_KELIMELER \
-                and kucuk not in ETKISIZ_OZEL_ISIMLER:
+        buyuk_veya_kod = temiz.isupper() and len(temiz) >= 3
+        kucuk, _, ozel_mi = _token_siniflandir(ham, ilk_mi=(idx == 0 and not buyuk_veya_kod))
+        if ozel_mi and kucuk:
             isimler.add(kucuk)
     return isimler
 
 
 def konu_imzasi(baslik: str) -> tuple[set[str], set[str]]:
-    """
-    Tekrar denetimi için (anahtar kelimeler, özel isimler).
-
-    ⚠️ `_ozel_isimler`'den farkı: BAŞLIĞIN İLK KELİMESİNİ DE sayıyor.
-    O fonksiyon ilk kelimeyi bilerek atlıyor (her başlık büyük harfle
-    başlar, orada büyük harf özel isim işareti değil) — ama haber
-    başlıkları çok sık yer/kişi adıyla başlıyor: "Kolombiya'da 7,4
-    büyüklüğündeki depremde…", "Gazzeli bebekler…". İlk kelime
-    atlanınca iki kopya haberin ortak özel ismi kalmıyor ve tekrar
-    yakalanamıyor.
-
-    Kısa listelerde (öneri, arama sonucu) kullanılıyor; geçmişe karşı
-    denetimde `_ozel_isimler` tercih ediliyor çünkü orada yanlış
-    pozitif maliyeti daha yüksek.
-    """
-    kelimeler = _anahtar_kelimeler(baslik)
-    isimler = set()
-    for ham in (baslik or "").replace("'", " ").split():
-        temiz = "".join(k for k in ham if k.isalnum())
-        if len(temiz) >= 4 and temiz[:1].isupper():
-            kucuk = temiz.lower()
-            if kucuk not in ETKISIZ_KELIMELER and kucuk not in ETKISIZ_OZEL_ISIMLER:
-                isimler.add(kucuk)
+    """Tekrar denetimi için (anahtar kelimeler, özel isimler)."""
+    kelimeler, isimler = set(), set()
+    for ham in _parcalara_ayir(baslik):
+        kucuk, kelime_mi, ozel_mi = _token_siniflandir(ham, ilk_mi=False)
+        if not kucuk:
+            continue
+        if kelime_mi:
+            kelimeler.add(kucuk)
+        if ozel_mi:
+            isimler.add(kucuk)
     return kelimeler, isimler
 
 
 def _anahtar_kelimeler(baslik: str) -> set[str]:
-    """
-    Başlığın konusunu temsil eden kelimeler.
-
-    Türkçe ek almış hâlleri ("İsrail'in", "Gazze'de") aynı köke indirmek
-    için kesme işaretinden sonrası atılıyor; yoksa aynı olayın haberleri
-    farklı kelime gibi görünüyor.
-    """
-    kelimeler = set()
-    for ham in (baslik or "").lower().replace("'", " ").split():
-        temiz = "".join(k for k in ham if k.isalnum())
-        if len(temiz) >= 4 and temiz not in ETKISIZ_KELIMELER:
-            kelimeler.add(temiz)
+    kelimeler, _ = konu_imzasi(baslik)
     return kelimeler
 
 
-def yayinlanmis_konular(con, ayarlar: dict) -> list[tuple[set[str], set[str]]]:
-    """
-    Son günlerde YAYINLANMIŞ, ONAYDA BEKLEYEN veya İŞLENMİŞ haberlerin anahtar kelime kümeleri.
+def ikili_ifadeler(baslik: str) -> set[str]:
+    """Bitişik 2 kelimelik anlamlı konu kalıpları (örn. 'asgari ücret')."""
+    parcalar = []
+    for ham in _parcalara_ayir(baslik):
+        kucuk, kelime_mi, _ = _token_siniflandir(ham, ilk_mi=False)
+        if kelime_mi and kucuk and not kucuk.isdigit():
+            parcalar.append(kucuk)
+    ikililer = set()
+    for a, b in zip(parcalar, parcalar[1:]):
+        if len(a) >= 4 and len(b) >= 4:
+            ikili = f"{a} {b}"
+            if ikili not in _IKILI_ENGELLI:
+                ikililer.add(ikili)
+    return ikililer
 
-    ⚠️ NEDEN GEREKTİ: Kullanıcı gündüz tekil post yayınladığında veya bir haber
-    onay beklerken, aynı olayın başka bir kaynaktan gelen kopyası gece otomatik
-    yayına ya da yeni bir tekil posta ASLA girememelidir.
-    """
+
+def ozet_konu_imzasi(haber) -> tuple[set[str], set[str]] | None:
+    """Başlık + RSS özeti birleşiminden varlık imzası çıkarır."""
+    baslik = _ig_baslik(haber).strip()
+    ozet = _ozet_orj(haber).strip()[:220]
+    if not ozet:
+        return None
+    return konu_imzasi(f"{baslik} {ozet}")
+
+
+def olay_tekrari_mi(
+    imza1: tuple[set[str], set[str]],
+    imza2: tuple[set[str], set[str]],
+    ortak_esik: int = 2,
+    gecmis_esik: int = 3,
+    tek_ozel_ve_kelime: bool = False,
+    oz1: tuple[set[str], set[str]] | None = None,
+    oz2: tuple[set[str], set[str]] | None = None,
+    ikili1: set[str] | None = None,
+    ikili2: set[str] | None = None,
+) -> bool:
+    """İki başlığın (ve varsa özetlerinin) aynı olaydan bahsedip bahsetmediğini döner."""
+    k1, i1 = imza1
+    k2, i2 = imza2
+    ortak_k = ortak_kelime(k1, k2)
+    ortak_i = ortak_kelime(i1, i2)
+    if (len(ortak_k) >= ortak_esik and ortak_i) or len(ortak_k) >= gecmis_esik:
+        return True
+    if tek_ozel_ve_kelime and ortak_i and len(ortak_k) >= 1:
+        return True
+    if ikili1 and ikili2 and (ikili1 & ikili2):
+        return True
+    if oz1 and oz2:
+        ok_oz = ortak_kelime(oz1[0], oz2[0])
+        oi_oz = ortak_kelime(oz1[1], oz2[1])
+        if (len(ok_oz) >= 4 and len(oi_oz) >= 1) or len(ok_oz) >= 5:
+            return True
+    return False
+
+
+def _gecmis_sorgula(
+    con,
+    ayarlar: dict,
+    dahil_onerilen: bool = False,
+    haric_haber_id: int | None = None,
+    haric_mesaj_id: int | None = None,
+):
     gun = (ayarlar.get("secim", {}) or {}).get("gecmis_konu_gun", 2)
     sutunlar = {col[1] for col in con.execute("PRAGMA table_info(haberler)").fetchall()}
     has_mid = "telegram_message_id" in sutunlar
-    where_durum = ("(durum = 'yayinlandi' OR telegram_message_id IS NOT NULL OR durum IN ('onay_bekliyor', 'baslik_onayi', 'ertelendi'))"
-                   if has_mid else
-                   "(durum IN ('yayinlandi', 'onay_bekliyor', 'baslik_onayi', 'ertelendi'))")
+    has_oneri = "oneri_gonderildi" in sutunlar
 
-    satirlar = con.execute(
-        f"""SELECT ig_baslik, baslik_orj FROM haberler
+    durum_parcalari = [
+        "durum = 'yayinlandi'",
+        "durum IN ('onay_bekliyor', 'baslik_onayi', 'ertelendi')",
+    ]
+    if has_mid:
+        durum_parcalari.append("telegram_message_id IS NOT NULL")
+    if dahil_onerilen and has_oneri:
+        durum_parcalari.append("oneri_gonderildi = 1")
+    where_durum = "(" + " OR ".join(durum_parcalari) + ")"
+
+    zaman_parcalari = []
+    param_gun = []
+    for kol in ("gonderim_zamani", "yayin_zamani", "yayin_tarihi", "eklenme_tarihi", "cekilme_zamani"):
+        if kol in sutunlar:
+            zaman_parcalari.append(f"({kol} IS NOT NULL AND {kol} > datetime('now', ?))")
+            param_gun.append(f"-{gun} day")
+    where_zaman = "(" + " OR ".join(zaman_parcalari) + ")" if zaman_parcalari else "1=1"
+
+    izole_filtre = []
+    param_ek = []
+    if "detay_sablonu" in sutunlar:
+        izole_filtre.append("COALESCE(detay_sablonu, '') NOT IN ('spor_kadro', 'spor_mac_sonu')")
+    if "tur" in sutunlar:
+        izole_filtre.append("COALESCE(tur, '') != 'spor_otomatik'")
+    if haric_haber_id is not None and "id" in sutunlar:
+        izole_filtre.append("id != ?")
+        param_ek.append(int(haric_haber_id))
+    if haric_mesaj_id is not None and has_mid:
+        izole_filtre.append("(telegram_message_id IS NULL OR telegram_message_id != ?)")
+        param_ek.append(int(haric_mesaj_id))
+    where_ek = (" AND " + " AND ".join(izole_filtre)) if izole_filtre else ""
+
+    manset_kol = "manset" if "manset" in sutunlar else ("ig_baslik" if "ig_baslik" in sutunlar else "''")
+    baslik_kol = "orijinal_baslik" if "orijinal_baslik" in sutunlar else ("baslik_orj" if "baslik_orj" in sutunlar else "''")
+    ozet_kol = "orijinal_ozet" if "orijinal_ozet" in sutunlar else ("ozet_orj" if "ozet_orj" in sutunlar else "''")
+    return con.execute(
+        f"""SELECT {manset_kol}, {baslik_kol}, {ozet_kol} FROM haberler
            WHERE {where_durum}
-             AND (
-               (gonderim_zamani IS NOT NULL AND gonderim_zamani > datetime('now', ?))
-               OR (yayin_tarihi IS NOT NULL AND yayin_tarihi > datetime('now', ?))
-               OR (cekilme_zamani IS NOT NULL AND cekilme_zamani > datetime('now', ?))
-             )""",
-        (f"-{gun} day", f"-{gun} day", f"-{gun} day"),
+             AND {where_zaman}{where_ek}""",
+        tuple(param_gun + param_ek),
     ).fetchall()
-    # ⚠️ `konu_imzasi` — `_ozel_isimler` DEĞİL. İkincisi başlığın ilk
-    # kelimesini atlıyor ve haber başlıkları çok sık yer adıyla
-    # başlıyor ("Kolombiya'da...", "Ankara'da..."); ilk kelime
-    # atlanınca ortak özel isim kalmıyor ve tekrar yakalanamıyor.
+
+
+def yayinlanmis_konular(
+    con,
+    ayarlar: dict,
+    dahil_onerilen: bool = False,
+    haric_haber_id: int | None = None,
+    haric_mesaj_id: int | None = None,
+) -> list[tuple[set[str], set[str]]]:
+    satirlar = _gecmis_sorgula(
+        con, ayarlar, dahil_onerilen=dahil_onerilen,
+        haric_haber_id=haric_haber_id, haric_mesaj_id=haric_mesaj_id,
+    )
     basliklar = [b for b in ((r[0] or r[1]) for r in satirlar) if b]
-
-    # ⚠️ VERİTABANI TEK KAYNAK DEĞİL — Instagram'a da soruyoruz.
     basliklar += _instagram_gecmisi(ayarlar)
-
     return [konu_imzasi(b) for b in basliklar if b]
+
+
+def yayinlanmis_ozetler(con, ayarlar: dict, dahil_onerilen: bool = False) -> list[tuple[set[str], set[str]]]:
+    satirlar = _gecmis_sorgula(con, ayarlar, dahil_onerilen=dahil_onerilen)
+    imzalar = []
+    for r in satirlar:
+        if len(r) < 3 or not r[2]:
+            continue
+        baslik = r[0] or r[1] or ""
+        imzalar.append(konu_imzasi(f"{baslik} {str(r[2])[:220]}"))
+    return imzalar
 
 
 # Aynı süreçte tekrar tekrar API'ye gitmemek için. Tur seçimi ve
@@ -527,15 +722,11 @@ def bulten_adaylari(con, ayarlar: dict, adet: int = 3,
         return []
 
     havuz = [h for h in havuz
-             if EKONOMI_SINYALI.search(h["baslik_orj"] or "")]
+             if EKONOMI_SINYALI.search(_baslik_orj(h))]
 
-    # Metni hazır olanlar önce, sonra alaka + skor.
-    # ⚠️ `bool(ig_baslik)` BİRİNCİL ANAHTAR: metni hazır haberi tekrar
-    # üretmek bedava Gemini kotasını boşuna yakar (günde 40 istek,
-    # mevcut kullanım ~33, bülten günde 2 kez çalışıyor).
     def _sira(h):
-        return (bool(h["ig_baslik"]),
-                on_skor(h) + bulten_alaka_puani(h["baslik_orj"]))
+        return (bool(_alan(h, "manset", "ig_baslik")),
+                on_skor(h) + bulten_alaka_puani(_baslik_orj(h)))
 
     havuz.sort(key=_sira, reverse=True)
 
@@ -548,7 +739,7 @@ def bulten_adaylari(con, ayarlar: dict, adet: int = 3,
     for h in havuz:
         if len(secilen) >= adet:
             break
-        kelimeler, isimler = konu_imzasi(h["baslik_orj"] or "")
+        kelimeler, isimler = konu_imzasi(_baslik_orj(h))
         if any(len(ortak_kelime(kelimeler, pk)) >= ortak_esik
                and ortak_kelime(isimler, pi) for pk, pi in imzalar):
             continue
@@ -560,7 +751,7 @@ def bulten_adaylari(con, ayarlar: dict, adet: int = 3,
 
     log.info("bülten: %d ekonomi haberinden %d aday (%d tanesinin metni hazır)",
              len(havuz), len(secilen),
-             sum(1 for h in secilen if h["ig_baslik"]))
+             sum(1 for h in secilen if _alan(h, "manset", "ig_baslik")))
     return secilen
 
 
@@ -603,7 +794,7 @@ def kaynak_mutabakati(havuz: list, ortak_esik: int = 2) -> dict:
 
     imzalar = []
     for h in havuz:
-        kelimeler, isimler = konu_imzasi(h["baslik_orj"] or "")
+        kelimeler, isimler = konu_imzasi(_baslik_orj(h))
         imzalar.append((h, kelimeler, isimler))
 
     # ⚠️ TERS DİZİN — O(n²) KARŞILAŞTIRMADAN KAÇINMAK İÇİN.
@@ -715,9 +906,9 @@ def oneri_adaylari(havuz: list, ayarlar: dict, azami: int) -> list:
     oncelikli, tasan = [], []
     for kat, liste in kategoriler.items():
         liste.sort(
-            key=lambda h: (_icerik_puani(h["baslik_orj"])
+            key=lambda h: (_icerik_puani(_baslik_orj(h))
                            - _yas_saat(h)
-                           + (h["agirlik"] or 0) * agirlik_kat
+                           + int(_alan(h, "agirlik", varsayilan=5) or 5) * agirlik_kat
                            + min(mutabakat_tavani,
                                  mutabakat_puani
                                  * (mutabakat.get(h["id"], 1) - 1))),
@@ -733,28 +924,17 @@ def oneri_adaylari(havuz: list, ayarlar: dict, azami: int) -> list:
     oncelikli.sort(key=lambda x: x[0], reverse=True)
     tasan.sort(key=lambda x: x[0], reverse=True)
 
-    # ⚠️ TAVAN BÜTÇEYİ BOŞA HARCAMAMALI. Tavanların toplamı `azami`nin
-    # altında kalabiliyor (ölçüldü: 8 kategori, tavan toplamı 22 ve
-    # mükerrer elemesinden sonra 17 aday — 24 slotun 7'si boş kalıyordu).
-    # Tavan bir KOTA değil ÖNCELİK: önce her kategori payını alıyor,
-    # artan slotlar sıradaki en iyi haberlerle dolduruluyor.
-    # ⚠️ Doldurma sırası da kategori katsayılı puanla — yoksa artan
-    # slotlar en kalabalık kategoriye gider ve tavan anlamsızlaşır.
     ortak_esik = s.get("konu_ortak_kelime_esigi", 2)
     secilen, imzalar = [], []
     for _, h in oncelikli + tasan:
         if len(secilen) >= azami:
             break
-        # Mükerrer eleme — SEÇİMDEN ÖNCE (kural 2).
-        # Kural `aday.uygun_mu` ile AYNI: ≥N ortak kelime VE ortak özel
-        # isim. Farklı bir ölçüt kullanmak iki tarafı kıyaslanamaz
-        # hale getirir ve tekrar sessizce kaçar.
-        kelimeler, isimler = konu_imzasi(h["baslik_orj"] or "")
+        kelimeler, isimler = konu_imzasi(_baslik_orj(h))
         if any(len(ortak_kelime(kelimeler, pk)) >= ortak_esik
                and ortak_kelime(isimler, pi)
                for pk, pi in imzalar):
             log.debug("öneri havuzunda mükerrer, atlanıyor: %s",
-                      (h["baslik_orj"] or "")[:60])
+                      _baslik_orj(h)[:60])
             continue
         secilen.append(h)
         imzalar.append((kelimeler, isimler))
@@ -809,25 +989,17 @@ def cesitlendir(adaylar: list, adet: int, ayarlar: dict,
     for haber in adaylar:
         if len(secilen) >= adet:
             break
-        kelimeler = _anahtar_kelimeler(haber["ig_baslik"] or haber["baslik_orj"])
+        kelimeler = _anahtar_kelimeler(_ig_baslik(haber))
         if any(len(kelimeler & onceki) >= ortak_esik for onceki in konular):
             continue
-        # Bu olayı son günlerde zaten yayınladık mı?
-        # İki şart BİRLİKTE aranıyor: yeterince ortak kelime VE en az
-        # bir ortak özel isim. Tek başına kelime sayısı "Resmi Gazete'de
-        # yayımlandı" gibi kalıplarda yanlış eşleşme veriyordu.
-        # ⚠️ `konu_imzasi` — geçmiş denetiminde kullanılan imzayla AYNI
-        # olmalı. `yayinlanmis_konular` konu_imzasi ile kuruluyor;
-        # burada farklı bir fonksiyon kullanmak iki tarafı kıyaslanamaz
-        # hale getirir ve tekrar sessizce yakalanamaz.
-        _, isimler = konu_imzasi(haber["ig_baslik"] or haber["baslik_orj"])
-        yeterince_buyuk = (haber["onem_puani"] or 0) >= muafiyet
+        _, isimler = konu_imzasi(_ig_baslik(haber))
+        yeterince_buyuk = (_alan(haber, "onem_puani", varsayilan=0) or 0) >= muafiyet
         if not yeterince_buyuk and any(
                 len(kelimeler & ok) >= gecmis_esik and (isimler & oi)
                 for ok, oi in onceki_konular):
             log.info("konu son %s günde zaten yayınlandı, atlanıyor: %s",
                      (s.get("gecmis_konu_gun", 2)),
-                     (haber["ig_baslik"] or haber["baslik_orj"])[:60])
+                     _ig_baslik(haber)[:60])
             continue
         secilen.append(haber)
         konular.append(kelimeler)
@@ -938,6 +1110,8 @@ def _ayni_kok(a: str, b: str) -> bool:
     if a == b:
         return True
     kisa, uzun = (a, b) if len(a) <= len(b) else (b, a)
+    if len(kisa) == 3:
+        return a == b
     if len(kisa) < KOK_ASGARI_HARF:
         return False
     ortak = 0
@@ -945,7 +1119,9 @@ def _ayni_kok(a: str, b: str) -> bool:
         if x != y:
             break
         ortak += 1
-    return ortak >= max(KOK_ASGARI_HARF, len(kisa) * KOK_ORANI)
+    return ortak >= max(KOK_ASGARI_HARF, len(kisa) * KOK_ORANI) or (
+        len(kisa) >= 7 and ortak >= 6
+    )
 
 
 def ortak_kelime(kume1: set, kume2: set) -> set:

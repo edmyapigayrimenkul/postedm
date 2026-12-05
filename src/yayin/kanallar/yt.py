@@ -21,6 +21,9 @@ def yayinla(b: YayinBaglami, ilerleme: Ilerleme) -> KanalSonucu:
         (b.detay.get("caption_youtube") if isinstance(b.detay, dict) and b.detay.get("caption_youtube") else "")
         or b.caption
     )
+    atif = str((b.ses_sonucu or {}).get("fon_muzik_atif") or "").strip()
+    if atif and atif not in yt_caption:
+        yt_caption = f"{yt_caption}\n\n{atif}".strip()
     if b.sesli_video_yolu and b.sesli_video_yolu.exists():
         try:
             res = youtube.shorts_yukle(b.sesli_video_yolu, baslik=b.baslik, aciklama=yt_caption)

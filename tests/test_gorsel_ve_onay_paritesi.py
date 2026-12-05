@@ -108,7 +108,7 @@ class TestGorselVeOnayParitesi(unittest.TestCase):
         self.assertIn("slayt_menu:1", btn_callbacks)
         self.assertNotIn("ertele", btn_callbacks)
         self.assertIn("iptal", btn_callbacks)
-        self.assertIn("cope_at", btn_callbacks)
+        self.assertIn("cope_menu:1", btn_callbacks)
 
     @patch("src.telegram.istemci.mesaj_gonder")
     @patch("src.telegram.album.medya_grubu_gonder")
@@ -275,7 +275,7 @@ class TestGorselVeOnayParitesi(unittest.TestCase):
         self.assertIn("manuel_paket", btn_callbacks)
         self.assertNotIn("ertele", btn_callbacks)
         self.assertIn("iptal", btn_callbacks)
-        self.assertIn("cope_at", btn_callbacks)
+        self.assertIn("cope_menu:3", btn_callbacks)
 
 
 if __name__ == "__main__":

@@ -331,17 +331,28 @@ YASAK_DESENLER = [
     "-thumb", "small_thumb", "widget", "advert/documents", "ilan.memurlar",
     "kamuilan", "documents", "tablo", "dilekce", "ahaber2.png", "logo-text",
     "/site/v2/i/", "channel_logo", "site_logo", "doubleclick", "googleads",
-    "analytics", "facebook.com/tr"
+    "analytics", "facebook.com/tr", "1x1", "blank.",
 ]
+YASAK_KONTEYNER = (
+    "related", "benzer", "ilgili", "sidebar", "widget",
+    "recommended", "tavsiye", "taboola", "outbrain", "comment", "yorum",
+)
 
 
 def _gecerli_url_mi(u: str) -> bool:
     if not u or not isinstance(u, str):
         return False
-    u_low = u.lower()
+    u_low = u.lower().strip()
+    if u_low.startswith(("data:", "javascript:", "mailto:", "about:")):
+        return False
     if any(p in u_low for p in YASAK_DESENLER):
         return False
-    return u.startswith("http://") or u.startswith("https://") or u.startswith("//")
+    return (
+        u_low.startswith("http://")
+        or u_low.startswith("https://")
+        or u_low.startswith("//")
+        or u_low.startswith("/")
+    )
 
 
 def _temiz_url(u: str) -> str:
@@ -366,6 +377,161 @@ def _temiz_url(u: str) -> str:
     # WordPress vb. thumbnail uzantılarını orijinaline çevir (örn: resim-300x200.jpg -> resim.jpg)
     u = re.sub(r"-\d{3,4}x\d{3,4}(\.[a-zA-Z]{3,4})$", r"\1", u)
     return u
+
+
+def _en_buyuk_srcset(srcset_deger: str) -> Optional[str]:
+    """srcset içinden genişlik tanımlayıcısına göre en yüksek çözünürlüklü URL'yi seçer."""
+    en_iyi_u, en_iyi_skor = None, -1
+    for parca in (srcset_deger or "").split(","):
+        parca = parca.strip()
+        if not parca:
+            continue
+        bolum = parca.split()
+        aday_u = bolum[0]
+        if not _gecerli_url_mi(aday_u):
+            continue
+        skor = 0
+        if len(bolum) > 1:
+            m_w = re.match(r"(\d+)[wx]", bolum[1].lower())
+            if m_w:
+                skor = int(m_w.group(1))
+        if skor > en_iyi_skor:
+            en_iyi_skor = skor
+            en_iyi_u = aday_u
+    return en_iyi_u
+
+
+def _img_aday_urls(img_el) -> list[str]:
+    """Tek `<img>` veya `<picture>` öğesinden kaliteli aday URL'leri çıkarır."""
+    adaylar_raw: list[str] = []
+    if img_el.parent and getattr(img_el.parent, "name", "") == "picture":
+        for src_el in img_el.parent.find_all("source"):
+            ss = src_el.get("srcset") or src_el.get("data-srcset") or ""
+            en_buyuk = _en_buyuk_srcset(ss)
+            if en_buyuk:
+                adaylar_raw.append(en_buyuk)
+    for attr in ("data-srcset", "srcset"):
+        val = img_el.get(attr)
+        if val:
+            en_buyuk = _en_buyuk_srcset(val)
+            if en_buyuk:
+                adaylar_raw.append(en_buyuk)
+    for attr in ("data-lazy-src", "data-src", "data-original", "data-url", "src"):
+        val = img_el.get(attr)
+        if val and _gecerli_url_mi(val):
+            adaylar_raw.append(val)
+    return adaylar_raw
+
+
+def _ilgili_blokta_mi(el) -> bool:
+    """`<a href="/haber-x"><figure><img>` gibi link kartlarını veya sidebar/related blokları reddeder."""
+    a_ebeveyn = el.find_parent("a")
+    if a_ebeveyn is not None:
+        href = (a_ebeveyn.get("href") or "").strip().lower()
+        if href and not href.startswith("#") and not re.search(r"\.(?:jpe?g|png|webp)(?:$|\?)", href):
+            return True
+    ebeveyn = el.parent
+    derinlik = 0
+    while ebeveyn is not None and derinlik < 7:
+        if ebeveyn.name in ("aside", "footer", "nav"):
+            return True
+        attr = " ".join(list(ebeveyn.get("class") or []) + [str(ebeveyn.get("id") or "")]).lower()
+        if attr and any(k in attr for k in YASAK_KONTEYNER):
+            return True
+        ebeveyn = ebeveyn.parent
+        derinlik += 1
+    return False
+
+
+def _corbadan_gorsel_adaylari(soup: BeautifulSoup, link: str = "", azami: int = 8) -> list[str]:
+    """Ayrıştırılmış HTML'den benzersiz, temiz görsel URL'lerini sıralı olarak toplar."""
+    sonuc: list[str] = []
+    gorulen: set[str] = set()
+
+    def _anahtar(u: str) -> str:
+        temiz = u.split("?", 1)[0].split("#", 1)[0].lower()
+        return re.sub(r"-\d{3,4}x\d{3,4}(\.[a-z0-9]+)$", r"\1", temiz)
+
+    def _ekle(ham_u: Optional[str]) -> bool:
+        if len(sonuc) >= azami or not ham_u or not _gecerli_url_mi(ham_u):
+            return False
+        tam = urllib.parse.urljoin(link, ham_u.strip()) if link else ham_u.strip()
+        temiz = _temiz_url(tam)
+        anahtar = _anahtar(temiz)
+        if not temiz or anahtar in gorulen:
+            return False
+        gorulen.add(anahtar)
+        sonuc.append(temiz)
+        return len(sonuc) >= azami
+
+    # 1. JSON-LD Yapılandırılmış Veri (Article / NewsArticle)
+    for script in soup.find_all("script", attrs={"type": "application/ld+json"}):
+        text = script.string or script.text
+        if not text:
+            continue
+        try:
+            veri = json.loads(text)
+        except Exception:
+            continue
+        adaylar = (
+            veri.get("@graph") if isinstance(veri, dict) and "@graph" in veri
+            else ([veri] if isinstance(veri, dict) else (veri if isinstance(veri, list) else []))
+        )
+        for aday in adaylar or []:
+            if not isinstance(aday, dict):
+                continue
+            tip = str(aday.get("@type", "")).lower()
+            if tip in ("organization", "newsmediaorganization", "website", "person", "breadcrumblist"):
+                continue
+            img = aday.get("image")
+            if isinstance(img, str) and _ekle(img):
+                return sonuc
+            elif isinstance(img, dict) and _ekle(img.get("contentUrl") or img.get("url")):
+                return sonuc
+            elif isinstance(img, list):
+                for eleman in img:
+                    u = eleman if isinstance(eleman, str) else (eleman.get("contentUrl") or eleman.get("url") if isinstance(eleman, dict) else None)
+                    if _ekle(u):
+                        return sonuc
+
+    # 2. Meta Etiketleri (OpenGraph, Twitter)
+    for ozellik in ("og:image:secure_url", "og:image", "twitter:image", "twitter:image:src", "thumbnail"):
+        etiket = (
+            soup.find("meta", property=ozellik)
+            or soup.find("meta", attrs={"name": ozellik})
+            or soup.find("meta", attrs={"itemprop": "image"})
+        )
+        if etiket and etiket.get("content") and _ekle(etiket["content"]):
+            return sonuc
+
+    # 3. Makale Gövdesi Görselleri (related/aside/link kartları hariç)
+    for secici in (
+        "article .article-content img", ".news-content img", ".entry-content figure img",
+        ".article-body figure img", ".post-content img", ".news-detail-image img",
+        ".featured-image img", ".post-thumbnail img", "figure.wp-block-image img",
+        "article figure img", "article img", "main figure img", "main img",
+    ):
+        for img_el in soup.select(secici):
+            if _ilgili_blokta_mi(img_el):
+                continue
+            for src in _img_aday_urls(img_el):
+                if _ekle(src):
+                    return sonuc
+
+    return sonuc
+
+
+def haber_gorsel_adaylari_cek(link: str, zaman_asimi: int = 12, azami: int = 8) -> list[str]:
+    """Haber sayfasındaki temiz ve benzersiz görsel aday URL'lerini sıralı liste olarak döner."""
+    resp = _sayfayi_getir(link, zaman_asimi)
+    if resp is None:
+        return []
+    try:
+        soup = BeautifulSoup(resp.content, "html.parser")
+    except Exception as e:
+        log.warning("Haber sayfası ayrıştırılamadı (%s): %s", link, e)
+        return []
+    return _corbadan_gorsel_adaylari(soup, link, azami=azami)
 
 
 def hd_gorsel_url_coz(url_veya_link: str) -> Optional[str]:

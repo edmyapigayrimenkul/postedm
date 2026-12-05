@@ -146,13 +146,21 @@ SUTUN_TERIMLERI: Dict[str, List[str]] = {
            "riskli yapı", "güçlendirme", "zemin etüdü", "imar plan", "askı süre",
            "milli emlak", "hazine arazi", "deprem yönetmeli", "yapı denetim",
            "dask", "zorunlu deprem", "yarısı bizden", "metro", "hızlı tren",
-           "otoyol", "ulaşım proje", "organize sanayi", "osb", "lojistik merkez"],
+           "otoyol", "ulaşım proje", "organize sanayi", "osb", "lojistik merkez",
+           "altyapı", "belediye meclis", "belediye proje", "köprü", "kavşak",
+           "tramvay", "marmaray", "yht", "sanayi bölge", "toplu taşıma", "hal",
+           "kent lokantası", "sahil düzenle"],
     "S4": ["konut fiyat", "metrekare", "m2", "kira çarpan", "getiri",
            "konut satış", "faiz", "konut kredisi", "enflasyon", "amortisman",
            "değer artış", "emlak vergisi", "rayiç", "tcmb", "bddk", "toki",
            "emlak konut", "gyo", "değerli konut vergisi", "tapu harcı",
            "inşaat maliyet", "ipotekli satış", "yabancıya konut", "politika faiz",
-           "kredi faiz", "kira yardım", "sosyal konut", "gayrimenkul sertifika"],
+           "kredi faiz", "kira yardım", "sosyal konut", "gayrimenkul sertifika",
+           "merkez bankası", "ppk", "faiz karar", "tüfe", "üfe", "ovp",
+           "orta vadeli program", "ekonomi paket", "vergi düzenle", "vergi aff",
+           "yeniden değerleme", "asgari ücret", "kredi limit", "tüketici kredisi",
+           "ticari kredi", "mevduat faiz", "bütçe", "cari açık", "büyüme",
+           "gsyh", "hazine bonosu"],
 }
 
 # Kamu kurumları ve resmi veri kaynakları: özel proje reklamı ("kampanya", "taksitle",
@@ -162,11 +170,13 @@ KAMU_KURUMLARI = [
     "bddk", "tapu ve kadastro", "tkgm", "çevre, şehircilik", "çevre ve şehircilik",
     "ticaret bakanlığı", "hazine ve maliye", "resmi gazete", "resmî gazete",
     "büyükşehir belediye", "silivri belediye", "belediye meclis",
+    "gelir idaresi", "gib", "epdk", "rekabet kurumu", "tbb", "bankalar birliği",
+    "ibb", "tekirdağ büyükşehir", "ulaştırma ve altyapı",
 ]
 
 VERI_KURUMLARI = [
     "tüik", "tcmb", "merkez bankası", "bddk", "tapu ve kadastro", "tkgm",
-    "resmi gazete", "resmî gazete",
+    "resmi gazete", "resmî gazete", "gib", "gelir idaresi",
 ]
 
 YEREL_YAKIN = ["silivri", "trakya", "çatalca", "büyükçekmece", "beylikdüzü",
@@ -200,7 +210,7 @@ DISLANAN = [
     "döviz kuru", "borsa", "kripto", "vatandaşlık",
     "siyasi parti", "parti genel", "parti grup", "parti meclis",
     "seçim", "chp", "ak parti", "mhp", "iyi parti", "dem parti",
-    "milletvekili", "açlık sınırı", "asgari ücret",
+    "milletvekili",
     "siber", "hacker", "istismar", "uyuşturucu",
     "magazin", "ünlü", "oyuncu", "şarkıcı", "futbol", "basketbol", "süper lig",
     "şampiyonlar ligi", "derbi", "puan durumu",
