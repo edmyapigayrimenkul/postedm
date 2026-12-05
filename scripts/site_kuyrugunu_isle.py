@@ -1,29 +1,33 @@
 #!/usr/bin/env python3
-"""Site D1 kuyruğundan bir ilan alır, yayınlar ve sonucu siteye geri yazar."""
+"""EDM onaylı yayın ve deneme kuyruklarını işler."""
 
 from __future__ import annotations
 
 import argparse
+import hashlib
+import io
 import json
 import logging
 import os
-import subprocess
 import sys
 from pathlib import Path
+from time import monotonic
+from urllib.parse import urlsplit
 from typing import Any, Dict, Optional
 
 import requests
+from PIL import Image
 
 KOK = Path(__file__).resolve().parent.parent
 if str(KOK) not in sys.path:
     sys.path.insert(0, str(KOK))
 
-from src import db
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 log = logging.getLogger(__name__)
 OIDC_HEDEF_KITLE = "edm-postedm-site"
 _OIDC_JETONU: Optional[str] = None
+_OIDC_YENILEME = 0.0
 
 
 def _kimlik_basliklari() -> Dict[str, str]:
@@ -32,8 +36,8 @@ def _kimlik_basliklari() -> Dict[str, str]:
     if ortak_anahtar:
         return {"X-Postedm-Anahtari": ortak_anahtar}
 
-    global _OIDC_JETONU
-    if not _OIDC_JETONU:
+    global _OIDC_JETONU, _OIDC_YENILEME
+    if not _OIDC_JETONU or monotonic() >= _OIDC_YENILEME:
         oidc_adresi = os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL", "").strip()
         oidc_istek_jetonu = os.environ.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN", "").strip()
         if not oidc_adresi or not oidc_istek_jetonu:
@@ -48,6 +52,7 @@ def _kimlik_basliklari() -> Dict[str, str]:
         _OIDC_JETONU = str(cevap.json().get("value") or "").strip()
         if not _OIDC_JETONU:
             raise RuntimeError("GitHub Actions OIDC yanıtında jeton yok.")
+        _OIDC_YENILEME = monotonic() + 180
     return {"Authorization": f"Bearer {_OIDC_JETONU}"}
 
 
@@ -59,98 +64,135 @@ def _ayarlar() -> tuple[str, Dict[str, str]]:
     return adres, _kimlik_basliklari()
 
 
-def siradaki_isi_al() -> Optional[Dict[str, Any]]:
+BICIMLER = {
+    "gonderi": ((1080, 1350), {"ig", "facebook", "threads"}),
+    "hikaye": ((1080, 1920), {"ig_story", "facebook_story"}),
+}
+EN_COK_BAYT = 5 * 1024 * 1024
+
+
+def siradaki_isi_al(mod: str = "deneme") -> Optional[Dict[str, Any]]:
     adres, basliklar = _ayarlar()
-    cevap = requests.get(adres, headers=basliklar, timeout=30)
-    # Kuyruk boşken site 204 döner — boşluğun TEK işareti bu. Önceki sürüm boş
-    # gövdeli ya da JSON olmayan her yanıtı da "kuyruk boş" sayıyordu; 15–17 Eylül'de
-    # alan adı bot Worker'ına bağlanınca site kuyruğu bu yüzden sessizce boş göründü.
+    cevap = requests.get(adres, params={"mod": mod}, headers=basliklar, timeout=30, allow_redirects=False)
     if cevap.status_code == 204:
         return None
     cevap.raise_for_status()
     try:
         veri = cevap.json()
-    except ValueError:
-        raise RuntimeError(
-            f"Kuyruk ucu JSON olmayan yanıt döndü (HTTP {cevap.status_code}, "
-            f"{cevap.headers.get('content-type', '?')}): {(cevap.text or '')[:160]!r}"
-        )
-    if not isinstance(veri, dict):
-        raise RuntimeError(f"Kuyruk yanıtı nesne değil: {type(veri).__name__}")
+    except ValueError as hata:
+        raise RuntimeError("Kuyruk ucu JSON olmayan bir yanıt döndürdü.") from hata
+    if cevap.status_code != 200 or not isinstance(veri, dict) or veri.get("surum") != 2 or veri.get("mod") != mod:
+        raise RuntimeError("Kuyruk sözleşmesi veya yayın modu uyuşmuyor.")
     return veri
 
 
-def sonucu_yaz(kuyruk_id: int, durum: str, sonuc: str = "", hata: str = "") -> None:
-    adres, kimlik_basliklari = _ayarlar()
-    cevap = requests.post(
-        adres,
-        headers={**kimlik_basliklari, "Content-Type": "application/json"},
-        json={"kuyrukId": kuyruk_id, "durum": durum, "sonuc": sonuc, "hata": hata},
-        timeout=30,
-    )
-    cevap.raise_for_status()
+def sonucu_yaz(is_kaydi: dict, durum: str, sonuc: str = "", hata: str = "") -> None:
+    adres, basliklar = _ayarlar()
+    govde = {"kuyrukId": is_kaydi["kuyrukId"], "islemJetonu": is_kaydi["islemJetonu"],
+             "durum": durum, "sonuc": sonuc, "hata": hata}
+    for deneme in range(3):
+        try:
+            cevap = requests.post(adres, headers=basliklar, json=govde, timeout=25, allow_redirects=False)
+        except requests.exceptions.RequestException:
+            if deneme == 2:
+                raise
+            continue
+        if cevap.status_code == 200:
+            return
+        if cevap.status_code < 500 or deneme == 2:
+            raise RuntimeError(f"Site yayın sonucunu kabul etmedi (HTTP {cevap.status_code}).")
+
+
+def gorseli_dogrula(is_kaydi: dict, mod: str) -> None:
+    adres, basliklar = _ayarlar()
+    gorsel = urlsplit(is_kaydi["gorselAdresi"])
+    kuyruk = urlsplit(adres)
+    if (gorsel.scheme, gorsel.netloc, gorsel.path) != (kuyruk.scheme, kuyruk.netloc, kuyruk.path):
+        raise ValueError("Görsel adresi EDM kuyruğuna ait değil.")
+    with requests.get(gorsel.geturl(), headers=basliklar if mod == "deneme" else {}, stream=True,
+                      timeout=(10, 25), allow_redirects=False) as cevap:
+        if cevap.status_code != 200 or cevap.headers.get("Content-Type", "").split(";")[0] != "image/jpeg":
+            raise ValueError("Onaylı JPEG yayın deposundan okunamadı.")
+        icerik = bytearray()
+        for parca in cevap.iter_content(64 * 1024):
+            if len(icerik) + len(parca) > EN_COK_BAYT:
+                raise ValueError("Onaylı görsel 5 MB sınırını aşıyor.")
+            icerik.extend(parca)
+    if hashlib.sha256(icerik).hexdigest() != is_kaydi["gorselOzeti"]:
+        raise ValueError("Depodaki görsel onaylanan görselle uyuşmuyor.")
+    with Image.open(io.BytesIO(icerik)) as gorsel_dosyasi:
+        if gorsel_dosyasi.format != "JPEG" or gorsel_dosyasi.size != BICIMLER[is_kaydi["bicim"]][0]:
+            raise ValueError("JPEG boyutları seçili biçime uymuyor.")
+        gorsel_dosyasi.load()
+
+
+def isi_isle(is_kaydi: dict, mod: str) -> bool:
+    try:
+        kanallar = is_kaydi["platformlar"]
+        metin = is_kaydi["metin"]
+        bicim = is_kaydi["bicim"]
+        if (not isinstance(kanallar, list) or not kanallar or len(kanallar) != len(set(kanallar))
+                or not set(kanallar) <= BICIMLER[bicim][1] or not isinstance(metin, str)
+                or (bicim == "hikaye" and metin) or (bicim == "gonderi" and not metin.strip())
+                or len(metin) > (500 if "threads" in kanallar else 2200)):
+            raise ValueError("Onaylı paketin biçimi, metni veya kanal seçimi geçersiz.")
+        gorseli_dogrula(is_kaydi, mod)
+    except ValueError as hata:
+        sonucu_yaz(is_kaydi, "hata", hata=str(hata))
+        return False
+    except Exception:
+        sonucu_yaz(is_kaydi, "hata", hata="Onaylı yayın paketi okunamadı.")
+        return False
+    if mod == "deneme":
+        sonucu_yaz(is_kaydi, "kuru", sonuc=json.dumps({"bicim": bicim, "hedefler": kanallar,
+            "gorselOzeti": is_kaydi["gorselOzeti"], "karakter": len(metin), "disPlatformCagrisi": False}))
+        return True
+
+    from src.yayin.onayli_ilan import gonder
+
+    sonuclar = []
+    for kanal in kanallar:
+        try:
+            kimlik = gonder(kanal, is_kaydi["gorselAdresi"], metin)
+            sonuclar.append({"kanal": kanal, "kimlik": kimlik})
+        except Exception as hata:
+            # Ağ istisnası bir kimlik doğrulama verisi veya istek adresi içerebilir.
+            sonuclar.append({"kanal": kanal, "hata": type(hata).__name__})
+            log.warning("Yayın sonucu belirsiz (iş %s, kanal %s, hata %s).", is_kaydi["kuyrukId"], kanal, type(hata).__name__)
+    hepsi = all("kimlik" in kanal for kanal in sonuclar)
+    sonucu_yaz(is_kaydi, "yayinlandi" if hepsi else "hata", json.dumps(sonuclar, ensure_ascii=False),
+               "" if hepsi else "Bazı yayınlar doğrulanamadı. Yeniden onaylamadan önce hedef hesapları kontrol edin.")
+    return hepsi
 
 
 def main(kuru_calisma: bool = False) -> int:
-    is_kaydi = siradaki_isi_al()
-    if not is_kaydi:
-        log.info("Sosyal paylaşım kuyruğu boş.")
-        return 0
-
-    kuyruk_id = int(is_kaydi["kuyrukId"])
-    ilan = is_kaydi["ilan"]
-    platformlar = [str(p) for p in is_kaydi.get("platformlar", []) if p]
-    if not platformlar:
-        sonucu_yaz(kuyruk_id, "hata", hata="Kuyrukta platform seçimi yok.")
-        return 1
-
-    hedef = ",".join(platformlar)
-    komut = [
-        sys.executable,
-        str(KOK / "scripts/yayinla.py"),
-        "--tur",
-        "ilan",
-        "--id",
-        str(ilan["id"]),
-        "--hedef",
-        hedef,
-        "--yeniden-ciz",
-    ]
-    try:
-        # Site API'sinden gelen bu anlık görüntü yayın komutunun tek veri kaynağıdır.
-        # Böylece depodaki eski listings.json fiyatı veya pasif ilan kullanılamaz.
-        db.ilan_kaydet_veya_guncelle(ilan)
-        if kuru_calisma:
-            sonuc = json.dumps({
-                "kuruCalisma": True,
-                "ilanId": str(ilan["id"]),
-                "fiyat": ilan.get("fiyat"),
-                "fotografSayisi": len(ilan.get("gorseller") or []),
-                "hedefler": platformlar,
-                "disPlatformCagrisi": False,
-            }, ensure_ascii=False)
-            sonucu_yaz(kuyruk_id, "kuru", sonuc=sonuc)
-            log.info("Kuru çalışma #%s tamamlandı; dış platform çağrısı yapılmadı.", kuyruk_id)
-            return 0
-        calisma = subprocess.run(komut, cwd=KOK, capture_output=True, text=True, timeout=45 * 60)
-        cikti = "\n".join(x for x in [calisma.stdout.strip(), calisma.stderr.strip()] if x)
-        if calisma.returncode == 0:
-            sonucu_yaz(kuyruk_id, "yayinlandi", sonuc=cikti[-3500:])
-            log.info("Paylaşım #%s tamamlandı: %s", kuyruk_id, hedef)
-            return 0
-        sonucu_yaz(kuyruk_id, "hata", sonuc=cikti[-3500:], hata=f"Yayın komutu {calisma.returncode} koduyla bitti.")
-        return calisma.returncode or 1
-    except Exception as hata:
-        sonucu_yaz(kuyruk_id, "hata", hata=f"{type(hata).__name__}: {hata}")
-        raise
+    mod = "deneme" if kuru_calisma else "onayli"
+    adres, basliklar = _ayarlar()
+    hazirlik = requests.head(adres, headers=basliklar, timeout=25, allow_redirects=False)
+    if hazirlik.status_code != 204 or hazirlik.headers.get("X-EDM-Yayin-Sozlesmesi") != "2":
+        raise RuntimeError(f"EDM yayın kuyruğu doğrulanamadı (HTTP {hazirlik.status_code}).")
+    baslangic = monotonic()
+    hatali = False
+    for _ in range(12):
+        if monotonic() - baslangic > 12 * 60:
+            break
+        is_kaydi = siradaki_isi_al(mod)
+        if is_kaydi is None:
+            break
+        hatali = not isi_isle(is_kaydi, mod) or hatali
+    return int(hatali)
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Site sosyal paylaşım kuyruğunu işler.")
-    parser.add_argument("--kuru-calisma", action="store_true", help="İşi doğrular ve sonuç yazar; sosyal platform çağrısı yapmaz.")
+    parser = argparse.ArgumentParser(description="EDM yayın kuyruğunu işler.")
+    grup = parser.add_mutually_exclusive_group(required=True)
+    grup.add_argument("--kuru-calisma", action="store_true", help="Yalnız deneme kuyruğunu doğrular.")
+    grup.add_argument("--onayli-yayin", action="store_true", help="Yalnız panelde açıkça onaylanmış paketleri gönderir.")
     args = parser.parse_args()
     try:
         raise SystemExit(main(kuru_calisma=args.kuru_calisma))
     except Exception as hata:
-        log.exception("Site kuyruğu işlenemedi: %s", hata)
+        log.error("Site kuyruğu işlenemedi (%s).", type(hata).__name__)
+        if isinstance(hata, RuntimeError):
+            log.error("%s", hata)
         raise SystemExit(1)
