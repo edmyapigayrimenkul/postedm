@@ -344,12 +344,25 @@ def _oto_elendi_ekle(haber_id: int) -> None:
 
 
 def _haber_hazirla_ve_dogrula(haber_id: int) -> Optional[Dict[str, Any]]:
-    """Haber için gövde + triyaj + metin üretir, güncel DB kaydını döner."""
+    """Haber için gövde + basın görseli + triyaj + metin üretir, güncel DB kaydını döner."""
     from . import haber_triyaj
     haber = db.haber_getir(haber_id)
     if not haber:
         return None
     _oneri_genis_ozet(haber, kuru=False)
+    url = str(haber.get("orijinal_url") or "").strip()
+    if not haber.get("gorsel_url") and not config.test_modu() and url.startswith("http"):
+        try:
+            gorsel_adaylar = fetch_article.haber_gorsel_adaylari_cek(
+                url, baslik=str(haber.get("orijinal_baslik") or "")
+            )
+            if gorsel_adaylar and gorsel_adaylar[0].get("url"):
+                sec_url = str(gorsel_adaylar[0]["url"])
+                db.haber_guncelle(haber_id, gorsel_url=sec_url, gorsel_kaynagi="haber")
+                haber["gorsel_url"] = sec_url
+                haber["gorsel_kaynagi"] = "haber"
+        except Exception as e:
+            log.debug("Haber görsel adayı çekilemedi #%s: %s", haber_id, e)
     if not haber.get("detay_metni") or not haber.get("manset"):
         brief = haber_triyaj.triyaj_et(haber, asgari_guven=0, zorla=True)
         if not brief:
@@ -365,7 +378,6 @@ def _haber_hazirla_ve_dogrula(haber_id: int) -> Optional[Dict[str, Any]]:
             threads_metin=veri.get("caption_threads"),
             slayt_ozet=veri.get("spot"),
             gorsel_konu=veri.get("gorsel_arama_ingilizce"),
-            son_dakika=1,
         )
     return db.haber_getir(haber_id)
 
@@ -482,12 +494,19 @@ def _oto_yayin_degerlendir(adaylar: List[Dict[str, Any]]) -> Optional[Dict[str, 
             ok, rapor = otomatik_onay.otomatik_yayinlanabilir(conn, hazir, config.AYARLAR, gorsel_kontrol=True)
             if not ok:
                 log.info("Haber #%d oto-yayın kapısından geçemedi: %s", hid, "; ".join(rapor))
-                _oto_elendi_ekle(hid)
+                gecici_k3_hatasi = bool(rapor) and all(
+                    r.startswith("✓ ") or "çapraz denetim yapılamadı" in r for r in rapor
+                )
+                if not gecici_k3_hatasi:
+                    _oto_elendi_ekle(hid)
                 continue
 
             puan = int(hazir.get("onem_puani") or 0)
             if puan >= 9:
                 if telegram_bot.haber_onayina_sun(hid, yeniden_ciz=True, oto_yayin=True):
+                    guncel = db.haber_getir(hid)
+                    if guncel and guncel.get("durum") == "yayinlandi":
+                        db.haber_guncelle(hid, son_dakika=1)
                     otomatik_onay.bos_tur_sayaci_sifirla()
                     aday_h["_oto_rozet"] = "⚡ OTO YAYIN (9+)"
                     return {"id": hid, "mod": "hemen", "puan": puan}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html as html_lib
 import json
 import logging
 from pathlib import Path
@@ -149,12 +150,20 @@ def yayinla(b: YayinBaglami, ilerleme: Ilerleme) -> KanalSonucu:
     st_basarili = False
     if story_url:
         try:
+            if hasattr(instagram, "_hata_notu_temizle"):
+                instagram._hata_notu_temizle()
             ig_story_id = instagram.story_yayinla(story_url)
             if ig_story_id:
                 st_basarili = True
+                if hasattr(instagram, "_hata_notu_temizle"):
+                    instagram._hata_notu_temizle()
                 s.ekle("📱 <b>Instagram Story:</b> Paylaşıldı ✓", YAYINDA)
             else:
-                s.ekle("📱 <b>Instagram Story:</b> Hata oluştu ✗", HATA)
+                neden = instagram.son_hata_nedeni(temizle=True) if hasattr(instagram, "son_hata_nedeni") else ""
+                s.ekle(
+                    f"📱 <b>Instagram Story:</b> Hata ({html_lib.escape(neden)}) ✗" if neden else "📱 <b>Instagram Story:</b> Hata oluştu ✗",
+                    HATA,
+                )
         except Exception as ise:  # noqa: BLE001
             log.warning("Instagram Story hatası: %s", ise)
             s.ekle(f"📱 <b>Instagram Story:</b> Hata ({ise}) ✗", HATA)

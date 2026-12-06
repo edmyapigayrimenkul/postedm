@@ -378,6 +378,58 @@ _ISIM_DURAKLARI = {
 }
 
 
+def _kisaltma_acilim_kelimeleri(metin: str, kaynak: str) -> Set[str]:
+    """Kaynakta büyük harfli kısaltma varsa (ör. PPK, TÜİK, TOKİ, BDDK, TCMB), metindeki ardışık
+    büyük harfli açılımının (ör. Para Politikası Kurulu, Türkiye İstatistik Kurumu) kelimelerini döner."""
+    kisaltmalar = set(re.findall(r"\b[A-ZÇĞİÖŞÜ]{2,8}\b", kaynak or ""))
+    if not kisaltmalar:
+        return set()
+    kisaltmalar_sade = {k.replace("İ", "I") for k in kisaltmalar} | kisaltmalar
+    baglaclar = {"ve", "ile", "veya"}
+    onayli: Set[str] = set()
+    blok: List[Tuple[str, Tuple[str, ...]]] = []
+
+    def _ust_harf(s: str) -> str:
+        return s.replace("i", "İ").replace("ı", "I").upper()
+
+    def _kontrol_blok() -> None:
+        anlamli = [(k, pfx) for k, pfx in blok if pfx]
+        if len(anlamli) < 2:
+            return
+        for bas_i in range(len(anlamli)):
+            # Her kelime kısaltmaya ilk 1 veya 2 harfini verebilir (ör. TÜrkiye İstatistik Kurumu -> TÜİK, TOplu Konut İdaresi -> TOKİ)
+            durumlar: List[Tuple[str, List[str]]] = [("", [])]
+            for k, pfx in anlamli[bas_i:bas_i + 8]:
+                yeni_durumlar: List[Tuple[str, List[str]]] = []
+                for birikim, secili in durumlar:
+                    for p in pfx:
+                        aday_harf = birikim + p
+                        if len(aday_harf) <= 8:
+                            yeni_secili = secili + [k]
+                            yeni_durumlar.append((aday_harf, yeni_secili))
+                            if len(yeni_secili) >= 2 and (
+                                aday_harf in kisaltmalar_sade or aday_harf.replace("İ", "I") in kisaltmalar_sade
+                            ):
+                                onayli.update(_sadelestir(x.split("'")[0].split("’")[0]).strip() for x in yeni_secili)
+                durumlar = yeni_durumlar
+
+    for ham_k in metin.split():
+        temiz = ham_k.strip(".,;:!?'\"()[]«»“”*")
+        if temiz.lower() in baglaclar and blok:
+            blok.append((temiz, ()))
+            continue
+        kok_kisim = temiz.split("'")[0].split("’")[0]
+        if len(kok_kisim) >= 2 and kok_kisim[0].isupper() and not kok_kisim.isupper():
+            p1 = _ust_harf(kok_kisim[0])
+            p2 = _ust_harf(kok_kisim[:2])
+            blok.append((temiz, (p1, p2) if p2 != p1 else (p1,)))
+        else:
+            _kontrol_blok()
+            blok = []
+    _kontrol_blok()
+    return {x for x in onayli if x}
+
+
 def _ozel_isimler(metin: str) -> List[str]:
     """Cümle ortasında büyük harfle başlayan kelimeler (cümle başı atlanır)."""
     bulunan: List[str] = []
@@ -793,9 +845,11 @@ def haber_kaynak_denetimi(veri: Dict[str, Any], brief: Dict[str, Any]) -> List[s
     yerel_sade = {_sadelestir(a).strip() for a in _YEREL_ADLAR}
     govde = haber_parcalari({k: v for k, v in veri.items() if k != "manset"},
                             captionlar=True, etiketler=False)
+    kisaltma_sade = _kisaltma_acilim_kelimeleri(" ".join(govde), kaynak)
     isimler = sorted({i for parca in govde for i in _ozel_isimler(parca)
                       if _kok(i) and _kok(i) not in kaynak_sade
-                      and _sadelestir(i.split("'")[0]).strip() not in yerel_sade})
+                      and _sadelestir(i.split("'")[0].split("’")[0]).strip() not in yerel_sade
+                      and _sadelestir(i.split("'")[0].split("’")[0]).strip() not in kisaltma_sade})
     if isimler:
         uyarilar.append(
             f"⚠️ AD KAYNAKTA YOK: {', '.join(isimler[:6])} — kaynakta geçmiyor, elle teyit edin."

@@ -10,6 +10,7 @@ import io
 import logging
 import os
 import re
+import threading
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -17,9 +18,40 @@ from typing import Any, Dict, List, Optional, Tuple
 from PIL import Image, ImageOps
 import requests
 
-from . import config, upload_image
+from . import config, gizlilik, upload_image
 
 log = logging.getLogger(__name__)
+
+_TH_HATA = threading.local()
+
+
+def son_hata_nedeni(temizle: bool = False) -> str:
+    """Son Instagram yayın çağrısındaki en güncel Graph API veya ağ hatası özetini döner."""
+    mesaj = str(getattr(_TH_HATA, "mesaj", "") or "")
+    if temizle:
+        _TH_HATA.mesaj = ""
+    return mesaj
+
+
+def _hata_notu_kaydet(mesaj: str) -> None:
+    temiz = gizlilik.maskele(str(mesaj or "").strip())
+    _TH_HATA.mesaj = temiz[:240]
+
+
+def _hata_notu_temizle() -> None:
+    _TH_HATA.mesaj = ""
+
+
+def _cevap_hata_ozeti(resp: requests.Response) -> str:
+    try:
+        err = (resp.json() or {}).get("error") or {}
+        kod = err.get("code")
+        alt = err.get("error_subcode")
+        msg = err.get("error_user_msg") or err.get("message") or resp.text[:140]
+        kod_str = f"{kod}/{alt}" if alt else (f"{kod}" if kod else str(resp.status_code))
+        return f"HTTP {resp.status_code} ({kod_str}): {msg}"
+    except Exception:
+        return f"HTTP {resp.status_code}: {resp.text[:140]}"
 
 GRAPH_TABAN = "https://graph.facebook.com/v21.0"
 CIKTI_KLASORU = Path("data/output")
@@ -64,10 +96,12 @@ def _konteyner_durumu_bekle(creation_id: str, access_token: str, max_bekleme: in
                     return True
                 elif durum in ("ERROR", "EXPIRED"):
                     log.error("Konteyner işleme başarısız: %s", resp.text)
+                    _hata_notu_kaydet(f"konteyner {durum}: {resp.text[:160]}")
                     return False
         except Exception as e:
             log.warning("Durum sorgulama hatası: %s", e)
         time.sleep(3)
+    _hata_notu_kaydet(f"konteyner zaman aşımı ({creation_id})")
     return False
 
 
@@ -76,6 +110,7 @@ def _yayina_al(creation_id: str, hesap_id: str, access_token: str) -> Optional[s
     url = f"{GRAPH_TABAN}/{hesap_id}/media_publish"
     payload = {"creation_id": creation_id, "access_token": access_token}
 
+    son_hata = "media_publish başarısız"
     for deneme in range(3):
         try:
             resp = requests.post(url, data=payload, timeout=25)
@@ -83,11 +118,14 @@ def _yayina_al(creation_id: str, hesap_id: str, access_token: str) -> Optional[s
                 post_id = resp.json().get("id")
                 log.info("Instagram yayını başarılı! Post ID: %s", post_id)
                 return post_id
+            son_hata = _cevap_hata_ozeti(resp)
             log.warning("Yayınlama denemesi %d başarısız: %s", deneme + 1, resp.text)
             time.sleep(3)
         except Exception as e:
+            son_hata = f"{type(e).__name__}: {e}"
             log.error("Yayınlama isteği hatası: %s", e)
             time.sleep(3)
+    _hata_notu_kaydet(son_hata)
     return None
 
 
@@ -178,9 +216,11 @@ def gorselleri_4_5_yap(gorsel_urlleri: List[str]) -> List[str]:
 
 def tekil_gorsel_yayinla(gorsel_url: str, caption: str) -> Optional[str]:
     """Tek bir görseli Instagram'da paylaşır (4:5 format güvencesiyle)."""
+    _hata_notu_temizle()
     hesap_id, token = _hesap_bilgileri()
     if not hesap_id or not token:
         log.warning("Instagram hesap bilgileri eksik (.env kontrol edin).")
+        _hata_notu_kaydet("Instagram hesap ID veya erişim jetonu eksik")
         return None
 
     # 4:5 format güvencesi
@@ -195,6 +235,7 @@ def tekil_gorsel_yayinla(gorsel_url: str, caption: str) -> Optional[str]:
     }
 
     creation_id = None
+    son_hata = ""
     for deneme in range(1, MEDYA_AZAMI_DENEME + 1):
         try:
             resp = requests.post(url, data=payload, timeout=30)
@@ -202,6 +243,7 @@ def tekil_gorsel_yayinla(gorsel_url: str, caption: str) -> Optional[str]:
                 creation_id = resp.json().get("id")
                 break
 
+            son_hata = _cevap_hata_ozeti(resp)
             subcode = _alt_kod(resp)
             if subcode in GECICI_ALT_KODLAR:
                 log.warning(
@@ -218,10 +260,13 @@ def tekil_gorsel_yayinla(gorsel_url: str, caption: str) -> Optional[str]:
             log.error("Instagram tekil konteyner hatası [%d]: %s", resp.status_code, resp.text)
             break
         except Exception as e:
+            son_hata = f"{type(e).__name__}: {e}"
             log.warning("Instagram tekil konteyner ağ istisnası (deneme %d/%d): %s", deneme, MEDYA_AZAMI_DENEME, e)
             time.sleep(3 * deneme)
 
     if not creation_id:
+        if son_hata:
+            _hata_notu_kaydet(son_hata)
         return None
 
     # 2. İşlenmesini bekle
@@ -234,9 +279,11 @@ def tekil_gorsel_yayinla(gorsel_url: str, caption: str) -> Optional[str]:
 
 def carousel_yayinla(gorsel_urlleri: List[str], caption: str) -> Optional[str]:
     """Birden fazla slaytı kaydırmalı (Carousel) post olarak paylaşır (4:5 format güvencesiyle)."""
+    _hata_notu_temizle()
     hesap_id, token = _hesap_bilgileri()
     if not hesap_id or not token:
         log.warning("Instagram hesap bilgileri eksik.")
+        _hata_notu_kaydet("Instagram hesap ID veya erişim jetonu eksik")
         return None
 
     # 4:5 format güvencesi
@@ -247,6 +294,7 @@ def carousel_yayinla(gorsel_urlleri: List[str], caption: str) -> Optional[str]:
 
     # 1. Her görsel için alt öğe oluştur (is_carousel_item=true, geçici medya gecikmesi korumalı)
     cocuk_idler = []
+    son_hata = ""
     for g_url in gorsel_urlleri[:10]:  # Instagram Carousel azami 10
         payload = {
             "image_url": g_url,
@@ -261,6 +309,7 @@ def carousel_yayinla(gorsel_urlleri: List[str], caption: str) -> Optional[str]:
                     child_id = resp.json().get("id")
                     break
 
+                son_hata = _cevap_hata_ozeti(resp)
                 subcode = _alt_kod(resp)
                 if subcode in GECICI_ALT_KODLAR:
                     log.warning(
@@ -277,6 +326,7 @@ def carousel_yayinla(gorsel_urlleri: List[str], caption: str) -> Optional[str]:
                 log.error("Carousel alt öğe hatası (%s): %s", g_url, resp.text)
                 break
             except Exception as e:
+                son_hata = f"{type(e).__name__}: {e}"
                 log.warning("Carousel alt öğe isteği hatası (%s, deneme %d/%d): %s", g_url, deneme, MEDYA_AZAMI_DENEME, e)
                 time.sleep(3 * deneme)
 
@@ -289,6 +339,7 @@ def carousel_yayinla(gorsel_urlleri: List[str], caption: str) -> Optional[str]:
 
     if len(cocuk_idler) < 2:
         log.error("Carousel için yeterli alt öğe üretilemedi (%d/%d başarılı).", len(cocuk_idler), len(gorsel_urlleri))
+        _hata_notu_kaydet(son_hata or f"Carousel alt öğe yetersiz ({len(cocuk_idler)}/{len(gorsel_urlleri)})")
         return None
 
     # 2. Ana Carousel konteyneri oluştur
@@ -300,20 +351,24 @@ def carousel_yayinla(gorsel_urlleri: List[str], caption: str) -> Optional[str]:
     }
 
     creation_id = None
+    ana_hata = ""
     for deneme in range(1, 4):
         try:
             resp = requests.post(f"{GRAPH_TABAN}/{hesap_id}/media", data=payload, timeout=30)
             if resp.status_code == 200:
                 creation_id = resp.json().get("id")
                 break
+            ana_hata = _cevap_hata_ozeti(resp)
             log.warning("Carousel ana konteyner denemesi %d başarısız: %s", deneme, resp.text)
             time.sleep(3 * deneme)
         except Exception as e:
+            ana_hata = f"{type(e).__name__}: {e}"
             log.warning("Carousel ana konteyner istek hatası (%d/3): %s", deneme, e)
             time.sleep(3 * deneme)
 
     if not creation_id:
         log.error("Carousel ana konteyneri oluşturulamadı.")
+        _hata_notu_kaydet(ana_hata or "Carousel ana konteyneri oluşturulamadı")
         return None
 
     # 3. Bekle ve Yayınla
@@ -334,9 +389,11 @@ def reels_yayinla(
     media_type="REELS", video_url ve caption ile video container oluşturulur.
     share_to_feed="true" ile ana akışta da görünür.
     """
+    _hata_notu_temizle()
     hesap_id, token = _hesap_bilgileri()
     if not hesap_id or not token:
         log.warning("Instagram hesap bilgileri eksik.")
+        _hata_notu_kaydet("Instagram hesap ID veya erişim jetonu eksik")
         return None
 
     url = f"{GRAPH_TABAN}/{hesap_id}/media"
@@ -351,6 +408,7 @@ def reels_yayinla(
         payload["cover_url"] = kapak_url
 
     creation_id = None
+    son_hata = ""
     for deneme in range(1, MEDYA_AZAMI_DENEME + 1):
         try:
             resp = requests.post(url, data=payload, timeout=35)
@@ -358,6 +416,7 @@ def reels_yayinla(
                 creation_id = resp.json().get("id")
                 break
 
+            son_hata = _cevap_hata_ozeti(resp)
             subcode = _alt_kod(resp)
             if subcode in GECICI_ALT_KODLAR:
                 log.warning("Reels video indirme gecikmesi (subcode %s, %s sn bekleniyor): %s", subcode, MEDYA_BEKLEME_SANIYE, video_url)
@@ -371,10 +430,13 @@ def reels_yayinla(
             log.error("Reels container oluşturma hatası: %s", resp.text)
             break
         except Exception as e:
+            son_hata = f"{type(e).__name__}: {e}"
             log.warning("Reels konteyner istek hatası (deneme %d/%d): %s", deneme, MEDYA_AZAMI_DENEME, e)
             time.sleep(3 * deneme)
 
     if not creation_id:
+        if son_hata:
+            _hata_notu_kaydet(son_hata)
         return None
 
     # Reels işlenmesi Meta tarafında 30-120 sn sürebilir
@@ -391,9 +453,11 @@ def story_yayinla(gorsel_url: str) -> Optional[str]:
     Instagram Story olarak 9:16 dikey görsel yayınlar.
     Instagram Graph API media_type="STORIES" kullanır.
     """
+    _hata_notu_temizle()
     hesap_id, token = _hesap_bilgileri()
     if not hesap_id or not token:
         log.warning("Instagram hesap bilgileri eksik.")
+        _hata_notu_kaydet("Instagram hesap ID veya erişim jetonu eksik")
         return None
 
     url = f"{GRAPH_TABAN}/{hesap_id}/media"
@@ -404,6 +468,7 @@ def story_yayinla(gorsel_url: str) -> Optional[str]:
     }
 
     creation_id = None
+    son_hata = ""
     for deneme in range(1, MEDYA_AZAMI_DENEME + 1):
         try:
             resp = requests.post(url, data=payload, timeout=30)
@@ -411,6 +476,7 @@ def story_yayinla(gorsel_url: str) -> Optional[str]:
                 creation_id = resp.json().get("id")
                 break
 
+            son_hata = _cevap_hata_ozeti(resp)
             subcode = _alt_kod(resp)
             if subcode in GECICI_ALT_KODLAR:
                 log.warning(
@@ -427,10 +493,13 @@ def story_yayinla(gorsel_url: str) -> Optional[str]:
             log.error("Instagram story konteyner hatası [%d]: %s", resp.status_code, resp.text)
             break
         except Exception as e:
+            son_hata = f"{type(e).__name__}: {e}"
             log.warning("Instagram story konteyner hatası (deneme %d/%d): %s", deneme, MEDYA_AZAMI_DENEME, e)
             time.sleep(3 * deneme)
 
     if not creation_id:
+        if son_hata:
+            _hata_notu_kaydet(son_hata)
         return None
 
     if not _konteyner_durumu_bekle(creation_id, token, max_bekleme=60):

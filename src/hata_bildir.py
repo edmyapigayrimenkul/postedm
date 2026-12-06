@@ -466,6 +466,13 @@ if __name__ == "__main__":
         try:
             kayitli_ref = rapor_sentinel.read_text(encoding="utf-8").strip()
             if not ref_id or kayitli_ref == str(ref_id):
+                if hata_metni:
+                    hata_kaydet(
+                        args.islem,
+                        f"{args.islem} (#{ref_id})" if ref_id else args.islem,
+                        hata_metni,
+                        hatayi_analiz_et(hata_metni),
+                    )
                 log.info("Özet sonuç raporu ve telafi butonları zaten iletildi; mükerrer hata kartı atlanıyor.")
                 sys.exit(0)
         except Exception as se:

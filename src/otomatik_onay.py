@@ -59,6 +59,8 @@ BAN_RISKI_KOKLER = (
     "fuhuş", "porno", "uyuşturucu", "kokain", "eroin", "esrar",
     "cinayet", "katlet", "infaz", "idam", "işkence", "katliam",
     "taciz", "istismar",
+    "parti genel başkanı", "partisi genel başkanı", "yeniden refah partisi",
+    "zafer partisi", "saadet partisi", "deva partisi", "gelecek partisi",
 )
 
 GORSEL_GUVENLIK_KELIMELERI = (
@@ -170,6 +172,12 @@ def katman2_ikinci_kaynak(con, haber: Any, ayarlar: dict) -> Tuple[bool, str]:
     esik = int(g.get("tek_basina_yeterli_agirlik", 8) or 8)
     agirlik = int(_alan(haber, "agirlik", varsayilan=5) or 5)
     kaynak = _alan(haber, "kaynak")
+    if agirlik <= 5 and kaynak:
+        # Eskiden db.haber_kaydet ağırlığı kaydetmediği için DB'deki mevcut kayıtlar 5 kalmış olabilir
+        for k in ((ayarlar.get("haberler") or {}).get("kaynaklar") or []):
+            if isinstance(k, dict) and str(k.get("ad") or "").strip() == str(kaynak).strip():
+                agirlik = max(agirlik, int(k.get("agirlik") or 5))
+                break
     if agirlik >= esik:
         return True, f"{kaynak} tek başına yeterli (ağırlık {agirlik})"
 

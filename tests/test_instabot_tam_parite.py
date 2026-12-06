@@ -418,6 +418,138 @@ class TestInstabotTamParite(unittest.TestCase):
             generate_text._TUKENMIS.clear()
             dogrula._K3_TEMIZ_ONBELLEK.clear()
 
+    def test_canli_oto_yayin_engel_duzeltmeleri_ve_hata_izleme(self):
+        """Ağırlık kaydı, K1 kısaltma açılımı, geçici K3 kara liste dışı, manual/oto sayacı, JSON list, IG hata kaydı."""
+        import subprocess
+        from src import dogrula, hata_bildir, instagram
+        from src.yayin.baglam import Istek, YayinBaglami
+        from src.yayin.ilerleme import Ilerleme
+        from src.yayin.kanallar import ig as ig_kanal
+
+        taze_iso = datetime.now(timezone.utc).isoformat()
+        # 1) db.haber_kaydet agirlik saklar & katman2_ikinci_kaynak config yedek ağırlığını tanır
+        h_trt = db.haber_kaydet(
+            kaynak="TRT Haber Ekonomi",
+            orijinal_baslik="Politika faizi düzenlemesi açıklandı",
+            orijinal_url="https://trt.test/99",
+            yayin_tarihi=taze_iso,
+            kategori="EKONOMI",
+            onem_puani=10,
+            makale_metni="PPK toplantısında faiz kararı açıklandı. Yüzde 36 sabit bırakıldı. " * 6,
+            agirlik=9,
+        )
+        h_eski_cnn = db.haber_kaydet(
+            kaynak="CNN Türk Ekonomi",
+            orijinal_baslik="Konut kredisi oranlarında yeni adım atıldı",
+            orijinal_url="https://cnn.test/98",
+            yayin_tarihi=taze_iso,
+            kategori="EKONOMI",
+            onem_puani=9,
+            makale_metni="Yeni konut kredisi düzenlemesi yürürlüğe girdi. " * 6,
+            agirlik=5,
+        )
+        self.assertEqual(db.haber_getir(h_trt)["agirlik"], 9)
+        with db._baglanti_al() as conn:
+            ok_trt, _ = otomatik_onay.katman2_ikinci_kaynak(conn, db.haber_getir(h_trt), config.AYARLAR)
+            ok_cnn, _ = otomatik_onay.katman2_ikinci_kaynak(conn, db.haber_getir(h_eski_cnn), config.AYARLAR)
+        self.assertTrue(ok_trt)
+        self.assertTrue(ok_cnn)
+
+        # 2) K1: Kaynakta "PPK" / "TÜİK" / "TOKİ" varken açılımları yalancı ad uyarısı üretmemeli + parti başkanı elenmeli
+        veri_ppk = {
+            "manset": "Merkez Bankası faiz kararı öncesi beklenti netleşti",
+            "spot": "Para Politikası Kurulu toplantısı ve Türkiye İstatistik Kurumu verisi incelendi.",
+            "caption_instagram": "Toplu Konut İdaresi başvuruları başladı.",
+        }
+        uy_ppk = dogrula.haber_kaynak_denetimi(veri_ppk, {"makale_metni": "PPK toplantısı, TÜİK verisi ve TOKİ başvurusu açıklandı."})
+        self.assertEqual(uy_ppk, [])
+        d_parti = haber_puanlama.degerlendir("Yeniden Refah Partisi Genel Başkanı Erbakan asgari ücret beklentisini açıkladı")
+        self.assertFalse(d_parti.gecti)
+        self.assertTrue(otomatik_onay.ban_riski_var_mi({"orijinal_baslik": "Yeniden Refah Partisi Genel Başkanı Erbakan konuştu"})[0])
+        # Uydurma gerçek ad hala yakalanmalı
+        veri_uydurma = {
+            "manset": "Konut kararı",
+            "spot": "Konut kararı Ahmet tarafından açıklandı.",
+        }
+        uy_uyd = dogrula.haber_kaynak_denetimi(veri_uydurma, {"makale_metni": "PPK toplantısı açıklandı."})
+        self.assertTrue(any("Ahmet" in u for u in uy_uyd))
+
+        # 3) _haber_hazirla_ve_dogrula elenen adaya son_dakika=1 yazmaz + geçici K3 hatası kara listeye atmaz
+        h_aday = db.haber_kaydet(
+            kaynak="TRT Haber Ekonomi",
+            orijinal_baslik="Otoyol uzunluğu 2028 hedefi duyuruldu",
+            orijinal_url="https://trt.test/101",
+            yayin_tarihi=taze_iso,
+            kategori="EMLAK",
+            onem_puani=8,
+            makale_metni="Türkiye otoyol uzunluğu 2028 hedefi 4297 km olarak duyuruldu. " * 8,
+            agirlik=9,
+        )
+        sahte_veri = {
+            "manset": "Otoyol hedefi 4297 km",
+            "spot": "Hedef duyuruldu.",
+            "format_turu": "dailybrief",
+            "caption_instagram": "Otoyol hedefi açıklandı.",
+            "caption_threads": "Otoyol hedefi açıklandı.",
+        }
+        haber_oneri._oto_elendi_oku()
+        with patch("src.config.test_modu", return_value=False), \
+             patch("src.telegram_bot.oto_yayin_modu_acik_mi", return_value=True), \
+             patch("src.telegram_bot.bot_duraklatildi_mi", return_value=(False, "")), \
+             patch("src.haber_triyaj.triyaj_et", return_value={"kod": "H", "baslik": "x", "_makale": "m"}), \
+             patch("src.generate_text.konudan_uret", return_value=sahte_veri), \
+             patch("src.otomatik_onay.otomatik_yayinlanabilir", return_value=(False, ["✓ K0: ok", "✗ K3 Çapraz denetim: çapraz denetim yapılamadı (HTTP 429)"])):
+            sonuc_oto = haber_oneri._oto_yayin_degerlendir([db.haber_getir(h_aday)])
+        self.assertIsNone(sonuc_oto)
+        self.assertEqual(db.haber_getir(h_aday)["son_dakika"], 0)
+        self.assertNotIn(h_aday, haber_oneri._oto_elendi_oku())
+
+        # 4) generate_text._json_coz liste sarmalını sözlüğe indirger ('list' setdefault çökmesini önler)
+        self.assertEqual(generate_text._json_coz('[{"manset": "Test"}]'), {"manset": "Test"})
+        self.assertIsNone(generate_text._json_coz('["sadece metin"]'))
+
+        # 5) Instagram gerçek Graph API hatasını thread-yerel taşır ve ig kanal raporuna yansıtır
+        err_resp = MagicMock(status_code=400)
+        err_resp.text = '{"error":{"code":100,"error_subcode":2207026,"message":"Aspect ratio invalid"}}'
+        err_resp.json.return_value = {"error": {"code": 100, "error_subcode": 2207026, "message": "Aspect ratio invalid"}}
+        try:
+            with patch("src.instagram._hesap_bilgileri", return_value=("acc", "tok")), \
+                 patch("src.instagram.gorselleri_4_5_yap", side_effect=lambda u: u), \
+                 patch("src.instagram.requests.post", return_value=err_resp):
+                baglam = YayinBaglami(
+                    istek=Istek(tur="haber", ref_id="1", hedef="ig", hedefler={"ig"}),
+                    baslik="B", caption="C", public_urller=["https://a.test/1.jpg", "https://a.test/2.jpg"],
+                )
+                baglam.tek_sayfa = False
+                ilerleme = Ilerleme(["instagram"], None, "B")
+                sonuc_ig = ig_kanal.yayinla(baglam, ilerleme)
+            self.assertIsNone(sonuc_ig.kimlik)
+            self.assertTrue(any("2207026" in s.metin for s in sonuc_ig.satirlar))
+            self.assertEqual(instagram.son_hata_nedeni(), "")
+        finally:
+            instagram._hata_notu_temizle()
+
+        # 6) hata_bildir RAPOR_ISARET_YOLU sentinel atlamasında dahi hata_kayitlari DB'ye kaydedilmeli
+        with db._baglanti_al() as conn:
+            conn.execute("DELETE FROM hata_kayitlari")
+            conn.commit()
+        (Path(self.tmpdir.name) / "son_rapor_gonderildi.txt").write_text("2577", encoding="utf-8")
+        (Path(self.tmpdir.name) / "son_hata.txt").write_text("Instagram HTTP 400 (100/2207026): Aspect ratio invalid", encoding="utf-8")
+        res = subprocess.run(
+            [sys.executable, "-c", (
+                "import runpy, sys\n"
+                "from pathlib import Path\n"
+                "from unittest.mock import patch\n"
+                "sys.argv = ['src.hata_bildir', '--islem', 'Yayınla', '--id', '2577']\n"
+                f"with patch('src.db.DB_YOLU', Path({str(self.tmp_db)!r})), "
+                f"patch('src.config.veri_yolu', side_effect=lambda ad: Path({str(self.tmpdir.name)!r}) / ad):\n"
+                "    runpy.run_module('src.hata_bildir', run_name='__main__')\n"
+            )],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertIn("2207026", db.son_hata_metni() or "")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -316,6 +316,7 @@ def rss_tara() -> List[Dict[str, Any]]:
                     yayin_tarihi=tarih_str,
                     kategori=("rehber" if rehber_mi else (sutun or "emlak")),
                     onem_puani=onem_puani,
+                    agirlik=int(agirlik or 5),
                 )
 
                 if gorsel_url and haber_id:

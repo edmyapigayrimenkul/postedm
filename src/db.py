@@ -302,6 +302,7 @@ def haber_kaydet(
     kategori: str = "emlak",
     onem_puani: int = 0,
     makale_metni: str = "",
+    agirlik: int = 5,
 ) -> int:
     """Yeni bir haber ekler, eklenen haberin id'sini döner."""
     simdi = datetime.now(timezone.utc).isoformat()
@@ -309,8 +310,8 @@ def haber_kaydet(
         cursor = conn.execute(
             """
             INSERT OR IGNORE INTO haberler 
-            (kaynak, orijinal_baslik, orijinal_url, orijinal_ozet, makale_metni, yayin_tarihi, eklenme_tarihi, kategori, onem_puani)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            (kaynak, orijinal_baslik, orijinal_url, orijinal_ozet, makale_metni, yayin_tarihi, eklenme_tarihi, kategori, onem_puani, agirlik)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 kaynak,
@@ -322,6 +323,7 @@ def haber_kaydet(
                 simdi,
                 kategori,
                 onem_puani,
+                int(agirlik or 5),
             ),
         )
         conn.commit()

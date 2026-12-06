@@ -732,6 +732,17 @@ def _gemini_cagri(
 # Temizlik ve bütçe denetimi
 # ---------------------------------------------------------------------------
 
+def _sozluge_indirge(val: Any) -> Optional[Dict[str, Any]]:
+    """Model tek nesne yerine `[ { ... } ]` listesi döndürdüğünde ilk sözlüğü çıkarır."""
+    if isinstance(val, dict):
+        return val
+    if isinstance(val, list):
+        for item in val:
+            if isinstance(item, dict):
+                return item
+    return None
+
+
 def _json_coz(ham: str) -> Optional[Dict[str, Any]]:
     """Model çıktısını sözlüğe çevirir; küçük biçim bozukluklarını kurtarır.
 
@@ -742,7 +753,9 @@ def _json_coz(ham: str) -> Optional[Dict[str, Any]]:
     if not ham:
         return None
     try:
-        return json.loads(ham)
+        coz = _sozluge_indirge(json.loads(ham))
+        if coz is not None:
+            return coz
     except Exception:
         pass
 
@@ -752,7 +765,9 @@ def _json_coz(ham: str) -> Optional[Dict[str, Any]]:
     if cit:
         metin = cit.group(1).strip()
         try:
-            return json.loads(metin)
+            coz = _sozluge_indirge(json.loads(metin))
+            if coz is not None:
+                return coz
         except Exception:
             pass
 
@@ -760,7 +775,9 @@ def _json_coz(ham: str) -> Optional[Dict[str, Any]]:
     bas, son = metin.find("{"), metin.rfind("}")
     if bas != -1 and son > bas:
         try:
-            return json.loads(metin[bas:son + 1])
+            coz = _sozluge_indirge(json.loads(metin[bas:son + 1]))
+            if coz is not None:
+                return coz
         except Exception:
             pass
 
@@ -772,7 +789,9 @@ def _json_coz(ham: str) -> Optional[Dict[str, Any]]:
         acik_kose = parca.count("[") - parca.count("]")
         if acik_suslu > 0 or acik_kose > 0:
             try:
-                return json.loads(parca + ("]" * max(0, acik_kose)) + ("}" * max(0, acik_suslu)))
+                coz = _sozluge_indirge(json.loads(parca + ("]" * max(0, acik_kose)) + ("}" * max(0, acik_suslu))))
+                if coz is not None:
+                    return coz
             except Exception:
                 pass
 
