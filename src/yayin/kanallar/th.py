@@ -23,8 +23,20 @@ def _threads_gorselleri(b: YayinBaglami) -> list:
 
     if not threads_urller and (b.reels_modu or b.tur == "reels") and b.detay:
         try:
-            fmt = str(b.detay.get("bicim") or b.detay.get("format_turu") or b.detay.get("format") or "").lower()
-            if fmt in ("nedir_dogrusu", "vaka", "net_cevap", "sozluk"):
+            from PIL import Image
+            onayli_9_16_var = False
+            if b.slayt_yollari and Path(b.slayt_yollari[0]).exists():
+                with Image.open(b.slayt_yollari[0]) as im_kontrol:
+                    onayli_9_16_var = im_kontrol.size == (1080, 1920)
+            fmt = str(b.detay.get("format_turu") or b.detay.get("format") or b.detay.get("bicim") or "").lower()
+            if fmt in ("dailybrief", "haber", "haber_dailybrief", "b5") and onayli_9_16_var:
+                besleme_slaytlar = None  # Alttaki adım onaylı 9:16 haber karelerini merkezden 4:5 kırpar
+            elif fmt in ("dailybrief", "haber", "haber_dailybrief", "b5"):
+                from src import yeni_formatlar
+                besleme_slaytlar = yeni_formatlar.slaytlari_uret(
+                    b.detay, cikti_onek=f"threads_4x5_{b.ref_id}", format_turu="dailybrief", olcu="besleme"
+                )
+            elif fmt in ("nedir_dogrusu", "vaka", "net_cevap", "sozluk"):
                 from src import yeni_formatlar
                 besleme_slaytlar = yeni_formatlar.slaytlari_uret(
                     b.detay, cikti_onek=f"threads_4x5_{b.ref_id}", format_turu=fmt, olcu="besleme"
