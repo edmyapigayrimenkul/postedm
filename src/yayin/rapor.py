@@ -83,7 +83,7 @@ def _telafi_dugmeleri(b: YayinBaglami, sonuc: DagitimSonucu) -> List[List[Dict[s
         d.append([{"text": "🔄 ▶️ Shorts'a Tekrar Yükle", "callback_data": f"retry_kanal:youtube:{ref}"}])
     if b.hedef_mi("tt", "tiktok") and not sonuc.tt_res.get("durum"):
         d.append([{"text": "🔄 🎵 TikTok'a Tekrar Yükle", "callback_data": f"retry_kanal:tiktok:{ref}"}])
-    if b.paylas_reels and not sonuc.video_telegrama_gitti:
+    if b.paylas_reels and not sonuc.ig_id:
         d.append([{"text": "🔄 🎬 Reels'i Tekrar Gönder", "callback_data": f"retry_kanal:reels:{ref}"}])
     if linkedin_istendi(b.hedefler) and not sonuc.linkedin_id:
         d.append([{"text": "🔄 💼 LinkedIn'i Tekrar Dene", "callback_data": f"retry_kanal:linkedin:{ref}"}])

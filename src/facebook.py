@@ -169,10 +169,60 @@ def story_yayinla(gorsel_url: str) -> Optional[str]:
     return None
 
 
+def _reels_resumable_yayinla(yol: Path, temiz_desc: str, token: str, page_id: str) -> Optional[str]:
+    """Meta Graph API /{page_id}/video_reels üç aşamalı yüklemesi (Instabot standardı)."""
+    try:
+        init_res = requests.post(
+            f"{GRAPH_API_URL}/{page_id}/video_reels",
+            data={"upload_phase": "start", "access_token": token},
+            timeout=30,
+        )
+        if init_res.status_code != 200:
+            return None
+        init_veri = init_res.json() if hasattr(init_res, "json") else {}
+        video_id = init_veri.get("video_id")
+        upload_url = init_veri.get("upload_url")
+        if not video_id or not upload_url:
+            return None
+
+        headers = {
+            "Authorization": f"OAuth {token}",
+            "offset": "0",
+            "file_size": str(yol.stat().st_size),
+            "Content-Type": "application/octet-stream",
+        }
+        with open(yol, "rb") as f:
+            up_res = requests.post(upload_url, headers=headers, data=f, timeout=180)
+        if up_res.status_code not in (200, 201):
+            log.warning("Facebook Reels rupload hatası [%d]: %s", up_res.status_code, up_res.text[:160])
+            return None
+
+        finish_res = requests.post(
+            f"{GRAPH_API_URL}/{page_id}/video_reels",
+            data={
+                "upload_phase": "finish",
+                "access_token": token,
+                "video_id": video_id,
+                "video_state": "PUBLISHED",
+                "description": temiz_desc,
+            },
+            timeout=30,
+        )
+        if finish_res.status_code == 200:
+            log.info("Facebook Reels yayını başarılı (video_reels): %s", video_id)
+            return str(video_id)
+        log.warning("Facebook Reels finish hatası [%d]: %s", finish_res.status_code, finish_res.text[:160])
+    except requests.RequestException as e:
+        log.warning("Facebook Reels ağ hatası, /videos yedeğine geçiliyor: %s", e)
+    except Exception as e:  # noqa: BLE001
+        log.warning("Facebook Reels beklenmeyen hata, /videos yedeğine geçiliyor: %s", e)
+    return None
+
+
 def video_yayinla(video_yolu: Path | str, description: str = "") -> Optional[str]:
     """
     Facebook sayfasında MP4 video (Reels) yayınlar.
-    Meta Graph API /{page_id}/videos endpointine multipart/form-data ile yükleme yapar.
+    Önce Meta Graph API /{page_id}/video_reels (native Reels) dener, olmazsa /{page_id}/videos yedeğine düşer.
     """
     token, page_id = _page_bilgileri()
     if not token:
@@ -190,6 +240,10 @@ def video_yayinla(video_yolu: Path | str, description: str = "") -> Optional[str
         return None
 
     temiz_desc = filtre.markdown_temizle(description)
+    reels_id = _reels_resumable_yayinla(yol, temiz_desc, token, page_id)
+    if reels_id:
+        return reels_id
+
     url = f"{GRAPH_API_URL}/{page_id}/videos"
 
     for deneme in range(1, 4):

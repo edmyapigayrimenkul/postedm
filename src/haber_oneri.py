@@ -401,6 +401,10 @@ def _oto_zamanli_planla(haber: Dict[str, Any], katman_raporu: List[str], dakika:
     rapor_metin = "\n".join(html.escape(r) for r in katman_raporu)
     etiket_satir = f" ({html.escape(etiket)})" if etiket else ""
 
+    hedef_simdi = (
+        telegram_bot.hedefleri_filtrele("reels,story,th,fb,yt,tt,li,ses_muzikli", is_reels=True)
+        or "reels,ses_muzikli"
+    )
     mesaj_id = telegram_bot.mesaj_gonder(
         f"⏳ <b>OTOMATİK YAYIN PLANLANDI ({dakika} dk sonra) · #{haber_id}</b>\n\n"
         f"📰 <b>{baslik_esc}</b>\n"
@@ -410,7 +414,7 @@ def _oto_zamanli_planla(haber: Dict[str, Any], katman_raporu: List[str], dakika:
         "<i>Durdurmak veya hemen yayınlamak için:</i>",
         reply_markup={
             "inline_keyboard": [[
-                {"text": "🚀 Beklemeden Şimdi Yayınla", "callback_data": f"onayla:haber:hepsi:{haber_id}"},
+                {"text": "🚀 Beklemeden Şimdi Yayınla", "callback_data": f"onayla:haber:{hedef_simdi}:{haber_id}"},
                 {"text": "⏹ Oto Yayını İptal Et", "callback_data": f"oto_plan_iptal:{haber_id}"},
             ]]
         },

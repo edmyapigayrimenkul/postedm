@@ -316,27 +316,30 @@
  "facebook_reels_basarisiz": {
   "cagrilar": [
    "{\"args\": [\"Açıklama 821\"], \"islev\": \"generate_text.caption_zenginlestir\", \"kwargs\": {\"kategori_kodu\": \"TAPU_VE_HUKUK\", \"manset\": \"Manşet 821\", \"platform\": \"instagram\"}}",
+   "{\"args\": [\"IGR1\"], \"islev\": \"instagram.post_baglantisi\", \"kwargs\": {}}",
    "{\"args\": [\"P:uretilen.mp4\"], \"islev\": \"facebook.video_yayinla\", \"kwargs\": {\"description\": \"[facebook] [instagram] Açıklama 821\"}}",
    "{\"args\": [\"P:uretilen.mp4\"], \"islev\": \"ses.sesli_video_hazirla\", \"kwargs\": {\"muzik\": true, \"ses_seviyesi\": 0.2, \"veri\": {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"format_turu\\\": \\\"dailybrief\\\", \\\"manset\\\": \\\"Detay manşeti\\\", \\\"spot\\\": \\\"Spot\\\"}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"format_turu\": \"dailybrief\", \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 821, \"ig_caption\": \"Açıklama 821\", \"instagram_post_id\": null, \"kategori\": \"TAPU_VE_HUKUK\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Detay manşeti\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 821\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/821\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h821_1.jpg\\\", \\\"https://cdn.example.com/h821_2.jpg\\\", \\\"https://cdn.example.com/h821_3.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h821_1.jpg\\\", \\\"<TMP>/slaytlar/h821_2.jpg\\\", \\\"<TMP>/slaytlar/h821_3.jpg\\\"]\", \"son_dakika\": 0, \"spot\": \"Spot\", \"sutun\": null, \"threads_metin\": \"Threads metni 821\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}}}",
-   "{\"args\": [\"P:uretilen.mp4\"], \"islev\": \"telegram_bot.video_gonder\", \"kwargs\": {\"aciklama\": \"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\\n\\n📌 <b>Konu:</b> Manşet 821\\n\\n💡 <i>Videoyu cihazınıza kaydedip Instagram uygulamasından trend müzik ekleyerek Reels olarak paylaşabilirsiniz.</i>\"}}",
+   "{\"args\": [\"P:uretilen.mp4\"], \"islev\": \"telegram_bot.video_gonder\", \"kwargs\": {\"aciklama\": \"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\\n\\n📌 <b>Konu:</b> Manşet 821\\n\\n💡 <i>Instagram Reels yayını için hazırlanan fon müzikli dikey video.</i>\"}}",
+   "{\"args\": [\"P:uretilen.mp4\"], \"islev\": \"upload_image.video_yukle\", \"kwargs\": {}}",
    "{\"args\": [\"[instagram] Açıklama 821\"], \"islev\": \"generate_text.caption_zenginlestir\", \"kwargs\": {\"kategori_kodu\": \"TAPU_VE_HUKUK\", \"manset\": \"Manşet 821\", \"platform\": \"facebook\"}}",
    "{\"args\": [\"haber\", \"821\"], \"islev\": \"telegram_bot.icerik_onceki_mesajlarini_temizle\", \"kwargs\": {\"haric_mesaj_id\": null}}",
+   "{\"args\": [\"https://cdn.example.com/uretilen.mp4\", \"[instagram] Açıklama 821\"], \"islev\": \"instagram.reels_yayinla\", \"kwargs\": {\"kapak_url\": null}}",
    "{\"args\": [\"📋 <b>Kopyalanabilir Açıklama (Reels / Post):</b>\\n\\n<code>[instagram] Açıklama 821</code>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [\"📘 <b>Facebook Reels:</b> Hata oluştu ✗\"], \"islev\": \"hata_bildir.son_ham_hata_kaydet\", \"kwargs\": {}}",
    "{\"args\": [\"📝 <b>İçerik #821 Kopyalanabilir Açıklama Metni (Caption):</b>\\n\\n<pre><code>[instagram] Açıklama 821</code></pre>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [821, {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"format_turu\\\": \\\"dailybrief\\\", \\\"manset\\\": \\\"Detay manşeti\\\", \\\"spot\\\": \\\"Spot\\\"}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 821, \"ig_caption\": \"Açıklama 821\", \"instagram_post_id\": null, \"kategori\": \"TAPU_VE_HUKUK\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Manşet 821\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 821\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/821\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h821_1.jpg\\\", \\\"https://cdn.example.com/h821_2.jpg\\\", \\\"https://cdn.example.com/h821_3.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h821_1.jpg\\\", \\\"<TMP>/slaytlar/h821_2.jpg\\\", \\\"<TMP>/slaytlar/h821_3.jpg\\\"]\", \"son_dakika\": 0, \"sutun\": null, \"threads_metin\": \"Threads metni 821\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}, {\"caption_instagram\": \"Açıklama 821\", \"caption_threads\": \"Threads metni 821\", \"format_turu\": \"dailybrief\", \"manset\": \"Detay manşeti\", \"spot\": \"Spot\"}], \"islev\": \"telegram_bot.yayin_kapisi\", \"kwargs\": {\"anlam_denetimi\": false, \"durum_yaz\": true}}",
    "{\"args\": [[\"<TMP>/cizim/reels_821_story_1.jpg\", \"<TMP>/cizim/reels_821_story_2.jpg\", \"<TMP>/cizim/reels_821_story_3.jpg\"]], \"islev\": \"video.slaytlardan_reels_uret\", \"kwargs\": {\"haber\": {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"format_turu\\\": \\\"dailybrief\\\", \\\"manset\\\": \\\"Detay manşeti\\\", \\\"spot\\\": \\\"Spot\\\"}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"format_turu\": \"dailybrief\", \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 821, \"ig_caption\": \"Açıklama 821\", \"instagram_post_id\": null, \"kategori\": \"TAPU_VE_HUKUK\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Detay manşeti\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 821\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/821\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h821_1.jpg\\\", \\\"https://cdn.example.com/h821_2.jpg\\\", \\\"https://cdn.example.com/h821_3.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h821_1.jpg\\\", \\\"<TMP>/slaytlar/h821_2.jpg\\\", \\\"<TMP>/slaytlar/h821_3.jpg\\\"]\", \"son_dakika\": 0, \"spot\": \"Spot\", \"sutun\": null, \"threads_metin\": \"Threads metni 821\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}}}",
-   "{\"args\": [null, \"⚠️ <b>YAYIN KISMEN TAMAMLANDI</b>\\n\\n📌 <b>İçerik:</b> Manşet 821\\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\\n\\n📱 <b>Platform Sonuçları:</b>\\n• 🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\\n• 📘 <b>Facebook Reels:</b> Hata oluştu ✗\\n\\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\\n<pre><code>[instagram] Açıklama 821</code></pre>\"], \"islev\": \"telegram_bot.sonucu_yaz\", \"kwargs\": {\"bildir\": true, \"reply_markup\": {\"inline_keyboard\": [[{\"callback_data\": \"retry_kanal:facebook:821\", \"text\": \"🔄 📘 Facebook'a Tekrar Gönder\"}], [{\"callback_data\": \"yayin_kontrol:821\", \"text\": \"🔍 Yayın durumunu kontrol et\"}], [{\"callback_data\": \"kaldir:haber:821\", \"text\": \"🗑️ Bu Yayını Kaldır\"}]]}}}",
+   "{\"args\": [null, \"⚠️ <b>YAYIN KISMEN TAMAMLANDI</b>\\n\\n📌 <b>İçerik:</b> Manşet 821\\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\\n\\n📱 <b>Platform Sonuçları:</b>\\n• 🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\\n• 📘 <b>Facebook Reels:</b> Hata oluştu ✗\\n\\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\\n<pre><code>[instagram] Açıklama 821</code></pre>\"], \"islev\": \"telegram_bot.sonucu_yaz\", \"kwargs\": {\"bildir\": true, \"reply_markup\": {\"inline_keyboard\": [[{\"text\": \"📸 Instagram'da Gör\", \"url\": \"https://www.instagram.com/p/IGR1/\"}], [{\"callback_data\": \"retry_kanal:facebook:821\", \"text\": \"🔄 📘 Facebook'a Tekrar Gönder\"}], [{\"callback_data\": \"yayin_kontrol:821\", \"text\": \"🔍 Yayın durumunu kontrol et\"}], [{\"callback_data\": \"kaldir:haber:821\", \"text\": \"🗑️ Bu Yayını Kaldır\"}]]}}}",
    "{\"args\": [{\"format_turu\": \"dailybrief\", \"manset\": \"Detay manşeti\", \"spot\": \"Spot\"}], \"islev\": \"yeni_formatlar.slaytlari_uret\", \"kwargs\": {\"cikti_onek\": \"reels_821\", \"format_turu\": \"dailybrief\", \"olcu\": \"story\"}}"
   ],
   "db": {
    "haberler": [
     {
      "detay_metni": "{\"format_turu\": \"dailybrief\", \"manset\": \"Detay manşeti\", \"spot\": \"Spot\"}",
-     "durum": "hata",
+     "durum": "yayinlandi",
      "facebook_post_id": null,
      "id": 821,
-     "instagram_post_id": null,
+     "instagram_post_id": "IGR1",
      "linkedin_post_id": null,
      "planlanan_yayin": null,
      "slayt_urlleri": "[\"https://cdn.example.com/h821_1.jpg\", \"https://cdn.example.com/h821_2.jpg\", \"https://cdn.example.com/h821_3.jpg\"]",
@@ -345,7 +348,7 @@
      "tiktok_publish_id": null,
      "twitter_tweet_id": null,
      "video_yolu": "<TMP>/video/uretilen.mp4",
-     "yayin_zamani": null,
+     "yayin_zamani": "<ZAMAN>",
      "youtube_video_id": null
     }
    ],
@@ -355,7 +358,7 @@
   },
   "istisna": "RuntimeError: Bir veya daha fazla sosyal medya yayını başarısız oldu.",
   "stdout": [
-   "POSTEDM_SONUC={\"hedefler\": [\"fb\", \"reels\"], \"rapor\": [\"🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\", \"📘 <b>Facebook Reels:</b> Hata oluştu ✗\"]}"
+   "POSTEDM_SONUC={\"hedefler\": [\"fb\", \"reels\"], \"rapor\": [\"🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\", \"📘 <b>Facebook Reels:</b> Hata oluştu ✗\"]}"
   ],
   "telegram": [
    {
@@ -364,19 +367,25 @@
     ],
     "islev": "telegram_bot.video_gonder",
     "kwargs": {
-     "aciklama": "🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n📌 <b>Konu:</b> Manşet 821\n\n💡 <i>Videoyu cihazınıza kaydedip Instagram uygulamasından trend müzik ekleyerek Reels olarak paylaşabilirsiniz.</i>"
+     "aciklama": "🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n📌 <b>Konu:</b> Manşet 821\n\n💡 <i>Instagram Reels yayını için hazırlanan fon müzikli dikey video.</i>"
     }
    },
    {
     "args": [
      null,
-     "⚠️ <b>YAYIN KISMEN TAMAMLANDI</b>\n\n📌 <b>İçerik:</b> Manşet 821\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\n\n📱 <b>Platform Sonuçları:</b>\n• 🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\n• 📘 <b>Facebook Reels:</b> Hata oluştu ✗\n\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\n<pre><code>[instagram] Açıklama 821</code></pre>"
+     "⚠️ <b>YAYIN KISMEN TAMAMLANDI</b>\n\n📌 <b>İçerik:</b> Manşet 821\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\n\n📱 <b>Platform Sonuçları:</b>\n• 🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\n• 📘 <b>Facebook Reels:</b> Hata oluştu ✗\n\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\n<pre><code>[instagram] Açıklama 821</code></pre>"
     ],
     "islev": "telegram_bot.sonucu_yaz",
     "kwargs": {
      "bildir": true,
      "reply_markup": {
       "inline_keyboard": [
+       [
+        {
+         "text": "📸 Instagram'da Gör",
+         "url": "https://www.instagram.com/p/IGR1/"
+        }
+       ],
        [
         {
          "callback_data": "retry_kanal:facebook:821",
@@ -542,16 +551,19 @@
   "cagrilar": [
    "{\"args\": [\"Açıklama 813\"], \"islev\": \"generate_text.caption_zenginlestir\", \"kwargs\": {\"kategori_kodu\": \"TAPU_VE_HUKUK\", \"manset\": \"Manşet 813\", \"platform\": \"instagram\"}}",
    "{\"args\": [\"FBV1\"], \"islev\": \"facebook.post_baglantisi\", \"kwargs\": {}}",
+   "{\"args\": [\"IGR1\"], \"islev\": \"instagram.post_baglantisi\", \"kwargs\": {}}",
    "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"facebook.video_yayinla\", \"kwargs\": {\"description\": \"[facebook] [instagram] Açıklama 813\"}}",
-   "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"telegram_bot.video_gonder\", \"kwargs\": {\"aciklama\": \"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\\n\\n📌 <b>Konu:</b> Manşet 813\\n\\n💡 <i>Videoyu cihazınıza kaydedip Instagram uygulamasından trend müzik ekleyerek Reels olarak paylaşabilirsiniz.</i>\"}}",
+   "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"telegram_bot.video_gonder\", \"kwargs\": {\"aciklama\": \"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\\n\\n📌 <b>Konu:</b> Manşet 813\\n\\n💡 <i>Instagram Reels yayını için hazırlanan fon müzikli dikey video.</i>\"}}",
+   "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"upload_image.video_yukle\", \"kwargs\": {}}",
    "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"youtube.shorts_yukle\", \"kwargs\": {\"aciklama\": \"[instagram] Açıklama 813\", \"baslik\": \"Manşet 813\"}}",
    "{\"args\": [\"[instagram] Açıklama 813\"], \"islev\": \"generate_text.caption_zenginlestir\", \"kwargs\": {\"kategori_kodu\": \"TAPU_VE_HUKUK\", \"manset\": \"Manşet 813\", \"platform\": \"facebook\"}}",
    "{\"args\": [\"haber\", \"813\"], \"islev\": \"telegram_bot.icerik_onceki_mesajlarini_temizle\", \"kwargs\": {\"haric_mesaj_id\": null}}",
+   "{\"args\": [\"https://cdn.example.com/anlatimli.mp4\", \"[instagram] Açıklama 813\"], \"islev\": \"instagram.reels_yayinla\", \"kwargs\": {\"kapak_url\": null}}",
    "{\"args\": [\"📋 <b>Kopyalanabilir Açıklama (Reels / Post):</b>\\n\\n<code>[instagram] Açıklama 813</code>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [\"📝 <b>İçerik #813 Kopyalanabilir Açıklama Metni (Caption):</b>\\n\\n<pre><code>[instagram] Açıklama 813</code></pre>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [813, {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"format_turu\\\": \\\"dailybrief\\\", \\\"manset\\\": \\\"Detay manşeti\\\", \\\"spot\\\": \\\"Spot\\\"}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 813, \"ig_caption\": \"Açıklama 813\", \"instagram_post_id\": null, \"kategori\": \"TAPU_VE_HUKUK\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Manşet 813\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 813\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/813\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h813_1.jpg\\\", \\\"https://cdn.example.com/h813_2.jpg\\\", \\\"https://cdn.example.com/h813_3.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h813_1.jpg\\\", \\\"<TMP>/slaytlar/h813_2.jpg\\\", \\\"<TMP>/slaytlar/h813_3.jpg\\\"]\", \"son_dakika\": 0, \"sutun\": null, \"threads_metin\": \"Threads metni 813\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}, {\"caption_instagram\": \"Açıklama 813\", \"caption_threads\": \"Threads metni 813\", \"format_turu\": \"dailybrief\", \"manset\": \"Detay manşeti\", \"spot\": \"Spot\"}], \"islev\": \"telegram_bot.yayin_kapisi\", \"kwargs\": {\"anlam_denetimi\": false, \"durum_yaz\": true}}",
    "{\"args\": [[\"<TMP>/cizim/reels_813_story_1.jpg\", \"<TMP>/cizim/reels_813_story_2.jpg\", \"<TMP>/cizim/reels_813_story_3.jpg\"]], \"islev\": \"ses.anlatimli_video_uret\", \"kwargs\": {\"muzik\": true, \"sonuc\": {}, \"veri\": {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"format_turu\\\": \\\"dailybrief\\\", \\\"manset\\\": \\\"Detay manşeti\\\", \\\"spot\\\": \\\"Spot\\\"}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"format_turu\": \"dailybrief\", \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 813, \"ig_caption\": \"Açıklama 813\", \"instagram_post_id\": null, \"kategori\": \"TAPU_VE_HUKUK\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Detay manşeti\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 813\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/813\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h813_1.jpg\\\", \\\"https://cdn.example.com/h813_2.jpg\\\", \\\"https://cdn.example.com/h813_3.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h813_1.jpg\\\", \\\"<TMP>/slaytlar/h813_2.jpg\\\", \\\"<TMP>/slaytlar/h813_3.jpg\\\"]\", \"son_dakika\": 0, \"spot\": \"Spot\", \"sutun\": null, \"threads_metin\": \"Threads metni 813\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}}}",
-   "{\"args\": [null, \"🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\\n\\n📌 <b>İçerik:</b> Manşet 813\\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\\n\\n📱 <b>Platform Sonuçları:</b>\\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\\n• 🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\\n• 📘 <b>Facebook (Reels):</b> Paylaşıldı ✓\\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\\n\\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\\n<pre><code>[instagram] Açıklama 813</code></pre>\"], \"islev\": \"telegram_bot.sonucu_yaz\", \"kwargs\": {\"bildir\": true, \"reply_markup\": {\"inline_keyboard\": [[{\"text\": \"📘 Facebook'ta Gör\", \"url\": \"https://facebook.example/FBV1\"}, {\"text\": \"▶️ Shorts'ta İzle\", \"url\": \"https://youtu.be/YT1\"}], [{\"callback_data\": \"yayin_kontrol:813\", \"text\": \"🔍 Yayın durumunu kontrol et\"}], [{\"callback_data\": \"kaldir:haber:813\", \"text\": \"🗑️ Bu Yayını Kaldır\"}]]}}}",
+   "{\"args\": [null, \"🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\\n\\n📌 <b>İçerik:</b> Manşet 813\\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\\n\\n📱 <b>Platform Sonuçları:</b>\\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\\n• 🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\\n• 📘 <b>Facebook (Reels):</b> Paylaşıldı ✓\\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\\n\\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\\n<pre><code>[instagram] Açıklama 813</code></pre>\"], \"islev\": \"telegram_bot.sonucu_yaz\", \"kwargs\": {\"bildir\": true, \"reply_markup\": {\"inline_keyboard\": [[{\"text\": \"📸 Instagram'da Gör\", \"url\": \"https://www.instagram.com/p/IGR1/\"}, {\"text\": \"📘 Facebook'ta Gör\", \"url\": \"https://facebook.example/FBV1\"}], [{\"text\": \"▶️ Shorts'ta İzle\", \"url\": \"https://youtu.be/YT1\"}], [{\"callback_data\": \"yayin_kontrol:813\", \"text\": \"🔍 Yayın durumunu kontrol et\"}], [{\"callback_data\": \"kaldir:haber:813\", \"text\": \"🗑️ Bu Yayını Kaldır\"}]]}}}",
    "{\"args\": [{\"format_turu\": \"dailybrief\", \"manset\": \"Detay manşeti\", \"spot\": \"Spot\"}], \"islev\": \"yeni_formatlar.slaytlari_uret\", \"kwargs\": {\"cikti_onek\": \"reels_813\", \"format_turu\": \"dailybrief\", \"olcu\": \"story\"}}"
   ],
   "db": {
@@ -561,7 +573,7 @@
      "durum": "yayinlandi",
      "facebook_post_id": "FBV1",
      "id": 813,
-     "instagram_post_id": null,
+     "instagram_post_id": "IGR1",
      "linkedin_post_id": null,
      "planlanan_yayin": null,
      "slayt_urlleri": "[\"https://cdn.example.com/h813_1.jpg\", \"https://cdn.example.com/h813_2.jpg\", \"https://cdn.example.com/h813_3.jpg\"]",
@@ -580,7 +592,7 @@
   },
   "istisna": null,
   "stdout": [
-   "POSTEDM_SONUC={\"hedefler\": [\"fb\", \"reels\", \"yt\"], \"rapor\": [\"🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\", \"🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\", \"📘 <b>Facebook (Reels):</b> Paylaşıldı ✓\", \"▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\"]}"
+   "POSTEDM_SONUC={\"hedefler\": [\"fb\", \"reels\", \"yt\"], \"rapor\": [\"🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\", \"🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\", \"📘 <b>Facebook (Reels):</b> Paylaşıldı ✓\", \"▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\"]}"
   ],
   "telegram": [
    {
@@ -589,13 +601,13 @@
     ],
     "islev": "telegram_bot.video_gonder",
     "kwargs": {
-     "aciklama": "🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n📌 <b>Konu:</b> Manşet 813\n\n💡 <i>Videoyu cihazınıza kaydedip Instagram uygulamasından trend müzik ekleyerek Reels olarak paylaşabilirsiniz.</i>"
+     "aciklama": "🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n📌 <b>Konu:</b> Manşet 813\n\n💡 <i>Instagram Reels yayını için hazırlanan fon müzikli dikey video.</i>"
     }
    },
    {
     "args": [
      null,
-     "🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\n\n📌 <b>İçerik:</b> Manşet 813\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\n\n📱 <b>Platform Sonuçları:</b>\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\n• 🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\n• 📘 <b>Facebook (Reels):</b> Paylaşıldı ✓\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\n\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\n<pre><code>[instagram] Açıklama 813</code></pre>"
+     "🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\n\n📌 <b>İçerik:</b> Manşet 813\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\n\n📱 <b>Platform Sonuçları:</b>\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\n• 🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\n• 📘 <b>Facebook (Reels):</b> Paylaşıldı ✓\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\n\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\n<pre><code>[instagram] Açıklama 813</code></pre>"
     ],
     "islev": "telegram_bot.sonucu_yaz",
     "kwargs": {
@@ -604,9 +616,15 @@
       "inline_keyboard": [
        [
         {
+         "text": "📸 Instagram'da Gör",
+         "url": "https://www.instagram.com/p/IGR1/"
+        },
+        {
          "text": "📘 Facebook'ta Gör",
          "url": "https://facebook.example/FBV1"
-        },
+        }
+       ],
+       [
         {
          "text": "▶️ Shorts'ta İzle",
          "url": "https://youtu.be/YT1"
@@ -1924,14 +1942,17 @@
   "cagrilar": [
    "{\"args\": [\"Açıklama 711\"], \"islev\": \"generate_text.caption_zenginlestir\", \"kwargs\": {\"kategori_kodu\": \"TAPU_VE_HUKUK\", \"manset\": \"Manşet 711\", \"platform\": \"instagram\"}}",
    "{\"args\": [\"FBV1\"], \"islev\": \"facebook.post_baglantisi\", \"kwargs\": {}}",
+   "{\"args\": [\"IGR1\"], \"islev\": \"instagram.post_baglantisi\", \"kwargs\": {}}",
    "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"facebook.video_yayinla\", \"kwargs\": {\"description\": \"[facebook] [instagram] Açıklama 711\"}}",
-   "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"telegram_bot.video_gonder\", \"kwargs\": {\"aciklama\": \"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\\n\\n📌 <b>Konu:</b> Manşet 711\\n\\n💡 <i>Videoyu cihazınıza kaydedip Instagram uygulamasından trend müzik ekleyerek Reels olarak paylaşabilirsiniz.</i>\"}}",
+   "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"telegram_bot.video_gonder\", \"kwargs\": {\"aciklama\": \"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\\n\\n📌 <b>Konu:</b> Manşet 711\\n\\n💡 <i>Instagram Reels yayını için hazırlanan fon müzikli dikey video.</i>\"}}",
    "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"tiktok.video_yukle\", \"kwargs\": {\"baslik\": \"Manşet 711\"}}",
+   "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"upload_image.video_yukle\", \"kwargs\": {}}",
    "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"youtube.shorts_yukle\", \"kwargs\": {\"aciklama\": \"[instagram] Açıklama 711\", \"baslik\": \"Manşet 711\"}}",
    "{\"args\": [\"P:story_711.jpg\"], \"islev\": \"upload_image.gorsel_yukle\", \"kwargs\": {}}",
    "{\"args\": [\"THZ\"], \"islev\": \"threads.post_baglantisi\", \"kwargs\": {}}",
    "{\"args\": [\"[instagram] Açıklama 711\"], \"islev\": \"generate_text.caption_zenginlestir\", \"kwargs\": {\"kategori_kodu\": \"TAPU_VE_HUKUK\", \"manset\": \"Manşet 711\", \"platform\": \"facebook\"}}",
    "{\"args\": [\"haber\", \"711\"], \"islev\": \"telegram_bot.icerik_onceki_mesajlarini_temizle\", \"kwargs\": {\"haric_mesaj_id\": null}}",
+   "{\"args\": [\"https://cdn.example.com/anlatimli.mp4\", \"[instagram] Açıklama 711\"], \"islev\": \"instagram.reels_yayinla\", \"kwargs\": {\"kapak_url\": null}}",
    "{\"args\": [\"https://cdn.example.com/story_711.jpg\"], \"islev\": \"facebook.story_yayinla\", \"kwargs\": {}}",
    "{\"args\": [\"https://cdn.example.com/story_711.jpg\"], \"islev\": \"instagram.story_yayinla\", \"kwargs\": {}}",
    "{\"args\": [\"📋 <b>Kopyalanabilir Açıklama (Reels / Post):</b>\\n\\n<code>[instagram] Açıklama 711</code>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
@@ -1940,7 +1961,7 @@
    "{\"args\": [[\"<TMP>/cizim/reels_711_story_1.jpg\", \"<TMP>/cizim/reels_711_story_2.jpg\", \"<TMP>/cizim/reels_711_story_3.jpg\"]], \"islev\": \"ses.anlatimli_video_uret\", \"kwargs\": {\"muzik\": true, \"sonuc\": {}, \"veri\": {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"format_turu\\\": \\\"dailybrief\\\", \\\"manset\\\": \\\"Detay manşeti\\\", \\\"spot\\\": \\\"Spot\\\"}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"format_turu\": \"dailybrief\", \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 711, \"ig_caption\": \"Açıklama 711\", \"instagram_post_id\": null, \"kategori\": \"TAPU_VE_HUKUK\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Detay manşeti\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 711\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/711\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h711_1.jpg\\\", \\\"https://cdn.example.com/h711_2.jpg\\\", \\\"https://cdn.example.com/h711_3.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h711_1.jpg\\\", \\\"<TMP>/slaytlar/h711_2.jpg\\\", \\\"<TMP>/slaytlar/h711_3.jpg\\\"]\", \"son_dakika\": 0, \"spot\": \"Spot\", \"sutun\": null, \"threads_metin\": \"Threads metni 711\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}}}",
    "{\"args\": [[\"<TMP>/cizim/threads_4x5_711_besleme_1.jpg\", \"<TMP>/cizim/threads_4x5_711_besleme_2.jpg\", \"<TMP>/cizim/threads_4x5_711_besleme_3.jpg\", \"<TMP>/cizim/threads_4x5_711_besleme_4.jpg\"]], \"islev\": \"upload_image.coklu_gorsel_yukle\", \"kwargs\": {}}",
    "{\"args\": [[\"parca1\", \"parca2\"]], \"islev\": \"threads.zincir_paylas_sonuc\", \"kwargs\": {}}",
-   "{\"args\": [null, \"🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\\n\\n📌 <b>İçerik:</b> Manşet 711\\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\\n\\n📱 <b>Platform Sonuçları:</b>\\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\\n• 🎵 <b>TikTok (Video):</b> Paylaşıldı ✓\\n• 🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\\n• 📱 <b>Instagram Story:</b> Paylaşıldı ✓\\n• 📘 <b>Facebook Story:</b> Paylaşıldı ✓\\n• 🧵 <b>Threads:</b> 2 parçalı 4:5 zincir paylaşıldı ✓\\n• 📘 <b>Facebook (Reels):</b> Paylaşıldı ✓\\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\\n\\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\\n<pre><code>[instagram] Açıklama 711</code></pre>\"], \"islev\": \"telegram_bot.sonucu_yaz\", \"kwargs\": {\"bildir\": true, \"reply_markup\": {\"inline_keyboard\": [[{\"text\": \"🧵 Threads'te Gör\", \"url\": \"https://threads.example/THZ\"}, {\"text\": \"📘 Facebook'ta Gör\", \"url\": \"https://facebook.example/FBV1\"}], [{\"text\": \"▶️ Shorts'ta İzle\", \"url\": \"https://youtu.be/YT1\"}], [{\"callback_data\": \"yayin_kontrol:711\", \"text\": \"🔍 Yayın durumunu kontrol et\"}], [{\"callback_data\": \"kaldir:haber:711\", \"text\": \"🗑️ Bu Yayını Kaldır\"}]]}}}",
+   "{\"args\": [null, \"🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\\n\\n📌 <b>İçerik:</b> Manşet 711\\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\\n\\n📱 <b>Platform Sonuçları:</b>\\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\\n• 🎵 <b>TikTok (Video):</b> Paylaşıldı ✓\\n• 🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\\n• 📱 <b>Instagram Story:</b> Paylaşıldı ✓\\n• 📘 <b>Facebook Story:</b> Paylaşıldı ✓\\n• 🧵 <b>Threads:</b> 2 parçalı 4:5 zincir paylaşıldı ✓\\n• 📘 <b>Facebook (Reels):</b> Paylaşıldı ✓\\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\\n\\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\\n<pre><code>[instagram] Açıklama 711</code></pre>\"], \"islev\": \"telegram_bot.sonucu_yaz\", \"kwargs\": {\"bildir\": true, \"reply_markup\": {\"inline_keyboard\": [[{\"text\": \"📸 Instagram'da Gör\", \"url\": \"https://www.instagram.com/p/IGR1/\"}, {\"text\": \"🧵 Threads'te Gör\", \"url\": \"https://threads.example/THZ\"}], [{\"text\": \"📘 Facebook'ta Gör\", \"url\": \"https://facebook.example/FBV1\"}, {\"text\": \"▶️ Shorts'ta İzle\", \"url\": \"https://youtu.be/YT1\"}], [{\"callback_data\": \"yayin_kontrol:711\", \"text\": \"🔍 Yayın durumunu kontrol et\"}], [{\"callback_data\": \"kaldir:haber:711\", \"text\": \"🗑️ Bu Yayını Kaldır\"}]]}}}",
    "{\"args\": [{\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"format_turu\\\": \\\"dailybrief\\\", \\\"manset\\\": \\\"Detay manşeti\\\", \\\"spot\\\": \\\"Spot\\\"}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 711, \"ig_caption\": \"Açıklama 711\", \"instagram_post_id\": null, \"kategori\": \"TAPU_VE_HUKUK\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Manşet 711\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 711\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/711\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h711_1.jpg\\\", \\\"https://cdn.example.com/h711_2.jpg\\\", \\\"https://cdn.example.com/h711_3.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h711_1.jpg\\\", \\\"<TMP>/slaytlar/h711_2.jpg\\\", \\\"<TMP>/slaytlar/h711_3.jpg\\\"]\", \"son_dakika\": 0, \"sutun\": null, \"threads_metin\": \"Threads metni 711\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}, [\"https://cdn.example.com/threads_4x5_711_besleme_1.jpg\", \"https://cdn.example.com/threads_4x5_711_besleme_2.jpg\", \"https://cdn.example.com/threads_4x5_711_besleme_3.jpg\", \"https://cdn.example.com/threads_4x5_711_besleme_4.jpg\"]], \"islev\": \"threads.metinleri_slaytlara_dagit\", \"kwargs\": {}}",
    "{\"args\": [{\"format_turu\": \"dailybrief\", \"manset\": \"Detay manşeti\", \"spot\": \"Spot\"}], \"islev\": \"make_image.otorite_gonderi_slaytlari_uret\", \"kwargs\": {\"cikti_onek\": \"threads_4x5_711\", \"olcu\": \"besleme\"}}",
    "{\"args\": [{\"format_turu\": \"dailybrief\", \"manset\": \"Detay manşeti\", \"spot\": \"Spot\"}], \"islev\": \"yeni_formatlar.slaytlari_uret\", \"kwargs\": {\"cikti_onek\": \"reels_711\", \"format_turu\": \"dailybrief\", \"olcu\": \"story\"}}"
@@ -1952,7 +1973,7 @@
      "durum": "yayinlandi",
      "facebook_post_id": "FBV1",
      "id": 711,
-     "instagram_post_id": null,
+     "instagram_post_id": "IGR1",
      "linkedin_post_id": null,
      "planlanan_yayin": null,
      "slayt_urlleri": "[\"https://cdn.example.com/h711_1.jpg\", \"https://cdn.example.com/h711_2.jpg\", \"https://cdn.example.com/h711_3.jpg\"]",
@@ -1971,7 +1992,7 @@
   },
   "istisna": null,
   "stdout": [
-   "POSTEDM_SONUC={\"hedefler\": [\"fb\", \"reels\", \"story\", \"threads\", \"tiktok\", \"yt\"], \"rapor\": [\"🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\", \"🎵 <b>TikTok (Video):</b> Paylaşıldı ✓\", \"🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\", \"📱 <b>Instagram Story:</b> Paylaşıldı ✓\", \"📘 <b>Facebook Story:</b> Paylaşıldı ✓\", \"🧵 <b>Threads:</b> 2 parçalı 4:5 zincir paylaşıldı ✓\", \"📘 <b>Facebook (Reels):</b> Paylaşıldı ✓\", \"▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\"]}"
+   "POSTEDM_SONUC={\"hedefler\": [\"fb\", \"reels\", \"story\", \"threads\", \"tiktok\", \"yt\"], \"rapor\": [\"🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\", \"🎵 <b>TikTok (Video):</b> Paylaşıldı ✓\", \"🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\", \"📱 <b>Instagram Story:</b> Paylaşıldı ✓\", \"📘 <b>Facebook Story:</b> Paylaşıldı ✓\", \"🧵 <b>Threads:</b> 2 parçalı 4:5 zincir paylaşıldı ✓\", \"📘 <b>Facebook (Reels):</b> Paylaşıldı ✓\", \"▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\"]}"
   ],
   "telegram": [
    {
@@ -1980,13 +2001,13 @@
     ],
     "islev": "telegram_bot.video_gonder",
     "kwargs": {
-     "aciklama": "🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n📌 <b>Konu:</b> Manşet 711\n\n💡 <i>Videoyu cihazınıza kaydedip Instagram uygulamasından trend müzik ekleyerek Reels olarak paylaşabilirsiniz.</i>"
+     "aciklama": "🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n📌 <b>Konu:</b> Manşet 711\n\n💡 <i>Instagram Reels yayını için hazırlanan fon müzikli dikey video.</i>"
     }
    },
    {
     "args": [
      null,
-     "🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\n\n📌 <b>İçerik:</b> Manşet 711\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\n\n📱 <b>Platform Sonuçları:</b>\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\n• 🎵 <b>TikTok (Video):</b> Paylaşıldı ✓\n• 🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\n• 📱 <b>Instagram Story:</b> Paylaşıldı ✓\n• 📘 <b>Facebook Story:</b> Paylaşıldı ✓\n• 🧵 <b>Threads:</b> 2 parçalı 4:5 zincir paylaşıldı ✓\n• 📘 <b>Facebook (Reels):</b> Paylaşıldı ✓\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\n\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\n<pre><code>[instagram] Açıklama 711</code></pre>"
+     "🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\n\n📌 <b>İçerik:</b> Manşet 711\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\n\n📱 <b>Platform Sonuçları:</b>\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\n• 🎵 <b>TikTok (Video):</b> Paylaşıldı ✓\n• 🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\n• 📱 <b>Instagram Story:</b> Paylaşıldı ✓\n• 📘 <b>Facebook Story:</b> Paylaşıldı ✓\n• 🧵 <b>Threads:</b> 2 parçalı 4:5 zincir paylaşıldı ✓\n• 📘 <b>Facebook (Reels):</b> Paylaşıldı ✓\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\n\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\n<pre><code>[instagram] Açıklama 711</code></pre>"
     ],
     "islev": "telegram_bot.sonucu_yaz",
     "kwargs": {
@@ -1995,15 +2016,19 @@
       "inline_keyboard": [
        [
         {
-         "text": "🧵 Threads'te Gör",
-         "url": "https://threads.example/THZ"
+         "text": "📸 Instagram'da Gör",
+         "url": "https://www.instagram.com/p/IGR1/"
         },
         {
-         "text": "📘 Facebook'ta Gör",
-         "url": "https://facebook.example/FBV1"
+         "text": "🧵 Threads'te Gör",
+         "url": "https://threads.example/THZ"
         }
        ],
        [
+        {
+         "text": "📘 Facebook'ta Gör",
+         "url": "https://facebook.example/FBV1"
+        },
         {
          "text": "▶️ Shorts'ta İzle",
          "url": "https://youtu.be/YT1"
@@ -3452,9 +3477,12 @@
  },
  "ilan_video_kanallari": {
   "cagrilar": [
-   "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"telegram_bot.video_gonder\", \"kwargs\": {\"aciklama\": \"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\\n\\n📌 <b>Konu:</b> Satılık Daire ilan-9\\n\\n💡 <i>Videoyu cihazınıza kaydedip Instagram uygulamasından trend müzik ekleyerek Reels olarak paylaşabilirsiniz.</i>\"}}",
+   "{\"args\": [\"IGR1\"], \"islev\": \"instagram.post_baglantisi\", \"kwargs\": {}}",
+   "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"telegram_bot.video_gonder\", \"kwargs\": {\"aciklama\": \"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\\n\\n📌 <b>Konu:</b> Satılık Daire ilan-9\\n\\n💡 <i>Instagram Reels yayını için hazırlanan fon müzikli dikey video.</i>\"}}",
    "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"tiktok.video_yukle\", \"kwargs\": {\"baslik\": \"Satılık Daire ilan-9\"}}",
+   "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"upload_image.video_yukle\", \"kwargs\": {}}",
    "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"youtube.shorts_yukle\", \"kwargs\": {\"aciklama\": \"Satılık Daire ilan-9\\n\\nEDM Yapı & Gayrimenkul · Yatırım Ortağınız\\n0 212 727 2955 · https://edmyapigayrimenkul.com/ilan/1\", \"baslik\": \"Satılık Daire ilan-9\"}}",
+   "{\"args\": [\"https://cdn.example.com/anlatimli.mp4\", \"Satılık Daire ilan-9\\n\\nEDM Yapı & Gayrimenkul · Yatırım Ortağınız\\n0 212 727 2955 · https://edmyapigayrimenkul.com/ilan/1\"], \"islev\": \"instagram.reels_yayinla\", \"kwargs\": {\"kapak_url\": null}}",
    "{\"args\": [\"ilan\", \"ilan-9\"], \"islev\": \"telegram_bot.icerik_onceki_mesajlarini_temizle\", \"kwargs\": {\"haric_mesaj_id\": null}}",
    "{\"args\": [\"ilan-9\"], \"islev\": \"make_image.ilan_detay_slayti_ciz\", \"kwargs\": {}}",
    "{\"args\": [\"ilan-9\"], \"islev\": \"make_image.ilan_detay_slayti_ciz\", \"kwargs\": {}}",
@@ -3466,7 +3494,7 @@
    "{\"args\": [\"📝 <b>İçerik #ilan-9 Kopyalanabilir Açıklama Metni (Caption):</b>\\n\\n<pre><code>Satılık Daire ilan-9\\n\\nEDM Yapı &amp; Gayrimenkul · Yatırım Ortağınız\\n0 212 727 2955 · https://edmyapigayrimenkul.com/ilan/1</code></pre>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [[\"<TMP>/ilan/ilan_kapak_slayti_ciz_ilan-9.jpg\", \"<TMP>/ilan/ilan_detay_slayti_ciz_ilan-9.jpg\", \"<TMP>/ilan/ilan_kapanis_slayti_ciz_ilan-9.jpg\"]], \"islev\": \"ses.anlatimli_video_uret\", \"kwargs\": {\"muzik\": true, \"sonuc\": {}, \"veri\": null}}",
    "{\"args\": [[\"<TMP>/ilan/ilan_kapak_slayti_ciz_ilan-9.jpg\", \"<TMP>/ilan/ilan_detay_slayti_ciz_ilan-9.jpg\", \"<TMP>/ilan/ilan_kapanis_slayti_ciz_ilan-9.jpg\"]], \"islev\": \"upload_image.coklu_gorsel_yukle\", \"kwargs\": {}}",
-   "{\"args\": [null, \"🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\\n\\n📌 <b>İçerik:</b> Satılık Daire ilan-9\\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\\n\\n📱 <b>Platform Sonuçları:</b>\\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\\n• 🎵 <b>TikTok (Video):</b> Paylaşıldı ✓\\n• 🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\\n\\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\\n<pre><code>Satılık Daire ilan-9\\n\\nEDM Yapı &amp; Gayrimenkul · Yatırım Ortağınız\\n0 212 727 2955 · https://edmyapigayrimenkul.com/ilan/1</code></pre>\"], \"islev\": \"telegram_bot.sonucu_yaz\", \"kwargs\": {\"bildir\": true, \"reply_markup\": {\"inline_keyboard\": [[{\"text\": \"▶️ Shorts'ta İzle\", \"url\": \"https://youtu.be/YT1\"}], [{\"callback_data\": \"yayin_kontrol:ilan-9\", \"text\": \"🔍 Yayın durumunu kontrol et\"}], [{\"callback_data\": \"kaldir:ilan:ilan-9\", \"text\": \"🗑️ Bu Yayını Kaldır\"}]]}}}"
+   "{\"args\": [null, \"🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\\n\\n📌 <b>İçerik:</b> Satılık Daire ilan-9\\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\\n\\n📱 <b>Platform Sonuçları:</b>\\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\\n• 🎵 <b>TikTok (Video):</b> Paylaşıldı ✓\\n• 🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\\n\\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\\n<pre><code>Satılık Daire ilan-9\\n\\nEDM Yapı &amp; Gayrimenkul · Yatırım Ortağınız\\n0 212 727 2955 · https://edmyapigayrimenkul.com/ilan/1</code></pre>\"], \"islev\": \"telegram_bot.sonucu_yaz\", \"kwargs\": {\"bildir\": true, \"reply_markup\": {\"inline_keyboard\": [[{\"text\": \"📸 Instagram'da Gör\", \"url\": \"https://www.instagram.com/p/IGR1/\"}, {\"text\": \"▶️ Shorts'ta İzle\", \"url\": \"https://youtu.be/YT1\"}], [{\"callback_data\": \"yayin_kontrol:ilan-9\", \"text\": \"🔍 Yayın durumunu kontrol et\"}], [{\"callback_data\": \"kaldir:ilan:ilan-9\", \"text\": \"🗑️ Bu Yayını Kaldır\"}]]}}}"
   ],
   "db": {
    "haberler": [],
@@ -3483,7 +3511,7 @@
   },
   "istisna": null,
   "stdout": [
-   "POSTEDM_SONUC={\"hedefler\": [\"reels\", \"tiktok\", \"yt\"], \"rapor\": [\"🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\", \"🎵 <b>TikTok (Video):</b> Paylaşıldı ✓\", \"🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\", \"▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\"]}"
+   "POSTEDM_SONUC={\"hedefler\": [\"reels\", \"tiktok\", \"yt\"], \"rapor\": [\"🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\", \"🎵 <b>TikTok (Video):</b> Paylaşıldı ✓\", \"🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\", \"▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\"]}"
   ],
   "telegram": [
    {
@@ -3492,13 +3520,13 @@
     ],
     "islev": "telegram_bot.video_gonder",
     "kwargs": {
-     "aciklama": "🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n📌 <b>Konu:</b> Satılık Daire ilan-9\n\n💡 <i>Videoyu cihazınıza kaydedip Instagram uygulamasından trend müzik ekleyerek Reels olarak paylaşabilirsiniz.</i>"
+     "aciklama": "🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n📌 <b>Konu:</b> Satılık Daire ilan-9\n\n💡 <i>Instagram Reels yayını için hazırlanan fon müzikli dikey video.</i>"
     }
    },
    {
     "args": [
      null,
-     "🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\n\n📌 <b>İçerik:</b> Satılık Daire ilan-9\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\n\n📱 <b>Platform Sonuçları:</b>\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\n• 🎵 <b>TikTok (Video):</b> Paylaşıldı ✓\n• 🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\n\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\n<pre><code>Satılık Daire ilan-9\n\nEDM Yapı &amp; Gayrimenkul · Yatırım Ortağınız\n0 212 727 2955 · https://edmyapigayrimenkul.com/ilan/1</code></pre>"
+     "🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\n\n📌 <b>İçerik:</b> Satılık Daire ilan-9\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\n\n📱 <b>Platform Sonuçları:</b>\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\n• 🎵 <b>TikTok (Video):</b> Paylaşıldı ✓\n• 🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\n\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\n<pre><code>Satılık Daire ilan-9\n\nEDM Yapı &amp; Gayrimenkul · Yatırım Ortağınız\n0 212 727 2955 · https://edmyapigayrimenkul.com/ilan/1</code></pre>"
     ],
     "islev": "telegram_bot.sonucu_yaz",
     "kwargs": {
@@ -3506,6 +3534,10 @@
      "reply_markup": {
       "inline_keyboard": [
        [
+        {
+         "text": "📸 Instagram'da Gör",
+         "url": "https://www.instagram.com/p/IGR1/"
+        },
         {
          "text": "▶️ Shorts'ta İzle",
          "url": "https://youtu.be/YT1"
@@ -5334,24 +5366,27 @@
  "reels_baslik_yok": {
   "cagrilar": [
    "{\"args\": [\"Açıklama 831\"], \"islev\": \"generate_text.caption_zenginlestir\", \"kwargs\": {\"kategori_kodu\": \"REELS\", \"manset\": \"Başlık\", \"platform\": \"instagram\"}}",
+   "{\"args\": [\"IGR1\"], \"islev\": \"instagram.post_baglantisi\", \"kwargs\": {}}",
    "{\"args\": [\"P:uretilen.mp4\"], \"islev\": \"ses.sesli_video_hazirla\", \"kwargs\": {\"muzik\": true, \"ses_seviyesi\": 0.2, \"veri\": {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"format_turu\\\": \\\"dailybrief\\\", \\\"manset\\\": \\\"Detay manşeti\\\", \\\"spot\\\": \\\"Spot\\\"}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"format_turu\": \"dailybrief\", \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 831, \"ig_caption\": \"Açıklama 831\", \"instagram_post_id\": null, \"kategori\": \"REELS\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Detay manşeti\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Başlık\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/831\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h831_1.jpg\\\", \\\"https://cdn.example.com/h831_2.jpg\\\", \\\"https://cdn.example.com/h831_3.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h831_1.jpg\\\", \\\"<TMP>/slaytlar/h831_2.jpg\\\", \\\"<TMP>/slaytlar/h831_3.jpg\\\"]\", \"son_dakika\": 0, \"spot\": \"Spot\", \"sutun\": null, \"threads_metin\": \"Threads metni 831\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}}}",
-   "{\"args\": [\"P:uretilen.mp4\"], \"islev\": \"telegram_bot.video_gonder\", \"kwargs\": {\"aciklama\": \"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\\n\\n📌 <b>Konu:</b> Başlık\\n\\n💡 <i>Videoyu cihazınıza kaydedip Instagram uygulamasından trend müzik ekleyerek Reels olarak paylaşabilirsiniz.</i>\"}}",
+   "{\"args\": [\"P:uretilen.mp4\"], \"islev\": \"telegram_bot.video_gonder\", \"kwargs\": {\"aciklama\": \"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\\n\\n📌 <b>Konu:</b> Başlık\\n\\n💡 <i>Instagram Reels yayını için hazırlanan fon müzikli dikey video.</i>\"}}",
+   "{\"args\": [\"P:uretilen.mp4\"], \"islev\": \"upload_image.video_yukle\", \"kwargs\": {}}",
+   "{\"args\": [\"https://cdn.example.com/uretilen.mp4\", \"[instagram] Açıklama 831\"], \"islev\": \"instagram.reels_yayinla\", \"kwargs\": {\"kapak_url\": null}}",
    "{\"args\": [\"reels\", \"831\"], \"islev\": \"telegram_bot.icerik_onceki_mesajlarini_temizle\", \"kwargs\": {\"haric_mesaj_id\": null}}",
    "{\"args\": [\"📋 <b>Kopyalanabilir Açıklama (Reels / Post):</b>\\n\\n<code>[instagram] Açıklama 831</code>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [\"📝 <b>İçerik #831 Kopyalanabilir Açıklama Metni (Caption):</b>\\n\\n<pre><code>[instagram] Açıklama 831</code></pre>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [831, {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"format_turu\\\": \\\"dailybrief\\\", \\\"manset\\\": \\\"Detay manşeti\\\", \\\"spot\\\": \\\"Spot\\\"}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 831, \"ig_caption\": \"Açıklama 831\", \"instagram_post_id\": null, \"kategori\": \"REELS\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": null, \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Başlık\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/831\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h831_1.jpg\\\", \\\"https://cdn.example.com/h831_2.jpg\\\", \\\"https://cdn.example.com/h831_3.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h831_1.jpg\\\", \\\"<TMP>/slaytlar/h831_2.jpg\\\", \\\"<TMP>/slaytlar/h831_3.jpg\\\"]\", \"son_dakika\": 0, \"sutun\": null, \"threads_metin\": \"Threads metni 831\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}, {\"caption_instagram\": \"Açıklama 831\", \"caption_threads\": \"Threads metni 831\", \"format_turu\": \"dailybrief\", \"manset\": \"Detay manşeti\", \"spot\": \"Spot\"}], \"islev\": \"telegram_bot.yayin_kapisi\", \"kwargs\": {\"anlam_denetimi\": false, \"durum_yaz\": true}}",
    "{\"args\": [[\"<TMP>/cizim/reels_831_story_1.jpg\", \"<TMP>/cizim/reels_831_story_2.jpg\", \"<TMP>/cizim/reels_831_story_3.jpg\"]], \"islev\": \"video.slaytlardan_reels_uret\", \"kwargs\": {\"haber\": {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"format_turu\\\": \\\"dailybrief\\\", \\\"manset\\\": \\\"Detay manşeti\\\", \\\"spot\\\": \\\"Spot\\\"}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"format_turu\": \"dailybrief\", \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 831, \"ig_caption\": \"Açıklama 831\", \"instagram_post_id\": null, \"kategori\": \"REELS\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Detay manşeti\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Başlık\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/831\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h831_1.jpg\\\", \\\"https://cdn.example.com/h831_2.jpg\\\", \\\"https://cdn.example.com/h831_3.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h831_1.jpg\\\", \\\"<TMP>/slaytlar/h831_2.jpg\\\", \\\"<TMP>/slaytlar/h831_3.jpg\\\"]\", \"son_dakika\": 0, \"spot\": \"Spot\", \"sutun\": null, \"threads_metin\": \"Threads metni 831\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}}}",
-   "{\"args\": [null, \"🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\\n\\n📌 <b>İçerik:</b> Başlık\\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\\n\\n📱 <b>Platform Sonuçları:</b>\\n• 🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\\n\\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\\n<pre><code>[instagram] Açıklama 831</code></pre>\"], \"islev\": \"telegram_bot.sonucu_yaz\", \"kwargs\": {\"bildir\": true, \"reply_markup\": {\"inline_keyboard\": [[{\"callback_data\": \"yayin_kontrol:831\", \"text\": \"🔍 Yayın durumunu kontrol et\"}], [{\"callback_data\": \"kaldir:reels:831\", \"text\": \"🗑️ Bu Yayını Kaldır\"}]]}}}",
+   "{\"args\": [null, \"🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\\n\\n📌 <b>İçerik:</b> Başlık\\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\\n\\n📱 <b>Platform Sonuçları:</b>\\n• 🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\\n\\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\\n<pre><code>[instagram] Açıklama 831</code></pre>\"], \"islev\": \"telegram_bot.sonucu_yaz\", \"kwargs\": {\"bildir\": true, \"reply_markup\": {\"inline_keyboard\": [[{\"text\": \"📸 Instagram'da Gör\", \"url\": \"https://www.instagram.com/p/IGR1/\"}], [{\"callback_data\": \"yayin_kontrol:831\", \"text\": \"🔍 Yayın durumunu kontrol et\"}], [{\"callback_data\": \"kaldir:reels:831\", \"text\": \"🗑️ Bu Yayını Kaldır\"}]]}}}",
    "{\"args\": [{\"format_turu\": \"dailybrief\", \"manset\": \"Detay manşeti\", \"spot\": \"Spot\"}], \"islev\": \"yeni_formatlar.slaytlari_uret\", \"kwargs\": {\"cikti_onek\": \"reels_831\", \"format_turu\": \"dailybrief\", \"olcu\": \"story\"}}"
   ],
   "db": {
    "haberler": [
     {
      "detay_metni": "{\"format_turu\": \"dailybrief\", \"manset\": \"Detay manşeti\", \"spot\": \"Spot\"}",
-     "durum": "hata",
+     "durum": "yayinlandi",
      "facebook_post_id": null,
      "id": 831,
-     "instagram_post_id": null,
+     "instagram_post_id": "IGR1",
      "linkedin_post_id": null,
      "planlanan_yayin": null,
      "slayt_urlleri": "[\"https://cdn.example.com/h831_1.jpg\", \"https://cdn.example.com/h831_2.jpg\", \"https://cdn.example.com/h831_3.jpg\"]",
@@ -5360,7 +5395,7 @@
      "tiktok_publish_id": null,
      "twitter_tweet_id": null,
      "video_yolu": "<TMP>/video/uretilen.mp4",
-     "yayin_zamani": null,
+     "yayin_zamani": "<ZAMAN>",
      "youtube_video_id": null
     }
    ],
@@ -5370,7 +5405,7 @@
   },
   "istisna": null,
   "stdout": [
-   "POSTEDM_SONUC={\"hedefler\": [\"reels\"], \"rapor\": [\"🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\"]}"
+   "POSTEDM_SONUC={\"hedefler\": [\"reels\"], \"rapor\": [\"🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\"]}"
   ],
   "telegram": [
    {
@@ -5379,19 +5414,25 @@
     ],
     "islev": "telegram_bot.video_gonder",
     "kwargs": {
-     "aciklama": "🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n📌 <b>Konu:</b> Başlık\n\n💡 <i>Videoyu cihazınıza kaydedip Instagram uygulamasından trend müzik ekleyerek Reels olarak paylaşabilirsiniz.</i>"
+     "aciklama": "🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n📌 <b>Konu:</b> Başlık\n\n💡 <i>Instagram Reels yayını için hazırlanan fon müzikli dikey video.</i>"
     }
    },
    {
     "args": [
      null,
-     "🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\n\n📌 <b>İçerik:</b> Başlık\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\n\n📱 <b>Platform Sonuçları:</b>\n• 🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\n\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\n<pre><code>[instagram] Açıklama 831</code></pre>"
+     "🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\n\n📌 <b>İçerik:</b> Başlık\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\n\n📱 <b>Platform Sonuçları:</b>\n• 🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\n\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\n<pre><code>[instagram] Açıklama 831</code></pre>"
     ],
     "islev": "telegram_bot.sonucu_yaz",
     "kwargs": {
      "bildir": true,
      "reply_markup": {
       "inline_keyboard": [
+       [
+        {
+         "text": "📸 Instagram'da Gör",
+         "url": "https://www.instagram.com/p/IGR1/"
+        }
+       ],
        [
         {
          "callback_data": "yayin_kontrol:831",
@@ -5550,14 +5591,17 @@
  "reels_dikey_cizim_hatasi_slayt_yedegi": {
   "cagrilar": [
    "{\"args\": [\"Açıklama 810\"], \"islev\": \"generate_text.caption_zenginlestir\", \"kwargs\": {\"kategori_kodu\": \"REELS\", \"manset\": \"Manşet 810\", \"platform\": \"instagram\"}}",
-   "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"telegram_bot.video_gonder\", \"kwargs\": {\"aciklama\": \"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\\n\\n📌 <b>Konu:</b> Manşet 810\\n\\n💡 <i>Videoyu cihazınıza kaydedip Instagram uygulamasından trend müzik ekleyerek Reels olarak paylaşabilirsiniz.</i>\"}}",
+   "{\"args\": [\"IGR1\"], \"islev\": \"instagram.post_baglantisi\", \"kwargs\": {}}",
+   "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"telegram_bot.video_gonder\", \"kwargs\": {\"aciklama\": \"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\\n\\n📌 <b>Konu:</b> Manşet 810\\n\\n💡 <i>Instagram Reels yayını için hazırlanan fon müzikli dikey video.</i>\"}}",
+   "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"upload_image.video_yukle\", \"kwargs\": {}}",
    "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"youtube.shorts_yukle\", \"kwargs\": {\"aciklama\": \"[instagram] Açıklama 810\", \"baslik\": \"Manşet 810\"}}",
+   "{\"args\": [\"https://cdn.example.com/anlatimli.mp4\", \"[instagram] Açıklama 810\"], \"islev\": \"instagram.reels_yayinla\", \"kwargs\": {\"kapak_url\": null}}",
    "{\"args\": [\"reels\", \"810\"], \"islev\": \"telegram_bot.icerik_onceki_mesajlarini_temizle\", \"kwargs\": {\"haric_mesaj_id\": null}}",
    "{\"args\": [\"📋 <b>Kopyalanabilir Açıklama (Reels / Post):</b>\\n\\n<code>[instagram] Açıklama 810</code>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [\"📝 <b>İçerik #810 Kopyalanabilir Açıklama Metni (Caption):</b>\\n\\n<pre><code>[instagram] Açıklama 810</code></pre>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [810, {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"format_turu\\\": \\\"dailybrief\\\", \\\"manset\\\": \\\"Detay manşeti\\\", \\\"spot\\\": \\\"Spot\\\"}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 810, \"ig_caption\": \"Açıklama 810\", \"instagram_post_id\": null, \"kategori\": \"REELS\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Manşet 810\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 810\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/810\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h810_1.jpg\\\", \\\"https://cdn.example.com/h810_2.jpg\\\", \\\"https://cdn.example.com/h810_3.jpg\\\", \\\"https://cdn.example.com/h810_4.jpg\\\", \\\"https://cdn.example.com/h810_5.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h810_1.jpg\\\", \\\"<TMP>/slaytlar/h810_2.jpg\\\", \\\"<TMP>/slaytlar/h810_3.jpg\\\", \\\"<TMP>/slaytlar/h810_4.jpg\\\", \\\"<TMP>/slaytlar/h810_5.jpg\\\"]\", \"son_dakika\": 0, \"sutun\": null, \"threads_metin\": \"Threads metni 810\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}, {\"caption_instagram\": \"Açıklama 810\", \"caption_threads\": \"Threads metni 810\", \"format_turu\": \"dailybrief\", \"manset\": \"Detay manşeti\", \"spot\": \"Spot\"}], \"islev\": \"telegram_bot.yayin_kapisi\", \"kwargs\": {\"anlam_denetimi\": false, \"durum_yaz\": true}}",
    "{\"args\": [[\"https://cdn.example.com/h810_1.jpg\", \"https://cdn.example.com/h810_2.jpg\", \"https://cdn.example.com/h810_5.jpg\"]], \"islev\": \"ses.anlatimli_video_uret\", \"kwargs\": {\"muzik\": true, \"sonuc\": {}, \"veri\": {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"format_turu\\\": \\\"dailybrief\\\", \\\"manset\\\": \\\"Detay manşeti\\\", \\\"spot\\\": \\\"Spot\\\"}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"format_turu\": \"dailybrief\", \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 810, \"ig_caption\": \"Açıklama 810\", \"instagram_post_id\": null, \"kategori\": \"REELS\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Detay manşeti\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 810\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/810\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h810_1.jpg\\\", \\\"https://cdn.example.com/h810_2.jpg\\\", \\\"https://cdn.example.com/h810_3.jpg\\\", \\\"https://cdn.example.com/h810_4.jpg\\\", \\\"https://cdn.example.com/h810_5.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h810_1.jpg\\\", \\\"<TMP>/slaytlar/h810_2.jpg\\\", \\\"<TMP>/slaytlar/h810_3.jpg\\\", \\\"<TMP>/slaytlar/h810_4.jpg\\\", \\\"<TMP>/slaytlar/h810_5.jpg\\\"]\", \"son_dakika\": 0, \"spot\": \"Spot\", \"sutun\": null, \"threads_metin\": \"Threads metni 810\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}}}",
-   "{\"args\": [null, \"🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\\n\\n📌 <b>İçerik:</b> Manşet 810\\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\\n\\n📱 <b>Platform Sonuçları:</b>\\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\\n• 🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\\n\\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\\n<pre><code>[instagram] Açıklama 810</code></pre>\"], \"islev\": \"telegram_bot.sonucu_yaz\", \"kwargs\": {\"bildir\": true, \"reply_markup\": {\"inline_keyboard\": [[{\"text\": \"▶️ Shorts'ta İzle\", \"url\": \"https://youtu.be/YT1\"}], [{\"callback_data\": \"yayin_kontrol:810\", \"text\": \"🔍 Yayın durumunu kontrol et\"}], [{\"callback_data\": \"kaldir:reels:810\", \"text\": \"🗑️ Bu Yayını Kaldır\"}]]}}}",
+   "{\"args\": [null, \"🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\\n\\n📌 <b>İçerik:</b> Manşet 810\\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\\n\\n📱 <b>Platform Sonuçları:</b>\\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\\n• 🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\\n\\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\\n<pre><code>[instagram] Açıklama 810</code></pre>\"], \"islev\": \"telegram_bot.sonucu_yaz\", \"kwargs\": {\"bildir\": true, \"reply_markup\": {\"inline_keyboard\": [[{\"text\": \"📸 Instagram'da Gör\", \"url\": \"https://www.instagram.com/p/IGR1/\"}, {\"text\": \"▶️ Shorts'ta İzle\", \"url\": \"https://youtu.be/YT1\"}], [{\"callback_data\": \"yayin_kontrol:810\", \"text\": \"🔍 Yayın durumunu kontrol et\"}], [{\"callback_data\": \"kaldir:reels:810\", \"text\": \"🗑️ Bu Yayını Kaldır\"}]]}}}",
    "{\"args\": [{\"format_turu\": \"dailybrief\", \"manset\": \"Detay manşeti\", \"spot\": \"Spot\"}], \"islev\": \"yeni_formatlar.slaytlari_uret\", \"kwargs\": {\"cikti_onek\": \"reels_810\", \"format_turu\": \"dailybrief\", \"olcu\": \"story\"}}"
   ],
   "db": {
@@ -5567,7 +5611,7 @@
      "durum": "yayinlandi",
      "facebook_post_id": null,
      "id": 810,
-     "instagram_post_id": null,
+     "instagram_post_id": "IGR1",
      "linkedin_post_id": null,
      "planlanan_yayin": null,
      "slayt_urlleri": "[\"https://cdn.example.com/h810_1.jpg\", \"https://cdn.example.com/h810_2.jpg\", \"https://cdn.example.com/h810_3.jpg\", \"https://cdn.example.com/h810_4.jpg\", \"https://cdn.example.com/h810_5.jpg\"]",
@@ -5586,7 +5630,7 @@
   },
   "istisna": null,
   "stdout": [
-   "POSTEDM_SONUC={\"hedefler\": [\"reels\", \"yt\"], \"rapor\": [\"🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\", \"🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\", \"▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\"]}"
+   "POSTEDM_SONUC={\"hedefler\": [\"reels\", \"yt\"], \"rapor\": [\"🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\", \"🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\", \"▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\"]}"
   ],
   "telegram": [
    {
@@ -5595,13 +5639,13 @@
     ],
     "islev": "telegram_bot.video_gonder",
     "kwargs": {
-     "aciklama": "🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n📌 <b>Konu:</b> Manşet 810\n\n💡 <i>Videoyu cihazınıza kaydedip Instagram uygulamasından trend müzik ekleyerek Reels olarak paylaşabilirsiniz.</i>"
+     "aciklama": "🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n📌 <b>Konu:</b> Manşet 810\n\n💡 <i>Instagram Reels yayını için hazırlanan fon müzikli dikey video.</i>"
     }
    },
    {
     "args": [
      null,
-     "🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\n\n📌 <b>İçerik:</b> Manşet 810\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\n\n📱 <b>Platform Sonuçları:</b>\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\n• 🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\n\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\n<pre><code>[instagram] Açıklama 810</code></pre>"
+     "🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\n\n📌 <b>İçerik:</b> Manşet 810\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\n\n📱 <b>Platform Sonuçları:</b>\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\n• 🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\n\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\n<pre><code>[instagram] Açıklama 810</code></pre>"
     ],
     "islev": "telegram_bot.sonucu_yaz",
     "kwargs": {
@@ -5609,6 +5653,10 @@
      "reply_markup": {
       "inline_keyboard": [
        [
+        {
+         "text": "📸 Instagram'da Gör",
+         "url": "https://www.instagram.com/p/IGR1/"
+        },
         {
          "text": "▶️ Shorts'ta İzle",
          "url": "https://youtu.be/YT1"
@@ -5659,14 +5707,17 @@
  "reels_kayitli_video_slaytlardan_eski": {
   "cagrilar": [
    "{\"args\": [\"Açıklama 809\"], \"islev\": \"generate_text.caption_zenginlestir\", \"kwargs\": {\"kategori_kodu\": \"REELS\", \"manset\": \"Manşet 809\", \"platform\": \"instagram\"}}",
-   "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"telegram_bot.video_gonder\", \"kwargs\": {\"aciklama\": \"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\\n\\n📌 <b>Konu:</b> Manşet 809\\n\\n💡 <i>Videoyu cihazınıza kaydedip Instagram uygulamasından trend müzik ekleyerek Reels olarak paylaşabilirsiniz.</i>\"}}",
+   "{\"args\": [\"IGR1\"], \"islev\": \"instagram.post_baglantisi\", \"kwargs\": {}}",
+   "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"telegram_bot.video_gonder\", \"kwargs\": {\"aciklama\": \"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\\n\\n📌 <b>Konu:</b> Manşet 809\\n\\n💡 <i>Instagram Reels yayını için hazırlanan fon müzikli dikey video.</i>\"}}",
+   "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"upload_image.video_yukle\", \"kwargs\": {}}",
    "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"youtube.shorts_yukle\", \"kwargs\": {\"aciklama\": \"[instagram] Açıklama 809\", \"baslik\": \"Manşet 809\"}}",
+   "{\"args\": [\"https://cdn.example.com/anlatimli.mp4\", \"[instagram] Açıklama 809\"], \"islev\": \"instagram.reels_yayinla\", \"kwargs\": {\"kapak_url\": null}}",
    "{\"args\": [\"reels\", \"809\"], \"islev\": \"telegram_bot.icerik_onceki_mesajlarini_temizle\", \"kwargs\": {\"haric_mesaj_id\": null}}",
    "{\"args\": [\"📋 <b>Kopyalanabilir Açıklama (Reels / Post):</b>\\n\\n<code>[instagram] Açıklama 809</code>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [\"📝 <b>İçerik #809 Kopyalanabilir Açıklama Metni (Caption):</b>\\n\\n<pre><code>[instagram] Açıklama 809</code></pre>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [809, {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"format_turu\\\": \\\"dailybrief\\\", \\\"manset\\\": \\\"Detay manşeti\\\", \\\"spot\\\": \\\"Spot\\\"}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 809, \"ig_caption\": \"Açıklama 809\", \"instagram_post_id\": null, \"kategori\": \"REELS\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Manşet 809\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 809\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/809\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h809_1.jpg\\\", \\\"https://cdn.example.com/h809_2.jpg\\\", \\\"https://cdn.example.com/h809_3.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h809_1.jpg\\\", \\\"<TMP>/slaytlar/h809_2.jpg\\\", \\\"<TMP>/slaytlar/h809_3.jpg\\\"]\", \"son_dakika\": 0, \"sutun\": null, \"threads_metin\": \"Threads metni 809\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": \"<TMP>/kayitli/eski.mp4\", \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}, {\"caption_instagram\": \"Açıklama 809\", \"caption_threads\": \"Threads metni 809\", \"format_turu\": \"dailybrief\", \"manset\": \"Detay manşeti\", \"spot\": \"Spot\"}], \"islev\": \"telegram_bot.yayin_kapisi\", \"kwargs\": {\"anlam_denetimi\": false, \"durum_yaz\": true}}",
    "{\"args\": [[\"<TMP>/cizim/reels_809_story_1.jpg\", \"<TMP>/cizim/reels_809_story_2.jpg\", \"<TMP>/cizim/reels_809_story_3.jpg\"]], \"islev\": \"ses.anlatimli_video_uret\", \"kwargs\": {\"muzik\": true, \"sonuc\": {}, \"veri\": {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"format_turu\\\": \\\"dailybrief\\\", \\\"manset\\\": \\\"Detay manşeti\\\", \\\"spot\\\": \\\"Spot\\\"}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"format_turu\": \"dailybrief\", \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 809, \"ig_caption\": \"Açıklama 809\", \"instagram_post_id\": null, \"kategori\": \"REELS\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Detay manşeti\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 809\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/809\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h809_1.jpg\\\", \\\"https://cdn.example.com/h809_2.jpg\\\", \\\"https://cdn.example.com/h809_3.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h809_1.jpg\\\", \\\"<TMP>/slaytlar/h809_2.jpg\\\", \\\"<TMP>/slaytlar/h809_3.jpg\\\"]\", \"son_dakika\": 0, \"spot\": \"Spot\", \"sutun\": null, \"threads_metin\": \"Threads metni 809\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": \"<TMP>/kayitli/eski.mp4\", \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}}}",
-   "{\"args\": [null, \"🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\\n\\n📌 <b>İçerik:</b> Manşet 809\\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\\n\\n📱 <b>Platform Sonuçları:</b>\\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\\n• 🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\\n\\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\\n<pre><code>[instagram] Açıklama 809</code></pre>\"], \"islev\": \"telegram_bot.sonucu_yaz\", \"kwargs\": {\"bildir\": true, \"reply_markup\": {\"inline_keyboard\": [[{\"text\": \"▶️ Shorts'ta İzle\", \"url\": \"https://youtu.be/YT1\"}], [{\"callback_data\": \"yayin_kontrol:809\", \"text\": \"🔍 Yayın durumunu kontrol et\"}], [{\"callback_data\": \"kaldir:reels:809\", \"text\": \"🗑️ Bu Yayını Kaldır\"}]]}}}",
+   "{\"args\": [null, \"🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\\n\\n📌 <b>İçerik:</b> Manşet 809\\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\\n\\n📱 <b>Platform Sonuçları:</b>\\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\\n• 🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\\n\\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\\n<pre><code>[instagram] Açıklama 809</code></pre>\"], \"islev\": \"telegram_bot.sonucu_yaz\", \"kwargs\": {\"bildir\": true, \"reply_markup\": {\"inline_keyboard\": [[{\"text\": \"📸 Instagram'da Gör\", \"url\": \"https://www.instagram.com/p/IGR1/\"}, {\"text\": \"▶️ Shorts'ta İzle\", \"url\": \"https://youtu.be/YT1\"}], [{\"callback_data\": \"yayin_kontrol:809\", \"text\": \"🔍 Yayın durumunu kontrol et\"}], [{\"callback_data\": \"kaldir:reels:809\", \"text\": \"🗑️ Bu Yayını Kaldır\"}]]}}}",
    "{\"args\": [{\"format_turu\": \"dailybrief\", \"manset\": \"Detay manşeti\", \"spot\": \"Spot\"}], \"islev\": \"yeni_formatlar.slaytlari_uret\", \"kwargs\": {\"cikti_onek\": \"reels_809\", \"format_turu\": \"dailybrief\", \"olcu\": \"story\"}}"
   ],
   "db": {
@@ -5676,7 +5727,7 @@
      "durum": "yayinlandi",
      "facebook_post_id": null,
      "id": 809,
-     "instagram_post_id": null,
+     "instagram_post_id": "IGR1",
      "linkedin_post_id": null,
      "planlanan_yayin": null,
      "slayt_urlleri": "[\"https://cdn.example.com/h809_1.jpg\", \"https://cdn.example.com/h809_2.jpg\", \"https://cdn.example.com/h809_3.jpg\"]",
@@ -5695,7 +5746,7 @@
   },
   "istisna": null,
   "stdout": [
-   "POSTEDM_SONUC={\"hedefler\": [\"reels\", \"yt\"], \"rapor\": [\"🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\", \"🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\", \"▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\"]}"
+   "POSTEDM_SONUC={\"hedefler\": [\"reels\", \"yt\"], \"rapor\": [\"🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\", \"🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\", \"▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\"]}"
   ],
   "telegram": [
    {
@@ -5704,13 +5755,13 @@
     ],
     "islev": "telegram_bot.video_gonder",
     "kwargs": {
-     "aciklama": "🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n📌 <b>Konu:</b> Manşet 809\n\n💡 <i>Videoyu cihazınıza kaydedip Instagram uygulamasından trend müzik ekleyerek Reels olarak paylaşabilirsiniz.</i>"
+     "aciklama": "🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n📌 <b>Konu:</b> Manşet 809\n\n💡 <i>Instagram Reels yayını için hazırlanan fon müzikli dikey video.</i>"
     }
    },
    {
     "args": [
      null,
-     "🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\n\n📌 <b>İçerik:</b> Manşet 809\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\n\n📱 <b>Platform Sonuçları:</b>\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\n• 🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\n\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\n<pre><code>[instagram] Açıklama 809</code></pre>"
+     "🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\n\n📌 <b>İçerik:</b> Manşet 809\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\n\n📱 <b>Platform Sonuçları:</b>\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\n• 🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\n\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\n<pre><code>[instagram] Açıklama 809</code></pre>"
     ],
     "islev": "telegram_bot.sonucu_yaz",
     "kwargs": {
@@ -5718,6 +5769,10 @@
      "reply_markup": {
       "inline_keyboard": [
        [
+        {
+         "text": "📸 Instagram'da Gör",
+         "url": "https://www.instagram.com/p/IGR1/"
+        },
         {
          "text": "▶️ Shorts'ta İzle",
          "url": "https://youtu.be/YT1"
@@ -5768,14 +5823,17 @@
  "reels_kayitli_video_taze": {
   "cagrilar": [
    "{\"args\": [\"Açıklama 714\"], \"islev\": \"generate_text.caption_zenginlestir\", \"kwargs\": {\"kategori_kodu\": \"REELS\", \"manset\": \"Manşet 714\", \"platform\": \"instagram\"}}",
-   "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"telegram_bot.video_gonder\", \"kwargs\": {\"aciklama\": \"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\\n\\n📌 <b>Konu:</b> Manşet 714\\n\\n💡 <i>Videoyu cihazınıza kaydedip Instagram uygulamasından trend müzik ekleyerek Reels olarak paylaşabilirsiniz.</i>\"}}",
+   "{\"args\": [\"IGR1\"], \"islev\": \"instagram.post_baglantisi\", \"kwargs\": {}}",
+   "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"telegram_bot.video_gonder\", \"kwargs\": {\"aciklama\": \"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\\n\\n📌 <b>Konu:</b> Manşet 714\\n\\n💡 <i>Instagram Reels yayını için hazırlanan fon müzikli dikey video.</i>\"}}",
+   "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"upload_image.video_yukle\", \"kwargs\": {}}",
    "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"youtube.shorts_yukle\", \"kwargs\": {\"aciklama\": \"[instagram] Açıklama 714\", \"baslik\": \"Manşet 714\"}}",
+   "{\"args\": [\"https://cdn.example.com/anlatimli.mp4\", \"[instagram] Açıklama 714\"], \"islev\": \"instagram.reels_yayinla\", \"kwargs\": {\"kapak_url\": null}}",
    "{\"args\": [\"reels\", \"714\"], \"islev\": \"telegram_bot.icerik_onceki_mesajlarini_temizle\", \"kwargs\": {\"haric_mesaj_id\": null}}",
    "{\"args\": [\"📋 <b>Kopyalanabilir Açıklama (Reels / Post):</b>\\n\\n<code>[instagram] Açıklama 714</code>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [\"📝 <b>İçerik #714 Kopyalanabilir Açıklama Metni (Caption):</b>\\n\\n<pre><code>[instagram] Açıklama 714</code></pre>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [714, {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"format_turu\\\": \\\"dailybrief\\\", \\\"manset\\\": \\\"Detay manşeti\\\", \\\"spot\\\": \\\"Spot\\\"}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 714, \"ig_caption\": \"Açıklama 714\", \"instagram_post_id\": null, \"kategori\": \"REELS\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Manşet 714\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 714\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/714\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h714_1.jpg\\\", \\\"https://cdn.example.com/h714_2.jpg\\\", \\\"https://cdn.example.com/h714_3.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h714_1.jpg\\\", \\\"<TMP>/slaytlar/h714_2.jpg\\\", \\\"<TMP>/slaytlar/h714_3.jpg\\\"]\", \"son_dakika\": 0, \"sutun\": null, \"threads_metin\": \"Threads metni 714\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": \"<TMP>/kayitli/onayli.mp4\", \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}, {\"caption_instagram\": \"Açıklama 714\", \"caption_threads\": \"Threads metni 714\", \"format_turu\": \"dailybrief\", \"manset\": \"Detay manşeti\", \"spot\": \"Spot\"}], \"islev\": \"telegram_bot.yayin_kapisi\", \"kwargs\": {\"anlam_denetimi\": false, \"durum_yaz\": true}}",
    "{\"args\": [[\"<TMP>/cizim/reels_714_story_1.jpg\", \"<TMP>/cizim/reels_714_story_2.jpg\", \"<TMP>/cizim/reels_714_story_3.jpg\"]], \"islev\": \"ses.anlatimli_video_uret\", \"kwargs\": {\"muzik\": true, \"sonuc\": {}, \"veri\": {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"format_turu\\\": \\\"dailybrief\\\", \\\"manset\\\": \\\"Detay manşeti\\\", \\\"spot\\\": \\\"Spot\\\"}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"format_turu\": \"dailybrief\", \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 714, \"ig_caption\": \"Açıklama 714\", \"instagram_post_id\": null, \"kategori\": \"REELS\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Detay manşeti\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 714\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/714\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h714_1.jpg\\\", \\\"https://cdn.example.com/h714_2.jpg\\\", \\\"https://cdn.example.com/h714_3.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h714_1.jpg\\\", \\\"<TMP>/slaytlar/h714_2.jpg\\\", \\\"<TMP>/slaytlar/h714_3.jpg\\\"]\", \"son_dakika\": 0, \"spot\": \"Spot\", \"sutun\": null, \"threads_metin\": \"Threads metni 714\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": \"<TMP>/kayitli/onayli.mp4\", \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}}}",
-   "{\"args\": [null, \"🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\\n\\n📌 <b>İçerik:</b> Manşet 714\\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\\n\\n📱 <b>Platform Sonuçları:</b>\\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\\n• 🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\\n\\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\\n<pre><code>[instagram] Açıklama 714</code></pre>\"], \"islev\": \"telegram_bot.sonucu_yaz\", \"kwargs\": {\"bildir\": true, \"reply_markup\": {\"inline_keyboard\": [[{\"text\": \"▶️ Shorts'ta İzle\", \"url\": \"https://youtu.be/YT1\"}], [{\"callback_data\": \"yayin_kontrol:714\", \"text\": \"🔍 Yayın durumunu kontrol et\"}], [{\"callback_data\": \"kaldir:reels:714\", \"text\": \"🗑️ Bu Yayını Kaldır\"}]]}}}",
+   "{\"args\": [null, \"🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\\n\\n📌 <b>İçerik:</b> Manşet 714\\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\\n\\n📱 <b>Platform Sonuçları:</b>\\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\\n• 🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\\n\\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\\n<pre><code>[instagram] Açıklama 714</code></pre>\"], \"islev\": \"telegram_bot.sonucu_yaz\", \"kwargs\": {\"bildir\": true, \"reply_markup\": {\"inline_keyboard\": [[{\"text\": \"📸 Instagram'da Gör\", \"url\": \"https://www.instagram.com/p/IGR1/\"}, {\"text\": \"▶️ Shorts'ta İzle\", \"url\": \"https://youtu.be/YT1\"}], [{\"callback_data\": \"yayin_kontrol:714\", \"text\": \"🔍 Yayın durumunu kontrol et\"}], [{\"callback_data\": \"kaldir:reels:714\", \"text\": \"🗑️ Bu Yayını Kaldır\"}]]}}}",
    "{\"args\": [{\"format_turu\": \"dailybrief\", \"manset\": \"Detay manşeti\", \"spot\": \"Spot\"}], \"islev\": \"yeni_formatlar.slaytlari_uret\", \"kwargs\": {\"cikti_onek\": \"reels_714\", \"format_turu\": \"dailybrief\", \"olcu\": \"story\"}}"
   ],
   "db": {
@@ -5785,7 +5843,7 @@
      "durum": "yayinlandi",
      "facebook_post_id": null,
      "id": 714,
-     "instagram_post_id": null,
+     "instagram_post_id": "IGR1",
      "linkedin_post_id": null,
      "planlanan_yayin": null,
      "slayt_urlleri": "[\"https://cdn.example.com/h714_1.jpg\", \"https://cdn.example.com/h714_2.jpg\", \"https://cdn.example.com/h714_3.jpg\"]",
@@ -5804,7 +5862,7 @@
   },
   "istisna": null,
   "stdout": [
-   "POSTEDM_SONUC={\"hedefler\": [\"reels\", \"yt\"], \"rapor\": [\"🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\", \"🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\", \"▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\"]}"
+   "POSTEDM_SONUC={\"hedefler\": [\"reels\", \"yt\"], \"rapor\": [\"🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\", \"🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\", \"▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\"]}"
   ],
   "telegram": [
    {
@@ -5813,13 +5871,13 @@
     ],
     "islev": "telegram_bot.video_gonder",
     "kwargs": {
-     "aciklama": "🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n📌 <b>Konu:</b> Manşet 714\n\n💡 <i>Videoyu cihazınıza kaydedip Instagram uygulamasından trend müzik ekleyerek Reels olarak paylaşabilirsiniz.</i>"
+     "aciklama": "🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n📌 <b>Konu:</b> Manşet 714\n\n💡 <i>Instagram Reels yayını için hazırlanan fon müzikli dikey video.</i>"
     }
    },
    {
     "args": [
      null,
-     "🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\n\n📌 <b>İçerik:</b> Manşet 714\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\n\n📱 <b>Platform Sonuçları:</b>\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\n• 🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\n\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\n<pre><code>[instagram] Açıklama 714</code></pre>"
+     "🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\n\n📌 <b>İçerik:</b> Manşet 714\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\n\n📱 <b>Platform Sonuçları:</b>\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\n• 🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\n\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\n<pre><code>[instagram] Açıklama 714</code></pre>"
     ],
     "islev": "telegram_bot.sonucu_yaz",
     "kwargs": {
@@ -5827,6 +5885,10 @@
      "reply_markup": {
       "inline_keyboard": [
        [
+        {
+         "text": "📸 Instagram'da Gör",
+         "url": "https://www.instagram.com/p/IGR1/"
+        },
         {
          "text": "▶️ Shorts'ta İzle",
          "url": "https://youtu.be/YT1"
@@ -5877,26 +5939,28 @@
  "reels_telegram_video_hatasi": {
   "cagrilar": [
    "{\"args\": [\"Açıklama 830\"], \"islev\": \"generate_text.caption_zenginlestir\", \"kwargs\": {\"kategori_kodu\": \"REELS\", \"manset\": \"Manşet 830\", \"platform\": \"instagram\"}}",
+   "{\"args\": [\"IGR1\"], \"islev\": \"instagram.post_baglantisi\", \"kwargs\": {}}",
    "{\"args\": [\"P:uretilen.mp4\"], \"islev\": \"ses.sesli_video_hazirla\", \"kwargs\": {\"muzik\": true, \"ses_seviyesi\": 0.2, \"veri\": {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"format_turu\\\": \\\"dailybrief\\\", \\\"manset\\\": \\\"Detay manşeti\\\", \\\"spot\\\": \\\"Spot\\\"}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"format_turu\": \"dailybrief\", \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 830, \"ig_caption\": \"Açıklama 830\", \"instagram_post_id\": null, \"kategori\": \"REELS\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Detay manşeti\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 830\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/830\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h830_1.jpg\\\", \\\"https://cdn.example.com/h830_2.jpg\\\", \\\"https://cdn.example.com/h830_3.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h830_1.jpg\\\", \\\"<TMP>/slaytlar/h830_2.jpg\\\", \\\"<TMP>/slaytlar/h830_3.jpg\\\"]\", \"son_dakika\": 0, \"spot\": \"Spot\", \"sutun\": null, \"threads_metin\": \"Threads metni 830\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}}}",
+   "{\"args\": [\"P:uretilen.mp4\"], \"islev\": \"telegram_bot.video_gonder\", \"kwargs\": {\"aciklama\": \"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\\n\\n📌 <b>Konu:</b> Manşet 830\\n\\n💡 <i>Instagram Reels yayını için hazırlanan fon müzikli dikey video.</i>\"}}",
    "{\"args\": [\"P:uretilen.mp4\"], \"islev\": \"telegram_bot.video_gonder\", \"kwargs\": {\"aciklama\": \"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\\n\\n📌 <b>Konu:</b> Manşet 830\\n\\n💡 <i>Videoyu cihazınıza kaydedip Instagram / TikTok uygulamasından doğrudan paylaşabilirsiniz.</i>\"}}",
-   "{\"args\": [\"P:uretilen.mp4\"], \"islev\": \"telegram_bot.video_gonder\", \"kwargs\": {\"aciklama\": \"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\\n\\n📌 <b>Konu:</b> Manşet 830\\n\\n💡 <i>Videoyu cihazınıza kaydedip Instagram uygulamasından trend müzik ekleyerek Reels olarak paylaşabilirsiniz.</i>\"}}",
+   "{\"args\": [\"P:uretilen.mp4\"], \"islev\": \"upload_image.video_yukle\", \"kwargs\": {}}",
+   "{\"args\": [\"https://cdn.example.com/uretilen.mp4\", \"[instagram] Açıklama 830\"], \"islev\": \"instagram.reels_yayinla\", \"kwargs\": {\"kapak_url\": null}}",
    "{\"args\": [\"reels\", \"830\"], \"islev\": \"telegram_bot.icerik_onceki_mesajlarini_temizle\", \"kwargs\": {\"haric_mesaj_id\": null}}",
-   "{\"args\": [\"🎬 <b>Instagram Reels:</b> Hata (413) ✗\"], \"islev\": \"hata_bildir.son_ham_hata_kaydet\", \"kwargs\": {}}",
    "{\"args\": [\"📋 <b>Kopyalanabilir Açıklama (Reels / Post):</b>\\n\\n<code>[instagram] Açıklama 830</code>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [\"📝 <b>İçerik #830 Kopyalanabilir Açıklama Metni (Caption):</b>\\n\\n<pre><code>[instagram] Açıklama 830</code></pre>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [830, {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"format_turu\\\": \\\"dailybrief\\\", \\\"manset\\\": \\\"Detay manşeti\\\", \\\"spot\\\": \\\"Spot\\\"}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 830, \"ig_caption\": \"Açıklama 830\", \"instagram_post_id\": null, \"kategori\": \"REELS\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Manşet 830\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 830\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/830\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h830_1.jpg\\\", \\\"https://cdn.example.com/h830_2.jpg\\\", \\\"https://cdn.example.com/h830_3.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h830_1.jpg\\\", \\\"<TMP>/slaytlar/h830_2.jpg\\\", \\\"<TMP>/slaytlar/h830_3.jpg\\\"]\", \"son_dakika\": 0, \"sutun\": null, \"threads_metin\": \"Threads metni 830\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}, {\"caption_instagram\": \"Açıklama 830\", \"caption_threads\": \"Threads metni 830\", \"format_turu\": \"dailybrief\", \"manset\": \"Detay manşeti\", \"spot\": \"Spot\"}], \"islev\": \"telegram_bot.yayin_kapisi\", \"kwargs\": {\"anlam_denetimi\": false, \"durum_yaz\": true}}",
    "{\"args\": [[\"<TMP>/cizim/reels_830_story_1.jpg\", \"<TMP>/cizim/reels_830_story_2.jpg\", \"<TMP>/cizim/reels_830_story_3.jpg\"]], \"islev\": \"video.slaytlardan_reels_uret\", \"kwargs\": {\"haber\": {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"format_turu\\\": \\\"dailybrief\\\", \\\"manset\\\": \\\"Detay manşeti\\\", \\\"spot\\\": \\\"Spot\\\"}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"format_turu\": \"dailybrief\", \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 830, \"ig_caption\": \"Açıklama 830\", \"instagram_post_id\": null, \"kategori\": \"REELS\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Detay manşeti\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 830\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/830\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h830_1.jpg\\\", \\\"https://cdn.example.com/h830_2.jpg\\\", \\\"https://cdn.example.com/h830_3.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h830_1.jpg\\\", \\\"<TMP>/slaytlar/h830_2.jpg\\\", \\\"<TMP>/slaytlar/h830_3.jpg\\\"]\", \"son_dakika\": 0, \"spot\": \"Spot\", \"sutun\": null, \"threads_metin\": \"Threads metni 830\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}}}",
-   "{\"args\": [null, \"⚠️ <b>YAYIN KISMEN TAMAMLANDI</b>\\n\\n📌 <b>İçerik:</b> Manşet 830\\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\\n\\n📱 <b>Platform Sonuçları:</b>\\n• 🎬 <b>Instagram Reels:</b> Hata (413) ✗\\n\\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\\n<pre><code>[instagram] Açıklama 830</code></pre>\"], \"islev\": \"telegram_bot.sonucu_yaz\", \"kwargs\": {\"bildir\": true, \"reply_markup\": {\"inline_keyboard\": [[{\"callback_data\": \"retry_kanal:reels:830\", \"text\": \"🔄 🎬 Reels'i Tekrar Gönder\"}], [{\"callback_data\": \"yayin_kontrol:830\", \"text\": \"🔍 Yayın durumunu kontrol et\"}], [{\"callback_data\": \"kaldir:reels:830\", \"text\": \"🗑️ Bu Yayını Kaldır\"}]]}}}",
+   "{\"args\": [null, \"🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\\n\\n📌 <b>İçerik:</b> Manşet 830\\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\\n\\n📱 <b>Platform Sonuçları:</b>\\n• 🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\\n\\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\\n<pre><code>[instagram] Açıklama 830</code></pre>\"], \"islev\": \"telegram_bot.sonucu_yaz\", \"kwargs\": {\"bildir\": true, \"reply_markup\": {\"inline_keyboard\": [[{\"text\": \"📸 Instagram'da Gör\", \"url\": \"https://www.instagram.com/p/IGR1/\"}], [{\"callback_data\": \"yayin_kontrol:830\", \"text\": \"🔍 Yayın durumunu kontrol et\"}], [{\"callback_data\": \"kaldir:reels:830\", \"text\": \"🗑️ Bu Yayını Kaldır\"}]]}}}",
    "{\"args\": [{\"format_turu\": \"dailybrief\", \"manset\": \"Detay manşeti\", \"spot\": \"Spot\"}], \"islev\": \"yeni_formatlar.slaytlari_uret\", \"kwargs\": {\"cikti_onek\": \"reels_830\", \"format_turu\": \"dailybrief\", \"olcu\": \"story\"}}"
   ],
   "db": {
    "haberler": [
     {
      "detay_metni": "{\"format_turu\": \"dailybrief\", \"manset\": \"Detay manşeti\", \"spot\": \"Spot\"}",
-     "durum": "hata",
+     "durum": "yayinlandi",
      "facebook_post_id": null,
      "id": 830,
-     "instagram_post_id": null,
+     "instagram_post_id": "IGR1",
      "linkedin_post_id": null,
      "planlanan_yayin": null,
      "slayt_urlleri": "[\"https://cdn.example.com/h830_1.jpg\", \"https://cdn.example.com/h830_2.jpg\", \"https://cdn.example.com/h830_3.jpg\"]",
@@ -5905,7 +5969,7 @@
      "tiktok_publish_id": null,
      "twitter_tweet_id": null,
      "video_yolu": "<TMP>/video/uretilen.mp4",
-     "yayin_zamani": null,
+     "yayin_zamani": "<ZAMAN>",
      "youtube_video_id": null
     }
    ],
@@ -5913,9 +5977,9 @@
    "konu_gecmisi": [],
    "onay_istekleri": []
   },
-  "istisna": "RuntimeError: Bir veya daha fazla sosyal medya yayını başarısız oldu.",
+  "istisna": null,
   "stdout": [
-   "POSTEDM_SONUC={\"hedefler\": [\"reels\"], \"rapor\": [\"🎬 <b>Instagram Reels:</b> Hata (413) ✗\"]}"
+   "POSTEDM_SONUC={\"hedefler\": [\"reels\"], \"rapor\": [\"🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\"]}"
   ],
   "telegram": [
    {
@@ -5924,13 +5988,13 @@
     ],
     "islev": "telegram_bot.video_gonder",
     "kwargs": {
-     "aciklama": "🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n📌 <b>Konu:</b> Manşet 830\n\n💡 <i>Videoyu cihazınıza kaydedip Instagram uygulamasından trend müzik ekleyerek Reels olarak paylaşabilirsiniz.</i>"
+     "aciklama": "🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n📌 <b>Konu:</b> Manşet 830\n\n💡 <i>Instagram Reels yayını için hazırlanan fon müzikli dikey video.</i>"
     }
    },
    {
     "args": [
      null,
-     "⚠️ <b>YAYIN KISMEN TAMAMLANDI</b>\n\n📌 <b>İçerik:</b> Manşet 830\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\n\n📱 <b>Platform Sonuçları:</b>\n• 🎬 <b>Instagram Reels:</b> Hata (413) ✗\n\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\n<pre><code>[instagram] Açıklama 830</code></pre>"
+     "🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\n\n📌 <b>İçerik:</b> Manşet 830\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\n\n📱 <b>Platform Sonuçları:</b>\n• 🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\n\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\n<pre><code>[instagram] Açıklama 830</code></pre>"
     ],
     "islev": "telegram_bot.sonucu_yaz",
     "kwargs": {
@@ -5939,8 +6003,8 @@
       "inline_keyboard": [
        [
         {
-         "callback_data": "retry_kanal:reels:830",
-         "text": "🔄 🎬 Reels'i Tekrar Gönder"
+         "text": "📸 Instagram'da Gör",
+         "url": "https://www.instagram.com/p/IGR1/"
         }
        ],
        [
@@ -5998,13 +6062,16 @@
   "cagrilar": [
    "{\"args\": [\"Açıklama 712\"], \"islev\": \"generate_text.caption_zenginlestir\", \"kwargs\": {\"kategori_kodu\": \"REELS\", \"manset\": \"Manşet 712\", \"platform\": \"instagram\"}}",
    "{\"args\": [\"FBV1\"], \"islev\": \"facebook.post_baglantisi\", \"kwargs\": {}}",
+   "{\"args\": [\"IGR1\"], \"islev\": \"instagram.post_baglantisi\", \"kwargs\": {}}",
    "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"facebook.video_yayinla\", \"kwargs\": {\"description\": \"[facebook] [instagram] Açıklama 712\"}}",
-   "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"telegram_bot.video_gonder\", \"kwargs\": {\"aciklama\": \"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\\n\\n📌 <b>Konu:</b> Manşet 712\\n\\n💡 <i>Videoyu cihazınıza kaydedip Instagram uygulamasından trend müzik ekleyerek Reels olarak paylaşabilirsiniz.</i>\"}}",
+   "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"telegram_bot.video_gonder\", \"kwargs\": {\"aciklama\": \"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\\n\\n📌 <b>Konu:</b> Manşet 712\\n\\n💡 <i>Instagram Reels yayını için hazırlanan fon müzikli dikey video.</i>\"}}",
    "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"tiktok.video_yukle\", \"kwargs\": {\"baslik\": \"Manşet 712\"}}",
+   "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"upload_image.video_yukle\", \"kwargs\": {}}",
    "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"youtube.shorts_yukle\", \"kwargs\": {\"aciklama\": \"[instagram] Açıklama 712\", \"baslik\": \"Manşet 712\"}}",
    "{\"args\": [\"P:story_712.jpg\"], \"islev\": \"upload_image.gorsel_yukle\", \"kwargs\": {}}",
    "{\"args\": [\"THZ\"], \"islev\": \"threads.post_baglantisi\", \"kwargs\": {}}",
    "{\"args\": [\"[instagram] Açıklama 712\"], \"islev\": \"generate_text.caption_zenginlestir\", \"kwargs\": {\"kategori_kodu\": \"REELS\", \"manset\": \"Manşet 712\", \"platform\": \"facebook\"}}",
+   "{\"args\": [\"https://cdn.example.com/anlatimli.mp4\", \"[instagram] Açıklama 712\"], \"islev\": \"instagram.reels_yayinla\", \"kwargs\": {\"kapak_url\": null}}",
    "{\"args\": [\"https://cdn.example.com/story_712.jpg\"], \"islev\": \"facebook.story_yayinla\", \"kwargs\": {}}",
    "{\"args\": [\"https://cdn.example.com/story_712.jpg\"], \"islev\": \"instagram.story_yayinla\", \"kwargs\": {}}",
    "{\"args\": [\"reels\", \"712\"], \"islev\": \"telegram_bot.icerik_onceki_mesajlarini_temizle\", \"kwargs\": {\"haric_mesaj_id\": null}}",
@@ -6013,7 +6080,7 @@
    "{\"args\": [712, {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"bicim\\\": \\\"B1\\\", \\\"manset\\\": \\\"Otorite\\\", \\\"slayt_4x5_urlleri\\\": [\\\"https://cdn.example.com/a45_1.jpg\\\", \\\"https://cdn.example.com/a45_2.jpg\\\"]}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 712, \"ig_caption\": \"Açıklama 712\", \"instagram_post_id\": null, \"kategori\": \"REELS\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Manşet 712\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 712\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/712\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h712_1.jpg\\\", \\\"https://cdn.example.com/h712_2.jpg\\\", \\\"https://cdn.example.com/h712_3.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h712_1.jpg\\\", \\\"<TMP>/slaytlar/h712_2.jpg\\\", \\\"<TMP>/slaytlar/h712_3.jpg\\\"]\", \"son_dakika\": 0, \"sutun\": null, \"threads_metin\": \"Threads metni 712\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}, {\"bicim\": \"B1\", \"caption_instagram\": \"Açıklama 712\", \"caption_threads\": \"Threads metni 712\", \"manset\": \"Otorite\", \"slayt_4x5_urlleri\": [\"https://cdn.example.com/a45_1.jpg\", \"https://cdn.example.com/a45_2.jpg\"]}], \"islev\": \"telegram_bot.yayin_kapisi\", \"kwargs\": {\"anlam_denetimi\": false, \"durum_yaz\": true}}",
    "{\"args\": [[\"<TMP>/cizim/reels_712_story_1.jpg\", \"<TMP>/cizim/reels_712_story_2.jpg\", \"<TMP>/cizim/reels_712_story_4.jpg\"]], \"islev\": \"ses.anlatimli_video_uret\", \"kwargs\": {\"muzik\": true, \"sonuc\": {}, \"veri\": {\"agirlik\": 5, \"atlanma_zamani\": null, \"bicim\": \"B1\", \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"bicim\\\": \\\"B1\\\", \\\"manset\\\": \\\"Otorite\\\", \\\"slayt_4x5_urlleri\\\": [\\\"https://cdn.example.com/a45_1.jpg\\\", \\\"https://cdn.example.com/a45_2.jpg\\\"]}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 712, \"ig_caption\": \"Açıklama 712\", \"instagram_post_id\": null, \"kategori\": \"REELS\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Otorite\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 712\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/712\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_4x5_urlleri\": [\"https://cdn.example.com/a45_1.jpg\", \"https://cdn.example.com/a45_2.jpg\"], \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h712_1.jpg\\\", \\\"https://cdn.example.com/h712_2.jpg\\\", \\\"https://cdn.example.com/h712_3.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h712_1.jpg\\\", \\\"<TMP>/slaytlar/h712_2.jpg\\\", \\\"<TMP>/slaytlar/h712_3.jpg\\\"]\", \"son_dakika\": 0, \"sutun\": null, \"threads_metin\": \"Threads metni 712\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}}}",
    "{\"args\": [[\"parca1\", \"parca2\"]], \"islev\": \"threads.zincir_paylas_sonuc\", \"kwargs\": {}}",
-   "{\"args\": [null, \"🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\\n\\n📌 <b>İçerik:</b> Manşet 712\\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\\n\\n📱 <b>Platform Sonuçları:</b>\\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\\n• 🎵 <b>TikTok (Video):</b> Paylaşıldı ✓\\n• 🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\\n• 📱 <b>Instagram Story:</b> Paylaşıldı ✓\\n• 📘 <b>Facebook Story:</b> Paylaşıldı ✓\\n• 🧵 <b>Threads:</b> 2 parçalı 4:5 zincir paylaşıldı ✓\\n• 📘 <b>Facebook (Reels):</b> Paylaşıldı ✓\\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\\n\\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\\n<pre><code>[instagram] Açıklama 712</code></pre>\"], \"islev\": \"telegram_bot.sonucu_yaz\", \"kwargs\": {\"bildir\": true, \"reply_markup\": {\"inline_keyboard\": [[{\"text\": \"🧵 Threads'te Gör\", \"url\": \"https://threads.example/THZ\"}, {\"text\": \"📘 Facebook'ta Gör\", \"url\": \"https://facebook.example/FBV1\"}], [{\"text\": \"▶️ Shorts'ta İzle\", \"url\": \"https://youtu.be/YT1\"}], [{\"callback_data\": \"yayin_kontrol:712\", \"text\": \"🔍 Yayın durumunu kontrol et\"}], [{\"callback_data\": \"kaldir:reels:712\", \"text\": \"🗑️ Bu Yayını Kaldır\"}]]}}}",
+   "{\"args\": [null, \"🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\\n\\n📌 <b>İçerik:</b> Manşet 712\\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\\n\\n📱 <b>Platform Sonuçları:</b>\\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\\n• 🎵 <b>TikTok (Video):</b> Paylaşıldı ✓\\n• 🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\\n• 📱 <b>Instagram Story:</b> Paylaşıldı ✓\\n• 📘 <b>Facebook Story:</b> Paylaşıldı ✓\\n• 🧵 <b>Threads:</b> 2 parçalı 4:5 zincir paylaşıldı ✓\\n• 📘 <b>Facebook (Reels):</b> Paylaşıldı ✓\\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\\n\\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\\n<pre><code>[instagram] Açıklama 712</code></pre>\"], \"islev\": \"telegram_bot.sonucu_yaz\", \"kwargs\": {\"bildir\": true, \"reply_markup\": {\"inline_keyboard\": [[{\"text\": \"📸 Instagram'da Gör\", \"url\": \"https://www.instagram.com/p/IGR1/\"}, {\"text\": \"🧵 Threads'te Gör\", \"url\": \"https://threads.example/THZ\"}], [{\"text\": \"📘 Facebook'ta Gör\", \"url\": \"https://facebook.example/FBV1\"}, {\"text\": \"▶️ Shorts'ta İzle\", \"url\": \"https://youtu.be/YT1\"}], [{\"callback_data\": \"yayin_kontrol:712\", \"text\": \"🔍 Yayın durumunu kontrol et\"}], [{\"callback_data\": \"kaldir:reels:712\", \"text\": \"🗑️ Bu Yayını Kaldır\"}]]}}}",
    "{\"args\": [{\"_video_modu\": true, \"bicim\": \"B1\", \"manset\": \"Otorite\", \"slayt_4x5_urlleri\": [\"https://cdn.example.com/a45_1.jpg\", \"https://cdn.example.com/a45_2.jpg\"]}], \"islev\": \"make_image.otorite_gonderi_slaytlari_uret\", \"kwargs\": {\"cikti_onek\": \"reels_712\", \"olcu\": \"story\"}}",
    "{\"args\": [{\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"bicim\\\": \\\"B1\\\", \\\"manset\\\": \\\"Otorite\\\", \\\"slayt_4x5_urlleri\\\": [\\\"https://cdn.example.com/a45_1.jpg\\\", \\\"https://cdn.example.com/a45_2.jpg\\\"]}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 712, \"ig_caption\": \"Açıklama 712\", \"instagram_post_id\": null, \"kategori\": \"REELS\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Manşet 712\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 712\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/712\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h712_1.jpg\\\", \\\"https://cdn.example.com/h712_2.jpg\\\", \\\"https://cdn.example.com/h712_3.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h712_1.jpg\\\", \\\"<TMP>/slaytlar/h712_2.jpg\\\", \\\"<TMP>/slaytlar/h712_3.jpg\\\"]\", \"son_dakika\": 0, \"sutun\": null, \"threads_metin\": \"Threads metni 712\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}, [\"https://cdn.example.com/a45_1.jpg\", \"https://cdn.example.com/a45_2.jpg\"]], \"islev\": \"threads.metinleri_slaytlara_dagit\", \"kwargs\": {}}"
   ],
@@ -6024,7 +6091,7 @@
      "durum": "yayinlandi",
      "facebook_post_id": "FBV1",
      "id": 712,
-     "instagram_post_id": null,
+     "instagram_post_id": "IGR1",
      "linkedin_post_id": null,
      "planlanan_yayin": null,
      "slayt_urlleri": "[\"https://cdn.example.com/h712_1.jpg\", \"https://cdn.example.com/h712_2.jpg\", \"https://cdn.example.com/h712_3.jpg\"]",
@@ -6043,7 +6110,7 @@
   },
   "istisna": null,
   "stdout": [
-   "POSTEDM_SONUC={\"hedefler\": [\"hepsi\"], \"rapor\": [\"🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\", \"🎵 <b>TikTok (Video):</b> Paylaşıldı ✓\", \"🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\", \"📱 <b>Instagram Story:</b> Paylaşıldı ✓\", \"📘 <b>Facebook Story:</b> Paylaşıldı ✓\", \"🧵 <b>Threads:</b> 2 parçalı 4:5 zincir paylaşıldı ✓\", \"📘 <b>Facebook (Reels):</b> Paylaşıldı ✓\", \"▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\"]}"
+   "POSTEDM_SONUC={\"hedefler\": [\"hepsi\"], \"rapor\": [\"🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\", \"🎵 <b>TikTok (Video):</b> Paylaşıldı ✓\", \"🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\", \"📱 <b>Instagram Story:</b> Paylaşıldı ✓\", \"📘 <b>Facebook Story:</b> Paylaşıldı ✓\", \"🧵 <b>Threads:</b> 2 parçalı 4:5 zincir paylaşıldı ✓\", \"📘 <b>Facebook (Reels):</b> Paylaşıldı ✓\", \"▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\"]}"
   ],
   "telegram": [
    {
@@ -6052,13 +6119,13 @@
     ],
     "islev": "telegram_bot.video_gonder",
     "kwargs": {
-     "aciklama": "🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n📌 <b>Konu:</b> Manşet 712\n\n💡 <i>Videoyu cihazınıza kaydedip Instagram uygulamasından trend müzik ekleyerek Reels olarak paylaşabilirsiniz.</i>"
+     "aciklama": "🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n📌 <b>Konu:</b> Manşet 712\n\n💡 <i>Instagram Reels yayını için hazırlanan fon müzikli dikey video.</i>"
     }
    },
    {
     "args": [
      null,
-     "🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\n\n📌 <b>İçerik:</b> Manşet 712\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\n\n📱 <b>Platform Sonuçları:</b>\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\n• 🎵 <b>TikTok (Video):</b> Paylaşıldı ✓\n• 🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\n• 📱 <b>Instagram Story:</b> Paylaşıldı ✓\n• 📘 <b>Facebook Story:</b> Paylaşıldı ✓\n• 🧵 <b>Threads:</b> 2 parçalı 4:5 zincir paylaşıldı ✓\n• 📘 <b>Facebook (Reels):</b> Paylaşıldı ✓\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\n\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\n<pre><code>[instagram] Açıklama 712</code></pre>"
+     "🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\n\n📌 <b>İçerik:</b> Manşet 712\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\n\n📱 <b>Platform Sonuçları:</b>\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\n• 🎵 <b>TikTok (Video):</b> Paylaşıldı ✓\n• 🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\n• 📱 <b>Instagram Story:</b> Paylaşıldı ✓\n• 📘 <b>Facebook Story:</b> Paylaşıldı ✓\n• 🧵 <b>Threads:</b> 2 parçalı 4:5 zincir paylaşıldı ✓\n• 📘 <b>Facebook (Reels):</b> Paylaşıldı ✓\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\n\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\n<pre><code>[instagram] Açıklama 712</code></pre>"
     ],
     "islev": "telegram_bot.sonucu_yaz",
     "kwargs": {
@@ -6067,15 +6134,19 @@
       "inline_keyboard": [
        [
         {
-         "text": "🧵 Threads'te Gör",
-         "url": "https://threads.example/THZ"
+         "text": "📸 Instagram'da Gör",
+         "url": "https://www.instagram.com/p/IGR1/"
         },
         {
-         "text": "📘 Facebook'ta Gör",
-         "url": "https://facebook.example/FBV1"
+         "text": "🧵 Threads'te Gör",
+         "url": "https://threads.example/THZ"
         }
        ],
        [
+        {
+         "text": "📘 Facebook'ta Gör",
+         "url": "https://facebook.example/FBV1"
+        },
         {
          "text": "▶️ Shorts'ta İzle",
          "url": "https://youtu.be/YT1"
@@ -6127,17 +6198,20 @@
   "cagrilar": [
    "{\"args\": [\"Açıklama 713\"], \"islev\": \"generate_text.caption_zenginlestir\", \"kwargs\": {\"kategori_kodu\": \"REELS\", \"manset\": \"Manşet 713\", \"platform\": \"instagram\"}}",
    "{\"args\": [\"FBV1\"], \"islev\": \"facebook.post_baglantisi\", \"kwargs\": {}}",
+   "{\"args\": [\"IGR1\"], \"islev\": \"instagram.post_baglantisi\", \"kwargs\": {}}",
    "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"facebook.video_yayinla\", \"kwargs\": {\"description\": \"[facebook] [instagram] Açıklama 713\"}}",
-   "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"telegram_bot.video_gonder\", \"kwargs\": {\"aciklama\": \"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\\n\\n📌 <b>Konu:</b> Manşet 713\\n\\n💡 <i>Videoyu cihazınıza kaydedip Instagram uygulamasından trend müzik ekleyerek Reels olarak paylaşabilirsiniz.</i>\"}}",
+   "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"telegram_bot.video_gonder\", \"kwargs\": {\"aciklama\": \"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\\n\\n📌 <b>Konu:</b> Manşet 713\\n\\n💡 <i>Instagram Reels yayını için hazırlanan fon müzikli dikey video.</i>\"}}",
    "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"tiktok.video_yukle\", \"kwargs\": {\"baslik\": \"Manşet 713\"}}",
+   "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"upload_image.video_yukle\", \"kwargs\": {}}",
    "{\"args\": [\"P:anlatimli.mp4\"], \"islev\": \"youtube.shorts_yukle\", \"kwargs\": {\"aciklama\": \"[instagram] Açıklama 713\", \"baslik\": \"Manşet 713\"}}",
    "{\"args\": [\"[instagram] Açıklama 713\"], \"islev\": \"generate_text.caption_zenginlestir\", \"kwargs\": {\"kategori_kodu\": \"REELS\", \"manset\": \"Manşet 713\", \"platform\": \"facebook\"}}",
+   "{\"args\": [\"https://cdn.example.com/anlatimli.mp4\", \"[instagram] Açıklama 713\"], \"islev\": \"instagram.reels_yayinla\", \"kwargs\": {\"kapak_url\": null}}",
    "{\"args\": [\"reels\", \"713\"], \"islev\": \"telegram_bot.icerik_onceki_mesajlarini_temizle\", \"kwargs\": {\"haric_mesaj_id\": null}}",
    "{\"args\": [\"📋 <b>Kopyalanabilir Açıklama (Reels / Post):</b>\\n\\n<code>[instagram] Açıklama 713</code>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [\"📝 <b>İçerik #713 Kopyalanabilir Açıklama Metni (Caption):</b>\\n\\n<pre><code>[instagram] Açıklama 713</code></pre>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [713, {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"format_turu\\\": \\\"dailybrief\\\", \\\"manset\\\": \\\"Detay manşeti\\\", \\\"spot\\\": \\\"Spot\\\"}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 713, \"ig_caption\": \"Açıklama 713\", \"instagram_post_id\": null, \"kategori\": \"REELS\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Manşet 713\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 713\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/713\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h713_1.jpg\\\", \\\"https://cdn.example.com/h713_2.jpg\\\", \\\"https://cdn.example.com/h713_3.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h713_1.jpg\\\", \\\"<TMP>/slaytlar/h713_2.jpg\\\", \\\"<TMP>/slaytlar/h713_3.jpg\\\"]\", \"son_dakika\": 0, \"sutun\": null, \"threads_metin\": \"Threads metni 713\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}, {\"caption_instagram\": \"Açıklama 713\", \"caption_threads\": \"Threads metni 713\", \"format_turu\": \"dailybrief\", \"manset\": \"Detay manşeti\", \"spot\": \"Spot\"}], \"islev\": \"telegram_bot.yayin_kapisi\", \"kwargs\": {\"anlam_denetimi\": false, \"durum_yaz\": true}}",
    "{\"args\": [[\"<TMP>/cizim/reels_713_story_1.jpg\", \"<TMP>/cizim/reels_713_story_2.jpg\", \"<TMP>/cizim/reels_713_story_3.jpg\"]], \"islev\": \"ses.anlatimli_video_uret\", \"kwargs\": {\"muzik\": true, \"sonuc\": {}, \"veri\": {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"format_turu\\\": \\\"dailybrief\\\", \\\"manset\\\": \\\"Detay manşeti\\\", \\\"spot\\\": \\\"Spot\\\"}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"format_turu\": \"dailybrief\", \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 713, \"ig_caption\": \"Açıklama 713\", \"instagram_post_id\": null, \"kategori\": \"REELS\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Detay manşeti\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 713\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/713\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h713_1.jpg\\\", \\\"https://cdn.example.com/h713_2.jpg\\\", \\\"https://cdn.example.com/h713_3.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h713_1.jpg\\\", \\\"<TMP>/slaytlar/h713_2.jpg\\\", \\\"<TMP>/slaytlar/h713_3.jpg\\\"]\", \"son_dakika\": 0, \"spot\": \"Spot\", \"sutun\": null, \"threads_metin\": \"Threads metni 713\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}}}",
-   "{\"args\": [null, \"🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\\n\\n📌 <b>İçerik:</b> Manşet 713\\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\\n\\n📱 <b>Platform Sonuçları:</b>\\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\\n• 🎵 <b>TikTok (Video):</b> Paylaşıldı ✓\\n• 🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\\n• 📘 <b>Facebook (Reels):</b> Paylaşıldı ✓\\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\\n\\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\\n<pre><code>[instagram] Açıklama 713</code></pre>\"], \"islev\": \"telegram_bot.sonucu_yaz\", \"kwargs\": {\"bildir\": true, \"reply_markup\": {\"inline_keyboard\": [[{\"text\": \"📘 Facebook'ta Gör\", \"url\": \"https://facebook.example/FBV1\"}, {\"text\": \"▶️ Shorts'ta İzle\", \"url\": \"https://youtu.be/YT1\"}], [{\"callback_data\": \"yayin_kontrol:713\", \"text\": \"🔍 Yayın durumunu kontrol et\"}], [{\"callback_data\": \"kaldir:reels:713\", \"text\": \"🗑️ Bu Yayını Kaldır\"}]]}}}",
+   "{\"args\": [null, \"🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\\n\\n📌 <b>İçerik:</b> Manşet 713\\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\\n\\n📱 <b>Platform Sonuçları:</b>\\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\\n• 🎵 <b>TikTok (Video):</b> Paylaşıldı ✓\\n• 🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\\n• 📘 <b>Facebook (Reels):</b> Paylaşıldı ✓\\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\\n\\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\\n<pre><code>[instagram] Açıklama 713</code></pre>\"], \"islev\": \"telegram_bot.sonucu_yaz\", \"kwargs\": {\"bildir\": true, \"reply_markup\": {\"inline_keyboard\": [[{\"text\": \"📸 Instagram'da Gör\", \"url\": \"https://www.instagram.com/p/IGR1/\"}, {\"text\": \"📘 Facebook'ta Gör\", \"url\": \"https://facebook.example/FBV1\"}], [{\"text\": \"▶️ Shorts'ta İzle\", \"url\": \"https://youtu.be/YT1\"}], [{\"callback_data\": \"yayin_kontrol:713\", \"text\": \"🔍 Yayın durumunu kontrol et\"}], [{\"callback_data\": \"kaldir:reels:713\", \"text\": \"🗑️ Bu Yayını Kaldır\"}]]}}}",
    "{\"args\": [{\"format_turu\": \"dailybrief\", \"manset\": \"Detay manşeti\", \"spot\": \"Spot\"}], \"islev\": \"yeni_formatlar.slaytlari_uret\", \"kwargs\": {\"cikti_onek\": \"reels_713\", \"format_turu\": \"dailybrief\", \"olcu\": \"story\"}}"
   ],
   "db": {
@@ -6147,7 +6221,7 @@
      "durum": "yayinlandi",
      "facebook_post_id": "FBV1",
      "id": 713,
-     "instagram_post_id": null,
+     "instagram_post_id": "IGR1",
      "linkedin_post_id": null,
      "planlanan_yayin": null,
      "slayt_urlleri": "[\"https://cdn.example.com/h713_1.jpg\", \"https://cdn.example.com/h713_2.jpg\", \"https://cdn.example.com/h713_3.jpg\"]",
@@ -6166,7 +6240,7 @@
   },
   "istisna": null,
   "stdout": [
-   "POSTEDM_SONUC={\"hedefler\": [\"fb\", \"reels\", \"tiktok\", \"yt\"], \"rapor\": [\"🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\", \"🎵 <b>TikTok (Video):</b> Paylaşıldı ✓\", \"🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\", \"📘 <b>Facebook (Reels):</b> Paylaşıldı ✓\", \"▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\"]}"
+   "POSTEDM_SONUC={\"hedefler\": [\"fb\", \"reels\", \"tiktok\", \"yt\"], \"rapor\": [\"🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\", \"🎵 <b>TikTok (Video):</b> Paylaşıldı ✓\", \"🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\", \"📘 <b>Facebook (Reels):</b> Paylaşıldı ✓\", \"▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\"]}"
   ],
   "telegram": [
    {
@@ -6175,13 +6249,13 @@
     ],
     "islev": "telegram_bot.video_gonder",
     "kwargs": {
-     "aciklama": "🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n📌 <b>Konu:</b> Manşet 713\n\n💡 <i>Videoyu cihazınıza kaydedip Instagram uygulamasından trend müzik ekleyerek Reels olarak paylaşabilirsiniz.</i>"
+     "aciklama": "🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n📌 <b>Konu:</b> Manşet 713\n\n💡 <i>Instagram Reels yayını için hazırlanan fon müzikli dikey video.</i>"
     }
    },
    {
     "args": [
      null,
-     "🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\n\n📌 <b>İçerik:</b> Manşet 713\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\n\n📱 <b>Platform Sonuçları:</b>\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\n• 🎵 <b>TikTok (Video):</b> Paylaşıldı ✓\n• 🎬 <b>Instagram Reels:</b> Video ve açıklama Telegram'a iletildi (Elle Paylaşılacak) 📲\n• 📘 <b>Facebook (Reels):</b> Paylaşıldı ✓\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\n\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\n<pre><code>[instagram] Açıklama 713</code></pre>"
+     "🎉 <b>YAYIN BAŞARIYLA TAMAMLANDI</b>\n\n📌 <b>İçerik:</b> Manşet 713\n⏱️ <b>Dağıtım Süresi:</b> <SURE> sn\n\n📱 <b>Platform Sonuçları:</b>\n• 🎙️ <b>Seslendirme (fon müzikli):</b> Eklendi (Alex)\n• 🎵 <b>TikTok (Video):</b> Paylaşıldı ✓\n• 🎬 <b>Instagram Reels:</b> Paylaşıldı ✓\n• 📘 <b>Facebook (Reels):</b> Paylaşıldı ✓\n• ▶️ <b>YouTube Shorts:</b> <a href='https://youtu.be/YT1'>İzle</a> ✓\n\n📝 <b>Açıklama Metni (Kopyalamak İçin Dokunun):</b>\n<pre><code>[instagram] Açıklama 713</code></pre>"
     ],
     "islev": "telegram_bot.sonucu_yaz",
     "kwargs": {
@@ -6190,9 +6264,15 @@
       "inline_keyboard": [
        [
         {
+         "text": "📸 Instagram'da Gör",
+         "url": "https://www.instagram.com/p/IGR1/"
+        },
+        {
          "text": "📘 Facebook'ta Gör",
          "url": "https://facebook.example/FBV1"
-        },
+        }
+       ],
+       [
         {
          "text": "▶️ Shorts'ta İzle",
          "url": "https://youtu.be/YT1"

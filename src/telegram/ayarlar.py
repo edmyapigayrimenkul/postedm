@@ -181,7 +181,8 @@ def hedefleri_filtrele(ham: str, is_reels: bool = False) -> str:
             if not is_reels and not (tercih.get("ig") is False and tercih.get("reels") is False):
                 sonuc.append(p)
         elif anahtar == "reels":
-            if is_reels or tercih.get("reels", False):
+            ig_tamamen_kapali = tercih.get("ig") is False and tercih.get("reels") is False
+            if (is_reels and not ig_tamamen_kapali) or tercih.get("reels", False):
                 sonuc.append(p)
         elif anahtar in kanal_adlari:
             if tercih.get(anahtar, True):

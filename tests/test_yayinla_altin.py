@@ -128,6 +128,7 @@ class Ortam:
     VARSAYILAN = {
         "instagram.carousel_yayinla": "IGC1",
         "instagram.tekil_gorsel_yayinla": "IGT1",
+        "instagram.reels_yayinla": "IGR1",
         "instagram.story_yayinla": "IGS1",
         "instagram.post_baglantisi": lambda ortam, i: f"https://www.instagram.com/p/{i}/",
         "instagram.gorselleri_4_5_yap": lambda ortam, yollar, *a, **k: [f"https://cdn.example.com/k45_{i}.jpg" for i, _ in enumerate(yollar)],
@@ -151,6 +152,7 @@ class Ortam:
         "twitter.post_baglantisi": lambda ortam, i: f"https://x.example/{i}",
         "upload_image.gorsel_yukle": lambda ortam, p, *a, **k: f"https://cdn.example.com/{Path(str(p)).name}",
         "upload_image.coklu_gorsel_yukle": lambda ortam, ps, *a, **k: [f"https://cdn.example.com/{Path(str(p)).name}" for p in ps],
+        "upload_image.video_yukle": lambda ortam, p, *a, **k: f"https://cdn.example.com/{Path(str(p)).name}",
         "video.slaytlardan_reels_uret": lambda ortam, slaytlar, haber=None, **k: ortam.dosya("video", "uretilen.mp4"),
         "ses.sesli_video_hazirla": lambda ortam, v, **k: v,
         "ses.anlatimli_video_uret": lambda ortam, slaytlar, veri=None, muzik=True, sonuc=None, **k: (

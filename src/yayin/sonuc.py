@@ -74,7 +74,7 @@ class DagitimSonucu:
 
     @property
     def ig_id(self) -> Any:
-        return self.kimlik("instagram")
+        return self.kimlik("instagram", "reels")
 
     @property
     def threads_id(self) -> Any:

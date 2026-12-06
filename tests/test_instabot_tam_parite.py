@@ -292,7 +292,11 @@ class TestInstabotTamParite(unittest.TestCase):
         self.assertTrue(ok)
         self.assertIn(f"#{hid}", gonderilen["metin"])
         buton_cbleri = [b["callback_data"] for b in gonderilen["markup"]["inline_keyboard"][0]]
-        self.assertEqual(buton_cbleri, [f"onayla:haber:hepsi:{hid}", f"oto_plan_iptal:{hid}"])
+        self.assertEqual(buton_cbleri[1], f"oto_plan_iptal:{hid}")
+        self.assertTrue(buton_cbleri[0].startswith("onayla:haber:reels,"))
+        self.assertIn("ses_muzikli", buton_cbleri[0])
+        self.assertTrue(buton_cbleri[0].endswith(f":{hid}"))
+        self.assertLessEqual(len(buton_cbleri[0].encode("utf-8")), 64)
         self.assertTrue(otomatik_onay.oto_planli_mi(999))
 
         yayin_calistir(["--tur", "haber", "--id", str(hid), "--mesaj-id", "999", "--hedef", "plan_iptal"])
@@ -549,6 +553,98 @@ class TestInstabotTamParite(unittest.TestCase):
         )
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assertIn("2207026", db.son_hata_metni() or "")
+
+    def test_haberler_reels_ve_instabot_fon_muzigi_paritesi(self):
+        """Haberler (otomatik ve manuel) gönderi değil Reels olarak yayınlanmalı ve Instabot fon müziği/miksi kullanılmalı."""
+        import subprocess
+        from src import facebook, instagram, ses, telegram_bot as tb
+        from src.yayin.baglam import Istek, YayinBaglami
+        from src.yayin.ilerleme import Ilerleme
+        from src.yayin.kanallar import reels as reels_kanal
+        from src.yayin import sonuc as yayin_sonuc
+
+        # 1) Otomatik yayın: dailybrief/haber -> reels + ses_muzikli; b1 otorite ve sözlük -> ig
+        with patch("src.telegram.album.medya_grubu_gonder", return_value=[1]), \
+             patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0, stdout="", stderr="")) as m_run:
+            haber_kayit = {
+                "manset": "İstanbul'dan Riyad ve Londra'ya yeni demir yolu projesi",
+                "orijinal_url": "https://www.sabah.com.tr/ekonomi/demir-yolu",
+                "detay_metni": json.dumps({"format_turu": "dailybrief", "bicim": "B5"}),
+            }
+            self.assertTrue(tb._oto_yayinla(2677, ["s1.jpg", "s2.jpg"], haber_kayit))
+            komut_haber = m_run.call_args.args[0]
+            hedef_haber = komut_haber[komut_haber.index("--hedef") + 1].split(",")
+            self.assertIn("reels", hedef_haber)
+            self.assertIn("ses_muzikli", hedef_haber)
+            self.assertNotIn("ig", hedef_haber)
+
+            otorite_kayit = {
+                "manset": "Tapu kütüğüne güvenmek yetmez",
+                "orijinal_url": "edm://konu/S1-027/123",
+                "detay_metni": json.dumps({"format_turu": "b1", "bicim": "B1"}),
+            }
+            self.assertTrue(tb._oto_yayinla(2547, ["s1.jpg", "s2.jpg"], otorite_kayit))
+            komut_oto = m_run.call_args.args[0]
+            hedef_oto = komut_oto[komut_oto.index("--hedef") + 1].split(",")
+            self.assertIn("ig", hedef_oto)
+            self.assertNotIn("reels", hedef_oto)
+
+        # 2) reels.yayinla -> upload_image.video_yukle + instagram.reels_yayinla + DagitimSonucu.ig_id + Telegram teslimi
+        vid = Path(self.tmpdir.name) / "test_reels_sesli.mp4"
+        vid.write_bytes(b"mp4-icerik")
+        baglam = YayinBaglami(
+            istek=Istek(tur="haber", ref_id="2677", hedef="reels,ses_muzikli", hedefler={"reels", "ses_muzikli"}),
+            baslik="Yeni demir yolu",
+            caption="Haber açıklaması",
+            public_urller=["https://cdn.test/kapak_9_16.jpg"],
+            detay={"format_turu": "dailybrief"},
+            ses_modu="muzikli",
+            ses_sonucu={"fon_muzik_atif": "Müzik: Breaking News 5 - Sascha Ende (CC BY 4.0)"},
+            sesli_video_yolu=vid,
+        )
+        with patch("src.upload_image.video_yukle", return_value="https://cdn.test/reel.mp4") as m_vyukle, \
+             patch("src.instagram.reels_yayinla", return_value="ig_reel_999") as m_ig_reel, \
+             patch("src.telegram.medya_istek.video_gonder", return_value=42) as m_tg_vid:
+            ks = reels_kanal.yayinla(baglam, Ilerleme(["reels"], None, "Yeni demir yolu"))
+        m_vyukle.assert_called_once_with(vid)
+        m_ig_reel.assert_called_once()
+        self.assertIn("Sascha Ende", m_ig_reel.call_args.args[1])
+        self.assertEqual(m_ig_reel.call_args.kwargs.get("kapak_url"), "https://cdn.test/kapak_9_16.jpg")
+        self.assertEqual(ks.kimlik, "ig_reel_999")
+        self.assertTrue(ks.ham.get("video_telegrama_gitti"))
+        m_tg_vid.assert_called_once()
+        toplam = yayin_sonuc.DagitimSonucu(kanallar={"reels": ks})
+        self.assertEqual(toplam.ig_id, "ig_reel_999")
+        self.assertTrue(toplam.herhangi_yayinda)
+
+        # 3) Facebook video_reels 3 aşamalı yükleme (ve /videos yedeği)
+        with patch("src.facebook._page_bilgileri", return_value=("fb_tok", "page_1")), \
+             patch("src.facebook.requests.post", side_effect=[
+                 MagicMock(status_code=200, json=lambda: {"video_id": "fbreel_77", "upload_url": "https://rupload.facebook.com/video-upload/fbreel_77"}),
+                 MagicMock(status_code=200, text="ok"),
+                 MagicMock(status_code=200, json=lambda: {"success": True}),
+             ]) as m_fb_post:
+            fb_id = facebook.video_yayinla(vid, description="FB Reel açıklaması")
+        self.assertEqual(fb_id, "fbreel_77")
+        self.assertEqual(m_fb_post.call_count, 3)
+
+        # 4) Instabot 8 parçalık fon müziği eşleşmesi ve 0.55 + normalize=0 FFmpeg miksi
+        self.assertEqual(ses.fon_muzigi_sec({"manset": "İstanbul'dan Riyad ve Londra'ya yeni demir yolu projesi"})["yol"].name, "driving_ambition.mp3")
+        self.assertEqual(ses.fon_muzigi_sec({"manset": "TCMB faiz kararını açıkladı", "kategori": "ekonomi"})["yol"].name, "breaking_news_5.mp3")
+        self.assertEqual(ses.fon_muzigi_sec({"manset": "Silivri açıklarında deprem uyarısı"})["yol"].name, "epical_drums_05.mp3")
+        self.assertEqual(ses.fon_muzigi_sec({"manset": "SON DAKİKA: Önemli gelişme açıklandı", "onem_puani": 9})["yol"].name, "breaking_news_1.mp3")
+        self.assertEqual(ses.fon_muzigi_sec({"manset": "Genel bilgilendirme başlığı"})["yol"].name, "haber_fon.mp3")
+
+        ham_vid = Path(self.tmpdir.name) / "ham.mp4"
+        ham_ses = Path(self.tmpdir.name) / "konusma.wav"
+        ham_muz = Path(self.tmpdir.name) / "muzik.mp3"
+        for p in (ham_vid, ham_ses, ham_muz):
+            p.write_bytes(b"data")
+        with patch("src.ses.subprocess.run") as m_ff:
+            ses.sesli_video_hazirla(ham_vid, ses_dosyasi=ham_muz, konusma_sesi=ham_ses)
+        ff_str = " ".join(m_ff.call_args.args[0])
+        self.assertIn("volume=0.55", ff_str)
+        self.assertIn("normalize=0,alimiter=limit=0.95", ff_str)
 
 
 if __name__ == "__main__":

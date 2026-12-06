@@ -29,6 +29,7 @@ KAPALI = frozenset({"iptal", "reddedildi", "kaldirildi", "elendi", "engellendi"}
 # Story ve elle paylaşılan Reels kimlik üretmediği için bu tabloda yok.
 KANAL_KIMLIK = {
     "instagram": "instagram_post_id",
+    "reels": "instagram_post_id",
     "threads": "threads_post_id",
     "facebook": "facebook_post_id",
     "facebook_reels": "facebook_post_id",

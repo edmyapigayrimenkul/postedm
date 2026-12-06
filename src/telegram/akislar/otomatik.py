@@ -25,6 +25,7 @@ KOK = Path(__file__).resolve().parents[3]
 # Kullanıcı kuralı: "facebook da da instaya nasıl atıyosam öyle gitsin; youtube da her zaman içerik seslendirmeli video gidicek shorts olarak"
 OTO_YAYIN_HEDEFLERI = "ig,threads,story,tiktok,facebook,youtube,linkedin,ses_muzikli"
 SOZLUK_OTO_YAYIN_HEDEFLERI = "ig,threads,story,tiktok,facebook,youtube,linkedin,ses_muzikli"
+HABER_OTO_YAYIN_HEDEFLERI = "reels,threads,story,tiktok,facebook,youtube,linkedin,ses_muzikli"
 REELS_OTO_YAYIN_HEDEFLERI = "reels,threads,story,tiktok,facebook,youtube,linkedin,ses_muzikli"
 
 
@@ -35,18 +36,29 @@ def _oto_yayinla(haber_id: int, slayt_yollari: List[str], haber: Dict[str, Any],
     """
     manset = html.escape(str(haber.get("manset") or haber.get("orijinal_baslik") or ""))
     fmt = ""
+    bicim = ""
     try:
         detay = json.loads(haber.get("detay_metni") or "{}")
-        fmt = str(detay.get("format_turu") or "").lower()
+        if isinstance(detay, dict):
+            fmt = str(detay.get("format_turu") or "").lower()
+            bicim = str(detay.get("bicim") or "").strip()
     except Exception:
         detay = {}
 
+    url_str = str(haber.get("orijinal_url") or "").strip().lower()
     is_sozluk = fmt in ("sozluk", "sozluk_uret") or str(haber.get("kaynak", "")).startswith("EDM Sözlük Kartı")
     is_reels = fmt == "reels" or str(haber.get("kategori", "")).upper() == "REELS"
+    is_haber = not is_sozluk and not is_reels and (
+        fmt in ("dailybrief", "haber", "haber_dailybrief")
+        or bicim in ("haber", "B5", "b5")
+        or (url_str.startswith(("http://", "https://")) and fmt not in ("b1", "b2", "b3", "b4", "otorite", "nedir_dogrusu", "vaka", "net_cevap"))
+    )
     if is_sozluk:
         baslik_etiket = "📖 <b>EDM EMLAK SÖZLÜĞÜ // OTOMATİK YAYIN</b>"
     elif is_reels:
         baslik_etiket = "🎬 <b>EDM REELS // OTOMATİK YAYIN</b>"
+    elif is_haber:
+        baslik_etiket = "🎬 <b>EDM HABER REELS // OTOMATİK YAYIN</b>"
     else:
         baslik_etiket = "🚀 <b>OTOMATİK YAYIN</b>"
 
@@ -59,8 +71,8 @@ def _oto_yayinla(haber_id: int, slayt_yollari: List[str], haber: Dict[str, Any],
     except Exception as e:  # noqa: BLE001 — görünürlük için; yayını durdurmaz
         log.warning("Otomatik yayın görseli Telegram'a iletilemedi: %s", e)
 
-    # Sözlük kartı IG 4:5 + Story + Threads yanında ElevenLabs sesli YouTube Shorts, Facebook Reels ve TikTok Video olarak çıkar;
-    # Reels ise 9:16 seslendirmeli dikey video modunda çıkar:
+    # Sözlük ve 10:00 otorite kartları IG 4:5 + FB 4:5 + YT Shorts olarak çıkar;
+    # Haberler ve 19:00 Reels ise Instabot standardıyla IG Reels + FB Reels + YT Shorts + TT Video olarak çıkar:
     tur_arg = "reels" if is_reels else "haber"
     from .. import ayarlar
 
@@ -68,9 +80,11 @@ def _oto_yayinla(haber_id: int, slayt_yollari: List[str], haber: Dict[str, Any],
         hedefler = SOZLUK_OTO_YAYIN_HEDEFLERI
     elif is_reels:
         hedefler = REELS_OTO_YAYIN_HEDEFLERI
+    elif is_haber:
+        hedefler = HABER_OTO_YAYIN_HEDEFLERI
     else:
         hedefler = OTO_YAYIN_HEDEFLERI
-    hedefler = ayarlar.hedefleri_filtrele(hedefler, is_reels=is_reels)
+    hedefler = ayarlar.hedefleri_filtrele(hedefler, is_reels=(is_reels or is_haber))
     komut = [sys.executable, str(KOK / "scripts/yayinla.py"), "--tur", tur_arg, "--id", str(haber_id), "--hedef", hedefler]
     log.info("İçerik #%s otomatik yayınlanıyor: %s", haber_id, komut)
     try:

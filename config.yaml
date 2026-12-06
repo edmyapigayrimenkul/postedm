@@ -294,8 +294,8 @@ seslendirme:
   fon_muzik_seviyesi: 0.55
   muzik_haritasi:
     varsayilan:
-      dosya: "assets/audio/1_emlak_haber_fonu.mp3"
-      ad: "Klasik Emlak Bülteni"
+      dosya: "assets/audio/haber_fon.mp3"
+      ad: "Haber Fon"
       atif: ""
     son_dakika_klasik:
       dosya: "assets/audio/breaking_news_1.mp3"

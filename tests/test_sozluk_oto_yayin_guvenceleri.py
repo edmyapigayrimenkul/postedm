@@ -377,7 +377,10 @@ class TestOtoYayinla(unittest.TestCase):
         # LinkedIn sırları hazirla.yml ve site-kuyrugu.yml'e eklendi; tüm otomatik hedeflerde var
         self.assertIn("linkedin", tb.OTO_YAYIN_HEDEFLERI)
         self.assertIn("linkedin", tb.SOZLUK_OTO_YAYIN_HEDEFLERI)
+        self.assertIn("linkedin", tb.HABER_OTO_YAYIN_HEDEFLERI)
         self.assertIn("linkedin", tb.REELS_OTO_YAYIN_HEDEFLERI)
+        self.assertIn("reels", tb.HABER_OTO_YAYIN_HEDEFLERI.split(","))
+        self.assertNotIn("ig", tb.HABER_OTO_YAYIN_HEDEFLERI.split(","))
 
     def test_kanal_tercihi_otomatik_ve_onay_kartinda_gecerli(self):
         with patch("src.telegram.ayarlar.varsayilan_kanallar", return_value={
@@ -395,11 +398,17 @@ class TestOtoYayinla(unittest.TestCase):
             self.assertNotIn("ig", reels_filtreli.split(","))
             self.assertNotIn("linkedin", reels_filtreli.split(","))
 
-            kart = tb.onay_butonlari(["a.jpg"], is_reels=False, is_haber=True)
-            buton_metinleri = [b["text"] for satir in kart["inline_keyboard"] for b in satir]
+            kart_haber = tb.onay_butonlari(["a.jpg"], is_reels=False, is_haber=True)
+            buton_metinleri = [b["text"] for satir in kart_haber["inline_keyboard"] for b in satir]
             self.assertIn("⬜ Threads", buton_metinleri)
             self.assertIn("⬜ LI", buton_metinleri)
-            self.assertIn("✅ IG", buton_metinleri)
+            self.assertIn("✅ Reels", buton_metinleri)
+            self.assertIn("⬜ IG", buton_metinleri)
+
+            kart_otorite = tb.onay_butonlari(["a.jpg"], is_reels=False, is_haber=False)
+            buton_otorite = [b["text"] for satir in kart_otorite["inline_keyboard"] for b in satir]
+            self.assertIn("✅ IG", buton_otorite)
+            self.assertIn("⬜ Reels", buton_otorite)
 
     def test_basari_ve_sonuc_satiri(self):
         self.assertTrue(self._calistir(return_value=subprocess.CompletedProcess([], 0, stdout="", stderr=""))[0])

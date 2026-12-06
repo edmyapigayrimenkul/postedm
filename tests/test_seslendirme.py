@@ -211,7 +211,7 @@ class TestAnlatimliVideo(unittest.TestCase):
         self.assertEqual(y["parcalar"][1][0], cagri)
         self.assertGreaterEqual(cagri_bas, sureler[0] + ses.CAGRI_ARASI_SN)  # son slayta düşer
         self.assertAlmostEqual(cagri_bas + 3.0 + ses.ANLATIM_SONRASI_SN, sum(sureler) - video.GECIS_SN)
-        self.assertEqual(y["mix"]["ses_seviyesi"], 0.14)
+        self.assertEqual(y["mix"]["ses_seviyesi"], 0.55)
         for baslik in BASLIKLAR:
             self.assertNotIn(baslik.lower(), y["tts_metni"].lower())
 

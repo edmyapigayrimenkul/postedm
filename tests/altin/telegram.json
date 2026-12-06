@@ -3562,7 +3562,7 @@
      "chat_id": "-100123",
      "media": [
       {
-       "caption": "📰 <b>EDM GÜNDEM // HABER BÜLTENİ (4:5)</b>\n📌 Üretilen Manşet",
+       "caption": "📰 <b>EDM GÜNDEM // HABER REELS (9:16)</b>\n📌 Üretilen Manşet",
        "media": "attach://photo_0",
        "parse_mode": "HTML",
        "type": "photo"
@@ -3615,11 +3615,11 @@
        [
         {
          "callback_data": "kanal:ig",
-         "text": "✅ IG"
+         "text": "⬜ IG"
         },
         {
          "callback_data": "kanal:reels",
-         "text": "⬜ Reels"
+         "text": "✅ Reels"
         },
         {
          "callback_data": "kanal:story",
@@ -12309,7 +12309,7 @@
      "chat_id": "-100123",
      "media": [
       {
-       "caption": "📰 <b>EDM GÜNDEM // HABER BÜLTENİ (4:5)</b>\n📌 Manşet 112",
+       "caption": "📰 <b>EDM GÜNDEM // HABER REELS (9:16)</b>\n📌 Manşet 112",
        "media": "attach://photo_0",
        "parse_mode": "HTML",
        "type": "photo"
@@ -12357,7 +12357,7 @@
      "chat_id": "-100123",
      "media": [
       {
-       "caption": "📰 <b>EDM GÜNDEM // HABER BÜLTENİ (4:5)</b>\n📌 Manşet 112",
+       "caption": "📰 <b>EDM GÜNDEM // HABER REELS (9:16)</b>\n📌 Manşet 112",
        "media": "https://cdn.example.com/gonderi_112_story_1.jpg",
        "parse_mode": "HTML",
        "type": "photo"
@@ -12387,7 +12387,7 @@
      "chat_id": "-100123",
      "media": [
       {
-       "caption": "📰 <b>EDM GÜNDEM // HABER BÜLTENİ (4:5)</b>\n📌 Manşet 112",
+       "caption": "📰 <b>EDM GÜNDEM // HABER REELS (9:16)</b>\n📌 Manşet 112",
        "media": "https://cdn.example.com/gonderi_112_story_1.jpg",
        "parse_mode": "HTML",
        "type": "photo"
@@ -12414,7 +12414,7 @@
    },
    {
     "data": {
-     "caption": "📰 <b>EDM GÜNDEM // HABER BÜLTENİ (4:5)</b>\n📌 Manşet 112",
+     "caption": "📰 <b>EDM GÜNDEM // HABER REELS (9:16)</b>\n📌 Manşet 112",
      "chat_id": "-100123",
      "parse_mode": "HTML"
     },
@@ -12432,7 +12432,7 @@
    },
    {
     "data": {
-     "caption": "📰 <b>EDM GÜNDEM // HABER BÜLTENİ (4:5)</b>\n📌 Manşet 112",
+     "caption": "📰 <b>EDM GÜNDEM // HABER REELS (9:16)</b>\n📌 Manşet 112",
      "chat_id": "-100123",
      "parse_mode": "HTML"
     },
@@ -12450,7 +12450,7 @@
    },
    {
     "data": {
-     "caption": "📰 <b>EDM GÜNDEM // HABER BÜLTENİ (4:5)</b>\n📌 Manşet 112",
+     "caption": "📰 <b>EDM GÜNDEM // HABER REELS (9:16)</b>\n📌 Manşet 112",
      "chat_id": "-100123",
      "parse_mode": "HTML"
     },
@@ -12468,7 +12468,7 @@
    },
    {
     "data": {
-     "caption": "📰 <b>EDM GÜNDEM // HABER BÜLTENİ (4:5)</b>\n📌 Manşet 112",
+     "caption": "📰 <b>EDM GÜNDEM // HABER REELS (9:16)</b>\n📌 Manşet 112",
      "chat_id": "-100123",
      "parse_mode": "HTML"
     },
@@ -12486,7 +12486,7 @@
    },
    {
     "data": {
-     "caption": "📰 <b>EDM GÜNDEM // HABER BÜLTENİ (4:5)</b>\n📌 Manşet 112",
+     "caption": "📰 <b>EDM GÜNDEM // HABER REELS (9:16)</b>\n📌 Manşet 112",
      "chat_id": "-100123",
      "parse_mode": "HTML"
     },
@@ -12504,7 +12504,7 @@
    },
    {
     "data": {
-     "caption": "📰 <b>EDM GÜNDEM // HABER BÜLTENİ (4:5)</b>\n📌 Manşet 112",
+     "caption": "📰 <b>EDM GÜNDEM // HABER REELS (9:16)</b>\n📌 Manşet 112",
      "chat_id": "-100123",
      "parse_mode": "HTML"
     },
@@ -12522,7 +12522,7 @@
    },
    {
     "data": {
-     "caption": "📰 <b>EDM GÜNDEM // HABER BÜLTENİ (4:5)</b>\n📌 Manşet 112",
+     "caption": "📰 <b>EDM GÜNDEM // HABER REELS (9:16)</b>\n📌 Manşet 112",
      "chat_id": "-100123",
      "parse_mode": "HTML"
     },
@@ -12540,7 +12540,7 @@
    },
    {
     "data": {
-     "caption": "📰 <b>EDM GÜNDEM // HABER BÜLTENİ (4:5)</b>\n📌 Manşet 112",
+     "caption": "📰 <b>EDM GÜNDEM // HABER REELS (9:16)</b>\n📌 Manşet 112",
      "chat_id": "-100123",
      "parse_mode": "HTML"
     },
@@ -12566,11 +12566,11 @@
        [
         {
          "callback_data": "kanal:ig",
-         "text": "✅ IG"
+         "text": "⬜ IG"
         },
         {
          "callback_data": "kanal:reels",
-         "text": "⬜ Reels"
+         "text": "✅ Reels"
         },
         {
          "callback_data": "kanal:story",
@@ -12740,7 +12740,7 @@
      "chat_id": "-100123",
      "media": [
       {
-       "caption": "📰 <b>EDM GÜNDEM // HABER BÜLTENİ (4:5)</b>\n📌 Manşet 105",
+       "caption": "📰 <b>EDM GÜNDEM // HABER REELS (9:16)</b>\n📌 Manşet 105",
        "media": "attach://photo_0",
        "parse_mode": "HTML",
        "type": "photo"
@@ -12793,11 +12793,11 @@
        [
         {
          "callback_data": "kanal:ig",
-         "text": "✅ IG"
+         "text": "⬜ IG"
         },
         {
          "callback_data": "kanal:reels",
-         "text": "⬜ Reels"
+         "text": "✅ Reels"
         },
         {
          "callback_data": "kanal:story",
@@ -13035,7 +13035,7 @@
      "chat_id": "-100123",
      "media": [
       {
-       "caption": "📰 <b>EDM GÜNDEM // HABER BÜLTENİ (4:5)</b>\n📌 Manşet 108",
+       "caption": "📰 <b>EDM GÜNDEM // HABER REELS (9:16)</b>\n📌 Manşet 108",
        "media": "attach://photo_0",
        "parse_mode": "HTML",
        "type": "photo"
@@ -13088,11 +13088,11 @@
        [
         {
          "callback_data": "kanal:ig",
-         "text": "✅ IG"
+         "text": "⬜ IG"
         },
         {
          "callback_data": "kanal:reels",
-         "text": "⬜ Reels"
+         "text": "✅ Reels"
         },
         {
          "callback_data": "kanal:story",
@@ -13599,7 +13599,7 @@
      "chat_id": "-100123",
      "media": [
       {
-       "caption": "📰 <b>EDM GÜNDEM // HABER BÜLTENİ (4:5)</b>\n📌 ",
+       "caption": "📰 <b>EDM GÜNDEM // HABER REELS (9:16)</b>\n📌 ",
        "media": "attach://photo_0",
        "parse_mode": "HTML",
        "type": "photo"
@@ -13652,11 +13652,11 @@
        [
         {
          "callback_data": "kanal:ig",
-         "text": "✅ IG"
+         "text": "⬜ IG"
         },
         {
          "callback_data": "kanal:reels",
-         "text": "⬜ Reels"
+         "text": "✅ Reels"
         },
         {
          "callback_data": "kanal:story",
@@ -13850,7 +13850,7 @@
      "chat_id": "-100123",
      "media": [
       {
-       "caption": "📰 <b>EDM GÜNDEM // HABER BÜLTENİ (4:5)</b>\n📌 Manşet 111",
+       "caption": "📰 <b>EDM GÜNDEM // HABER REELS (9:16)</b>\n📌 Manşet 111",
        "media": "attach://photo_0",
        "parse_mode": "HTML",
        "type": "photo"
@@ -13895,11 +13895,11 @@
        [
         {
          "callback_data": "kanal:ig",
-         "text": "✅ IG"
+         "text": "⬜ IG"
         },
         {
          "callback_data": "kanal:reels",
-         "text": "⬜ Reels"
+         "text": "✅ Reels"
         },
         {
          "callback_data": "kanal:story",

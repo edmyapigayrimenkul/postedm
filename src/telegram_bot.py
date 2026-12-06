@@ -45,6 +45,7 @@ _EV = {
     "otorite_verisini_oku": "akislar.onay_slayt",
     "slaytlari_ciz": "akislar.onay_slayt",
     # akislar.otomatik
+    "HABER_OTO_YAYIN_HEDEFLERI": "akislar.otomatik",
     "OTO_YAYIN_HEDEFLERI": "akislar.otomatik",
     "REELS_OTO_YAYIN_HEDEFLERI": "akislar.otomatik",
     "SOZLUK_OTO_YAYIN_HEDEFLERI": "akislar.otomatik",

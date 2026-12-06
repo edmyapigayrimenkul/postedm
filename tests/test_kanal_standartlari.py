@@ -173,6 +173,8 @@ class TestKanalStandartlari(unittest.TestCase):
             patch.object(yayinla.db, "onay_istegi_sonuclandir"),
             patch.object(yayinla.instagram, "carousel_yayinla") as ig_carousel,
             patch.object(yayinla.instagram, "tekil_gorsel_yayinla") as ig_tekil,
+            patch.object(yayinla.instagram, "reels_yayinla", return_value="ig-reel-890") as ig_reels,
+            patch.object(yayinla.upload_image, "video_yukle", return_value="https://cdn.com/v890.mp4") as vid_yukle,
             patch("src.telegram.medya_istek.video_gonder") as tg_video,
             patch.object(yayinla.tiktok, "video_yukle", return_value={"durum": True, "publish_id": "tt-vid-123"}) as tt_video,
             patch.object(yayinla.tiktok, "foto_yayinla") as tt_foto,
@@ -185,9 +187,11 @@ class TestKanalStandartlari(unittest.TestCase):
         ):
             yayinla.main()
 
-            # IG Carousel ve tekil çağrılmamalı, Reels videosu Telegram'a teslim edilmeli
+            # IG Carousel ve tekil çağrılmamalı; Reels API'den yayınlanmalı ve Telegram'a da teslim edilmeli
             ig_carousel.assert_not_called()
             ig_tekil.assert_not_called()
+            vid_yukle.assert_called_once()
+            ig_reels.assert_called_once()
             tg_video.assert_called_once()
 
             # TikTok fotoğraf değil video yüklenmeli

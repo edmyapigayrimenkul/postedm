@@ -46,7 +46,7 @@ FON_MUZIKLERI = {
 }
 
 _VARSAYILAN_MUZIK_HARITASI: Dict[str, Dict[str, str]] = {
-    "varsayilan": {"dosya": "1_emlak_haber_fonu.mp3", "ad": "Klasik Emlak Bülteni", "atif": ""},
+    "varsayilan": {"dosya": "haber_fon.mp3", "ad": "Haber Fon", "atif": ""},
     "son_dakika_klasik": {
         "dosya": "breaking_news_1.mp3",
         "ad": "Breaking News 1",
@@ -65,56 +65,82 @@ _VARSAYILAN_MUZIK_HARITASI: Dict[str, Dict[str, str]] = {
 }
 
 _KRIZ_KELIMELERI = (
-    "deprem", "afet", "yıkım", "çök", "yangın", "tahliye", "haciz", "mühür",
-    "iptal", "ceza", "dava", "mağdur", "kaçak", "risk", "tehlike", "uyarı", "yasak",
+    r"kaza(?![nm])", "trafik kazası", "deprem", "afet", "yıkım", "çök", "yangın",
+    "tahliye", "haciz", "mühür", "iptal", "ceza", "mağdur", "kaçak", "risk",
+    "tehlike", "uyarı", "yasak", "tutukl", "gözaltı", "iflas", "saldırı", "patlama", "savaş",
 )
 _PIYASA_KELIMELERI = (
-    "faiz", "tcmb", "merkez bankası", "enflasyon", "tüfe", "üfe", "kredi",
-    "mortgage", "bddk", "ovp", "bütçe", "vergi", "harç", "rayiç", "değerleme",
-    "mevduat", "ekonomi", "asgari ücret", "konut fiyat", "kira artış",
+    "borsa", "bist", "altın", "gümüş", "dolar", "euro", "kripto", "bitcoin",
+    "piyasa", "hisse", "viop", "endeks", "faiz", "tcmb", "merkez bankası",
+    "enflasyon", "tüfe", "üfe", "kredi", "mortgage", "bddk", "ovp", "bütçe",
+    "vergi", "harç", "rayiç", "değerleme", "mevduat", "ekonomi", "asgari ücret",
+    "konut fiyat", "kira artış",
 )
 _ARASTIRMA_KELIMELERI = (
     "yargıtay", "danıştay", "kanun", "yönetmelik", "mevzuat", "tebliğ",
     "vaka", "sözlük", "nedir doğrusu", "emsal", "şufa", "önalım", "izale",
-    "zilyetlik", "imar planı", "parsel", "tapu iptal",
+    "zilyetlik", "imar planı", "parsel", "tapu iptal", "dosya", "soruşturma",
+    "dava", "kulis", "rapor", "skandal", "teftiş", "ihale",
 )
 _BASARI_KELIMELERI = (
-    "rekor", "açılış", "temel at", "teslim", "hızlı tren", "metro",
-    "marmaray", "köprü", "otoyol", "sosyal konut", "toki", "yarısı bizden",
-    "proje", "yatırım",
+    "rekor", "açılış", "temel at", "teslim", "hızlı tren", "demir yolu", "demiryolu",
+    "metro", "marmaray", "köprü", "otoyol", "havalimanı", "liman", "lojistik",
+    "sosyal konut", "toki", "yarısı bizden", "proje", "yatırım", "kaan", "kızılelma",
+    "anka", "baykar", "tusaş", "aselsan", "roketsan", "hürjet", "gökbey", "togg",
+    "teknofest", "uzay", "uydu", "keşif",
+)
+_TEKNO_KELIMELERI = (
+    "otomobil", "araç", "elektrikli", "yapay zeka", "dijital", "yazılım", "çip",
+    "robot", "lansman", "eids", "web tapu",
 )
 
 
 def _kalip_var_mi(metin: str, kaliplar: tuple[str, ...]) -> bool:
-    m = (metin or "").replace("İ", "i").replace("I", "ı").lower()
-    return any(re.search(rf"(?<![a-z0-9çğıöşü]){re.escape(k)}", m) for k in kaliplar)
+    if not metin:
+        return False
+    m = metin.replace("İ", "i").replace("I", "ı").lower()
+    for k in kaliplar:
+        desen = k if k.startswith("\\") or "(?" in k else re.escape(k)
+        if re.search(rf"(?<![a-z0-9çğıöşü]){desen}", m):
+            return True
+    return False
 
 
 def _muzik_anahtari_sec(veri: Optional[Dict[str, Any]] = None) -> str:
-    """İçeriğin format/kategori/haber profiline göre 8'li müzik bankasından anahtar seçer."""
+    """İçeriğin format/kategori/haber profiline göre Instabot 8'li müzik bankasından anahtar seçer."""
     if not isinstance(veri, dict) or not veri:
         return "varsayilan"
-    tur = str(veri.get("format_turu") or veri.get("format") or veri.get("bicim") or "").lower().strip()
+    tur = str(veri.get("format_turu") or veri.get("format") or veri.get("bicim") or veri.get("tur") or "").lower().strip()
     kategori = str(veri.get("kategori") or veri.get("kategori_kodu") or "").lower().strip()
-    baslik = str(veri.get("manset") or veri.get("orijinal_baslik") or veri.get("terim") or veri.get("soru") or "").lower()
-    spot = str(veri.get("spot") or veri.get("tanim_metni") or veri.get("tanim") or veri.get("orijinal_ozet") or "").lower()
+    baslik = str(
+        veri.get("manset") or veri.get("ig_baslik") or veri.get("orijinal_baslik")
+        or veri.get("baslik_orj") or veri.get("terim") or veri.get("soru") or ""
+    ).lower()
+    spot = str(
+        veri.get("spot") or veri.get("slayt_ozet") or veri.get("tanim_metni")
+        or veri.get("tanim") or veri.get("orijinal_ozet") or veri.get("ozet_orj") or ""
+    ).lower()
     metin = f"{baslik} {spot}"
     onem = int(veri.get("onem_puani") or 0)
 
     if tur == "ekonomi":
         return "piyasa"
-    if onem >= 9 or _kalip_var_mi(baslik, ("son dakika", "flaş", "az önce", "resmi gazete")):
-        return "son_dakika_klasik"
     if _kalip_var_mi(metin, _KRIZ_KELIMELERI):
         return "kriz"
-    if tur in ("vaka", "sozluk", "nedir_dogrusu", "net_cevap", "B1", "b1") or _kalip_var_mi(metin, _ARASTIRMA_KELIMELERI):
-        return "arastirma"
-    if _kalip_var_mi(metin, _PIYASA_KELIMELERI) or "ekonomi" in kategori:
-        return "piyasa"
-    if _kalip_var_mi(metin, _BASARI_KELIMELERI):
+    if kategori == "bilim" or _kalip_var_mi(metin, _BASARI_KELIMELERI):
         return "basari"
-    if "teknoloji" in kategori or "eids" in metin or "web tapu" in metin:
+    if kategori == "spor":
+        return "spor"
+    if tur in ("dosya", "kronoloji", "vaka", "sozluk", "nedir_dogrusu", "net_cevap", "b1"):
+        return "arastirma"
+    if kategori == "teknoloji" or _kalip_var_mi(metin, _TEKNO_KELIMELERI):
         return "teknoloji"
+    if _kalip_var_mi(metin, _PIYASA_KELIMELERI) or any(x in kategori for x in ("ekonomi", "finans", "kredi", "yatirim")):
+        return "piyasa"
+    if _kalip_var_mi(metin, _ARASTIRMA_KELIMELERI):
+        return "arastirma"
+    if onem >= 9 or _kalip_var_mi(baslik, ("son dakika", "flaş", "az önce", "resmi gazete")):
+        return "son_dakika_klasik"
     return "varsayilan"
 
 
@@ -592,11 +618,12 @@ def anlatimli_video_uret(
     son_hedef = cikti_yolu or config.yol_al(f"data/output/video_{os.getpid()}_sesli.mp4")
     muzik_secim = fon_muzigi_sec(veri) if muzik else {"anahtar": "yok", "yol": None, "ad": "", "atif": ""}
     secilen_ses = muzik_secim["yol"] if muzik else None
+    anlatim_muzik_vol = float(_ses_ayari("fon_muzik_seviyesi", 0.55))
     karisik = sesli_video_hazirla(
         sessiz,
         ses_dosyasi=secilen_ses,
         konusma_sesi=anlatim,
-        ses_seviyesi=0.14 if anlatim else 0.20,
+        ses_seviyesi=anlatim_muzik_vol if anlatim else 0.20,
         muzik=muzik,
         hedef_yol=son_hedef,
     )
@@ -619,17 +646,17 @@ def sesli_video_hazirla(
     video_yolu: Path | str,
     ses_dosyasi: Optional[Path | str] = None,
     konusma_sesi: Optional[Path | str] = None,
-    ses_seviyesi: float = 0.10,
+    ses_seviyesi: Optional[float] = None,
     hedef_yol: Optional[Path | str] = None,
     muzik: bool = True,
     veri: Optional[Dict[str, Any]] = None,
 ) -> Path:
     """
-    Videoya ElevenLabs seslendirmesi ve/veya kurumsal fon müziği miksler.
+    Videoya ElevenLabs seslendirmesi ve/veya Instabot arka plan fon müziği miksler.
 
-    - konusma_sesi varsa: Konuşma sesi önde (%120), kurumsal fon müziği arkada (%10) mikslenir.
-    - konusma_sesi yoksa: Yalnızca kurumsal fon müziği (%20) mikslenir.
-    - Açılış/kapanış fade efektleri ve faststart moov atomu ile optimize edilir.
+    - konusma_sesi + müzik varsa: Konuşma sesi loudnorm (-14 LUFS), fon müziği fon_muzik_seviyesi (0.55)
+      ile normalize=0 + alimiter üzerinden Instabot ile bire bir aynı şekilde mikslenir.
+    - konusma_sesi yoksa: Yalnızca fon müziği (%20) kesintisiz mikslenir.
     """
     yol = Path(video_yolu)
     if not yol.exists() or yol.stat().st_size == 0:
@@ -638,7 +665,7 @@ def sesli_video_hazirla(
         # Onayda seslendirilmiş video: Facebook/YouTube yüklemesi yeniden
         # karıştırırsa anlatım silinip yerine yalnız müzik konuyordu.
         return yol
-    lufs = _ses_ayari("hedef_lufs", -11)
+    lufs = _ses_ayari("hedef_lufs", -14)
     ses_duzeyi = f"loudnorm=I={lufs}:TP=-1.5:LRA=11"
 
     if hedef_yol is None:
@@ -663,20 +690,24 @@ def sesli_video_hazirla(
         ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
 
         if secilen_konusma and secilen_muzik and secilen_muzik.exists():
-            # 1. ÇİFT KANAL: Konuşma sesi (Voiceover) + Arka plan kurumsal fon müziği (Ducking)
+            # 1. ÇİFT KANAL (Instabot standardı): Konuşma loudnorm + Fon müziği (0.55) + amix normalize=0
+            muzik_vol = float(ses_seviyesi) if ses_seviyesi is not None else float(_ses_ayari("fon_muzik_seviyesi", 0.55))
             komut = [
                 ffmpeg_exe, "-y",
                 "-i", str(yol),
                 "-i", str(secilen_konusma),
                 "-stream_loop", "-1", "-i", str(secilen_muzik),
                 "-filter_complex",
-                f"[1:a]volume=1.20[v];[2:a]volume={ses_seviyesi:.2f}[m];[v][m]amix=inputs=2:duration=first:dropout_transition=2,{ses_duzeyi}[aout]",
+                (
+                    f"[1:a]{ses_duzeyi}[v];[2:a]volume={muzik_vol:.2f}[m];"
+                    f"[v][m]amix=inputs=2:duration=first:dropout_transition=2:normalize=0,alimiter=limit=0.95[aout]"
+                ),
                 "-map", "0:v", "-map", "[aout]",
                 "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
                 "-shortest", "-movflags", "+faststart",
                 str(cikti_yolu),
             ]
-            log.info("Çift kanal ses miksleniyor: Voiceover (%s) + Müzik (%s, %% %d)", secilen_konusma.name, secilen_muzik.name, int(ses_seviyesi * 100))
+            log.info("Çift kanal ses miksleniyor: Voiceover (%s) + Müzik (%s, %%%d)", secilen_konusma.name, secilen_muzik.name, int(muzik_vol * 100))
         elif secilen_konusma:
             # 2. Yalnızca Konuşma Sesi
             komut = [
@@ -690,15 +721,15 @@ def sesli_video_hazirla(
             ]
             log.info("Yalnızca konuşma sesi ekleniyor: %s", secilen_konusma.name)
         elif secilen_muzik and secilen_muzik.exists():
-            # 3. Yalnızca Fon Müziği (Klasik Mod)
-            muzik_seviye = 0.20
+            # 3. Yalnızca Fon Müziği (Instabot standardı: tüm video boyunca kesintisiz %20 fon)
+            muzik_seviye = float(ses_seviyesi) if ses_seviyesi is not None else 0.20
             komut = [
                 ffmpeg_exe, "-y",
                 "-i", str(yol),
                 "-stream_loop", "-1", "-i", str(secilen_muzik),
                 "-map", "0:v", "-map", "1:a",
                 "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-                "-filter:a", f"volume={muzik_seviye:.2f},afade=t=in:st=0:d=1,afade=t=out:st=12:d=2",
+                "-filter:a", f"volume={muzik_seviye:.2f}",
                 "-shortest", "-movflags", "+faststart",
                 str(cikti_yolu),
             ]

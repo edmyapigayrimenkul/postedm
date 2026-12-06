@@ -52,7 +52,7 @@ def kart_basliklari(haber_id: int, haber: Dict[str, Any], otorite_verisi: Option
         kart_baslik = f"❓ <b>NET CEVAP REHBERİ ONAY BEKLİYOR (#{haber_id})</b>\n\n"
     elif is_haber:
         rozet = rozet if rozet != "HUKUK & YATIRIM REHBERİ" else "GÜNCEL HABER & GÜNDEM"
-        album_caption = f"📰 <b>EDM GÜNDEM // HABER BÜLTENİ (4:5)</b>\n📌 {manset_h}"
+        album_caption = f"📰 <b>EDM GÜNDEM // HABER REELS (9:16)</b>\n📌 {manset_h}"
         kart_baslik = f"📰 <b>GÜNCEL HABER BÜLTENİ ONAY BEKLİYOR (#{haber_id})</b>\n\n"
     else:
         album_caption = f"🏛 <b>EDM OTORİTE CAROUSEL (4:5)</b>\n📌 {manset_h}"
@@ -122,16 +122,16 @@ def onay_butonlari(slayt_yollari: List[str], is_reels: bool, is_haber: bool) -> 
     from .. import ayarlar
 
     kanallar = dict(ayarlar.varsayilan_kanallar() or {})
-    if is_reels:
-        # Reels içeriklerinde varsayılan: Reels AÇIK, IG Besleme KAPALI
+    if is_reels or is_haber:
+        # Haber ve Reels içeriklerinde varsayılan: Reels AÇIK, IG Besleme KAPALI (Instabot standardı)
         kanallar["ig"] = False
         kanallar["reels"] = True
         butonlar = menuler.ana_menu(adet=len(slayt_yollari) if slayt_yollari else 3, kanallar=kanallar)
     else:
-        # Haber ve Otorite carousel içeriklerinde varsayılan: IG Besleme AÇIK, Reels KAPALI
+        # Otorite ve sözlük carousel içeriklerinde varsayılan: IG Besleme AÇIK, Reels KAPALI
         kanallar["ig"] = True
         kanallar["reels"] = False
-        butonlar = menuler.ana_menu(adet=len(slayt_yollari) if slayt_yollari else (3 if is_haber else 2), kanallar=kanallar)
+        butonlar = menuler.ana_menu(adet=len(slayt_yollari) if slayt_yollari else 2, kanallar=kanallar)
     return butonlar
 
 
