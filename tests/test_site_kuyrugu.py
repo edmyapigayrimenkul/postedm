@@ -109,7 +109,24 @@ class TestSiteKuyrugu(unittest.TestCase):
             ("ig", paket["gorselAdresi"], paket["metin"]), ("facebook", paket["gorselAdresi"], paket["metin"]),
         ])
         self.assertEqual(sonuc.call_args.args[1], "hata")
-        self.assertIn("fb-42", sonuc.call_args.args[2])
+        kanallar = json.loads(sonuc.call_args.args[2])
+        self.assertFalse(kanallar[0].get("yenidenDenenebilir", False))
+        self.assertEqual(kanallar[1], {"kanal": "facebook", "kimlik": "fb-42"})
+
+    def test_yayin_isteginden_onceki_hata_yalniz_ilgili_kanali_yeniden_denemeye_acar(self):
+        paket = self._paket(mod="onayli", platformlar=("ig", "facebook"))
+        with patch.object(site_kuyrugu, "gorseli_dogrula", return_value=123), \
+                patch.object(site_kuyrugu, "sonucu_yaz") as sonuc, \
+                patch.object(onayli_ilan.instagram, "_hesap_bilgileri", return_value=("", "")), \
+                patch.object(onayli_ilan.facebook, "_page_bilgileri", return_value=("test", "123")), \
+                patch.object(onayli_ilan.config, "env_al", return_value=""), \
+                patch.object(onayli_ilan, "_yaz", return_value={"post_id": "fb-42"}) as yaz:
+            self.assertFalse(site_kuyrugu.isi_isle(paket, "onayli"))
+        yaz.assert_called_once()
+        self.assertEqual(json.loads(sonuc.call_args.args[2]), [
+            {"kanal": "ig", "hata": "hesap", "yenidenDenenebilir": True},
+            {"kanal": "facebook", "kimlik": "fb-42"},
+        ])
 
     def test_hazirlik_kapisi_ve_is_grubu(self):
         paket = self._paket()
@@ -151,7 +168,7 @@ class TestSiteKuyrugu(unittest.TestCase):
     def test_instagram_carousel_eksi_bir_fotografla_yayinlanmaz(self):
         with patch.object(onayli_ilan.instagram,"_hesap_bilgileri",return_value=("test","test")), \
                 patch.object(onayli_ilan,"_yaz",side_effect=[{"id":"1"},{}]) as yaz:
-            with self.assertRaisesRegex(RuntimeError,"kimliği"):
+            with self.assertRaisesRegex(onayli_ilan.KanalHazirlikHatasi,"kimliği"):
                 onayli_ilan.gonder("ig",["a","b"],"EDM")
         self.assertEqual(yaz.call_count,2)
         self.assertTrue(all(a.args[0].endswith("/media") for a in yaz.call_args_list))

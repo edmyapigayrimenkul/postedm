@@ -190,20 +190,23 @@ def isi_isle(is_kaydi: dict, mod: str) -> bool:
             "karakter": len(metin), "disPlatformCagrisi": False}))
         return True
 
-    from src.yayin.onayli_ilan import gonder
+    from src.yayin.onayli_ilan import KanalHazirlikHatasi, gonder
 
     sonuclar = []
     for kanal in kanallar:
         try:
             kimlik = gonder(kanal, adresler if bicim=="carousel" else adresler[0], metin)
             sonuclar.append({"kanal": kanal, "kimlik": kimlik})
+        except KanalHazirlikHatasi as hata:
+            sonuclar.append({"kanal": kanal, "hata": hata.kod, "yenidenDenenebilir": True})
+            log.warning("Yayın hazırlığı tamamlanamadı (iş %s, kanal %s, neden %s).", is_kaydi["kuyrukId"], kanal, hata.kod)
         except Exception as hata:
             # Ağ istisnası bir kimlik doğrulama verisi veya istek adresi içerebilir.
             sonuclar.append({"kanal": kanal, "hata": type(hata).__name__})
             log.warning("Yayın sonucu belirsiz (iş %s, kanal %s, hata %s).", is_kaydi["kuyrukId"], kanal, type(hata).__name__)
     hepsi = all("kimlik" in kanal for kanal in sonuclar)
     sonucu_yaz(is_kaydi, "yayinlandi" if hepsi else "hata", json.dumps(sonuclar, ensure_ascii=False),
-               "" if hepsi else "Bazı yayınlar doğrulanamadı. Yeniden onaylamadan önce hedef hesapları kontrol edin.")
+               "" if hepsi else "Başarısız veya sonucu belirsiz kanallar var.")
     return hepsi
 
 
