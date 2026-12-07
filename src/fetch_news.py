@@ -77,13 +77,15 @@ def _yakin_kopya_mi(baslik: str, gorulenler: set) -> bool:
 
 def _og_gorsel_cek(url: str) -> Optional[str]:
     """Haber sayfasından og:image meta etiketini okur (yedek yöntem)."""
+    if fetch_article.google_news_linki_mi(url):
+        return None
     try:
-        resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=8)
+        resp = requests.get(url, headers=fetch_article.BASLIKLAR, timeout=8)
         if resp.status_code == 200:
             soup = BeautifulSoup(resp.text, "html.parser")
             og = soup.find("meta", property="og:image") or soup.find("meta", attrs={"name": "og:image"})
             if og and og.get("content"):
-                return urllib.parse.urljoin(url, og["content"].strip())
+                return urllib.parse.urljoin(getattr(resp, "url", None) or url, og["content"].strip())
     except Exception as e:
         log.debug("og:image alınamadı (%s): %s", url, e)
     return None
@@ -196,6 +198,26 @@ def _besle_ayristir(icerik: bytes) -> BeautifulSoup:
         return BeautifulSoup(icerik, "html.parser")
 
 
+def _besle_gorsel_bul(oge: Any) -> Optional[str]:
+    """RSS/Atom öğesindeki enclosure veya media kapak görselini çıkarır."""
+    adaylar = oge.find_all(["enclosure", "media:content", "media:thumbnail", "content", "thumbnail"])
+    for elem in adaylar:
+        ad = (elem.name or "").lower()
+        if ad == "content" and getattr(elem, "prefix", None) != "media":
+            continue
+        tip = (elem.get("type") or "").strip().lower()
+        medium = (elem.get("medium") or "").strip().lower()
+        if tip and not tip.startswith("image/") and medium != "image":
+            continue
+        ham_url = (elem.get("url") or elem.get("src") or "").strip()
+        if not ham_url:
+            continue
+        temiz = fetch_article._temiz_url(ham_url)
+        if fetch_article._gecerli_url_mi(temiz):
+            return temiz
+    return None
+
+
 def feed_ayristir(icerik: bytes) -> List[Dict[str, Any]]:
     """Ham baytları standart haber sözlüğü listesine çevirir (TRT, RSS 2.0 ve Atom uyumlu)."""
     soup = _besle_ayristir(icerik)
@@ -233,6 +255,7 @@ def feed_ayristir(icerik: bytes) -> List[Dict[str, Any]]:
                 "url": haber_url,
                 "ozet": ozet,
                 "yayin_tarihi": tarih_str,
+                "gorsel_url": _besle_gorsel_bul(item),
             })
     return sonuc
 
@@ -253,7 +276,7 @@ def rss_tara() -> List[Dict[str, Any]]:
             continue
 
         try:
-            resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=10)
+            resp = requests.get(url, headers=fetch_article.BASLIKLAR, timeout=10)
             if resp.status_code != 200:
                 log.warning("RSS okunamadı [%d]: %s", resp.status_code, url)
                 continue
@@ -288,9 +311,21 @@ def rss_tara() -> List[Dict[str, Any]]:
                     log.debug("Yakın kopya atlandı: %s", baslik[:60])
                     continue
 
+                # Google News sarmalayıcı URL'sini (elemeler sonrası) gerçek habere çöz
+                if fetch_article.google_news_linki_mi(haber_url):
+                    cozulen = fetch_article.gercek_url_coz(haber_url)
+                    if cozulen and cozulen != haber_url:
+                        haber_url = cozulen
+                        if db.haber_ekle_mi(haber_url):
+                            continue
+
                 # 4. Derinlik: Haberin tam metnini ve yüksek kaliteli kapak görselini çek
-                makale_metni = fetch_article.makale_metni_cek(haber_url, baslik)
-                gorsel_url = fetch_article.og_gorseli_cek(haber_url) or _og_gorsel_cek(haber_url)
+                makale_metni, gorsel_url = fetch_article.makale_ve_gorsel_cek(haber_url, baslik)
+                if not gorsel_url:
+                    gorsel_url = (
+                        None if fetch_article.google_news_linki_mi(haber_url)
+                        else _og_gorsel_cek(haber_url)
+                    ) or oge.get("gorsel_url")
 
                 # Tam metinle yeniden puanla — başlık yanıltıcı olabiliyor.
                 # İlk 800 karakter (giriş paragrafları) değerlendirilir; tüm makale

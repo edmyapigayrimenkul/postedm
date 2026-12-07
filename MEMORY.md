@@ -742,6 +742,17 @@ Tüm maddelerin testi var (`tests/test_onay_kuyrugu_ve_iade.py`, `test_hata_gunl
       3. `src/generate_text.py` & `src/otomatik_onay.py`: Google News başlık araması yalnız `< 650` krk kısa gövdelerde açılır; `KONU_ETIKETLERI` `"vergi"` → `("emlak vergi", "rayiç bedel", "değer artış")`; `DENETIM_ISTEMI`'ye şablon imza/çağrı notu ve K3 ret/atlama görünürlüğü.
     * **Doğrulama:** `tests/test_instabot_tam_parite.py` (`test_oto_kuyruk_tikanma_kardes_ve_etiket_duzeltmeleri`), tam `unittest` paketi, Worker JS testleri ve `scripts/gorsel_denetim.py` çalıştırıldı.
 
+58. **JSON-LD Sırası, Google News URL Çözümü, Cloudflare / `curl_cffi` ve RSS Enclosure Görseli — 2026-12-08.**
+    * **Kök Nedenler (Canlı `edm.db` + `instabot` Karşılaştırması):**
+      1. `src/fetch_article.py`: `GEREKSIZ_ETIKETLER` `"script"` etiketini içerdiği ve `.decompose()` çağrısı `_jsonld_articlebody(soup)`'dan önce yapıldığı için JSON-LD `articleBody` verisi hiç okunamıyordu (ör. Sabah `#2719`: önce 0 krk → sonra 1715 krk).
+      2. `news.google.com/rss/articles/...` adresleri HTTP 302 yerine JS kabuğu (`c-wiz[data-p]`) döndürdüğü için gövde boş, kapak görseli ise Google News logosu çıkıyordu.
+      3. Ekonomim ve Dünya Gazetesi Cloudflare/WAF arkasında CI çalıştırıcılarında makale sayfasından boş/engelli dönebiliyorken RSS `<enclosure>` kapak görselleri `feed_ayristir` tarafından okunmuyordu; ayrıca `rss_tara` aynı haber URL'si için metin ve görselde ayrı HTTP GET atıyordu.
+    * **Çözümler:**
+      1. `src/fetch_article.py`: `_corbadan_makale_metni` içinde `<script>` temizlenmeden önce `_jsonld_articlebody` (HTML varlık/etiket temizliğiyle) okunur; `google_news_linki_mi` ve `gercek_url_coz` (`CBMi` çevrimdışı base64 + `c-wiz[data-p]`/`batchexecute` `Fbv4je` + `_GNEWS_ONBELLEK`, çözülemezse `_sayfayi_getir` kabuk HTML indirmez) eklendi; `_sayfayi_getir`'e `BASLIKLAR`, `SSLError` → `verify=False`, `403`/`429` → `curl_cffi` (`_curl_cffi_getir`, `requirements.txt`: `curl_cffi>=0.7.0`) ve kalıcı HTTP uyarı logu; tek indirmede metin+görsel için `makale_ve_gorsel_cek` eklendi.
+      2. `src/fetch_news.py`: `feed_ayristir` içinde `_besle_gorsel_bul` (`<enclosure>`, `<media:content>`, `<media:thumbnail>` temizlenmiş görsel URL); `rss_tara` eleme/puanlama sonrasında Google News linkini `gercek_url_coz` ile çözer, `db.haber_ekle_mi` ile mükerreri eler, `makale_ve_gorsel_cek` çağırır ve boş kalırsa `_og_gorsel_cek` (GNews hariç) → `oge["gorsel_url"]` yedeğine düşer.
+    * **Ödün / Not:** Azure/GitHub Actions IP aralığının `Ekonomim`/`Dünya` karşısında `curl_cffi` ile HTML'den geçip geçmeyeceği canlı CI koşusunda görülecek; sert IP engeli sürse bile RSS `<enclosure>` kapak görselleri (`22/25`, `25/25`) korunur.
+    * **Doğrulama:** `tests/test_derin_kazima_stres.py` (`TestErisimVeJsonldDuzeltmeleri`) eklendi, tam `unittest` paketi, Worker JS testleri ve `scripts/gorsel_denetim.py` doğrulandı.
+
 
 ## 11. İŞ BÖLÜMÜ VE DEVİR — CLAUDE İLE ÇALIŞMA 2026-10-13'TE BİTTİ, DEVAM GEMİNİ İLE
 

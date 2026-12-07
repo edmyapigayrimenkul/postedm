@@ -12,6 +12,8 @@ Neden var?
 
 from __future__ import annotations
 
+import base64
+import html
 import json
 import logging
 import re
@@ -28,6 +30,14 @@ USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
 )
+BASLIKLAR = {
+    "User-Agent": USER_AGENT,
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
+    "Upgrade-Insecure-Requests": "1",
+}
+KALICI_HTTP = {400, 401, 403, 404, 410, 451}
+_GNEWS_ONBELLEK: dict[str, str] = {}
 
 AZAMI_UZUNLUK = 10000
 ASGARI_UZUNLUK = 180
@@ -38,24 +48,135 @@ GEREKSIZ_ETIKETLER = [
 ]
 
 
+def google_news_linki_mi(url: str) -> bool:
+    """URL'nin Google News yönlendirme makale bağlantısı olup olmadığını döner."""
+    try:
+        p = urllib.parse.urlparse(str(url or "").strip())
+    except Exception:
+        return False
+    return p.netloc.lower() == "news.google.com" and ("/articles/" in p.path or "/read/" in p.path)
+
+
+def _gnews_eski_token_coz(url: str) -> Optional[str]:
+    """Eski biçimli Google News CBMi... base64 jetonundan gömülü URL'yi ağsız çözer."""
+    try:
+        yol = urllib.parse.urlparse(url).path.rstrip("/")
+        parca = yol.split("/articles/")[-1] if "/articles/" in yol else yol.split("/read/")[-1]
+        if not parca:
+            return None
+        dolgu = "=" * (-len(parca) % 4)
+        ham = base64.urlsafe_b64decode(parca + dolgu)
+        if b"AU_yqL" in ham:
+            return None
+        m = re.search(rb"https?://[^\x00-\x1f\s\"'<>]+", ham)
+        if not m:
+            return None
+        cozulen = m.group(0).decode("utf-8", errors="ignore").strip()
+        return cozulen if (cozulen.startswith("http") and not google_news_linki_mi(cozulen)) else None
+    except Exception:
+        return None
+
+
+def gercek_url_coz(url: str, zaman_asimi: int = 10, test_izin: bool = False) -> str:
+    """Google News yönlendirme URL'sini gerçek yayıncı adresine çözer; başarısızsa özgün URL döner."""
+    u = str(url or "").strip()
+    if not u or not google_news_linki_mi(u):
+        return u
+    if u in _GNEWS_ONBELLEK:
+        return _GNEWS_ONBELLEK[u]
+    eski = _gnews_eski_token_coz(u)
+    if eski:
+        _GNEWS_ONBELLEK[u] = eski
+        return eski
+
+    from . import config
+    if config.test_modu() and not test_izin:
+        return u
+
+    try:
+        r = requests.get(u, headers=BASLIKLAR, timeout=zaman_asimi, allow_redirects=True)
+        if r.status_code == 200 and r.url and not google_news_linki_mi(r.url):
+            _GNEWS_ONBELLEK[u] = r.url
+            return r.url
+        if r.status_code != 200:
+            log.warning("Google News adresi çözülemedi [HTTP %d]: %s", r.status_code, u[:90])
+            return u
+        soup = BeautifulSoup(r.text, "html.parser")
+        cwiz = soup.select_one("c-wiz[data-p]")
+        dp = str(cwiz.get("data-p") or "") if cwiz else ""
+        if not dp.startswith("%.@."):
+            return u
+        obj = json.loads(dp.replace("%.@.", '["garturlreq",'))
+        istek_govde = json.dumps(["garturlreq"] + obj[1:-6] + obj[-2:])
+        bres = requests.post(
+            "https://news.google.com/_/DotsSplashUi/data/batchexecute",
+            headers={
+                **BASLIKLAR,
+                "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+            },
+            data={"f.req": json.dumps([[["Fbv4je", istek_govde, None, "generic"]]])},
+            timeout=zaman_asimi,
+        )
+        if bres.status_code != 200:
+            log.warning("Google News batchexecute hatası [HTTP %d]: %s", bres.status_code, u[:90])
+            return u
+        for satir in bres.text.splitlines():
+            if "Fbv4je" in satir and "garturlres" in satir:
+                m_res = re.search(r'"(https?://[^"\\]+)"', satir.replace('\\"', '"'))
+                if m_res and "news.google.com" not in m_res.group(1):
+                    _GNEWS_ONBELLEK[u] = m_res.group(1)
+                    return m_res.group(1)
+        m_any = re.search(r'https?://[^\s"\\]+', bres.text)
+        if m_any and "news.google.com" not in m_any.group(0):
+            _GNEWS_ONBELLEK[u] = m_any.group(0)
+            return m_any.group(0)
+    except Exception as e:
+        log.debug("Google News URL çözülemedi (%s): %s", u[:80], e)
+    return u
+
+
+def _curl_cffi_getir(url: str, zaman_asimi: int = 15):
+    """Cloudflare WAF / TLS engeline takılan sayfalarda Chrome TLS taklidiyle tek yedek istek atar."""
+    try:
+        from curl_cffi import requests as cffi_requests
+    except ImportError:
+        return None
+    try:
+        r = cffi_requests.get(url, headers=BASLIKLAR, impersonate="chrome", timeout=zaman_asimi)
+        return r if getattr(r, "status_code", 0) == 200 else None
+    except Exception as e:
+        log.debug("curl_cffi yedeği başarısız (%s): %s", url[:80], e)
+        return None
+
+
 def _sayfayi_getir(url: str, zaman_asimi: int = 15) -> Optional[requests.Response]:
-    """Sayfayı 3 denemeli olarak indirir, kalıcı hatalarda (404, 403 vb.) erken bırakır."""
+    """Sayfayı 3 denemeli indirir; Google News çözer, SSL ve Cloudflare 403 yedeklerini işletir."""
+    if google_news_linki_mi(url):
+        url = gercek_url_coz(url, zaman_asimi=min(zaman_asimi, 10))
+        if google_news_linki_mi(url):
+            return None
+
     for deneme in range(1, 4):
         try:
-            r = requests.get(
-                url,
-                headers={"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml"},
-                timeout=zaman_asimi,
-            )
-            # Kalıcı hatalar tekrarlanmaz
-            if r.status_code in (400, 401, 403, 404, 410, 451):
-                log.debug("Kalıcı HTTP hatası [%d]: %s", r.status_code, url)
-                return None
+            try:
+                r = requests.get(url, headers=BASLIKLAR, timeout=zaman_asimi)
+            except requests.exceptions.SSLError:
+                r = requests.get(url, headers=BASLIKLAR, timeout=zaman_asimi, verify=False)
             if r.status_code == 200:
                 return r
+            if r.status_code in KALICI_HTTP or r.status_code == 429:
+                if r.status_code in (403, 429):
+                    yedek = _curl_cffi_getir(url, zaman_asimi)
+                    if yedek is not None:
+                        return yedek
+                if r.status_code in KALICI_HTTP:
+                    cf_not = " (cf-mitigated)" if r.headers.get("cf-mitigated") else ""
+                    log.warning("Sayfa alınamadı [HTTP %d%s]: %s", r.status_code, cf_not, url)
+                    return None
         except requests.RequestException as e:
             if deneme == 3:
                 log.warning("Sayfa indirilemedi (%s): %s", url, e)
+        if deneme < 3:
             time.sleep(1 * deneme)
     return None
 
@@ -287,6 +408,43 @@ def kuyrugu_kes(metin: str | None) -> str:
     return kesilen
 
 
+def _aday_metin_dogrula(aday: Optional[str], baslik: Optional[str] = None) -> Optional[str]:
+    if not aday or len(aday) < ASGARI_UZUNLUK:
+        return None
+    if baslik and not _baslikla_ilgili_mi(aday, baslik):
+        return None
+    kesilmis = kuyrugu_kes(aday)
+    if len(kesilmis) < ASGARI_UZUNLUK:
+        return None
+    return re.sub(r"\s+", " ", kesilmis).strip()[:AZAMI_UZUNLUK]
+
+
+def _corbadan_makale_metni(soup: BeautifulSoup, baslik: Optional[str] = None) -> Optional[str]:
+    """JSON-LD'yi <script> temizlenmeden önce okur; yoksa paragraf/çapa ile çıkarır."""
+    try:
+        jl = _jsonld_articlebody(soup)
+        if jl:
+            if ("<" in jl and ">" in jl) or "&" in jl:
+                jl = BeautifulSoup(html.unescape(jl), "html.parser").get_text(" ", strip=True)
+            sonuc = _aday_metin_dogrula(jl, baslik)
+            if sonuc:
+                return sonuc
+    except Exception as e:
+        log.debug("JSON-LD çıkarıcı hatası: %s", e)
+
+    for etiket in soup.find_all(GEREKSIZ_ETIKETLER):
+        etiket.decompose()
+
+    for uretici in (_paragraflardan_topla, _capadan_topla):
+        try:
+            sonuc = _aday_metin_dogrula(uretici(soup), baslik)
+            if sonuc:
+                return sonuc
+        except Exception as e:
+            log.debug("Gövde çıkarıcı hatası: %s", e)
+    return None
+
+
 def makale_metni_cek(link: str, baslik: Optional[str] = None, zaman_asimi: int = 15) -> Optional[str]:
     """
     Haber sayfasını indirip gövde metnini (makale metni) döner.
@@ -295,33 +453,30 @@ def makale_metni_cek(link: str, baslik: Optional[str] = None, zaman_asimi: int =
     resp = _sayfayi_getir(link, zaman_asimi)
     if resp is None:
         return None
-
     try:
         soup = BeautifulSoup(resp.content, "html.parser")
     except Exception as e:
         log.warning("Makale HTML ayrıştırılamadı (%s): %s", link, e)
         return None
+    return _corbadan_makale_metni(soup, baslik)
 
-    for etiket in soup.find_all(GEREKSIZ_ETIKETLER):
-        etiket.decompose()
 
-    for uretici in (_jsonld_articlebody, _paragraflardan_topla, _capadan_topla):
-        try:
-            aday = uretici(soup)
-            if aday and len(aday) >= ASGARI_UZUNLUK:
-                if baslik and not _baslikla_ilgili_mi(aday, baslik):
-                    continue
-                # Okur yorumu ve sayfa altı şablonlarını temizle
-                aday = kuyrugu_kes(aday)
-                if len(aday) < ASGARI_UZUNLUK:
-                    continue
-                # Fazla boşlukları temizle ve sınırla
-                temiz = re.sub(r"\s+", " ", aday).strip()
-                return temiz[:AZAMI_UZUNLUK]
-        except Exception as e:
-            log.debug("Gövde çıkarıcı hatası: %s", e)
-
-    return None
+def makale_ve_gorsel_cek(
+    link: str, baslik: Optional[str] = None, zaman_asimi: int = 15,
+) -> tuple[Optional[str], Optional[str]]:
+    """Tek indirmeyle hem haber metnini hem kapak görselini çıkarır."""
+    resp = _sayfayi_getir(link, zaman_asimi)
+    if resp is None:
+        return None, None
+    etkin_url = getattr(resp, "url", None) or link
+    try:
+        soup = BeautifulSoup(resp.content, "html.parser")
+    except Exception as e:
+        log.warning("Makale HTML ayrıştırılamadı (%s): %s", link, e)
+        return None, None
+    gorseller = _corbadan_gorsel_adaylari(soup, etkin_url, azami=1)
+    metin = _corbadan_makale_metni(soup, baslik)
+    return metin, (gorseller[0] if gorseller else None)
 
 
 YASAK_DESENLER = [
@@ -698,6 +853,8 @@ def og_gorseli_cek(link: str, zaman_asimi: int = 15) -> Optional[str]:
         soup = BeautifulSoup(resp.content, "html.parser")
     except Exception:
         return None
+
+    link = getattr(resp, "url", None) or link
 
     # 1. OpenGraph / Twitter meta
     for ozellik in ("og:image", "twitter:image", "twitter:image:src"):
