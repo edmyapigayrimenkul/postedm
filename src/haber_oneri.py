@@ -351,6 +351,11 @@ def _haber_hazirla_ve_dogrula(haber_id: int) -> Optional[Dict[str, Any]]:
         return None
     _oneri_genis_ozet(haber, kuru=False)
     url = str(haber.get("orijinal_url") or "").strip()
+    if not haber.get("detay_metni") or not haber.get("manset"):
+        govde = str(haber.get("makale_metni") or "").strip()
+        if len(govde) < 200:
+            log.info("Haber #%s tam makale metni alınamadığı için oto-üretim atlanıyor (%d krk).", haber_id, len(govde))
+            return None
     if not haber.get("gorsel_url") and not config.test_modu() and url.startswith("http"):
         try:
             gorsel_adaylar = fetch_article.haber_gorsel_adaylari_cek(
@@ -478,7 +483,10 @@ def _oto_yayin_degerlendir(adaylar: List[Dict[str, Any]]) -> Optional[Dict[str, 
         return None
 
     with db._baglanti_al() as conn:
-        for aday_h in sirali[:2]:
+        llm_deneme = 0
+        for aday_h in sirali[:8]:
+            if llm_deneme >= 2:
+                break
             hid = int(aday_h["id"])
             # LLM üretimine (triyaj + metin) girmeden ücretsiz K0/ban elemelerini uygula
             ban_var, ban_not = otomatik_onay.ban_riski_var_mi(aday_h)
@@ -491,7 +499,11 @@ def _oto_yayin_degerlendir(adaylar: List[Dict[str, Any]]) -> Optional[Dict[str, 
                 log.info("Haber #%d oto-yayından önce elendi (K0 mükerrer): %s", hid, not_m)
                 _oto_elendi_ekle(hid)
                 continue
+            govde_oncesi = str(aday_h.get("makale_metni") or "").strip()
             hazir = _haber_hazirla_ve_dogrula(hid)
+            guncel_makale = str((db.haber_getir(hid) or {}).get("makale_metni") or govde_oncesi).strip()
+            if hazir is not None or len(guncel_makale) >= 200:
+                llm_deneme += 1
             if not hazir:
                 _oto_elendi_ekle(hid)
                 continue
@@ -577,9 +589,10 @@ def onerileri_gonder(
         yeni = fetch_news.rss_tara()
         log.info("RSS taraması: %d yeni kayıt", len(yeni))
 
+    oto_tavan = int(config.ayar_al("haberler.gunluk_azami_oto", OTO_GUNLUK_AZAMI) or OTO_GUNLUK_AZAMI)
+    oto_acik = bool(oto_yayin and offset == 0)
     if oto_yayin:
         bekleyen_oto_planlari_yayinla()
-        oto_tavan = int(config.ayar_al("haberler.gunluk_azami_oto", OTO_GUNLUK_AZAMI) or OTO_GUNLUK_AZAMI)
         if bugunku_haber_oto_sayisi() < oto_tavan:
             toplu_haberleri_puanla()
         else:
@@ -587,19 +600,29 @@ def onerileri_gonder(
 
     simdi = datetime.now(timezone.utc)
     if offset == 0:
-        kalan = GUNLUK_AZAMI - _bugun_onerilen(simdi)
-        if kalan <= 0:
-            log.info("Günlük öneri sınırı (%d) doldu.", GUNLUK_AZAMI)
-            return 0
+        kalan = max(0, GUNLUK_AZAMI - _bugun_onerilen(simdi))
         istenen = min(TUR_BASI_AZAMI, kalan)
     else:
+        kalan = TUR_BASI_AZAMI
         istenen = TUR_BASI_AZAMI
 
+    oto_aday_lazim = oto_acik and bugunku_haber_oto_sayisi() < oto_tavan
+    if offset == 0 and kalan <= 0 and not oto_aday_lazim:
+        log.info("Günlük öneri sınırı (%d) doldu.", GUNLUK_AZAMI)
+        return 0
+
     gonderilen = 0
-    adaylar = adaylari_sec(istenen, offset=offset)
+    havuz_limiti = max(TUR_BASI_AZAMI, 8) if oto_aday_lazim else istenen
+    aday_havuzu = adaylari_sec(havuz_limiti, offset=offset) if havuz_limiti > 0 else []
+    if aday_havuzu and oto_aday_lazim:
+        _oto_yayin_degerlendir(aday_havuzu)
+
+    if offset == 0 and kalan <= 0:
+        log.info("Günlük öneri sınırı (%d) doldu (oto-yayın değerlendirmesi çalıştı).", GUNLUK_AZAMI)
+        return 0
+
+    adaylar = aday_havuzu[:istenen]
     if adaylar:
-        if oto_yayin and offset == 0:
-            _oto_yayin_degerlendir(adaylar)
         if not config.test_modu():
             for a in adaylar:
                 _oneri_genis_ozet(a, kuru=False)

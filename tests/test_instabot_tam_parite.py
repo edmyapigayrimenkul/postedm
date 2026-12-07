@@ -455,6 +455,56 @@ class TestInstabotTamParite(unittest.TestCase):
                 oto_sonuc = haber_oneri.onerileri_gonder(tara=False, oto_yayin=True)
             self.assertEqual(oto_sonuc, 0)
             mock_toplu.assert_not_called()
+
+            # 9) Öneri sınırı (25) dolsa bile oto-yayın kotası açıkken _oto_yayin_degerlendir çalışmalı
+            with patch.object(haber_oneri, "bekleyen_oto_planlari_yayinla", return_value=0), \
+                 patch.object(haber_oneri, "bugunku_haber_oto_sayisi", return_value=0), \
+                 patch.object(haber_oneri, "toplu_haberleri_puanla", return_value=0), \
+                 patch.object(haber_oneri, "_bugun_onerilen", return_value=haber_oneri.GUNLUK_AZAMI), \
+                 patch.object(haber_oneri, "adaylari_sec", return_value=[{"id": puan_id_1, "onem_puani": 9}]) as mock_sec, \
+                 patch.object(haber_oneri, "_oto_yayin_degerlendir", return_value={"id": puan_id_1}) as mock_oto_deg:
+                oto_sonuc_2 = haber_oneri.onerileri_gonder(tara=False, oto_yayin=True)
+            self.assertEqual(oto_sonuc_2, 0)
+            mock_sec.assert_called_once()
+            mock_oto_deg.assert_called_once()
+
+            # 10) Makale gövdesi boş (/foto-galeri/ vb.) adaylarda Gemini harcanmaz, tam metinli adaya geçilir
+            bos_hid = db.haber_kaydet(
+                kaynak="Ekonomim",
+                orijinal_baslik="Ekonomim foto galeri zam tahmini",
+                orijinal_url="https://ekonomim.test/foto-galeri/1",
+                yayin_tarihi=taze_iso,
+                kategori="EKONOMI",
+                onem_puani=10,
+                orijinal_ozet="Kısa tanıtım.",
+                makale_metni="",
+                agirlik=8,
+            )
+            tam_hid = db.haber_kaydet(
+                kaynak="CNN Türk Ekonomi",
+                orijinal_baslik="Silivri konut projesi ihalesi tamamlandı",
+                orijinal_url="https://cnnturk.test/haber/2",
+                yayin_tarihi=taze_iso,
+                kategori="EMLAK",
+                onem_puani=9,
+                orijinal_ozet="Özet",
+                makale_metni="Silivri konut projesi kapsamında resmi ihale süreci sonuçlandı ve teslim takvimi açıklandı. " * 6,
+                agirlik=8,
+            )
+            with patch("src.config.test_modu", return_value=False), \
+                 patch("src.telegram_bot.oto_yayin_modu_acik_mi", return_value=True), \
+                 patch("src.telegram_bot.bot_duraklatildi_mi", return_value=(False, "")), \
+                 patch("src.fetch_article.makale_metni_cek", return_value=""), \
+                 patch("src.fetch_article.haber_gorsel_adaylari_cek", return_value=[]), \
+                 patch("src.haber_triyaj.triyaj_et", return_value={"kod": "H", "baslik": "x", "_makale": "m"}) as m_triyaj, \
+                 patch("src.generate_text.konudan_uret", return_value={"manset": "Silivri İhalesi", "spot": "Özet", "format_turu": "dailybrief", "caption_instagram": "C", "caption_threads": "T"}) as m_uret, \
+                 patch("src.otomatik_onay.otomatik_yayinlanabilir", return_value=(True, ["✓ ok"])), \
+                 patch("src.telegram_bot.haber_onayina_sun", return_value=True):
+                secilen_oto = haber_oneri._oto_yayin_degerlendir([db.haber_getir(bos_hid), db.haber_getir(tam_hid)])
+            self.assertIsNotNone(secilen_oto)
+            self.assertEqual(secilen_oto["id"], tam_hid)
+            self.assertEqual(m_triyaj.call_count, 1)
+            self.assertEqual(m_uret.call_count, 1)
         finally:
             generate_text._TUKENMIS.clear()
             dogrula._K3_TEMIZ_ONBELLEK.clear()

@@ -723,6 +723,13 @@ Tüm maddelerin testi var (`tests/test_onay_kuyrugu_ve_iade.py`, `test_hata_gunl
       6. `src/twitter.py` test modunda `.env` sızdıran koşulsuz `load_dotenv()` kaldırılıp `if not config.test_modu():` korumasına alındı; `src/telegram/istemci.py` non-JSON hata gövdesinde `ValueError` koruması ve `tests/test_telegram_instabot_seviyesi.py` (`test_ayar_oku_ve_kaydet`) mock'u eklendi.
     * **Doğrulama:** `tests/test_threads_zincir.py` (5 yeni senaryo), `tests/test_foto_vision.py`, `tests/test_instabot_tam_parite.py`, `tests/test_hata_gunlugu.py`, tam `unittest` paketi, Worker JS testleri ve `scripts/gorsel_denetim.py` çalıştırıldı.
 
+56. **Öğleden Sonra Oto-Yayın Kilidi (`GUNLUK_AZAMI = 25`) & Boş Gövdeli `/foto-galeri/` Aday Koruması — 2026-12-07.**
+    * **Kök Neden (Canlı `599cbbc` İncelemesi):** `GUNLUK_AZAMI = 25` Telegram öneri tavanı ~13:13 TR'de dolunca `src/haber_oneri.py › onerileri_gonder()` `kalan <= 0` nedeniyle erken `return 0` yapıp `_oto_yayin_degerlendir()` çağrısını hiç çalıştırmıyordu (`#2792`, `#2809`, `#2829` öğleden sonra değerlendirilmedi). Sabah adayları (`#2711`, `#2713`, `#2721`, `#2731`, `#2777`) ise `/foto-galeri/` sayfaları olup `makale_metni = 0` iken Gemini'ye sokulmuş, model sayı tahmin ettiği için `K1` hepsini haklı olarak elemiş ve `sirali[:2]` hakkını doldurmuştu.
+    * **Çözüm (`src/haber_oneri.py`):**
+      1. `onerileri_gonder`: `oto_yayin=True` ve günlük oto-yayın kotası (`5`) dolmamışsa `haber_oneri_gunluk = 25` olsa bile `adaylari_sec` + `_oto_yayin_degerlendir` çalışır; yalnız Telegram öneri listesi gönderimi atlanır (`oto_yayin=False` davranışı `test_sifir_tolerans.test_gunluk_sinir` ile korundu).
+      2. `_haber_hazirla_ve_dogrula` + `_oto_yayin_degerlendir`: `_oneri_genis_ozet` sonrası `len(makale_metni) < 200` kalan adaylarda `triyaj_et`/`konudan_uret` çağrısı hiç yapılmaz, elenenler listesine alınır ve `llm_deneme` sayacını harcamadan bir sonraki tam metinli adaya geçilir.
+    * **Doğrulama:** `tests/test_instabot_tam_parite.py` (madde 9–10 eklendi), `tests/test_sifir_tolerans.py` ve tam test paketi doğrulandı.
+
 
 ## 11. İŞ BÖLÜMÜ VE DEVİR — CLAUDE İLE ÇALIŞMA 2026-10-13'TE BİTTİ, DEVAM GEMİNİ İLE
 
