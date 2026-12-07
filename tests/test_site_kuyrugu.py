@@ -73,7 +73,7 @@ class TestSiteKuyrugu(unittest.TestCase):
         return {"surum": 2, "mod": mod, "kuyrukId": 42, "islemJetonu": "test-islem-jetonu",
                 "ilanId": "elle-test", "bicim": bicim, "platformlar": list(platformlar),
                 "gorselAdresi": "https://edmyapigayrimenkul.com/api/postedm/kuyruk?dosya=test",
-                "metin": "EDM: satılık daire\n#Silivri" if bicim == "gonderi" else ""}
+                "metin": "EDM: satılık daire\n#Silivri" if bicim != "hikaye" else ""}
 
     def test_deneme_kuyrugu_gorseli_bayt_bayt_dogrular_ve_platforma_cikmaz(self):
         gorsel = io.BytesIO()
@@ -101,7 +101,7 @@ class TestSiteKuyrugu(unittest.TestCase):
 
     def test_onayli_icerik_aynen_iletilir_ve_bir_kanal_hatasi_yeniden_gonderilmez(self):
         paket = self._paket(mod="onayli", platformlar=("ig", "facebook"))
-        with patch.object(site_kuyrugu, "gorseli_dogrula"), \
+        with patch.object(site_kuyrugu, "gorseli_dogrula",return_value=123), \
                 patch.object(site_kuyrugu, "sonucu_yaz") as sonuc, \
                 patch.object(onayli_ilan, "gonder", side_effect=[OSError("ağ"), "fb-42"]) as gonder:
             self.assertFalse(site_kuyrugu.isi_isle(paket, "onayli"))
@@ -133,6 +133,38 @@ class TestSiteKuyrugu(unittest.TestCase):
             self.assertFalse(site_kuyrugu.isi_isle(self._paket(platformlar=("youtube",)), "deneme"))
             dogrula.assert_not_called()
             self.assertEqual(sonuc.call_args.args[1], "hata")
+
+    def test_carousel_onizleme_sirasini_tum_kanallara_aynen_iletir(self):
+        paket=self._paket(mod="onayli",platformlar=("ig","threads","facebook"),bicim="carousel")
+        paket["dosyalar"]=[
+            {"gorselAdresi":f"{paket['gorselAdresi']}-{i}","gorselOzeti":str(i),"tur":"image/jpeg"}
+            for i in range(10)
+        ]
+        with patch.object(site_kuyrugu,"gorseli_dogrula",return_value=1024) as dogrula, \
+                patch.object(site_kuyrugu,"sonucu_yaz") as sonuc, \
+                patch.object(onayli_ilan,"gonder",return_value="yayinda") as gonder:
+            self.assertTrue(site_kuyrugu.isi_isle(paket,"onayli"))
+        self.assertEqual(dogrula.call_count,10)
+        self.assertEqual(sonuc.call_args.args[1],"yayinlandi")
+        self.assertTrue(all(c.args[1]==[d["gorselAdresi"] for d in paket["dosyalar"]] for c in gonder.call_args_list))
+
+    def test_instagram_carousel_eksi_bir_fotografla_yayinlanmaz(self):
+        with patch.object(onayli_ilan.instagram,"_hesap_bilgileri",return_value=("test","test")), \
+                patch.object(onayli_ilan,"_yaz",side_effect=[{"id":"1"},{}]) as yaz:
+            with self.assertRaisesRegex(RuntimeError,"kimliği"):
+                onayli_ilan.gonder("ig",["a","b"],"EDM")
+        self.assertEqual(yaz.call_count,2)
+        self.assertTrue(all(a.args[0].endswith("/media") for a in yaz.call_args_list))
+
+    def test_instagram_reels_onayli_mp4_adresini_dogrudan_yayinlar(self):
+        with patch.object(onayli_ilan.instagram,"_hesap_bilgileri",return_value=("test","test")), \
+                patch.object(onayli_ilan.instagram,"_konteyner_durumu_bekle",return_value=True), \
+                patch.object(onayli_ilan,"_yaz",side_effect=[{"id":"hazir"},{"id":"yayinda"}]) as yaz:
+            self.assertEqual(onayli_ilan.gonder("ig_reels","https://example.invalid/onay.mp4","EDM"),"yayinda")
+        self.assertEqual(yaz.call_args_list[0].args[2]["media_type"],"REELS")
+        self.assertEqual(yaz.call_args_list[0].args[2]["video_url"],"https://example.invalid/onay.mp4")
+        self.assertEqual(yaz.call_args_list[0].args[2]["caption"],"EDM")
+        self.assertTrue(yaz.call_args_list[1].args[0].endswith("/media_publish"))
 
     def test_facebook_gonderiminde_onayli_metin_korunur_ve_ag_hatasi_tekrar_edilmez(self):
         paket = self._paket()

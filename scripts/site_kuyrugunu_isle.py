@@ -9,8 +9,11 @@ import io
 import json
 import logging
 import os
+import re
+import subprocess
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from time import monotonic
 from urllib.parse import urlsplit
 from typing import Any, Dict, Optional
@@ -66,9 +69,12 @@ def _ayarlar() -> tuple[str, Dict[str, str]]:
 
 BICIMLER = {
     "gonderi": ((1080, 1350), {"ig", "facebook", "threads"}),
+    "carousel": ((1080, 1350), {"ig", "facebook", "threads"}),
     "hikaye": ((1080, 1920), {"ig_story", "facebook_story"}),
+    "reels-video": ((720, 1280), {"ig_reels"}),
 }
 EN_COK_BAYT = 5 * 1024 * 1024
+EN_COK_PAKET_BAYTI = 18 * 1024 * 1024
 
 
 def siradaki_isi_al(mod: str = "deneme") -> Optional[Dict[str, Any]]:
@@ -103,27 +109,54 @@ def sonucu_yaz(is_kaydi: dict, durum: str, sonuc: str = "", hata: str = "") -> N
             raise RuntimeError(f"Site yayın sonucunu kabul etmedi (HTTP {cevap.status_code}).")
 
 
-def gorseli_dogrula(is_kaydi: dict, mod: str) -> None:
+def _mp4_dogrula(icerik: bytearray) -> None:
+    import imageio_ffmpeg
+
+    with TemporaryDirectory(prefix="edm-reels-") as klasor:
+        yol = Path(klasor) / "reels.mp4"
+        yol.write_bytes(icerik)
+        kontrol = subprocess.run(
+            [imageio_ffmpeg.get_ffmpeg_exe(), "-hide_banner", "-nostdin", "-i", str(yol),
+             "-map", "0:v:0", "-frames:v", "1", "-f", "null", "-"],
+            capture_output=True, text=True, timeout=25,
+        )
+    video = re.search(r"Stream #0:[^:]+: Video: h264[^\n]*\b720x1280\b",kontrol.stderr)
+    sure = re.search(r"Duration: (\d+):(\d+):(\d+\.\d+)",kontrol.stderr)
+    saniye = int(sure[1])*3600+int(sure[2])*60+float(sure[3]) if sure else 0
+    if kontrol.returncode or not video or not (2.95 <= saniye <= 60.10):
+        raise ValueError("Onaylı MP4 oynatılamadı veya Reels ölçülerine uymuyor.")
+
+
+def gorseli_dogrula(is_kaydi: dict, mod: str) -> int:
     adres, basliklar = _ayarlar()
     gorsel = urlsplit(is_kaydi["gorselAdresi"])
     kuyruk = urlsplit(adres)
     if (gorsel.scheme, gorsel.netloc, gorsel.path) != (kuyruk.scheme, kuyruk.netloc, kuyruk.path):
         raise ValueError("Görsel adresi EDM kuyruğuna ait değil.")
+    bicim = is_kaydi["bicim"]
+    tur = "video/mp4" if bicim == "reels-video" else "image/jpeg"
+    sinir = EN_COK_PAKET_BAYTI if bicim == "reels-video" else EN_COK_BAYT
+    if is_kaydi.get("tur",tur)!=tur:
+        raise ValueError("Dosya türü seçilen yayın biçimine uymuyor.")
     with requests.get(gorsel.geturl(), headers=basliklar if mod == "deneme" else {}, stream=True,
                       timeout=(10, 25), allow_redirects=False) as cevap:
-        if cevap.status_code != 200 or cevap.headers.get("Content-Type", "").split(";")[0] != "image/jpeg":
-            raise ValueError("Onaylı JPEG yayın deposundan okunamadı.")
+        if cevap.status_code != 200 or cevap.headers.get("Content-Type", "").split(";")[0] != tur:
+            raise ValueError("Onaylı dosya yayın deposundan okunamadı.")
         icerik = bytearray()
         for parca in cevap.iter_content(64 * 1024):
-            if len(icerik) + len(parca) > EN_COK_BAYT:
-                raise ValueError("Onaylı görsel 5 MB sınırını aşıyor.")
+            if len(icerik) + len(parca) > sinir:
+                raise ValueError("Onaylı dosya boyut sınırını aşıyor.")
             icerik.extend(parca)
     if hashlib.sha256(icerik).hexdigest() != is_kaydi["gorselOzeti"]:
         raise ValueError("Depodaki görsel onaylanan görselle uyuşmuyor.")
-    with Image.open(io.BytesIO(icerik)) as gorsel_dosyasi:
-        if gorsel_dosyasi.format != "JPEG" or gorsel_dosyasi.size != BICIMLER[is_kaydi["bicim"]][0]:
-            raise ValueError("JPEG boyutları seçili biçime uymuyor.")
-        gorsel_dosyasi.load()
+    if bicim=="reels-video":
+        _mp4_dogrula(icerik)
+    else:
+        with Image.open(io.BytesIO(icerik)) as gorsel_dosyasi:
+            if gorsel_dosyasi.format != "JPEG" or gorsel_dosyasi.size != BICIMLER[bicim][0]:
+                raise ValueError("JPEG boyutları seçili biçime uymuyor.")
+            gorsel_dosyasi.load()
+    return len(icerik)
 
 
 def isi_isle(is_kaydi: dict, mod: str) -> bool:
@@ -133,10 +166,18 @@ def isi_isle(is_kaydi: dict, mod: str) -> bool:
         bicim = is_kaydi["bicim"]
         if (not isinstance(kanallar, list) or not kanallar or len(kanallar) != len(set(kanallar))
                 or not set(kanallar) <= BICIMLER[bicim][1] or not isinstance(metin, str)
-                or (bicim == "hikaye" and metin) or (bicim == "gonderi" and not metin.strip())
+                or (bicim == "hikaye" and metin) or (bicim != "hikaye" and not metin.strip())
                 or len(metin) > (500 if "threads" in kanallar else 2200)):
             raise ValueError("Onaylı paketin biçimi, metni veya kanal seçimi geçersiz.")
-        gorseli_dogrula(is_kaydi, mod)
+        dosyalar = is_kaydi.get("dosyalar", [is_kaydi])
+        if not isinstance(dosyalar,list) or not (2 <= len(dosyalar) <= 10 if bicim=="carousel" else len(dosyalar)==1):
+            raise ValueError("Onaylı dosya sayısı seçilen biçime uymuyor.")
+        toplam = 0
+        for dosya in dosyalar:
+            toplam += gorseli_dogrula({**dosya, "bicim":bicim}, mod)
+            if toplam>EN_COK_PAKET_BAYTI:
+                raise ValueError("Onaylı yayın paketi 18 MB sınırını aşıyor.")
+        adresler = [dosya["gorselAdresi"] for dosya in dosyalar]
     except ValueError as hata:
         sonucu_yaz(is_kaydi, "hata", hata=str(hata))
         return False
@@ -145,7 +186,8 @@ def isi_isle(is_kaydi: dict, mod: str) -> bool:
         return False
     if mod == "deneme":
         sonucu_yaz(is_kaydi, "kuru", sonuc=json.dumps({"bicim": bicim, "hedefler": kanallar,
-            "gorselOzeti": is_kaydi["gorselOzeti"], "karakter": len(metin), "disPlatformCagrisi": False}))
+            "gorselOzeti": is_kaydi["gorselOzeti"], "dosyaSayisi":len(adresler),
+            "karakter": len(metin), "disPlatformCagrisi": False}))
         return True
 
     from src.yayin.onayli_ilan import gonder
@@ -153,7 +195,7 @@ def isi_isle(is_kaydi: dict, mod: str) -> bool:
     sonuclar = []
     for kanal in kanallar:
         try:
-            kimlik = gonder(kanal, is_kaydi["gorselAdresi"], metin)
+            kimlik = gonder(kanal, adresler if bicim=="carousel" else adresler[0], metin)
             sonuclar.append({"kanal": kanal, "kimlik": kimlik})
         except Exception as hata:
             # Ağ istisnası bir kimlik doğrulama verisi veya istek adresi içerebilir.
