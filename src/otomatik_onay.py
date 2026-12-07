@@ -91,6 +91,7 @@ Görevin: üretilen metnin kaynakla TUTARLI olup olmadığını denetlemek.
 2. Anlam tersine dönmüş mü?
 3. Kaynakta ihtiyatlı olan ifade kesinleştirilmiş mi?
 4. Kaynakta olmayan bir yorum veya sayı eklenmiş mi?
+5. Açıklama sonundaki sabit kurum imzası (web/telefon), kapanış çağrısı ('kaydedin/gönderin/paylaşın') ve #EDMYapıGayrimenkul / #Silivri gibi standart marka-bölge etiketleri şablondur; bunlar tek başına tutarsızlık sayılmaz.
 
 Küçük bir kuşkun bile varsa tutarli=false ver. Bu metin insan onayı olmadan yayınlanacak.
 

@@ -101,6 +101,7 @@ haberler:
   gunluk_asgari_oto: 1
   gunluk_azami_oto: 5
   gunluk_azami_oneri: 5
+  gunluk_toplam_oneri_azami: 50
   onem_puani_esigi: 7
   haber_yasi_saat: 36
   anahtar_kelimeler:

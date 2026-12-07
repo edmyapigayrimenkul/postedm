@@ -730,6 +730,18 @@ Tüm maddelerin testi var (`tests/test_onay_kuyrugu_ve_iade.py`, `test_hata_gunl
       2. `_haber_hazirla_ve_dogrula` + `_oto_yayin_degerlendir`: `_oneri_genis_ozet` sonrası `len(makale_metni) < 200` kalan adaylarda `triyaj_et`/`konudan_uret` çağrısı hiç yapılmaz, elenenler listesine alınır ve `llm_deneme` sayacını harcamadan bir sonraki tam metinli adaya geçilir.
     * **Doğrulama:** `tests/test_instabot_tam_parite.py` (madde 9–10 eklendi), `tests/test_sifir_tolerans.py` ve tam test paketi doğrulandı.
 
+57. **Oto-Haber İlk-8 / Küme Kilidi, Kardeş-Teyit Sızıntısı, Yanlış `#EmlakVergisi` ve Öneri Kotası (50) — 2026-12-08.**
+    * **Kök Nedenler (Canlı `f57ab6d` İncelemesi):**
+      1. `onerileri_gonder` `_oto_yayin_degerlendir()`'e yalnız `havuz_limiti = 8` aday yolluyor, `adaylari_sec` ise `oto_elendi_idler`'i filtrelemediği için ilk 8 sıra elenenlerle dolduğunda sıradaki sağlam haberler (`#2819`, `#2834`…) hiç denenmiyordu (`oto_yayin_bos_tur` `14 → 19`).
+      2. `_kume_tekillestir` gövde uzunluğuna ve elenme durumuna bakmadığı için içi boş (`makale_metni = 0`) ya da elenmiş kayıtlar (`#2784`, `#2786`, `#2809`) aynı konudaki tam metinli haberleri (`#2830`/`#2829`, `#2803`, `#2827`) kümede bastırıyordu.
+      3. `src/cizim/kardes.py › konu_imzasi` `"Bakan"` gibi unvanları özel isim sayıp `ozet_dahil=True` ile ilgisiz bakanlık/konu haberlerini bağlıyor, `generate_text._coklu_kaynak_teyidi_topla` tam metinli (`>= 650` krk) haberlere de Google News başlıkları ekliyor ve `_haber_hazirla_ve_dogrula` zenginleşmiş metni DB'ye geri yazmadığı için `K1` içerikleri reddediyordu (`#2792`, `#2809`).
+      4. `KONU_ETIKETLERI` yalın `"vergi"` eşleşmesiyle genel maliye haberine (`#2793`) `#EmlakVergisi` ekliyor, `otomatik_onay.DENETIM_ISTEMI` standart imza/etiket ayrımını belirtmiyordu. Ayrıca günlük manuel öneri tavanı `25` akşam `18:17` turuna yetmiyordu.
+    * **Çözümler:**
+      1. `config.yaml` (`haberler.gunluk_toplam_oneri_azami: 50`) & `src/haber_oneri.py`: `GUNLUK_AZAMI = 50`, `havuz_limiti = 40`, `_oto_yayin_degerlendir` döngüsü `sirali[:16]`, `_kume_tekillestir` içinde elenmemiş + `>= 200` krk tam gövdeli temsilci önceliği, `_haber_hazirla_ve_dogrula`'da `[ÇOKLU AJANS`/`[GÜNCEL BASIN TEYİT` DB senkronu ve red/atlama gerekçelerinin `golge_karar`'a yazılması.
+      2. `src/cizim/kardes.py`: `secim.konu_imzasi` + `_GENEL_OZEL_HARIC` filtresi ve `ozet_dahil=True` yolunda `ortak_b >= 2` koşulu.
+      3. `src/generate_text.py` & `src/otomatik_onay.py`: Google News başlık araması yalnız `< 650` krk kısa gövdelerde açılır; `KONU_ETIKETLERI` `"vergi"` → `("emlak vergi", "rayiç bedel", "değer artış")`; `DENETIM_ISTEMI`'ye şablon imza/çağrı notu ve K3 ret/atlama görünürlüğü.
+    * **Doğrulama:** `tests/test_instabot_tam_parite.py` (`test_oto_kuyruk_tikanma_kardes_ve_etiket_duzeltmeleri`), tam `unittest` paketi, Worker JS testleri ve `scripts/gorsel_denetim.py` çalıştırıldı.
+
 
 ## 11. İŞ BÖLÜMÜ VE DEVİR — CLAUDE İLE ÇALIŞMA 2026-10-13'TE BİTTİ, DEVAM GEMİNİ İLE
 

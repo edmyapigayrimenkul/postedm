@@ -38,7 +38,7 @@ log = logging.getLogger(__name__)
 ONERI_ESIGI = config.ayar_al("haberler.onem_puani_esigi", 6)
 TAZELIK_SAAT = config.ayar_al("haberler.yayin_yasi_siniri_saat", 36)
 TUR_BASI_AZAMI = config.ayar_al("haberler.gunluk_azami_oneri", 5)      # Tek mesajda en fazla 5 haber (1️⃣–5️⃣)
-GUNLUK_AZAMI = 25       # Saatlik akış için esnek üst öneri tavanı (oto yayın max 5 ayrı)
+GUNLUK_AZAMI = int(config.ayar_al("haberler.gunluk_toplam_oneri_azami", 50) or 50)  # Saatlik akış için esnek üst öneri tavanı (oto yayın max 5 ayrı)
 OTO_GUNLUK_ASGARİ = 1
 OTO_GUNLUK_AZAMI = 5
 _RAKAMLAR = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"]
@@ -200,8 +200,29 @@ def toplu_haberleri_puanla(taze_saat: int = 12, azami_aday: int = 24) -> int:
     return len(puanlar)
 
 
-def _kume_tekillestir(ham_adaylar: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Konu bazlı kümeleme + mutabakat sayımı (en yüksek gizli_oncelik temsilcisi seçilir)."""
+def _govde_dolu(h: Dict[str, Any]) -> bool:
+    return len(str(h.get("makale_metni") or "").strip()) >= 200
+
+
+def _temsilci_tercih_edilir_mi(
+    mevcut: Dict[str, Any], aday: Dict[str, Any], elendi_set: Set[int],
+) -> bool:
+    """Küme temsilcisinde elenmemiş ve gövdesi tam haber kaynağını önceler."""
+    m_elendi = int(mevcut.get("id") or 0) in elendi_set
+    a_elendi = int(aday.get("id") or 0) in elendi_set
+    if m_elendi != a_elendi:
+        return m_elendi and not a_elendi
+    if not _govde_dolu(mevcut) and _govde_dolu(aday):
+        return int(aday.get("onem_puani") or 0) >= int(mevcut.get("onem_puani") or 0) - 1
+    return False
+
+
+def _kume_tekillestir(
+    ham_adaylar: List[Dict[str, Any]],
+    elendi_idler: Optional[Set[int]] = None,
+) -> List[Dict[str, Any]]:
+    """Konu bazlı kümeleme + mutabakat sayımı (elenmemiş ve tam gövdeli temsilci seçilir)."""
+    elendi_set = set(elendi_idler or ())
     ham_adaylar.sort(
         key=lambda h: (secim.gizli_oncelik(h, config.AYARLAR), h.get("yayin_tarihi") or ""),
         reverse=True,
@@ -211,13 +232,19 @@ def _kume_tekillestir(ham_adaylar: List[Dict[str, Any]]) -> List[Dict[str, Any]]
         bas = h.get("orijinal_baslik") or h.get("baslik_orj") or ""
         kelimeler = _haber_kelimeleri(bas)
         imza = secim.konu_imzasi(bas)
-        eslesen_kok = None
-        for kok_h, kok_kelimeler, kok_imza in kume_listesi:
+        eslesen_idx: Optional[int] = None
+        for idx, (_, kok_kelimeler, kok_imza) in enumerate(kume_listesi):
             if _ayni_konu_mu(kelimeler, kok_kelimeler) or secim.olay_tekrari_mi(imza, kok_imza, ortak_esik=2, gecmis_esik=3):
-                eslesen_kok = kok_h
+                eslesen_idx = idx
                 break
-        if eslesen_kok:
-            eslesen_kok["mutabakat"] = eslesen_kok.get("mutabakat", 1) + 1
+        if eslesen_idx is not None:
+            kok_h, kok_kelimeler, kok_imza = kume_listesi[eslesen_idx]
+            yeni_mut = kok_h.get("mutabakat", 1) + 1
+            if _temsilci_tercih_edilir_mi(kok_h, h, elendi_set):
+                h["mutabakat"] = yeni_mut
+                kume_listesi[eslesen_idx] = (h, kelimeler, imza)
+            else:
+                kok_h["mutabakat"] = yeni_mut
         else:
             h["mutabakat"] = 1
             kume_listesi.append((h, kelimeler, imza))
@@ -253,7 +280,7 @@ def adaylari_sec(limit: int, offset: int = 0) -> List[Dict[str, Any]]:
             continue
         ham_adaylar.append(h)
 
-    tekil_adaylar = _kume_tekillestir(ham_adaylar)
+    tekil_adaylar = _kume_tekillestir(ham_adaylar, elendi_idler=_oto_elendi_oku())
     return tekil_adaylar[offset:offset + max(0, limit)]
 
 
@@ -355,6 +382,7 @@ def _haber_hazirla_ve_dogrula(haber_id: int) -> Optional[Dict[str, Any]]:
         govde = str(haber.get("makale_metni") or "").strip()
         if len(govde) < 200:
             log.info("Haber #%s tam makale metni alınamadığı için oto-üretim atlanıyor (%d krk).", haber_id, len(govde))
+            db.haber_guncelle(haber_id, golge_karar=f"oto_atla | bos_govde:{len(govde)}")
             return None
     if not haber.get("gorsel_url") and not config.test_modu() and url.startswith("http"):
         try:
@@ -371,12 +399,27 @@ def _haber_hazirla_ve_dogrula(haber_id: int) -> Optional[Dict[str, Any]]:
     if not haber.get("detay_metni") or not haber.get("manset"):
         brief = haber_triyaj.triyaj_et(haber, asgari_guven=0, zorla=True)
         if not brief:
+            db.haber_guncelle(haber_id, golge_karar="oto_ret | triyaj_red")
             return None
+        zengin_makale = generate_text._makaleye_teyit_ekle(
+            baslik=str(haber.get("orijinal_baslik") or ""),
+            ozet=str(haber.get("orijinal_ozet") or ""),
+            makale=str(haber.get("makale_metni") or "").strip(),
+            kaynak=str(haber.get("kaynak") or ""),
+            haber_id=haber_id,
+        )
+        zengin_eklendi = (
+            isinstance(zengin_makale, str)
+            and zengin_makale != (haber.get("makale_metni") or "")
+            and ("[ÇOKLU AJANS" in zengin_makale or "[GÜNCEL BASIN TEYİT" in zengin_makale)
+        )
+        if zengin_eklendi:
+            brief["_makale"] = zengin_makale
         veri = generate_text.konudan_uret(brief, format_turu="dailybrief")
         if not veri:
+            db.haber_guncelle(haber_id, golge_karar="oto_ret | uretim_yok")
             return None
-        db.haber_guncelle(
-            haber_id,
+        guncelle_kw = dict(
             manset=generate_text.manset_birlestir(veri),
             detay_metni=json.dumps(veri, ensure_ascii=False),
             ig_caption=veri.get("caption_instagram"),
@@ -384,6 +427,9 @@ def _haber_hazirla_ve_dogrula(haber_id: int) -> Optional[Dict[str, Any]]:
             slayt_ozet=veri.get("spot"),
             gorsel_konu=veri.get("gorsel_arama_ingilizce"),
         )
+        if zengin_eklendi:
+            guncelle_kw["makale_metni"] = zengin_makale
+        db.haber_guncelle(haber_id, **guncelle_kw)
     return db.haber_getir(haber_id)
 
 
@@ -484,7 +530,7 @@ def _oto_yayin_degerlendir(adaylar: List[Dict[str, Any]]) -> Optional[Dict[str, 
 
     with db._baglanti_al() as conn:
         llm_deneme = 0
-        for aday_h in sirali[:8]:
+        for aday_h in sirali[:16]:
             if llm_deneme >= 2:
                 break
             hid = int(aday_h["id"])
@@ -492,11 +538,13 @@ def _oto_yayin_degerlendir(adaylar: List[Dict[str, Any]]) -> Optional[Dict[str, 
             ban_var, ban_not = otomatik_onay.ban_riski_var_mi(aday_h)
             if ban_var:
                 log.info("Haber #%d oto-yayından önce elendi (ban riski): %s", hid, ban_not)
+                db.haber_guncelle(hid, golge_karar=f"oto_ban | {ban_not[:200]}")
                 _oto_elendi_ekle(hid)
                 continue
             ok_m, not_m = otomatik_onay.katman0_mukerrer_denetimi(conn, aday_h, config.AYARLAR)
             if not ok_m:
                 log.info("Haber #%d oto-yayından önce elendi (K0 mükerrer): %s", hid, not_m)
+                db.haber_guncelle(hid, golge_karar=f"oto_k0 | {not_m[:200]}")
                 _oto_elendi_ekle(hid)
                 continue
             govde_oncesi = str(aday_h.get("makale_metni") or "").strip()
@@ -510,6 +558,7 @@ def _oto_yayin_degerlendir(adaylar: List[Dict[str, Any]]) -> Optional[Dict[str, 
             ok, rapor = otomatik_onay.otomatik_yayinlanabilir(conn, hazir, config.AYARLAR, gorsel_kontrol=True)
             if not ok:
                 log.info("Haber #%d oto-yayın kapısından geçemedi: %s", hid, "; ".join(rapor))
+                db.haber_guncelle(hid, golge_karar=f"oto_ret | {'; '.join(rapor)[:220]}")
                 gecici_k3_hatasi = bool(rapor) and all(
                     r.startswith("✓ ") or "çapraz denetim yapılamadı" in r for r in rapor
                 )
@@ -612,7 +661,7 @@ def onerileri_gonder(
         return 0
 
     gonderilen = 0
-    havuz_limiti = max(TUR_BASI_AZAMI, 8) if oto_aday_lazim else istenen
+    havuz_limiti = max(TUR_BASI_AZAMI, 40) if oto_aday_lazim else istenen
     aday_havuzu = adaylari_sec(havuz_limiti, offset=offset) if havuz_limiti > 0 else []
     if aday_havuzu and oto_aday_lazim:
         _oto_yayin_degerlendir(aday_havuzu)

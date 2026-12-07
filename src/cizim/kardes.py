@@ -7,7 +7,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Dict, List, Optional, Tuple
 
-from .. import db
+from .. import db, secim
 
 log = logging.getLogger(__name__)
 
@@ -25,20 +25,22 @@ ETKISIZ_KELIMELER = {
 }
 
 
+_GENEL_OZEL_HARIC = {
+    "bakan", "bakani", "bakanı", "bakandan", "bakanin", "bakanın", "bakanligi", "bakanlığı",
+    "baskan", "baskani", "başkanı", "baskanligi", "başkanlığı", "cumhurbaskani", "cumhurbaşkanı",
+    "yardimcisi", "yardımcısı", "maliye", "hazine", "ekonomi", "piyasa", "plan", "plani", "planı",
+    "yili", "yılı", "yilinda", "yılında", "turkiye", "türkiye", "turk", "türk",
+    "ocak", "subat", "şubat", "mart", "nisan", "mayis", "mayıs", "haziran",
+    "temmuz", "agustos", "ağustos", "eylul", "eylül", "ekim", "kasim", "kasım", "aralik", "aralık",
+}
+
+
 def konu_imzasi(baslik: str) -> Tuple[set[str], set[str]]:
     """Tekrar denetimi ve kardeş haber eşleştirmesi için anahtar kelimeler ve isimler."""
-    kelimeler = set()
-    for ham in (baslik or "").lower().replace("'", " ").split():
-        temiz = "".join(k for k in ham if k.isalnum())
-        if len(temiz) >= 4 and temiz not in ETKISIZ_KELIMELER:
-            kelimeler.add(temiz)
-
-    isimler = set()
-    for ham in (baslik or "").replace("'", " ").split():
-        temiz = "".join(k for k in ham if k.isalnum())
-        if len(temiz) >= 4 and temiz[:1].isupper() and temiz.lower() not in ETKISIZ_KELIMELER:
-            isimler.add(temiz.lower())
-    return kelimeler, isimler
+    kelimeler, isimler = secim.konu_imzasi(baslik)
+    temiz_kelimeler = {k for k in kelimeler if k not in ETKISIZ_KELIMELER and k not in _GENEL_OZEL_HARIC and not k.isdigit()}
+    temiz_isimler = {i for i in isimler if i not in ETKISIZ_KELIMELER and i not in _GENEL_OZEL_HARIC}
+    return temiz_kelimeler, temiz_isimler
 
 
 def _kardes_kayit_sorgula(
@@ -107,15 +109,13 @@ def _kardes_kayit_sorgula(
         eslesme_puani = 0
         if ortak_b >= 3 or (ortak_b >= 2 and kesisim_b):
             eslesme_puani = ortak_b + (2 if kesisim_b else 0)
-        elif ozet_dahil:
+        elif ozet_dahil and ortak_b >= 2:
             o2 = str(_al(r, ozet_col, ""))[:360]
             kt2, it2 = konu_imzasi(f"{b2} {o2}")
             ortak_t = len(ko1 & kt2)
             kesisim_t = bool(io1 & it2)
-            if ortak_b >= 1 and ((ortak_t >= 2 and kesisim_t) or (kesisim_t and ortak_t >= 3)):
+            if ortak_t >= 3 and kesisim_t:
                 eslesme_puani = ortak_t + 2
-            elif kesisim_t and ortak_b >= 1 and ortak_t >= 3:
-                eslesme_puani = ortak_t
         if eslesme_puani <= 0:
             continue
 

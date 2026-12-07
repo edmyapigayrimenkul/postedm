@@ -982,7 +982,7 @@ KONU_ETIKETLERI: List[Tuple[Tuple[str, ...], str]] = [
     (("dask",), "#DASK"),
     (("ekspertiz", "eksper"), "#Ekspertiz"),
     (("zilyetlik", "tapusuz", "kazandırıcı zamanaşımı"), "#TapusuzArazi"),
-    (("vergi", "değer artış"), "#EmlakVergisi"),
+    (("emlak vergi", "rayiç bedel", "değer artış"), "#EmlakVergisi"),
 ]
 GENEL_ETIKETLER = {"#gayrimenkul", "#yatırım", "#yatirim", "#emlak", "#keşfet", "#kesfet", "#fyp", "#arsa"}
 
@@ -1658,7 +1658,7 @@ def _coklu_kaynak_teyidi_topla(
     )
 
     basin_blok = None
-    ihtiyac_web = (not ana_govde or len(ana_govde) < 650 or farkli_kaynak_sayisi < 2)
+    ihtiyac_web = (not ana_govde or len(ana_govde.strip()) < 650)
     if ihtiyac_web and baslik:
         try:
             from . import fetch_article

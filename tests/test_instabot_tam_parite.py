@@ -733,6 +733,173 @@ class TestInstabotTamParite(unittest.TestCase):
         self.assertIn("volume=0.55", ff_str)
         self.assertIn("normalize=0,alimiter=limit=0.95", ff_str)
 
+    def test_oto_kuyruk_tikanma_kardes_ve_etiket_duzeltmeleri(self):
+        """Kota 50, dolu gövde/elenmemiş küme önceliği, 8+ kilit aşımı, kardes filtresi ve #EmlakVergisi."""
+        import sqlite3
+        from src import fetch_article
+        from src.cizim import kardes
+
+        self.assertEqual(haber_oneri.GUNLUK_AZAMI, 50)
+        taze_iso = datetime.now(timezone.utc).isoformat()
+
+        # 1) Kümede boş gövdeli/elenmiş yüksek puanlı kaynak, dolu gövdeli/elenmemiş kardeşi boğmamalı
+        bos_id = db.haber_kaydet(
+            kaynak="Ekonomim",
+            orijinal_baslik="JPMorgan faiz tahminini açıkladı",
+            orijinal_url="https://ekonomim.test/jpm",
+            yayin_tarihi=taze_iso,
+            kategori="EKONOMI",
+            onem_puani=9,
+            orijinal_ozet="Özet",
+            makale_metni="",
+            agirlik=7,
+        )
+        dolu_id = db.haber_kaydet(
+            kaynak="Bloomberg HT",
+            orijinal_baslik="JPMorgan faiz tahminini güncelledi",
+            orijinal_url="https://bloomberg.test/jpm",
+            yayin_tarihi=taze_iso,
+            kategori="EKONOMI",
+            onem_puani=9,
+            orijinal_ozet="Detay",
+            makale_metni="JPMorgan Türkiye faiz patikası değerlendirmesinde Mart ayı tahminini ayrıntılı raporladı. " * 8,
+            agirlik=8,
+        )
+        db.haber_guncelle(bos_id, paylasim_puani=8)
+        db.haber_guncelle(dolu_id, paylasim_puani=7)
+        haber_oneri._oto_elendi_ekle(bos_id)
+        tekil = haber_oneri._kume_tekillestir(
+            [db.haber_getir(bos_id), db.haber_getir(dolu_id)],
+            elendi_idler=haber_oneri._oto_elendi_oku(),
+        )
+        self.assertEqual(len(tekil), 1)
+        self.assertEqual(tekil[0]["id"], dolu_id)
+        self.assertEqual(tekil[0]["mutabakat"], 2)
+
+        # 2) İlk 10 tekil aday elenmiş olsa bile 11. sağlam aday havuzdan yakalanmalı ve golge_karar yazılmalı
+        with db._baglanti_al() as conn:
+            conn.execute("DELETE FROM haberler")
+            conn.commit()
+        elendi_idler = []
+        for idx in range(10):
+            eid = db.haber_kaydet(
+                kaynak=f"Ajans{idx}",
+                orijinal_baslik=f"Benzersiz Konu {idx} Ekonomi Düzenlemesi",
+                orijinal_url=f"https://ajans.test/{idx}",
+                yayin_tarihi=taze_iso,
+                kategori="EKONOMI",
+                onem_puani=9,
+                orijinal_ozet="Özet",
+                makale_metni="",
+                agirlik=8,
+            )
+            db.haber_guncelle(eid, paylasim_puani=8)
+            haber_oneri._oto_elendi_ekle(eid)
+            elendi_idler.append(eid)
+
+        saglam_id = db.haber_kaydet(
+            kaynak="TRT Haber Ekonomi",
+            orijinal_baslik="Konut kredisi faiz düzenlemesi açıklandı",
+            orijinal_url="https://trthaber.test/konut-kredisi",
+            yayin_tarihi=taze_iso,
+            kategori="EMLAK",
+            onem_puani=8,
+            orijinal_ozet="Özet",
+            makale_metni="Konut kredisi düzenlemesi kapsamında bankaların vade ve oran şartları resmen duyuruldu. " * 10,
+            agirlik=8,
+        )
+        db.haber_guncelle(saglam_id, paylasim_puani=6)
+
+        with patch("src.fetch_news.rss_tara", return_value=[]), \
+             patch.object(haber_oneri, "toplu_haberleri_puanla", return_value=0), \
+             patch.object(haber_oneri, "bekleyen_oto_planlari_yayinla", return_value=0), \
+             patch.object(haber_oneri, "_oto_yayin_degerlendir", return_value=None) as mock_oto, \
+             patch.object(haber_oneri, "_bugun_onerilen", return_value=haber_oneri.GUNLUK_AZAMI):
+            haber_oneri.onerileri_gonder(tara=False, oto_yayin=True)
+        havuz_giden = mock_oto.call_args.args[0]
+        self.assertIn(saglam_id, [h["id"] for h in havuz_giden])
+
+        # Boş gövdeden atlamada golge_karar kaydedilmeli
+        bos_kontrol_id = db.haber_kaydet(
+            kaynak="Ekonomim",
+            orijinal_baslik="Boş gövde golge kontrolü",
+            orijinal_url="https://ekonomim.test/foto-galeri/bos",
+            yayin_tarihi=taze_iso,
+            kategori="EKONOMI",
+            onem_puani=8,
+            orijinal_ozet="Kısa",
+            makale_metni="",
+            agirlik=8,
+        )
+        with patch("src.fetch_article.makale_metni_cek", return_value=""):
+            self.assertIsNone(haber_oneri._haber_hazirla_ve_dogrula(bos_kontrol_id))
+        self.assertIn("bos_govde", str((db.haber_getir(bos_kontrol_id) or {}).get("golge_karar") or ""))
+
+        # Zenginleştirilmiş kardeş teyit metni K1/K3 uyumu için DB'ye geri yazılmalı
+        kardes_kaynak_id = db.haber_kaydet(
+            kaynak="Anadolu Ajansı Ekonomi",
+            orijinal_baslik="Konut kredisi faiz düzenlemesi yürürlüğe girdi",
+            orijinal_url="https://aa.test/konut-kredisi",
+            yayin_tarihi=taze_iso,
+            kategori="EMLAK",
+            onem_puani=8,
+            orijinal_ozet="Ek ayrıntı",
+            makale_metni="Anadolu Ajansı haberine göre konut kredisi vade üst sınırı güncellendi. " * 6,
+            agirlik=9,
+        )
+        self.assertTrue(kardes_kaynak_id > 0)
+        with patch("src.fetch_article.haber_gorsel_adaylari_cek", return_value=[]), \
+             patch("src.haber_triyaj.triyaj_et", return_value={"kod": "H", "baslik": "Konut", "_makale": "ilk"}), \
+             patch("src.generate_text.konudan_uret", return_value={
+                 "manset": "Konut kredisi kararı", "spot": "Özet", "format_turu": "dailybrief",
+                 "caption_instagram": "C", "caption_threads": "T",
+             }) as mock_uret:
+            guncel_saglam = haber_oneri._haber_hazirla_ve_dogrula(saglam_id)
+        self.assertIsNotNone(guncel_saglam)
+        self.assertIn("[ÇOKLU AJANS", mock_uret.call_args.args[0]["_makale"])
+        self.assertIn("[ÇOKLU AJANS", guncel_saglam["makale_metni"])
+
+        # 3) Kardeş eşleşmesi "Bakan" unvanıyla alakasız başka bakan haberini bağlamamalı
+        con = sqlite3.connect(":memory:")
+        con.row_factory = sqlite3.Row
+        con.execute(
+            """CREATE TABLE haberler (
+                id INTEGER PRIMARY KEY, kaynak TEXT, agirlik INTEGER,
+                orijinal_baslik TEXT, orijinal_ozet TEXT, orijinal_url TEXT,
+                gorsel_url TEXT, makale_metni TEXT, eklenme_tarihi TEXT
+            )"""
+        )
+        con.execute(
+            "INSERT INTO haberler VALUES (1, 'Sabah', 7, 'Bakan Şimşek 2027 planını açıkladı', 'Mali disiplin ve enflasyon hedefi', 'https://sabah.test/1', '', 'Mehmet Şimşek metni', datetime('now'))"
+        )
+        con.execute(
+            "INSERT INTO haberler VALUES (2, 'AA', 9, 'Bakan Uraloğlu hızlı tren planını açıkladı', 'Demir yolu hedefi ve bütçe', 'https://aa.test/2', '', 'Abdulkadir Uraloğlu hızlı tren', datetime('now'))"
+        )
+        self.assertEqual(
+            kardes.kardes_kayitlar(con, {"id": 1, "orijinal_baslik": "Bakan Şimşek 2027 planını açıkladı", "orijinal_ozet": "Mali disiplin ve enflasyon hedefi"}, ozet_dahil=True),
+            [],
+        )
+        con.close()
+
+        # 4) Tam gövdeli makalede (>=650 krk) Google News teyit başlığı eklenmemeli & "vergi harcamaları" #EmlakVergisi olmamalı
+        uzun_makale = "Hazine ve Maliye Bakanı vergi harcamalarını azaltma ve mali disiplin adımlarını paylaştı. " * 12
+        with patch.object(kardes, "kardes_kayitlar", return_value=[]), \
+             patch.object(fetch_article, "basindan_teyit_basliklari") as mock_gnews:
+            zengin = generate_text._makaleye_teyit_ekle(
+                baslik="Bakan Şimşek mali disiplin mesajı verdi",
+                ozet="Özet",
+                makale=uzun_makale,
+                kaynak="TRT Haber Ekonomi",
+                haber_id=999999,
+            )
+        mock_gnews.assert_not_called()
+        self.assertEqual(zengin, uzun_makale.strip())
+
+        cap_genel = generate_text.caption_zenginlestir("Vergi harcamaları azalacak.", manset="Mali disiplin sürecek")
+        self.assertNotIn("#EmlakVergisi", cap_genel)
+        cap_emlak = generate_text.caption_zenginlestir("Emlak vergisi ödeme takvimi açıklandı.", manset="Emlak vergisi ilk taksiti")
+        self.assertIn("#EmlakVergisi", cap_emlak)
+
 
 if __name__ == "__main__":
     unittest.main()
