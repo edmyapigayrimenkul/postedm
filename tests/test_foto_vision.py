@@ -75,8 +75,29 @@ class TestVisionModulu(unittest.TestCase):
         self.assertIn(gd.MODELLER[1], post.call_args_list[1][0][0])
 
     def test_zaman_asimi_ve_5xx_zincirde_atlanir(self):
-        sonuc, _ = self._cagir([requests.Timeout("yavaş"), _yanit(503)])
+        sonuc, post = self._cagir([requests.Timeout("yavaş")] + [_yanit(503)] * (len(gd.MODELLER) - 1))
         self.assertIsNone(sonuc)  # tüm model denendi, hiçbiri cevap vermedi
+        self.assertEqual(post.call_count, len(gd.MODELLER))
+
+    def test_ayarli_model_kotada_diger_modellere_gecer(self):
+        from src import generate_text
+        generate_text._TUKENMIS.clear()
+        gunluk_429 = _yanit(429, ham={"error": {"message": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}})
+        try:
+            with patch.object(gd, "_anahtarlar", return_value=["k1"]), \
+                 patch.object(gd.requests, "post", side_effect=[gunluk_429, _yanit(200, UYGUN)]) as post:
+                sonuc = gd.gorseli_denetle(
+                    _foto(),
+                    "Başlık",
+                    konu="konu",
+                    ayarlar={"gemini": {"model": gd.MODELLER[0]}},
+                )
+            self.assertEqual(sonuc, UYGUN)
+            self.assertEqual(post.call_count, 2)
+            self.assertIn(gd.MODELLER[1], post.call_args_list[1][0][0])
+            self.assertTrue(any(m == gd.MODELLER[0] for m, _ in generate_text._TUKENMIS))
+        finally:
+            generate_text._TUKENMIS.clear()
 
     def test_bozuk_yanit_sonraki_modele_gecer(self):
         sonuc, post = self._cagir([_yanit(200, ham={"candidates": []}), _yanit(200, UYGUN)])

@@ -35,7 +35,8 @@ class TestTelegramInstabotSeviyesi(unittest.TestCase):
         self.db_patcher.stop()
         self.tmpdir.cleanup()
 
-    def test_ayar_oku_ve_kaydet(self):
+    @patch("src.telegram.istemci.mesaj_gonder")
+    def test_ayar_oku_ve_kaydet(self, _mock_mesaj):
         """Ayar okuma, dönüştürme ve kaydetme döngüsü doğrulanır."""
         # Varsayılanlar
         self.assertTrue(ayar.ayar_oku("oto_yayin"))

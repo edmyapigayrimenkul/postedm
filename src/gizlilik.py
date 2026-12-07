@@ -30,7 +30,8 @@ _BICIMLER = (
     (re.compile(r"Bearer\s+[A-Za-z0-9._~+/=-]{8,}"), f"Bearer {_MASKE}"),
     (re.compile(r"bot\d{6,}:[A-Za-z0-9_-]{20,}"), f"bot{_MASKE}"),            # Telegram bot adresi
     (re.compile(r"\b\d{8,12}:[A-Za-z0-9_-]{30,}"), f"tg:{_MASKE}"),            # Telegram bot jetonu (çıplak)
-    (re.compile(r"AIza[0-9A-Za-z_-]{20,}"), f"AIza{_MASKE}"),                  # Google API anahtarı
+    (re.compile(r"AIza[0-9A-Za-z_-]{20,}"), f"AIza{_MASKE}"),                  # Google API anahtarı (eski)
+    (re.compile(r"\bAQ\.[0-9A-Za-z_-]{20,}"), f"AQ.{_MASKE}"),                 # Google AI Studio anahtarı (yeni)
     (re.compile(r"\bEAA[A-Za-z0-9]{20,}"), f"EAA{_MASKE}"),                    # Meta (Graph) jetonu
     (re.compile(r"\bTH[A-Za-z0-9]{2}[A-Za-z0-9_-]{40,}"), f"TH{_MASKE}"),      # Threads uzun ömürlü jeton
     (re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}"), f"gh_{_MASKE}"),             # GitHub jetonları

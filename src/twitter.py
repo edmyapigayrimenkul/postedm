@@ -32,10 +32,11 @@ from urllib.parse import quote, urlencode
 import requests
 from dotenv import load_dotenv
 
-from . import filtre
+from . import config, filtre
 
 log = logging.getLogger("twitter")
-load_dotenv()
+if not config.test_modu():
+    load_dotenv(config.ENV_YOLU)
 
 MEDIA_UPLOAD_URL = "https://upload.twitter.com/1.1/media/upload.json"
 TWEET_API_URL = "https://api.twitter.com/2/tweets"

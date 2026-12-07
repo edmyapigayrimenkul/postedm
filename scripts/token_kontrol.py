@@ -59,10 +59,11 @@ def main():
     gemini_key = config.env_al("GEMINI_API_KEY")
     if gemini_key:
         try:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash?key={gemini_key}"
-            r = requests.get(url, timeout=10)
+            kontrol_modeli = config.ayar_al("gemini.model", "gemini-3.7-flash") or "gemini-3.7-flash"
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{kontrol_modeli}"
+            r = requests.get(url, headers={"x-goog-api-key": gemini_key}, timeout=10)
             if r.status_code == 200:
-                print("✅ Google Gemini AI  : Aktif (gemini-2.5-flash yanıt veriyor)")
+                print(f"✅ Google Gemini AI  : Aktif ({kontrol_modeli} yanıt veriyor)")
             else:
                 print(f"❌ Google Gemini AI  : Hata ({r.status_code})")
         except Exception as e:

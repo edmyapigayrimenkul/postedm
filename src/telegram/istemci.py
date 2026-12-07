@@ -71,7 +71,10 @@ def _istek(metot: str, **parametreler: Any) -> Optional[Dict[str, Any]]:
             time.sleep(2 * deneme)
             continue
 
-        veri = cevap.json() if cevap.content else {}
+        try:
+            veri = cevap.json() if cevap.content else {}
+        except ValueError:
+            veri = {}
         if veri.get("ok"):
             return veri.get("result")
 

@@ -579,7 +579,11 @@ def onerileri_gonder(
 
     if oto_yayin:
         bekleyen_oto_planlari_yayinla()
-        toplu_haberleri_puanla()
+        oto_tavan = int(config.ayar_al("haberler.gunluk_azami_oto", OTO_GUNLUK_AZAMI) or OTO_GUNLUK_AZAMI)
+        if bugunku_haber_oto_sayisi() < oto_tavan:
+            toplu_haberleri_puanla()
+        else:
+            log.info("Günlük oto-yayın tavanı (%d) dolu; toplu Gemini puanlama atlanıyor.", oto_tavan)
 
     simdi = datetime.now(timezone.utc)
     if offset == 0:

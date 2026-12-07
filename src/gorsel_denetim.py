@@ -23,8 +23,15 @@ from . import config
 
 log = logging.getLogger(__name__)
 
-# Fotoğrafa bakan model de kota/yoğunluk yüzünden düşebiliyor; zincir ve toplam süre sınırı var.
-MODELLER = ["gemini-3.8-flash", "gemini-3.6-flash"]
+# Ücretsiz katmanda kıt gemini-3.8-flash (20 RPD) yerine geniş kotalı flash/lite modeller öne konur.
+MODELLER = [
+    "gemini-3.7-flash",
+    "gemini-3.5-flash",
+    "gemini-flash-latest",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.8-flash",
+]
 ZAMAN_ASIMI = 25
 AZAMI_TOPLAM_SURE = 45
 
@@ -280,7 +287,7 @@ def gorseli_denetle(
         return None
 
     g = (ayarlar or {}).get("gemini", {}) or {}
-    modeller = [g["model"]] if g.get("model") else list(MODELLER)
+    modeller = [m for m in dict.fromkeys([g.get("model"), *MODELLER]) if m]
     zaman_asimi = g.get("zaman_asimi", ZAMAN_ASIMI)
 
     try:
@@ -289,53 +296,26 @@ def gorseli_denetle(
         log.warning("görsel denetim için küçültülemedi: %s", e)
         return None
 
-    govde = {
-        "contents": [
-            {
-                "parts": [
-                    {"inline_data": {"mime_type": "image/jpeg", "data": veri}},
-                    {
-                        "text": ISTEM.format(
-                            baslik=baslik or "(yok)",
-                            konu=konu or "(belirtilmemiş)",
-                            baglam=baglam or "",
-                        )
-                    },
-                ]
-            }
-        ],
-        "generationConfig": {
-            "responseMimeType": "application/json",
-            "responseSchema": CEVAP_SEMASI,
-            "temperature": 0.1,
+    parts = [
+        {"inline_data": {"mime_type": "image/jpeg", "data": veri}},
+        {
+            "text": ISTEM.format(
+                baslik=baslik or "(yok)",
+                konu=konu or "(belirtilmemiş)",
+                baglam=baglam or "",
+            )
         },
-    }
-
-    baslangic = time.monotonic()
-    for model in modeller:
-        for anahtar in anahtarlar:
-            if time.monotonic() - baslangic > AZAMI_TOPLAM_SURE:
-                log.warning("görsel denetimi süre sınırını aştı, atlanıyor")
-                return None
-            try:
-                cevap = requests.post(
-                    UC_NOKTA.format(model=model),
-                    headers={"x-goog-api-key": anahtar},
-                    json=govde,
-                    timeout=zaman_asimi,
-                )
-            except requests.RequestException as e:
-                log.warning("görsel denetimi ağ hatası (%s): %s", model, e)
-                continue
-            if cevap.status_code == 200:
-                try:
-                    ham = cevap.json()["candidates"][0]["content"]["parts"][0]["text"]
-                    return json.loads(ham)
-                except Exception as e:
-                    log.warning("görsel denetim cevabı çözülemedi (%s): %s", model, e)
-                    continue
-            log.info("görsel denetimi %s HTTP %s: %s", model, cevap.status_code, cevap.text[:120])
-    return None
+    ]
+    sonuc, _ = _gemini_json_cagir(
+        parts,
+        CEVAP_SEMASI,
+        modeller,
+        anahtarlar,
+        zaman_asimi=zaman_asimi,
+        temperature=0.1,
+        etiket="görsel denetimi",
+    )
+    return sonuc
 
 
 def en_iyi_gorseli_sec(

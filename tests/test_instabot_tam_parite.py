@@ -111,7 +111,8 @@ class TestInstabotTamParite(unittest.TestCase):
         self.assertIn("https://site.tr/uploads/merkez-bankasi-konut.jpg", urller)
         self.assertNotIn("https://cdn.site.tr/yanlis-kardes.jpg", urller)
 
-        self.assertEqual(gorsel_denetim.MODELLER[0], "gemini-3.8-flash")
+        self.assertEqual(gorsel_denetim.MODELLER[0], "gemini-3.7-flash")
+        self.assertEqual(gorsel_denetim.MODELLER[-1], "gemini-3.8-flash")
         img1 = Image.new("RGB", (600, 400), (10, 20, 30))
         img2 = Image.new("RGB", (800, 600), (40, 50, 60))
         sahte_editor = {
@@ -418,6 +419,42 @@ class TestInstabotTamParite(unittest.TestCase):
                 islenen = haber_oneri.toplu_haberleri_puanla(taze_saat=12)
             self.assertEqual(islenen, 1)
             self.assertEqual(db.haber_getir(puan_id_2)["paylasim_puani"], 1)
+
+            # 7) K2 (ikinci kaynak) geçmezse K3/K5 LLM/Vision kotası HİÇ harcanmamalı
+            k2_ret_haber = {
+                "id": puan_id_2,
+                "orijinal_baslik": "Konut kredisi oranlarında yeni adım",
+                "manset": "Konut kredisi oranlarında yeni adım",
+                "orijinal_ozet": "Özet " * 10,
+                "makale_metni": "Resmi karar kapsamında konut kredisi detayları paylaşıldı. " * 6,
+                "kategori": "EKONOMI",
+                "onem_puani": 9,
+                "paylasim_puani": 9,
+                "agirlik": 5,
+                "kaynak": "Zayıf Blog",
+                "yayin_tarihi": taze_iso,
+                "slayt_yollari": '["/tmp/a.jpg"]',
+                "detay_metni": json.dumps({"manset": "Konut kredisi", "spot": "Özet", "format_turu": "dailybrief"}),
+            }
+            with db._baglanti_al() as conn:
+                with patch.object(otomatik_onay, "katman3_llm_capraz") as mock_k3, \
+                     patch.object(otomatik_onay, "katman_gorsel_guvenligi") as mock_k5:
+                    ok_ret, rapor_ret = otomatik_onay.otomatik_yayinlanabilir(
+                        conn, k2_ret_haber, config.AYARLAR, gorsel_kontrol=True
+                    )
+            self.assertFalse(ok_ret)
+            self.assertTrue(any("K2 İkinci kaynak" in r for r in rapor_ret))
+            mock_k3.assert_not_called()
+            mock_k5.assert_not_called()
+
+            # 8) Günlük oto-yayın kotası dolunca onerileri_gonder toplu_haberleri_puanla çağırmamalı
+            with patch.object(haber_oneri, "bekleyen_oto_planlari_yayinla", return_value=0), \
+                 patch.object(haber_oneri, "bugunku_haber_oto_sayisi", return_value=haber_oneri.OTO_GUNLUK_AZAMI), \
+                 patch.object(haber_oneri, "toplu_haberleri_puanla") as mock_toplu, \
+                 patch.object(haber_oneri, "_bugun_onerilen", return_value=haber_oneri.GUNLUK_AZAMI):
+                oto_sonuc = haber_oneri.onerileri_gonder(tara=False, oto_yayin=True)
+            self.assertEqual(oto_sonuc, 0)
+            mock_toplu.assert_not_called()
         finally:
             generate_text._TUKENMIS.clear()
             dogrula._K3_TEMIZ_ONBELLEK.clear()

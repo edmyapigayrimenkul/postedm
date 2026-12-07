@@ -23,7 +23,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
-from . import config, filtre
+from . import config, filtre, haber_alanlari
 
 log = logging.getLogger(__name__)
 
@@ -228,6 +228,170 @@ def paylas(metin: str, gorsel_urlleri: Optional[List[str]] = None) -> Optional[s
     return None
 
 
+def _metni_sinirla(metin: str, sinir: int = 480) -> str:
+    temiz = filtre.markdown_temizle(metin)
+    if len(temiz) <= sinir:
+        return temiz
+    kirpilmis = temiz[: max(1, sinir - 4)]
+    son_bosluk = kirpilmis.rfind(" ")
+    if son_bosluk > max(40, int(sinir * 0.6)):
+        kirpilmis = kirpilmis[:son_bosluk]
+    return kirpilmis.rstrip(" ,;:") + "..."
+
+
+def _kaynak_etiketi(detay: Dict[str, Any]) -> str:
+    ham = str(detay.get("kaynak") or "").strip()
+    if not ham:
+        return ""
+    k = filtre.kucult(ham)
+    if k == "edm" or k.startswith(("edm ", "edm\t")):
+        return ""
+    return ham
+
+
+def _b5_haber_mi(detay: Dict[str, Any]) -> bool:
+    fmt = str(detay.get("format_turu") or detay.get("format") or "").strip().lower()
+    bicim = str(detay.get("bicim") or "").strip().upper()
+    return (
+        bicim == "B5"
+        or fmt in ("dailybrief", "haber", "haber_dailybrief", "b5")
+        or bool(detay.get("detay_yazisi"))
+    )
+
+
+def _bloklari_birlestir(bloklar: List[str], hedef_adet: int, sinir: int = 460) -> List[str]:
+    """Fazla detay bloğu varsa cümle/paragraf kaybetmeden hedef sayfa sayısına paketler."""
+    temizler = [b.strip() for b in bloklar if b and b.strip()]
+    if hedef_adet <= 0:
+        return []
+    if len(temizler) <= hedef_adet:
+        return temizler
+    sonuc = list(temizler)
+    while len(sonuc) > hedef_adet:
+        en_kisa_birlesim = None
+        for idx in range(len(sonuc) - 1):
+            aday = f"{sonuc[idx]}\n\n{sonuc[idx + 1]}"
+            if len(aday) <= sinir:
+                puan = len(aday)
+                if en_kisa_birlesim is None or puan < en_kisa_birlesim[0]:
+                    en_kisa_birlesim = (puan, idx, aday)
+        if en_kisa_birlesim is not None:
+            _, idx, aday = en_kisa_birlesim
+            sonuc[idx : idx + 2] = [aday]
+        else:
+            break
+    # Hâlâ hedef sayfadan fazlaysa önce ardışık detay paragraflarını, yoksa en kısa komşu çifti sığdır
+    while len(sonuc) > hedef_adet and len(sonuc) >= 2:
+        secilen_idx = None
+        for idx in range(len(sonuc) - 1):
+            if sonuc[idx].startswith("🔍 Detay") and sonuc[idx + 1].startswith("🔍 Detay"):
+                secilen_idx = idx
+                break
+        if secilen_idx is None:
+            secilen_idx = min(
+                range(len(sonuc) - 1),
+                key=lambda i: len(sonuc[i]) + len(sonuc[i + 1]),
+            )
+        birlesik = _metni_sinirla(f"{sonuc[secilen_idx]}\n\n{sonuc[secilen_idx + 1]}", sinir)
+        sonuc[secilen_idx : secilen_idx + 2] = [birlesik]
+    return sonuc
+
+
+def _orta_parcalari_derle(detay: Dict[str, Any], haber_mi: bool) -> List[str]:
+    """Şemaya göre kapak dışındaki detay ve analiz bloklarını sırayla derler."""
+    parcalar: List[str] = []
+
+    # 1. Güncel B5 / dailybrief haber alanları (detay_yazisi, alinti, neden_onemli, sana_etkisi, sırada_ne_var)
+    paragraflar = haber_alanlari.detay_paragraflari(detay, kalin=False) if detay.get("detay_yazisi") else []
+    if paragraflar:
+        for idx, p in enumerate(paragraflar, 1):
+            parcalar.append(f"🔍 Detay ({idx}):\n\n{p}")
+        soz, sahibi = haber_alanlari.alinti(detay)
+        if soz:
+            parcalar.append(f"💬 “{soz}”" + (f" — {sahibi}" if sahibi else ""))
+        neden = haber_alanlari.kalin_sil(detay.get("neden_onemli")).strip()
+        if neden:
+            parcalar.append(f"📊 Neden Önemli?\n\n{neden}")
+        etki = haber_alanlari.sana_etkisi(detay)
+        if etki:
+            parcalar.append(f"💡 Ne Anlama Geliyor?\n\n{etki}")
+        sirada = haber_alanlari.kalin_sil(detay.get("sirada_ne_var")).strip()
+        if sirada:
+            parcalar.append(f"⏭️ Sırada Ne Var?\n\n{sirada}")
+        return parcalar
+
+    # 2. Otorite / İlan Şeması: slayt_2_detay
+    s2 = detay.get("slayt_2_detay", {})
+    if isinstance(s2, dict) and s2:
+        if "kart_1" in s2:
+            k1 = s2["kart_1"]
+            parcalar.append(f"⚠️ {k1.get('baslik', '')}\n\n{k1.get('aciklama', '')}".strip())
+        if "kart_2" in s2:
+            k2 = s2["kart_2"]
+            parcalar.append(f"⚖️ {k2.get('baslik', '')}\n\n{k2.get('aciklama', '')}".strip())
+        elif "kartlar" in s2 and isinstance(s2["kartlar"], list):
+            for k in s2["kartlar"]:
+                parcalar.append(f"🔹 {k.get('baslik', '')}\n\n{k.get('aciklama', '')}".strip())
+    elif detay.get("yanlis_metin") or detay.get("dogru_metin"):
+        yanlis = str(detay.get("yanlis_metin") or "").strip()
+        dogru = str(detay.get("dogru_metin") or "").strip()
+        altin = str(detay.get("altin_kural") or "").strip()
+        if yanlis:
+            parcalar.append(f"❌ Yaygın Yanlış:\n\n{yanlis}")
+        if dogru or altin:
+            ek = f"\n\n💡 Altın Kural: {altin}" if altin else ""
+            parcalar.append(f"✅ Doğrusu:\n\n{dogru}{ek}".strip())
+    elif detay.get("olay_detay") or detay.get("yargitay_hukmu"):
+        olay = str(detay.get("olay_detay") or "").strip()
+        hukum = str(detay.get("yargitay_hukmu") or "").strip()
+        ders = str(detay.get("cikarilacak_ders") or "").strip()
+        if olay:
+            parcalar.append(f"📂 Örnek Olay:\n\n{olay}")
+        if hukum or ders:
+            ek = f"\n\n📌 Çıkarılacak Ders: {ders}" if ders else ""
+            parcalar.append(f"⚖️ Kanuna Göre Sonuç:\n\n{hukum}{ek}".strip())
+    elif detay.get("net_cevap"):
+        cevap = str(detay.get("net_cevap") or "").strip()
+        aciklama = str(detay.get("aciklama") or "").strip()
+        tavsiye = str(detay.get("tavsiye_metin") or "").strip()
+        blok = f"💬 Net Cevap:\n\n{cevap}" + (f"\n\n{aciklama}" if aciklama else "")
+        parcalar.append(blok.strip())
+        if tavsiye:
+            parcalar.append(f"📌 Resmi Adım:\n\n{tavsiye}")
+
+    # 2b. Eski Haber Şeması: Detay Maddeleri (B5 dışındaki eski kayıtlar)
+    detay_maddeleri = detay.get("detay_maddeleri") or []
+    if detay_maddeleri and not s2:
+        for idx, dm in enumerate(detay_maddeleri, 1):
+            if isinstance(dm, dict):
+                etiket = dm.get("etiket", f"Madde {idx}").strip()
+                metin = dm.get("metin", "").strip()
+                txt = f"🔹 {etiket}\n\n{metin}".strip()
+            else:
+                txt = f"🔹 Madde {idx}: {str(dm)}".strip()
+            parcalar.append(txt)
+
+    # 3. Çözüm Adımları (slayt_3_cozum)
+    s3 = detay.get("slayt_3_cozum", {})
+    if isinstance(s3, dict):
+        for idx, m in enumerate(s3.get("maddeler", []), start=1):
+            if isinstance(m, dict):
+                txt = f"✅ Adım {idx}: {m.get('baslik', '')}\n\n{m.get('aciklama', '')}".strip()
+            else:
+                txt = f"✅ Adım {idx}: {str(m)}".strip()
+            parcalar.append(txt)
+
+    if haber_mi and not parcalar:
+        yedek = (
+            haber_alanlari.sana_etkisi(detay)
+            or str(detay.get("neden_onemli") or "").strip()
+            or str(detay.get("caption_threads") or detay.get("threads_metin") or "").strip()
+        )
+        if yedek:
+            parcalar.append(f"🔍 Özet:\n\n{yedek}")
+    return [p for p in parcalar if p]
+
+
 def metinleri_slaytlara_dagit(
     haber_veya_detay: Dict[str, Any],
     gorsel_urlleri: List[str],
@@ -244,7 +408,10 @@ def metinleri_slaytlara_dagit(
         try:
             ayristirilmis = json.loads(haber_veya_detay["detay_metni"])
             if isinstance(ayristirilmis, dict):
-                detay = {**haber_veya_detay, **ayristirilmis}
+                detay = {
+                    **haber_veya_detay,
+                    **{k: v for k, v in ayristirilmis.items() if v not in (None, "")},
+                }
         except Exception:
             detay = haber_veya_detay
 
@@ -252,90 +419,84 @@ def metinleri_slaytlara_dagit(
     if toplam_slayt == 0:
         return []
 
-    manset_p1 = detay.get("manset_parca_1") or detay.get("manset", "")
+    haber_mi = _b5_haber_mi(detay)
+    manset_p1 = detay.get("manset_parca_1") or detay.get("manset") or detay.get("orijinal_baslik") or ""
     manset_v = detay.get("manset_vurgu", "")
     manset_p2 = detay.get("manset_parca_2", "")
     tam_manset = f"{manset_p1} {manset_v} {manset_p2}".strip()
-    spot = detay.get("spot") or detay.get("orijinal_ozet", "")
-
-    parcalar: List[str] = []
+    spot = str(detay.get("spot") or detay.get("slayt_ozet") or detay.get("orijinal_ozet") or "").strip()
+    kaynak = _kaynak_etiketi(detay)
 
     # 1. Kapak Metni (Kanca & Merak Boşluğu ile Zincir Başlangıcı)
-    if spot:
+    if haber_mi:
+        on_ek = "🚨 SON DAKİKA | " if detay.get("son_dakika") else "📰 "
+        baslik_satir = f"{on_ek}{tam_manset}".strip()
+        alt_satirlar = ([f"Kaynak: {kaynak}"] if kaynak else []) + ["👇 Ayrıntılar ve değerlendirme zincirde 🧵"]
+        if spot:
+            aday = "\n\n".join([baslik_satir, spot, *alt_satirlar])
+            if len(filtre.markdown_temizle(aday)) > 480:
+                sabit_uzunluk = len(filtre.markdown_temizle("\n\n".join([baslik_satir, *alt_satirlar]))) + 6
+                spot_sinir = max(40, 480 - sabit_uzunluk)
+                kapak_metin = "\n\n".join([baslik_satir, _metni_sinirla(spot, spot_sinir), *alt_satirlar])
+            else:
+                kapak_metin = aday
+        else:
+            kapak_metin = "\n\n".join([baslik_satir, *alt_satirlar])
+    elif spot:
         kapak_metin = f"📌 {tam_manset}\n\n{spot}\n\n👇 Detaylar ve yasal haklar zincirde 🧵".strip()
     else:
         kapak_metin = f"📌 {tam_manset}\n\n👇 Kritik detaylar ve çözüm adımları zincirde 🧵".strip()
-    parcalar.append(kapak_metin)
 
-    # 2a. Otorite Şeması: Detay Kartları (slayt_2_detay)
-    s2 = detay.get("slayt_2_detay", {})
-    if isinstance(s2, dict):
-        if "kart_1" in s2:
-            k1 = s2["kart_1"]
-            txt = f"⚠️ {k1.get('baslik', '')}\n\n{k1.get('aciklama', '')}".strip()
-            parcalar.append(txt)
-        if "kart_2" in s2:
-            k2 = s2["kart_2"]
-            txt = f"⚖️ {k2.get('baslik', '')}\n\n{k2.get('aciklama', '')}".strip()
-            parcalar.append(txt)
-        elif "kartlar" in s2 and isinstance(s2["kartlar"], list):
-            for k in s2["kartlar"]:
-                txt = f"🔹 {k.get('baslik', '')}\n\n{k.get('aciklama', '')}".strip()
-                parcalar.append(txt)
-
-    # 2b. Haber Şeması: Detay Maddeleri
-    detay_maddeleri = detay.get("detay_maddeleri") or []
-    if detay_maddeleri and not s2:
-        for idx, dm in enumerate(detay_maddeleri, 1):
-            if isinstance(dm, dict):
-                etiket = dm.get("etiket", f"Madde {idx}").strip()
-                metin = dm.get("metin", "").strip()
-                txt = f"🔹 {etiket}\n\n{metin}".strip()
-            else:
-                txt = f"🔹 Madde {idx}: {str(dm)}".strip()
-            parcalar.append(txt)
-
-    # 3. Çözüm Adımları (slayt_3_cozum)
-    s3 = detay.get("slayt_3_cozum", {})
-    if isinstance(s3, dict):
-        maddeler = s3.get("maddeler", [])
-        for idx, m in enumerate(maddeler, start=1):
-            if isinstance(m, dict):
-                txt = f"✅ Adım {idx}: {m.get('baslik', '')}\n\n{m.get('aciklama', '')}".strip()
-            else:
-                txt = f"✅ Adım {idx}: {str(m)}".strip()
-            parcalar.append(txt)
+    orta_bloklar = _orta_parcalari_derle(detay, haber_mi)
+    if toplam_slayt > 1:
+        orta_bloklar = _bloklari_birlestir(orta_bloklar, max(1, toplam_slayt - 1))
 
     # 4. Kapanış / CTA (Soru sorulmaz, doğrudan kaydet ve koru çağrısı)
     cta = (detay.get("slayt_4_cta") or {}).get("kaydet_metni") or (detay.get("slayt_4_cta") or {}).get("cagri_metni") or ""
     if not cta:
-        cta = "Mülk ve kira kararlarınızda yasal haklarınızı korumak için bu zinciri kaydedin."
+        cta = (
+            "Silivri ve Trakya gayrimenkul gündemini takip etmek için bu zinciri kaydedin."
+            if haber_mi
+            else "Mülk ve kira kararlarınızda yasal haklarınızı korumak için bu zinciri kaydedin."
+        )
     kapanis_metin = (
         f"🤝 {cta}\n\n"
         "Silivri ve Trakya gayrimenkul yatırımlarınızda yanınızdayız.\n\n"
         "EDM Yapı & Gayrimenkul · edmyapigayrimenkul.com\n"
         "#EDMYapıGayrimenkul #Silivri #Gayrimenkul #Yatırım"
     ).strip()
-    parcalar.append(kapanis_metin)
 
     sayfalar: List[Dict[str, str]] = []
     toplam_hedef = len(gorsel_urlleri)
     for i, g_url in enumerate(gorsel_urlleri):
+        orta_idx = i - 1
         if i == 0:
             metin = kapak_metin
         elif i == toplam_hedef - 1 and toplam_hedef > 1:
-            if i < len(parcalar) - 1:
-                # Son slayta hem son maddeyi hem de kurumsal CTA'yı sığdır
-                kalan_madde = parcalar[i]
-                metin = f"{kalan_madde}\n\n🤝 {cta}\n\nEDM Yapı & Gayrimenkul · edmyapigayrimenkul.com"
+            if orta_idx < len(orta_bloklar):
+                # Son slaytta son detay/özet bloğu ile kısa kurumsal CTA'yı birleştir; sığmazsa detayı koru
+                kalan_madde = orta_bloklar[orta_idx]
+                kisa_cta = f"🤝 {cta}\n\nEDM Yapı & Gayrimenkul · edmyapigayrimenkul.com"
+                birlesik = f"{kalan_madde}\n\n{kisa_cta}"
+                if len(filtre.markdown_temizle(birlesik)) <= 480:
+                    metin = birlesik
+                else:
+                    yer = max(120, 480 - len(filtre.markdown_temizle(kisa_cta)) - 6)
+                    metin = f"{_metni_sinirla(kalan_madde, yer)}\n\n{kisa_cta}"
             else:
                 metin = kapanis_metin
+        elif orta_idx < len(orta_bloklar):
+            metin = orta_bloklar[orta_idx]
         else:
-            metin = parcalar[i] if i < len(parcalar) else kapanis_metin
-        temiz = filtre.markdown_temizle(metin)
-        if len(temiz) > 480:
-            temiz = temiz[:475].rsplit(" ", 1)[0] + "..."
-        sayfalar.append({"gorsel_url": g_url, "metin": temiz})
+            # Orta slaytta detay bloğu azsa kapanış CTA'sını tekrarlama; kısa özet/bağlam ver
+            yedek_orta = (
+                haber_alanlari.sana_etkisi(detay)
+                or str(detay.get("caption_threads") or detay.get("threads_metin") or "").strip()
+                or spot
+                or tam_manset
+            )
+            metin = f"📌 {yedek_orta}".strip() if yedek_orta else f"📌 {tam_manset}".strip()
+        sayfalar.append({"gorsel_url": g_url, "metin": _metni_sinirla(metin, 480)})
 
     return sayfalar
 
@@ -407,6 +568,63 @@ def zincir_paylas_sonuc(sayfalar: List[Dict[str, str]]) -> Dict[str, Any]:
 
     sonuc["kok_id"] = kok_id
     return sonuc
+
+
+def zincir_halkalari(ana_id: str) -> List[Dict[str, Any]]:
+    """Zincirdeki mevcut yanıtları yayın sırasına göre döner (ana gönderi hariç)."""
+    _, token = _hesap_bilgileri()
+    if not token or not ana_id:
+        return []
+    try:
+        r = requests.get(
+            f"{THREADS_TABAN}/{ana_id}/conversation",
+            params={"access_token": token, "fields": "id,timestamp"},
+            timeout=15,
+        )
+        if r.status_code == 200:
+            yanitlar = r.json().get("data", []) or []
+            return sorted(yanitlar, key=lambda x: x.get("timestamp", ""))
+    except Exception as e:
+        log.warning("Threads zincir halkaları okunamadı (%s): %s", ana_id, e)
+    return []
+
+
+def zinciri_tamamla(ana_id: str, sayfalar: List[Dict[str, str]]) -> Tuple[int, int]:
+    """Yarım kalmış bir Threads zincirine eksik halkaları kaldığı yerden ekler."""
+    kullanici_id, token = _hesap_bilgileri()
+    if not kullanici_id or not token or not ana_id or not sayfalar:
+        return 0, len(sayfalar or [])
+
+    mevcut = zincir_halkalari(ana_id)
+    yayinlanmis = len(mevcut) + 1
+    if yayinlanmis >= len(sayfalar):
+        return yayinlanmis, len(sayfalar)
+
+    url = f"{THREADS_TABAN}/{kullanici_id}/threads"
+    onceki_id = mevcut[-1]["id"] if mevcut else ana_id
+    for sira in range(yayinlanmis, len(sayfalar)):
+        sayfa = sayfalar[sira]
+        time.sleep(CONTAINER_ARASI_SANIYE)
+        metin = filtre.markdown_temizle(sayfa.get("metin", ""))
+        if len(metin) > 500:
+            metin = _metni_sinirla(metin, 495)
+        payload: Dict[str, Any] = {
+            "media_type": "IMAGE" if sayfa.get("gorsel_url") else "TEXT",
+            "text": metin,
+            "reply_to_id": onceki_id,
+            "access_token": token,
+        }
+        if sayfa.get("gorsel_url"):
+            payload["image_url"] = sayfa["gorsel_url"]
+        cid = _konteyner_olustur(url, payload)
+        if not cid or (sayfa.get("gorsel_url") and not _konteyner_bekle(cid, token)):
+            log.warning("Threads tamamlama %d. halkada durdu.", sira + 1)
+            return sira, len(sayfalar)
+        yeni_id = _yayina_al(cid, kullanici_id, token)
+        if not yeni_id:
+            return sira, len(sayfalar)
+        onceki_id = yeni_id
+    return len(sayfalar), len(sayfalar)
 
 
 def post_baglantisi(post_id: str) -> str:

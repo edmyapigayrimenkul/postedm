@@ -366,12 +366,22 @@ def otomatik_yayinlanabilir(
     if ban_var:
         return False, [f"❌ Ban/Güvenlik Riski: {ban_not}"]
 
+    k0 = ("K0 Mükerrer", katman0_mukerrer_denetimi(con, haber, ayarlar))
+    k1 = ("K1 Kurallar", katman1_deterministik(haber))
+    k2 = ("K2 İkinci kaynak", katman2_ikinci_kaynak(con, haber, ayarlar))
+    k4 = ("K4 Risk", katman4_risk_ve_resmiyet(haber))
+    deterministik = [k0, k1, k2, k4]
+    if not all(ok for _, (ok, _) in deterministik):
+        rapor = [f"{'✓' if ok else '✗'} {ad}: {aciklama}" for ad, (ok, aciklama) in deterministik]
+        return False, rapor
+
+    # Yalnız K0/K1/K2/K4 temiz geçerse LLM (K3) ve Vision (K5) kotası harcanır
     kararlar: List[Tuple[str, Tuple[bool, str]]] = [
-        ("K0 Mükerrer", katman0_mukerrer_denetimi(con, haber, ayarlar)),
-        ("K1 Kurallar", katman1_deterministik(haber)),
-        ("K2 İkinci kaynak", katman2_ikinci_kaynak(con, haber, ayarlar)),
+        k0,
+        k1,
+        k2,
         ("K3 Çapraz denetim", katman3_llm_capraz(haber, ayarlar)),
-        ("K4 Risk", katman4_risk_ve_resmiyet(haber)),
+        k4,
     ]
     if gorsel_kontrol:
         kararlar.append(("K5 Görsel güvenlik", katman_gorsel_guvenligi(haber, ayarlar, gorsel_yolu=gorsel_yolu)))

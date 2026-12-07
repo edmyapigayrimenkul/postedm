@@ -84,9 +84,9 @@ secim:
   gecmis_muafiyet_puani: 9
 
 gemini:
-  model: "gemini-3.8-flash"
-  yedek_model: "gemini-3.6-flash"
-  foto_editor_model: "gemini-3.8-flash"
+  model: "gemini-3.7-flash"
+  yedek_model: "gemini-3.5-flash"
+  foto_editor_model: "gemini-3.7-flash"
   sicaklik: 0.6
   deneme_sayisi: 3
   zaman_asimi: 90

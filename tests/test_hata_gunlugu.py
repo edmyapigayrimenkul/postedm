@@ -29,6 +29,7 @@ from src import config, db, gizlilik, hata_bildir, rapor_uretici  # noqa: E402
 SIR_DEGERLERI = [
     "EAABwzLixnjYBO1234567890abcdefghijklmnop",
     "AIzaSyA1234567890abcdefghijklmnopqr",
+    "AQ.Ab8RN61234567890abcdefghijklmnopqr",
     "123456789:ABCdefGHIjklMNOpqrSTUvwxYZ_0123456",
     "ghp_abcdefghijklmnopqrstuvwxyz0123456789",
     "sk_0123456789abcdef0123456789abcdef",

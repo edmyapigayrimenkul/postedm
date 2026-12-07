@@ -39,7 +39,7 @@ log = logging.getLogger(__name__)
 # birleştirmesini ve #470'teki 25 yaş istisnasını kaçırdı (0,7 sn'de boş liste döndü). Zayıf hakem
 # "temiz" demekten beter: kimseyi uyarmadan güven veriyor. Hakem çalışamazsa denetim atlanır.
 # Zincir kısa: çağrı başına en kötü bekleme model sayısı × 35 sn, kapı her onayda çalışıyor.
-DENETCI_MODELLER = ["gemini-3.5-flash", "gemini-3.7-flash"]
+DENETCI_MODELLER = ["gemini-3.5-flash", "gemini-3.7-flash", "gemini-flash-latest"]
 
 AZAMI_KAYNAK = 12000       # karakter; haber metni ya da madde metni bunun ötesinde kuyruk sayılır
 AZAMI_ICERIK = 6000
