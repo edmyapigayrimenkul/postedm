@@ -11,7 +11,7 @@ import logging
 from pathlib import Path
 from typing import Any, Dict, List
 
-from .. import facebook, hata_bildir, instagram, telegram_bot, threads, twitter
+from .. import db, facebook, hata_bildir, instagram, telegram_bot, threads, twitter
 from .baglam import YayinBaglami
 from .hedef import linkedin_istendi, twitter_istendi
 from .sonuc import HATA, DagitimSonucu
@@ -160,10 +160,20 @@ def gonder(b: YayinBaglami, sonuc: DagitimSonucu, gecen_sure: float) -> None:
 
 
 def ham_hatayi_kaydet(sonuc: DagitimSonucu) -> None:
-    """Hata detayını kaydeder ki "🔍 Ham Hata Göster" ve teşhis modülü tam nedeni bilsin."""
+    """Hata detayını geçici önbelleğe ve kalıcı hata tablosuna kaydeder."""
     try:
         hata_satirlari = [s.metin for s in sonuc.satirlar if s.durum == HATA]
         if hata_satirlari:
-            hata_bildir.son_ham_hata_kaydet("\n".join(hata_satirlari))
+            birlesik = "\n".join(hata_satirlari)
+            hata_bildir.son_ham_hata_kaydet(birlesik)
+            db.hata_kaydi_ekle(
+                "yayin.dagitim",
+                f"Sosyal medya yayın hatası ({len(hata_satirlari)} kanal)",
+                hata_satirlari[0],
+                "Kanal dağıtımında bir veya daha fazla platform başarısız oldu.",
+                "yeniden_yayinla",
+                True,
+                birlesik,
+            )
     except Exception:  # noqa: BLE001
         pass

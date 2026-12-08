@@ -1010,6 +1010,45 @@ class TestInstabotTamParite(unittest.TestCase):
         con.close()
         self.assertTrue(ok_k2, neden_k2)
 
+        # 4) bugunku > 0 iken bos_tur >= 1 7-puanlı doğrulamalı haberi açmalı (Instabot paritesi)
+        yedi_id = db.haber_kaydet(
+            kaynak="Sabah Ekonomi",
+            orijinal_baslik="Havalimanı yolcu kapasitesi 2 milyona çıkacak",
+            orijinal_url="https://sabah.test/havalimani",
+            yayin_tarihi=taze_iso,
+            kategori="EKONOMI",
+            onem_puani=7,
+            orijinal_ozet="Detay",
+            makale_metni="Havalimanı kapasite artışı resmen duyuruldu. " * 10,
+            agirlik=7,
+        )
+        yedi_aday = db.haber_getir(yedi_id)
+        plan7 = []
+        with patch("src.telegram_bot.oto_yayin_modu_acik_mi", return_value=True), \
+             patch("src.telegram_bot.bot_duraklatildi_mi", return_value=(False, "")), \
+             patch.object(haber_oneri, "bugunku_haber_oto_sayisi", return_value=5), \
+             patch("src.otomatik_onay.bos_tur_sayaci_oku", return_value=1), \
+             patch.object(haber_oneri, "_bekleyen_oto_plan_var_mi", return_value=False), \
+             patch.object(haber_oneri, "_adayi_oto_sinavdan_gecir", return_value=(yedi_aday, ["✓ temiz"], True)), \
+             patch.object(haber_oneri, "_oto_zamanli_planla", side_effect=lambda h, r, dakika=30, etiket="": (plan7.append((int(h["id"]), dakika)) or True)):
+            res_yedi = haber_oneri._oto_yayin_degerlendir([yedi_aday])
+        self.assertEqual(res_yedi, {"id": yedi_id, "mod": "planli", "puan": 7})
+        self.assertEqual(plan7, [(yedi_id, 30)])
+
+        # 5) K0 mükerrer denetimi 'türkiye' ve Google News 'Haberleri' ekini tek başına eşleştirmemeli (#2976)
+        con_k0 = sqlite3.connect(":memory:")
+        con_k0.row_factory = sqlite3.Row
+        con_k0.execute("CREATE TABLE haberler (id INTEGER PRIMARY KEY, manset TEXT, durum TEXT, eklenme_tarihi TEXT)")
+        con_k0.execute("INSERT INTO haberler VALUES (1, 'Türkiye genelinde fahiş konut kiraları mercek altında', 'yayinlandi', datetime('now'))")
+        with patch("src.secim._instagram_gecmisi", return_value=[]):
+            ok_k0, neden_k0 = otomatik_onay.katman0_mukerrer_denetimi(
+                con_k0,
+                {"id": 2, "orijinal_baslik": "TÜFE ile piyasa kiraları arasındaki makas sektörü etkiliyor - Türkiye İş Dünyası Haberleri"},
+                config.AYARLAR,
+            )
+        con_k0.close()
+        self.assertTrue(ok_k0, neden_k0)
+
 
 if __name__ == "__main__":
     unittest.main()

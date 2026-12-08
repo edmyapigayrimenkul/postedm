@@ -764,6 +764,17 @@ Tüm maddelerin testi var (`tests/test_onay_kuyrugu_ve_iade.py`, `test_hata_gunl
       3. `src/otomatik_onay.py`: `katman2_ikinci_kaynak` `secim.konu_imzasi` ile `>= 3` harfli kökleri ve son `24` saati eşleştirir.
     * **Doğrulama:** `tests/test_instabot_tam_parite.py` (`test_resumable_reels_ve_instabot_oto_paritesi`), tam `unittest` paketi, Worker JS testleri ve `scripts/gorsel_denetim.py` çalıştırıldı.
 
+60. **Instagram Reels `96000 Hz` / Mono Ses Uyumsuzluğu, `hazirla` Hata Kaydı & Akşam Oto-Haber Kilidi (`bos_tur >= 1`) — 2026-12-09.**
+    * **Kök Nedenler (`#2993` `1a82d20` canlı DB & FFmpeg stream incelemesi):**
+      1. **"Haberler paylaşılıyor ama sadece Story" (`ig=None`):** Tüm seslendirmeli Reels videoları (`anlatimli_video_uret` → `sesli_video_hazirla`) `loudnorm=I=-14:TP=-1.5:LRA=11` filtresi sonrasında `-ar 44100 -ac 2` verilmediği için FFmpeg tarafından içsel olarak `192 kHz`'e yükseltilip AAC encoder tavanı olan **`96000 Hz`** örnekleme hızıyla yazılıyordu; Facebook Reels, YT Shorts ve TikTok `96 kHz`'i kabul ederken Instagram Reels API en fazla `48000 Hz` AAC kabul ettiği için `#1425`..`#2993` arasındaki sesli Reels gönderileri reddedildi (ve `#2940`/`#2993` dahil yalnızca Story/Carousel'a düşenler IG'de kaldı). Ayrıca `assets/audio/{2_prestij,3_sakin,4_modern}*.mp3` fon müzikleri ve C-Maj7 `aevalsrc` yedeği `mono` üretiyordu. Ek olarak `_konteyner_durumu_bekle` Meta'nın `status` hata açıklamasını istemiyordu ve `reels_yayinla`/`reels_dosyadan_yayinla` `ERROR` polling sonrası kapaksız yeniden deneme yapmıyordu.
+      2. **Sessiz Hata Kaydı:** `src/yayin/rapor.py › ham_hatayi_kaydet` yalnızca geçici `son_ham_hata_kaydet` yazıp `db.hata_kaydi_ekle` çağırmadığı için `hazirla.yml` içi kanal hataları (`#2993`) `hata_kayitlari` tablosuna hiç girmedi.
+      3. **Akşam `oto_yayin_bos_tur = 5`:** `haber_oneri._oto_yayin_degerlendir` içindeki `yedi_acik = (bugunku == 0 and bos_tur >= 1) ...` koşulu sabah 5 yayın yapıldığı için akşam `bos_tur = 5` olsa bile 7 puanlı teyitli haberleri (`#2952+#2951`, `#2920+#2923`) kilitledi; `#2911 AA Ekonomi` dolu `makale_metni` (4377 karakter) olmasına rağmen `dogrula.kaynak_denetle`'nin ikinci çıplak GET isteğinde `ConnectionError` ile kara listeye alındı; `#2976` (`... - Türkiye İş Dünyası Haberleri`) ise `_K0_GENEL_KALIP`'ta `türkiye` olmadığı için yanlış K0 çakışması yaşadı.
+    * **Çözümler:**
+      1. `src/ses.py › sesli_video_hazirla` (tüm 4 dal) ve `src/video.py` H.264 High L4.1 + **`-ar 44100 -ac 2`** stereo AAC standartlaştırıldı (`ffprobe`/`ffmpeg -i` ile tüm 4 dal `44100 Hz stereo` doğrulandı). `src/instagram.py` `_konteyner_durumu_bekle` `fields="status_code,status"` ister; `reels_yayinla` ve `reels_dosyadan_yayinla` (`_resumable_reels_dene`) zaman aşımı dışındaki işlemede kapaksız fallback dener.
+      2. `src/yayin/rapor.py › ham_hatayi_kaydet` kanal hatalarını `db.hata_kaydi_ekle` ile kalıcı yazar (`tests/altin/yayinla.json` bozulmadan).
+      3. `src/haber_oneri.py` `yedi_acik = (bos_tur >= 1) or (bugunku == 0 and datetime.now(TR).hour >= 18)`; `src/dogrula.py › kaynak_denetle` `>= 300` karakter doğrulanmış `makale_metni` varsa gereksiz çıplak GET atmaz; `src/otomatik_onay.py › _K0_GENEL_KALIP` `{"türkiye", "turkiye", "türk", "haberleri"}` eklendi.
+    * **Doğrulama:** FFmpeg stream testi + tam `unittest`, `node --test`, `gorsel_denetim.py`; canlı IG Reels & akşam oto-yayın doğrulanması bir sonraki `hazirla.yml`/`reels` çalışmasına bağlıdır.
+
 
 ## 11. İŞ BÖLÜMÜ VE DEVİR — CLAUDE İLE ÇALIŞMA 2026-10-13'TE BİTTİ, DEVAM GEMİNİ İLE
 

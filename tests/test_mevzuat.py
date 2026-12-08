@@ -139,6 +139,17 @@ class TestHaberKaynagi(unittest.TestCase):
         self.assertEqual(dogrula.kaynak_denetle({"kaynak": "EDM Konu Bankası // S1-001"}), [])
         self.assertTrue(dogrula.kaynak_denetle({"kaynak": "Habertürk", "orijinal_url": ""})[0].startswith("⛔"))
 
+    def test_dolu_makale_metni_ciplak_get_ile_reddedilmez(self):
+        haber = {
+            "kaynak": "Anadolu Ajansı Ekonomi",
+            "orijinal_url": "https://www.aa.com.tr/tr/ekonomi/ornek",
+            "makale_metni": "A" * 350,
+        }
+        with patch("src.config.test_modu", return_value=False), \
+             patch("requests.get") as m_get:
+            self.assertEqual(dogrula.kaynak_denetle(haber), [])
+            m_get.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

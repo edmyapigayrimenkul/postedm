@@ -79,6 +79,7 @@ SAYI_IHTIYATI = (
 _K0_GENEL_KALIP = {
     "hayatını", "kaybetti", "yaşamını", "yitirdi", "vefat", "yaşında",
     "gözaltına", "alındı", "tutuklandı", "soruşturma", "başlatıldı",
+    "türkiye", "turkiye", "türk", "haberleri",
 }
 
 UC_NOKTA = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"

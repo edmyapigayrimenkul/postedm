@@ -1145,6 +1145,9 @@ def kaynak_denetle(haber: Optional[Dict[str, Any]]) -> List[str]:
     adres = str(haber.get("orijinal_url") or "").strip()
     if not adres.startswith(("http://", "https://")):
         return ["⛔ KAYNAK YOK: haberin orijinal adresi kayıtlı değil — kaynaksız haber yayınlanmaz."]
+    # Tam makale metni kazınmışsa kaynak URL'i zaten doğrulanmıştır; çıplak GET WAF/TLS hatasına düşmesin
+    if len(str(haber.get("makale_metni") or "").strip()) >= 300:
+        return []
     from . import config
     if config.test_modu():
         return []

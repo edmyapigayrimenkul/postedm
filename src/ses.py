@@ -703,7 +703,7 @@ def sesli_video_hazirla(
                     f"[v][m]amix=inputs=2:duration=first:dropout_transition=2:normalize=0,alimiter=limit=0.95[aout]"
                 ),
                 "-map", "0:v", "-map", "[aout]",
-                "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                "-c:v", "copy", "-c:a", "aac", "-ar", "44100", "-ac", "2", "-b:a", "192k",
                 "-shortest", "-movflags", "+faststart",
                 str(cikti_yolu),
             ]
@@ -715,7 +715,7 @@ def sesli_video_hazirla(
                 "-i", str(yol),
                 "-i", str(secilen_konusma),
                 "-map", "0:v", "-map", "1:a", "-af", ses_duzeyi,
-                "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                "-c:v", "copy", "-c:a", "aac", "-ar", "44100", "-ac", "2", "-b:a", "192k",
                 "-shortest", "-movflags", "+faststart",
                 str(cikti_yolu),
             ]
@@ -728,7 +728,7 @@ def sesli_video_hazirla(
                 "-i", str(yol),
                 "-stream_loop", "-1", "-i", str(secilen_muzik),
                 "-map", "0:v", "-map", "1:a",
-                "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                "-c:v", "copy", "-c:a", "aac", "-ar", "44100", "-ac", "2", "-b:a", "192k",
                 "-filter:a", f"volume={muzik_seviye:.2f}",
                 "-shortest", "-movflags", "+faststart",
                 str(cikti_yolu),
@@ -742,7 +742,7 @@ def sesli_video_hazirla(
                 "-f", "lavfi", "-i",
                 "aevalsrc=0.015*sin(2*PI*130.81*t)+0.012*sin(2*PI*164.81*t)+0.012*sin(2*PI*196.00*t)+0.010*sin(2*PI*261.63*t):s=44100",
                 "-map", "0:v", "-map", "1:a",
-                "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
+                "-c:v", "copy", "-c:a", "aac", "-ar", "44100", "-ac", "2", "-b:a", "128k",
                 "-filter:a", "volume=0.22,afade=t=in:st=0:d=1,afade=t=out:st=12:d=2",
                 "-shortest", "-movflags", "+faststart",
                 str(cikti_yolu),

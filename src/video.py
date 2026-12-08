@@ -319,6 +319,8 @@ def slaytlardan_video_uret(
             ffmpeg_params=[
                 "-crf", "18",
                 "-preset", "fast",
+                "-profile:v", "high",
+                "-level:v", "4.1",
                 "-g", "60",
                 "-keyint_min", "30",
                 "-sc_threshold", "0",
@@ -388,7 +390,7 @@ def slaytlardan_video_uret(
             "-i", str(raw_video_yolu),
             "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
             "-c:v", "copy",
-            "-c:a", "aac", "-b:a", "128k",
+            "-c:a", "aac", "-ar", "44100", "-ac", "2", "-b:a", "128k",
             "-shortest",
             "-movflags", "+faststart",
             str(cikti_yolu),

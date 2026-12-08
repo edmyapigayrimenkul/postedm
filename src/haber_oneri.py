@@ -639,7 +639,7 @@ def _oto_yayin_degerlendir(adaylar: List[Dict[str, Any]]) -> Optional[Dict[str, 
     """7/24 Akıllı Haber Oto-Yayın Yöneticisi (Instabot Paritesi — azami 18/gün, 2/tur):
     - 1. Aşama (9+): ilk haber anında, varsa 2. haber 5 dk planlı oto-yayın.
     - 2. Aşama (8): bekleyen plan yoksa en iyi 1 adet 8 puanlı 30 dk planlı.
-    - 3. Aşama (7): gün içi 0 yayın + (bos_tur >= 1 veya TR >= 18) iken 30 dk taban telafisi.
+    - 3. Aşama (7): boş tur >= 1 veya (gün içi 0 yayın ve TR >= 18) iken 30 dk taban telafisi.
     - 4. Aşama: güncel önerilerde yoksa `adaylar` içindeki 12 saatlik DB yedeklerinden tamamlanır."""
     from . import telegram_bot
     if not telegram_bot.oto_yayin_modu_acik_mi():
@@ -657,7 +657,7 @@ def _oto_yayin_degerlendir(adaylar: List[Dict[str, Any]]) -> Optional[Dict[str, 
 
     elendi = _oto_elendi_oku()
     bos_tur = otomatik_onay.bos_tur_sayaci_oku()
-    yedi_acik = (bugunku == 0 and bos_tur >= 1) or (bugunku == 0 and datetime.now(TR).hour >= 18)
+    yedi_acik = (bos_tur >= 1) or (bugunku == 0 and datetime.now(TR).hour >= 18)
     asgari_puan = 7 if yedi_acik else int(config.ayar_al("genel.oneri_otomatik_uretim_esigi", 8) or 8)
     tur_limiti = min(2, max(1, azami - bugunku))
     azami_hazirlik = int(config.ayar_al("haberler.oto_azami_hazirlik", OTO_AZAMI_HAZIRLIK) or OTO_AZAMI_HAZIRLIK)
@@ -742,7 +742,7 @@ def _oto_yayin_degerlendir(adaylar: List[Dict[str, Any]]) -> Optional[Dict[str, 
                                 secili_8_7 = True
                                 break
 
-        # 3. Aşama: 2 tur üst üste yayın olmadıysa ve 8+ çıkmadıysa 7 puanlı aday (30 dk)
+        # 3. Aşama: boş tur telafisi (bos_tur >= 1) veya akşam 0-yayın tabanı için 7 puanlı aday (30 dk)
         if oto_sayac == 0 and yedi_acik and not bekleyen_plan:
             for aday_h in sirali:
                 if llm_deneme >= azami_hazirlik:

@@ -246,6 +246,28 @@ class TestKaristirma(unittest.TestCase):
             ses.sesli_video_hazirla(v, ses_dosyasi=m, konusma_sesi=k, ses_seviyesi=0.14)
         self.assertIn(f"loudnorm=I={config.ayar_al('seslendirme.hedef_lufs')}", " ".join(run.call_args[0][0]))
 
+    @patch("src.ses.subprocess.run")
+    def test_tum_dallarda_stereo_44100_aac_zorlanir(self, run):
+        """loudnorm sonrası 96kHz veya mono MP3 sonrası 1 kanal Reels hatası olmamalı."""
+        with tempfile.TemporaryDirectory() as d:
+            v, k, m = Path(d) / "v.mp4", Path(d) / "k.wav", Path(d) / "m.mp3"
+            for p in (v, k, m):
+                p.write_bytes(b"x")
+            durumlar = [
+                {"ses_dosyasi": m, "konusma_sesi": k, "muzik": True},
+                {"ses_dosyasi": None, "konusma_sesi": k, "muzik": False},
+                {"ses_dosyasi": m, "konusma_sesi": None, "muzik": True},
+                {"ses_dosyasi": Path(d) / "yok.mp3", "konusma_sesi": None, "muzik": True},
+            ]
+            for kw in durumlar:
+                run.reset_mock()
+                ses.sesli_video_hazirla(v, **kw)
+                komut = run.call_args[0][0]
+                ar_idx = komut.index("-ar")
+                ac_idx = komut.index("-ac")
+                self.assertEqual(komut[ar_idx + 1], "44100")
+                self.assertEqual(komut[ac_idx + 1], "2")
+
 
 class TestOnayAkisi(unittest.TestCase):
     def test_onay_akisi_instabot_paritesi_sadece_gorsel_ve_aciklama(self):

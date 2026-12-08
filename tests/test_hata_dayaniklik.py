@@ -491,6 +491,44 @@ class TestHataDayaniklik(unittest.TestCase):
              patch("sys.argv", ["kaynak_dogrula.py", "--sessiz"]):
             self.assertEqual(kaynak_dogrula.main(), 0)
 
+    def test_16_reels_kapaksiz_yedek_status_ve_rapor_db_kaydi(self):
+        """Reels cover_url işlenemezse kapaksız dener, polling 'status' ister ve rapor DB'ye yazar."""
+        from src.yayin import rapor
+        from src.yayin.sonuc import DagitimSonucu, HATA, KanalSonucu
+
+        with tempfile.NamedTemporaryFile(suffix=".mp4") as tmp_v:
+            tmp_v.write(b"00" * 64)
+            tmp_v.flush()
+            post_cevaplari = [
+                MagicMock(status_code=200, json=lambda: {"id": "cnt_1", "uri": "https://rupload.facebook.com/cnt_1"}),
+                MagicMock(status_code=200, content=b'{"success": true}', json=lambda: {"success": True}),
+                MagicMock(status_code=200, json=lambda: {"id": "cnt_2", "uri": "https://rupload.facebook.com/cnt_2"}),
+                MagicMock(status_code=200, content=b'{"success": true}', json=lambda: {"success": True}),
+                MagicMock(status_code=200, json=lambda: {"id": "ig_reel_kapaksiz_ok"}),
+            ]
+            get_cevaplari = [
+                MagicMock(status_code=200, text='{"status_code":"ERROR","status":"cover fail"}', json=lambda: {"status_code": "ERROR", "status": "cover fail"}),
+                MagicMock(status_code=200, text='{"status_code":"FINISHED"}', json=lambda: {"status_code": "FINISHED"}),
+            ]
+            with patch("src.instagram._hesap_bilgileri", return_value=("ig_acc", "tok")), \
+                 patch("src.instagram.requests.post", side_effect=post_cevaplari) as m_post, \
+                 patch("src.instagram.requests.get", side_effect=get_cevaplari) as m_get:
+                pid = instagram.reels_dosyadan_yayinla(tmp_v.name, "Açıklama", kapak_url="https://i.ibb.co/kapak.jpg")
+            self.assertEqual(pid, "ig_reel_kapaksiz_ok")
+            self.assertIn("cover_url", m_post.call_args_list[0].kwargs["data"])
+            self.assertNotIn("cover_url", m_post.call_args_list[2].kwargs["data"])
+            self.assertEqual(m_get.call_args_list[0].kwargs["params"]["fields"], "status_code,status")
+
+        ks = KanalSonucu("reels", etiket="❌ Hata")
+        ks.ekle("🎬 <b>Instagram Reels:</b> Hata (ProcessingFailedError) ✗", HATA)
+        sonuc = DagitimSonucu(kanallar={"reels": ks})
+        with patch("src.yayin.rapor.hata_bildir.son_ham_hata_kaydet") as m_son, \
+             patch("src.yayin.rapor.db.hata_kaydi_ekle") as m_db_ekle:
+            rapor.ham_hatayi_kaydet(sonuc)
+        m_son.assert_called_once()
+        m_db_ekle.assert_called_once()
+        self.assertEqual(m_db_ekle.call_args.args[0], "yayin.dagitim")
+
 
 if __name__ == "__main__":
     unittest.main()
