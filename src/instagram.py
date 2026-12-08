@@ -378,6 +378,48 @@ def carousel_yayinla(gorsel_urlleri: List[str], caption: str) -> Optional[str]:
     return _yayina_al(creation_id, hesap_id, token)
 
 
+def _reels_konteyner_olustur(hesap_id: str, token: str, payload: Dict[str, Any]) -> Tuple[Optional[Dict[str, Any]], str]:
+    """Reels medya konteynerini oluşturur; geçici Graph API gecikmelerinde yeniden dener."""
+    url = f"{GRAPH_TABAN}/{hesap_id}/media"
+    son_hata = ""
+    for deneme in range(1, MEDYA_AZAMI_DENEME + 1):
+        try:
+            resp = requests.post(url, data=payload, timeout=35)
+            if resp.status_code == 200:
+                return resp.json(), ""
+
+            son_hata = _cevap_hata_ozeti(resp)
+            subcode = _alt_kod(resp)
+            if subcode in GECICI_ALT_KODLAR:
+                log.warning(
+                    "Reels konteyner gecikmesi (subcode %s, %s sn bekleniyor)",
+                    subcode, MEDYA_BEKLEME_SANIYE,
+                )
+                time.sleep(MEDYA_BEKLEME_SANIYE)
+                continue
+
+            if resp.status_code in GECICI_HATALAR:
+                time.sleep(3 * deneme)
+                continue
+
+            log.error("Reels container oluşturma hatası: %s", resp.text)
+            break
+        except Exception as e:
+            son_hata = f"{type(e).__name__}: {e}"
+            log.warning("Reels konteyner istek hatası (deneme %d/%d): %s", deneme, MEDYA_AZAMI_DENEME, e)
+            time.sleep(3 * deneme)
+    return None, son_hata
+
+
+def _reels_tamamla(creation_id: str, hesap_id: str, token: str) -> Optional[str]:
+    """Oluşturulmuş Reels konteynerinin işlenmesini bekler ve yayına alır."""
+    log.info("Reels videosu Meta sunucularında işleniyor (container: %s)...", creation_id)
+    if not _konteyner_durumu_bekle(creation_id, token, max_bekleme=180):
+        log.error("Reels konteyneri zamanında hazır olmadı: %s", creation_id)
+        return None
+    return _yayina_al(creation_id, hesap_id, token)
+
+
 def reels_yayinla(
     video_url: str,
     caption: str,
@@ -396,7 +438,6 @@ def reels_yayinla(
         _hata_notu_kaydet("Instagram hesap ID veya erişim jetonu eksik")
         return None
 
-    url = f"{GRAPH_TABAN}/{hesap_id}/media"
     payload = {
         "media_type": "REELS",
         "video_url": video_url,
@@ -407,45 +448,97 @@ def reels_yayinla(
     if kapak_url:
         payload["cover_url"] = kapak_url
 
-    creation_id = None
-    son_hata = ""
-    for deneme in range(1, MEDYA_AZAMI_DENEME + 1):
-        try:
-            resp = requests.post(url, data=payload, timeout=35)
-            if resp.status_code == 200:
-                creation_id = resp.json().get("id")
-                break
-
-            son_hata = _cevap_hata_ozeti(resp)
-            subcode = _alt_kod(resp)
-            if subcode in GECICI_ALT_KODLAR:
-                log.warning("Reels video indirme gecikmesi (subcode %s, %s sn bekleniyor): %s", subcode, MEDYA_BEKLEME_SANIYE, video_url)
-                time.sleep(MEDYA_BEKLEME_SANIYE)
-                continue
-
-            if resp.status_code in GECICI_HATALAR:
-                time.sleep(3 * deneme)
-                continue
-
-            log.error("Reels container oluşturma hatası: %s", resp.text)
-            break
-        except Exception as e:
-            son_hata = f"{type(e).__name__}: {e}"
-            log.warning("Reels konteyner istek hatası (deneme %d/%d): %s", deneme, MEDYA_AZAMI_DENEME, e)
-            time.sleep(3 * deneme)
-
+    veri, son_hata = _reels_konteyner_olustur(hesap_id, token, payload)
+    creation_id = (veri or {}).get("id")
     if not creation_id:
         if son_hata:
             _hata_notu_kaydet(son_hata)
         return None
 
-    # Reels işlenmesi Meta tarafında 30-120 sn sürebilir
-    log.info("Reels videosu Meta sunucularında işleniyor (container: %s)...", creation_id)
-    if not _konteyner_durumu_bekle(creation_id, token, max_bekleme=180):
-        log.error("Reels konteyneri zamanında hazır olmadı: %s", creation_id)
+    return _reels_tamamla(creation_id, hesap_id, token)
+
+
+def reels_dosyadan_yayinla(
+    video_yolu: Path | str,
+    caption: str,
+    kapak_url: Optional[str] = None,
+    share_to_feed: bool = True,
+) -> Optional[str]:
+    """Yerel MP4 dosyasını Meta Resumable Upload (`rupload.facebook.com`) ile harici CDN olmadan Reels yayınlar."""
+    _hata_notu_temizle()
+    hesap_id, token = _hesap_bilgileri()
+    if not hesap_id or not token:
+        log.warning("Instagram hesap bilgileri eksik.")
+        _hata_notu_kaydet("Instagram hesap ID veya erişim jetonu eksik")
         return None
 
-    return _yayina_al(creation_id, hesap_id, token)
+    p = Path(video_yolu)
+    if not p.exists() or p.stat().st_size == 0:
+        _hata_notu_kaydet(f"Reels video dosyası bulunamadı: {p}")
+        return None
+
+    dosya_boyutu = p.stat().st_size
+    payload: Dict[str, Any] = {
+        "media_type": "REELS",
+        "upload_type": "resumable",
+        "caption": caption,
+        "share_to_feed": "true" if share_to_feed else "false",
+        "access_token": token,
+    }
+    if kapak_url:
+        payload["cover_url"] = kapak_url
+
+    veri, son_hata = _reels_konteyner_olustur(hesap_id, token, payload)
+    if not veri and kapak_url:
+        payload_kapaksiz = {k: v for k, v in payload.items() if k != "cover_url"}
+        veri, son_hata = _reels_konteyner_olustur(hesap_id, token, payload_kapaksiz)
+
+    creation_id = (veri or {}).get("id")
+    if not creation_id:
+        _hata_notu_kaydet(son_hata or "Resumable Reels konteyneri oluşturulamadı")
+        return None
+
+    upload_uri = str((veri or {}).get("uri") or f"https://rupload.facebook.com/ig-api-upload/v21.0/{creation_id}")
+    basliklar = {
+        "Authorization": f"OAuth {token}",
+        "offset": "0",
+        "file_size": str(dosya_boyutu),
+        "Content-Type": "application/octet-stream",
+    }
+
+    yuklendi = False
+    yukleme_hatasi = ""
+    for deneme in range(1, 3):
+        try:
+            with open(p, "rb") as vf:
+                resp = requests.post(upload_uri, headers=basliklar, data=vf, timeout=180)
+            if resp.status_code in (200, 201):
+                try:
+                    yanit = resp.json() if resp.content else {}
+                except Exception:
+                    yanit = {}
+                if yanit.get("success", True):
+                    yuklendi = True
+                    break
+                yukleme_hatasi = f"rupload reddi: {resp.text[:160]}"
+            else:
+                yukleme_hatasi = _cevap_hata_ozeti(resp)
+            if resp.status_code in GECICI_HATALAR and deneme == 1:
+                time.sleep(3)
+                continue
+            break
+        except Exception as e:
+            yukleme_hatasi = f"{type(e).__name__}: {e}"
+            if deneme == 1:
+                time.sleep(3)
+
+    if not yuklendi:
+        log.warning("Resumable Reels ikili yüklemesi başarısız (%s): %s", creation_id, yukleme_hatasi)
+        _hata_notu_kaydet(yukleme_hatasi or "Resumable Reels yüklemesi başarısız")
+        return None
+
+    log.info("Resumable Reels dosyası Meta'ya yüklendi (%s, %.1f KB).", creation_id, dosya_boyutu / 1024)
+    return _reels_tamamla(creation_id, hesap_id, token)
 
 
 def story_yayinla(gorsel_url: str) -> Optional[str]:

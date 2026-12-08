@@ -38,7 +38,7 @@ genel:
   son_dakika_etiket_esigi: 9
   son_dakika_asgari_agirlik: 6
   son_dakika_gunluk_asgari: 1
-  son_dakika_gunluk_azami: 5
+  son_dakika_gunluk_azami: 18
   son_dakika_kategori_azami: 3
   son_dakika_tazelik_saat: 12
   oneri_aday_adedi: 24
@@ -99,7 +99,7 @@ gorsel:
 haberler:
   aktif: true
   gunluk_asgari_oto: 1
-  gunluk_azami_oto: 5
+  gunluk_azami_oto: 18
   gunluk_azami_oneri: 5
   gunluk_toplam_oneri_azami: 50
   onem_puani_esigi: 7

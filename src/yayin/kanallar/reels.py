@@ -53,28 +53,31 @@ def yayinla(b: YayinBaglami, ilerleme: Ilerleme) -> KanalSonucu:
     if atif and atif not in reels_caption:
         reels_caption = f"{reels_caption}\n\n{atif}".strip()
 
+    kapak_url = _kapak_url_sec(b)
     try:
         if hasattr(instagram, "_hata_notu_temizle"):
             instagram._hata_notu_temizle()
         video_url = upload_image.video_yukle(video_yolu)
-        if not video_url:
-            s.ekle("🎬 <b>Instagram Reels:</b> Video CDN'e yüklenemedi ✗", HATA)
+        p_id = None
+        if video_url:
+            p_id = instagram.reels_yayinla(video_url, reels_caption, kapak_url=kapak_url)
+        if not p_id and hasattr(instagram, "reels_dosyadan_yayinla"):
+            p_id = instagram.reels_dosyadan_yayinla(video_yolu, reels_caption, kapak_url=kapak_url)
+        s.kimlik = p_id
+        if p_id:
+            if hasattr(instagram, "_hata_notu_temizle"):
+                instagram._hata_notu_temizle()
+            s.ekle("🎬 <b>Instagram Reels:</b> Paylaşıldı ✓", YAYINDA)
+            s.etiket = "✅ Yayında"
         else:
-            p_id = instagram.reels_yayinla(video_url, reels_caption, kapak_url=_kapak_url_sec(b))
-            s.kimlik = p_id
-            if p_id:
-                if hasattr(instagram, "_hata_notu_temizle"):
-                    instagram._hata_notu_temizle()
-                s.ekle("🎬 <b>Instagram Reels:</b> Paylaşıldı ✓", YAYINDA)
-                s.etiket = "✅ Yayında"
+            neden = instagram.son_hata_nedeni(temizle=True) if hasattr(instagram, "son_hata_nedeni") else ""
+            if neden:
+                metin = f"🎬 <b>Instagram Reels:</b> Hata ({html_lib.escape(neden)}) ✗"
+            elif not video_url and not hasattr(instagram, "reels_dosyadan_yayinla"):
+                metin = "🎬 <b>Instagram Reels:</b> Video CDN'e yüklenemedi ✗"
             else:
-                neden = instagram.son_hata_nedeni(temizle=True) if hasattr(instagram, "son_hata_nedeni") else ""
-                metin = (
-                    f"🎬 <b>Instagram Reels:</b> Hata ({html_lib.escape(neden)}) ✗"
-                    if neden
-                    else "🎬 <b>Instagram Reels:</b> Hata oluştu ✗"
-                )
-                s.ekle(metin, HATA)
+                metin = "🎬 <b>Instagram Reels:</b> Hata oluştu ✗"
+            s.ekle(metin, HATA)
     except Exception as re:  # noqa: BLE001
         log.warning("Instagram Reels yayını hatası: %s", re)
         s.ekle(f"🎬 <b>Instagram Reels:</b> Hata ({re}) ✗", HATA)

@@ -900,6 +900,116 @@ class TestInstabotTamParite(unittest.TestCase):
         cap_emlak = generate_text.caption_zenginlestir("Emlak vergisi ödeme takvimi açıklandı.", manset="Emlak vergisi ilk taksiti")
         self.assertIn("#EmlakVergisi", cap_emlak)
 
+    def test_resumable_reels_ve_instabot_oto_paritesi(self):
+        """CDN olmadığında Reels resumable upload; oto-haber 18 kota, 2. 9+ (5 dk), 12 saat 'onerildi' havuz kurtarma ve K2 kısa başlık."""
+        import sqlite3
+        from src import instagram
+        from src.yayin.baglam import Istek, YayinBaglami
+        from src.yayin.ilerleme import Ilerleme
+        from src.yayin.kanallar import reels as reels_kanal
+
+        # 1) CDN upload_image.video_yukle None döndüğünde reels.yayinla Meta Resumable Upload ile yayınlamalı
+        vid = Path(self.tmpdir.name) / "resumable_test.mp4"
+        vid.write_bytes(b"\x00\x00\x00\x18ftypmp42" + b"x" * 200)
+        baglam = YayinBaglami(
+            istek=Istek(tur="haber", ref_id="2940", hedef="reels,ses_muzikli", hedefler={"reels", "ses_muzikli"}),
+            baslik="Asgari ücret gelişmesi",
+            caption="Açıklama",
+            public_urller=["https://cdn.test/kapak_9_16.jpg"],
+            detay={"format_turu": "dailybrief"},
+            sesli_video_yolu=vid,
+        )
+        post_yanitlari = [
+            MagicMock(status_code=200, json=lambda: {"id": "cnt_r_1", "uri": "https://rupload.facebook.com/ig-api-upload/v21.0/cnt_r_1"}),
+            MagicMock(status_code=200, content=b'{"success": true}', json=lambda: {"success": True}),
+            MagicMock(status_code=200, json=lambda: {"id": "ig_resumable_ok"}),
+        ]
+        get_fin = MagicMock(status_code=200, json=lambda: {"status_code": "FINISHED"})
+        with patch("src.upload_image.video_yukle", return_value=None), \
+             patch("src.instagram._hesap_bilgileri", return_value=("ig_acc_1", "tok_test")), \
+             patch("src.instagram.requests.post", side_effect=post_yanitlari) as m_post, \
+             patch("src.instagram.requests.get", return_value=get_fin), \
+             patch("src.telegram.medya_istek.video_gonder", return_value=1):
+            ks = reels_kanal.yayinla(baglam, Ilerleme(["reels"], None, "Asgari ücret gelişmesi"))
+
+        self.assertEqual(ks.kimlik, "ig_resumable_ok")
+        self.assertEqual(m_post.call_args_list[0].kwargs["data"]["upload_type"], "resumable")
+        self.assertEqual(m_post.call_args_list[1].args[0], "https://rupload.facebook.com/ig-api-upload/v21.0/cnt_r_1")
+        self.assertEqual(m_post.call_args_list[1].kwargs["headers"]["Authorization"], "OAuth tok_test")
+        self.assertEqual(m_post.call_args_list[1].kwargs["headers"]["offset"], "0")
+        self.assertEqual(m_post.call_args_list[1].kwargs["headers"]["file_size"], str(vid.stat().st_size))
+
+        # 2) Kota 18 olmalı + 'onerildi' havuzu 12 saat içinden kurtarılmalı + 2. 9+ haber 5 dk planlanmalı
+        self.assertEqual(haber_oneri.OTO_GUNLUK_AZAMI, 18)
+        self.assertEqual(int(config.ayar_al("haberler.gunluk_azami_oto", 0)), 18)
+        with db._baglanti_al() as conn:
+            conn.execute("DELETE FROM haberler")
+            conn.commit()
+        taze_iso = datetime.now(timezone.utc).isoformat()
+        h1_id = db.haber_kaydet(
+            kaynak="TRT Haber Ekonomi",
+            orijinal_baslik="Silivri sahil imar planı askıya çıktı",
+            orijinal_url="https://trt.test/silivri-imar",
+            yayin_tarihi=taze_iso,
+            kategori="EMLAK",
+            onem_puani=9,
+            orijinal_ozet="Detay",
+            makale_metni="Silivri sahil imar planı kapsamında parsel koşulları açıklandı. " * 8,
+            agirlik=9,
+        )
+        h2_id = db.haber_kaydet(
+            kaynak="Anadolu Ajansı Ekonomi",
+            orijinal_baslik="TOKİ 81 ilde yeni sosyal konut ihalesi başlattı",
+            orijinal_url="https://aa.test/toki-ihale",
+            yayin_tarihi=taze_iso,
+            kategori="EMLAK",
+            onem_puani=9,
+            orijinal_ozet="Detay",
+            makale_metni="TOKİ tarafından 81 ilde sosyal konut ihale takvimi duyuruldu. " * 8,
+            agirlik=9,
+        )
+        # h1 ve h2 daha önce önerilmiş olsa da ('onerildi') 12 saatlik oto havuzundan yakalanmalı
+        db.haber_guncelle(h1_id, durum="onerildi", gorsel_url="https://cdn.test/1.jpg", gorsel_kaynagi="haber")
+        db.haber_guncelle(h2_id, durum="onerildi", gorsel_url="https://cdn.test/2.jpg", gorsel_kaynagi="haber")
+
+        planlananlar = []
+        with patch("src.fetch_news.rss_tara", return_value=[]), \
+             patch.object(haber_oneri, "bekleyen_oto_planlari_yayinla", return_value=0), \
+             patch.object(haber_oneri, "toplu_haberleri_puanla", return_value=0), \
+             patch.object(haber_oneri, "bugunku_haber_oto_sayisi", return_value=5), \
+             patch.object(haber_oneri, "_bugun_onerilen", return_value=haber_oneri.GUNLUK_AZAMI), \
+             patch("src.config.test_modu", return_value=False), \
+             patch("src.telegram_bot.oto_yayin_modu_acik_mi", return_value=True), \
+             patch("src.telegram_bot.bot_duraklatildi_mi", return_value=(False, "")), \
+             patch("src.haber_triyaj.triyaj_et", side_effect=lambda h, **kw: {"kod": "H", "baslik": h["orijinal_baslik"], "_makale": h["makale_metni"]}), \
+             patch("src.generate_text.konudan_uret", side_effect=lambda b, **kw: {
+                 "manset": b["baslik"], "spot": "Özet", "format_turu": "dailybrief",
+                 "caption_instagram": "C", "caption_threads": "T",
+             }), \
+             patch("src.otomatik_onay.otomatik_yayinlanabilir", return_value=(True, ["✓ temiz"])), \
+             patch("src.telegram_bot.haber_onayina_sun", return_value=True) as m_sun, \
+             patch.object(haber_oneri, "_oto_zamanli_planla", side_effect=lambda h, r, dakika=30, etiket="": (planlananlar.append((int(h["id"]), dakika)) or True)):
+            haber_oneri.onerileri_gonder(tara=False, oto_yayin=True)
+
+        self.assertEqual(m_sun.call_count, 1)
+        self.assertEqual(len(planlananlar), 1)
+        self.assertEqual(planlananlar[0][1], 5)
+        self.assertEqual({m_sun.call_args.args[0], planlananlar[0][0]}, {h1_id, h2_id})
+
+        # 3) K2 ikinci kaynak kısa başlıklarda (TCMB, Mart, vb.) "başlık çok kısa" diye elenmemeli
+        con = sqlite3.connect(":memory:")
+        con.row_factory = sqlite3.Row
+        con.execute("CREATE TABLE haberler (id INTEGER PRIMARY KEY, kaynak TEXT, orijinal_baslik TEXT, yayin_tarihi TEXT, eklenme_tarihi TEXT)")
+        con.execute("INSERT INTO haberler VALUES (1, 'Bloomberg HT', 'JPMorgan''dan TCMB için Mart tahmini', datetime('now'), datetime('now'))")
+        con.execute("INSERT INTO haberler VALUES (2, 'Anadolu Ajansı Ekonomi', 'JPMorgan ekonomistlerinden TCMB Mart faiz tahmini', datetime('now'), datetime('now'))")
+        ok_k2, neden_k2 = otomatik_onay.katman2_ikinci_kaynak(
+            con,
+            {"id": 1, "kaynak": "Bloomberg HT", "orijinal_baslik": "JPMorgan'dan TCMB için Mart tahmini", "agirlik": 7},
+            config.AYARLAR,
+        )
+        con.close()
+        self.assertTrue(ok_k2, neden_k2)
+
 
 if __name__ == "__main__":
     unittest.main()

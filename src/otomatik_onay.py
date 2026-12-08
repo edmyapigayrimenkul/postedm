@@ -182,20 +182,32 @@ def katman2_ikinci_kaynak(con, haber: Any, ayarlar: dict) -> Tuple[bool, str]:
     if agirlik >= esik:
         return True, f"{kaynak} tek başına yeterli (ağırlık {agirlik})"
 
+    from . import secim
+
+    def _kok_kumesi(metin: str) -> set[str]:
+        kel, isim = secim.konu_imzasi(metin)
+        return {dogrula._kok(k) for k in (kel | isim) if len(k) >= 3}
+
     baslik = _alan(haber, "orijinal_baslik", "baslik_orj", "manset")
-    kendi_kok = {dogrula._kok(k) for k in baslik.split() if len(k) > 4}
+    kendi_kok = _kok_kumesi(baslik)
     if len(kendi_kok) < 3:
         return False, "başlık çok kısa, ikinci kaynak eşleştirilemedi"
 
     sutunlar = {col[1] for col in con.execute("PRAGMA table_info(haberler)").fetchall()}
     baslik_kol = "orijinal_baslik" if "orijinal_baslik" in sutunlar else "baslik_orj"
+    if {"yayin_tarihi", "eklenme_tarihi"} <= sutunlar:
+        tarih_ifade = "COALESCE(yayin_tarihi, eklenme_tarihi)"
+    elif "yayin_tarihi" in sutunlar:
+        tarih_ifade = "yayin_tarihi"
+    else:
+        tarih_ifade = "eklenme_tarihi"
     adaylar = con.execute(
         f"SELECT kaynak, {baslik_kol} AS baslik FROM haberler "
-        "WHERE kaynak != ? AND COALESCE(yayin_tarihi, eklenme_tarihi) >= datetime('now', '-12 hours')",
+        f"WHERE kaynak != ? AND {tarih_ifade} >= datetime('now', '-24 hours')",
         (kaynak,),
     ).fetchall()
     for aday in adaylar:
-        aday_kok = {dogrula._kok(k) for k in (aday["baslik"] or "").split() if len(k) > 4}
+        aday_kok = _kok_kumesi(aday["baslik"] or "")
         if len(kendi_kok & aday_kok) >= 3:
             return True, f"{aday['kaynak']} da doğruluyor"
 

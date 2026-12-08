@@ -753,6 +753,17 @@ Tüm maddelerin testi var (`tests/test_onay_kuyrugu_ve_iade.py`, `test_hata_gunl
     * **Ödün / Not:** Azure/GitHub Actions IP aralığının `Ekonomim`/`Dünya` karşısında `curl_cffi` ile HTML'den geçip geçmeyeceği canlı CI koşusunda görülecek; sert IP engeli sürse bile RSS `<enclosure>` kapak görselleri (`22/25`, `25/25`) korunur.
     * **Doğrulama:** `tests/test_derin_kazima_stres.py` (`TestErisimVeJsonldDuzeltmeleri`) eklendi, tam `unittest` paketi, Worker JS testleri ve `scripts/gorsel_denetim.py` doğrulandı.
 
+59. **Instagram Reels Sıfır-CDN (Meta Resumable Upload) & Oto-Haber Instabot Birebir Paritesi — 2026-12-08.**
+    * **Kök Nedenler (Canlı `849c2a0` İncelemesi):**
+      1. `src/yayin/kanallar/reels.py` `upload_image.video_yukle()` üzerine kuruluydu; Actions'ta R2 etkin değilken (`i.ibb.co` kullanılıyordu), `uguu.se` `502`, `litterbox` `412` ve `catbox` başarısız olduğu için `#2803`, `#2827`, `#2884`, `#2895`, `#2940` ve `#2836` kayıtlarının tamamı YouTube/Threads/FB'ye gidip **Instagram'da `instagram_post_id = None` kaldı** (`hata_kayitlari` #6–#7: `Video CDN'e yüklenemedi ✗`).
+      2. `config.yaml` & `src/haber_oneri.py` içinde `OTO_GUNLUK_AZAMI = 5` olduğu için saat `12:18 TR`'den akşama kadar tüm saatlik turlar durdu; ayrıca öneri mesajına çıkan en yüksek puanlı haberler `durum = 'onerildi'` yapıldığı için `db.bekleyen_haberleri_getir()` (`WHERE durum = 'yeni'`) sorgusundan düşüyor (`#2926 Silivri 9/10` vb.), `llm_deneme >= 2` ile erken kesiliyor ve `K0` / `bos_govde` / `LLM yok` adayları kalıcı `_oto_elendi_idler`'e alınıyordu.
+      3. `src/otomatik_onay.py › katman2_ikinci_kaynak` `len(k) > 4` şartıyla `TCMB`, `Mart`, `TOKİ` gibi 4 harfli kelimeleri attığı için `#2830` gibi kısa başlıklı tam metin haberleri haksız eliyordu.
+    * **Çözümler:**
+      1. `src/instagram.py` (`_reels_konteyner_olustur`, `_reels_tamamla`, `reels_dosyadan_yayinla`) + `src/yayin/kanallar/reels.py`: CDN URL'i yoksa veya URL yayını başarısız olursa Meta Resumable Upload (`upload_type="resumable"` → `rupload.facebook.com/ig-api-upload/...` + `OAuth`) ile doğrudan ikili MP4 yüklenir (`upload_image.video_yukle` timeout/User-Agent iyileştirildi; `tests/altin/yayinla.json` tam korundu).
+      2. `config.yaml` & `src/haber_oneri.py`: `gunluk_azami_oto: 18` (`son_dakika_gunluk_azami: 18`), `OTO_AZAMI_HAZIRLIK = 6`, `bekleyen_haberleri_getir(limit=200)`, 12 saatlik `('yeni', 'onerildi', 'metin_hazir')` havuz kurtarması (`_havuzdan_oto_yedekler`), 4 aşamalı Instabot oto-motoru (tur başına azami `2`: 1. `9+` anında + 2. `9+` `5 dk` planlı, `8` `30 dk` planlı, `2` boş tur veya `TR >= 18` ile `7` `30 dk`), dolu gövde sıralama önceliği; `K0`/`bos_govde`/transient LLM hataları kalıcı kara listeye eklenmez.
+      3. `src/otomatik_onay.py`: `katman2_ikinci_kaynak` `secim.konu_imzasi` ile `>= 3` harfli kökleri ve son `24` saati eşleştirir.
+    * **Doğrulama:** `tests/test_instabot_tam_parite.py` (`test_resumable_reels_ve_instabot_oto_paritesi`), tam `unittest` paketi, Worker JS testleri ve `scripts/gorsel_denetim.py` çalıştırıldı.
+
 
 ## 11. İŞ BÖLÜMÜ VE DEVİR — CLAUDE İLE ÇALIŞMA 2026-10-13'TE BİTTİ, DEVAM GEMİNİ İLE
 

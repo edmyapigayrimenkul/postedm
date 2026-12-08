@@ -322,7 +322,7 @@ def video_yukle(dosya_yolu: Path | str, zaman_asimi: int = 90) -> Optional[str]:
             cevap = requests.post(
                 "https://uguu.se/upload",
                 files={"files[]": (p.name, f, "video/mp4")},
-                timeout=zaman_asimi,
+                timeout=min(zaman_asimi, 15),
             )
         if cevap.status_code == 200:
             veri = cevap.json()
@@ -334,14 +334,16 @@ def video_yukle(dosya_yolu: Path | str, zaman_asimi: int = 90) -> Optional[str]:
     except Exception as e:
         log.warning("Video uguu'ya yüklenemedi: %s", e)
 
-    # 2. litterbox.catbox.moe (72 saatlik geçici dosya barındırma)
+    # 3. litterbox.catbox.moe (72 saatlik geçici dosya barındırma)
+    headers = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
     try:
         with open(p, "rb") as f:
             cevap = requests.post(
                 "https://litterbox.catbox.moe/resources/internals/api.php",
                 data={"reqtype": "fileupload", "time": "72h"},
                 files={"fileToUpload": (p.name, f, "video/mp4")},
-                timeout=zaman_asimi,
+                headers=headers,
+                timeout=min(zaman_asimi, 45),
             )
         if cevap.status_code == 200 and cevap.text.startswith("http"):
             url = cevap.text.strip()
@@ -351,15 +353,15 @@ def video_yukle(dosya_yolu: Path | str, zaman_asimi: int = 90) -> Optional[str]:
     except Exception as e:
         log.warning("Video litterbox'a yüklenemedi: %s", e)
 
-    # 3. catbox.moe
+    # 4. catbox.moe
     try:
         with open(p, "rb") as f:
             cevap = requests.post(
                 CATBOX_URL,
                 data={"reqtype": "fileupload"},
                 files={"fileToUpload": (p.name, f, "video/mp4")},
-                headers={"User-Agent": "Mozilla/5.0"},
-                timeout=zaman_asimi,
+                headers=headers,
+                timeout=min(zaman_asimi, 45),
             )
         if cevap.status_code == 200 and cevap.text.startswith("http"):
             url = cevap.text.strip()
