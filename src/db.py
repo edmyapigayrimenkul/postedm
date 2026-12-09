@@ -681,6 +681,33 @@ def son_onay_istegi_mesajlarini_getir(adet: int = 1) -> List[int]:
         return tum_mids
 
 
+def onay_mesaj_grubu_getir(telegram_mesaj_id: int) -> List[int]:
+    """Verilen Telegram mesaj ID'sine bağlı onay kartı ve albüm mesaj ID'lerini döner."""
+    with _baglanti_al() as conn:
+        kaynak = conn.execute(
+            "SELECT tur, referans_id FROM onay_istekleri WHERE telegram_mesaj_id = ? ORDER BY id DESC LIMIT 1",
+            (int(telegram_mesaj_id),),
+        ).fetchone()
+        if not kaynak:
+            return []
+        tur = str(kaynak["tur"] or "")
+        ref_id = str(kaynak["referans_id"] or "")
+        kok_tur = tur[:-6] if tur.endswith("_album") else tur
+        turler = (
+            ("haber", "haber_album", "reels", "reels_album")
+            if kok_tur in ("haber", "reels")
+            else (kok_tur, f"{kok_tur}_album")
+        )
+        yer = ",".join("?" for _ in turler)
+        rows = conn.execute(
+            f"SELECT telegram_mesaj_id FROM onay_istekleri "
+            f"WHERE tur IN ({yer}) AND referans_id = ? AND durum != 'silindi' AND telegram_mesaj_id IS NOT NULL "
+            f"ORDER BY id ASC",
+            (*turler, ref_id),
+        ).fetchall()
+        return [int(r["telegram_mesaj_id"]) for r in rows if r["telegram_mesaj_id"]]
+
+
 def onay_istegi_ertele(tur: str, referans_id: str, dakika: int = 60) -> bool:
     """
     Onay bekleyen bir içeriğin bekleme süresini belirtilen dakika kadar ileri öteler

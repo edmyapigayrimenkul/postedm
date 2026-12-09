@@ -61,3 +61,24 @@ def son_mesajlari_sil(adet: int = 1) -> int:
     except Exception as e:
         log.warning("Son mesajlar silinirken hata: %s", e)
         return 0
+
+
+def mesajdan_temizle(mesaj_id: int) -> int:
+    """Belirli bir Telegram mesaj ID'sine bağlı onay kartı ve albüm slaytlarını temizler."""
+    try:
+        mids = db.onay_mesaj_grubu_getir(int(mesaj_id))
+        if not mids:
+            db.onay_mesaj_silindi_isaretle(int(mesaj_id))
+            return 1 if istemci.mesaji_sil(int(mesaj_id)) else 0
+        silinen = 0
+        for mid in mids:
+            try:
+                if istemci.mesaji_sil(mid):
+                    silinen += 1
+                db.onay_mesaj_silindi_isaretle(mid)
+            except Exception as e:
+                log.warning("Mesaj #%d silinemedi: %s", mid, e)
+        return silinen
+    except Exception as e:
+        log.warning("Mesaj grubu temizlenirken hata (#%s): %s", mesaj_id, e)
+        return 0

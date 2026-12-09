@@ -28,6 +28,54 @@ def _bot_bilgileri() -> tuple[str, str]:
     return token, chat_id
 
 
+def html_guvenli_kisalt(metin: str, azami: int = 4096) -> str:
+    """HTML metnini `azami` sınırı içinde, açık etiketleri ve `&...;` kaçışlarını kesmeden kısaltır."""
+    if not isinstance(metin, str):
+        metin = str(metin)
+    if azami <= 0:
+        return ""
+    if len(metin) <= azami:
+        return metin
+
+    void_etiketler = {"br", "hr", "img"}
+    etiket_re = re.compile(r"<(/?)([a-zA-Z0-9-]+)(?:\s[^>]*)?>")
+
+    def _kapanis(parca: str) -> str:
+        yigin: list[str] = []
+        for m in etiket_re.finditer(parca):
+            kapama = bool(m.group(1))
+            ad = m.group(2).lower()
+            if ad in void_etiketler:
+                continue
+            if not kapama:
+                yigin.append(ad)
+            elif ad in yigin:
+                idx = len(yigin) - 1 - yigin[::-1].index(ad)
+                del yigin[idx:]
+        return "".join(f"</{ad}>" for ad in reversed(yigin))
+
+    sinir = max(0, azami - 3)
+    while sinir > 0:
+        parca = metin[:sinir]
+        # Yarım kalmış `<tag` veya `&entity` parçasının önüne çek
+        son_ac = parca.rfind("<")
+        son_kapa = parca.rfind(">")
+        if son_ac > son_kapa:
+            sinir = son_ac
+            continue
+        son_amp = parca.rfind("&")
+        son_noktali = parca.rfind(";")
+        if son_amp > son_noktali and (len(parca) - son_amp) <= 10:
+            sinir = son_amp
+            continue
+        kapanis = _kapanis(parca)
+        if len(parca) + 3 + len(kapanis) <= azami:
+            return parca + "..." + kapanis
+        fazla = (len(parca) + 3 + len(kapanis)) - azami
+        sinir = max(0, sinir - max(1, fazla))
+    return metin[: max(0, azami - 3)] + "..."
+
+
 def _istek(metot: str, **parametreler: Any) -> Optional[Dict[str, Any]]:
     """Telegram API metotlarını çağırır; 429, 502/504 ve HTML ayrıştırma hatalarını otomatik kurtarır."""
     token, chat_id = _bot_bilgileri()
@@ -40,11 +88,12 @@ def _istek(metot: str, **parametreler: Any) -> Optional[Dict[str, Any]]:
 
     url = TELEGRAM_API_URL.format(token=token, method=metot)
 
-    # 4096 ve 1024 karakter sınır koruması
+    # 4096 ve 1024 karakter sınır koruması (HTML ise etiketleri kırmadan kısalt)
+    html_mod = parametreler.get("parse_mode") == "HTML"
     if "text" in parametreler and isinstance(parametreler["text"], str) and len(parametreler["text"]) > 4096:
-        parametreler["text"] = parametreler["text"][:4093] + "..."
+        parametreler["text"] = html_guvenli_kisalt(parametreler["text"], 4096) if html_mod else (parametreler["text"][:4093] + "...")
     if "caption" in parametreler and isinstance(parametreler["caption"], str) and len(parametreler["caption"]) > 1024:
-        parametreler["caption"] = parametreler["caption"][:1021] + "..."
+        parametreler["caption"] = html_guvenli_kisalt(parametreler["caption"], 1024) if html_mod else (parametreler["caption"][:1021] + "...")
 
     # Buton 64-bayt koruması (BUTTON_DATA_INVALID önlemi)
     if "reply_markup" in parametreler and isinstance(parametreler["reply_markup"], dict):
@@ -129,7 +178,8 @@ def mesaj_gonder(
 ) -> Optional[Dict[str, Any]]:
     """Telegram grubuna metin mesajı gönderir (HTML parse hatası ve karakter taşma korumalı)."""
     markup = reply_markup or butonlar
-    guvenli_metin = metin[:4096] if isinstance(metin, str) else str(metin)[:4096]
+    ham = metin if isinstance(metin, str) else str(metin)
+    guvenli_metin = html_guvenli_kisalt(ham, 4096) if html else ham[:4096]
     payload: Dict[str, Any] = {
         "text": guvenli_metin,
         "disable_web_page_preview": True,

@@ -107,4 +107,4 @@ def canli_yayin_durumu_guncelle(
         baslangic_ts=baslangic_ts,
         is_telafi=is_telafi,
     )
-    return istemci.mesaji_guncelle(mesaj_id, metin)
+    return istemci.mesaji_guncelle(mesaj_id, metin, reply_markup={"inline_keyboard": []})

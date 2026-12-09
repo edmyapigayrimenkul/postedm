@@ -279,3 +279,44 @@ test("Instabot parity: /populer, /sondakika, /guncelle, /bulten, alt menü, ham 
   await tikla("oto_plan_iptal:bad;id", []);
   assert.equal(dispatchler.length, 0);
 });
+
+test("metin_onizle slayt adedi yerine içerik #ID taşır ve uyari_sil yalnız kendi mesajını siler", async () => {
+  const ana = await (async () => {
+    await worker.fetch(istek({
+      callback_query: {
+        id: "cb_k", data: "kurtar_menu:2", from: { id: 1, first_name: "T" },
+        message: { message_id: 600, text: "İçerik #456 onay bekliyor", chat: { id: Number(GRUP) } },
+      },
+    }), ENV);
+    return telegramlar.filter((t) => t.yontem === "editMessageText").pop().govde.reply_markup.inline_keyboard;
+  })();
+  const metinBtn = ana.flat().find((b) => b.callback_data?.startsWith("metin_onizle"));
+  assert.equal(metinBtn.callback_data, "metin_onizle");
+
+  dispatchler = [];
+  telegramlar = [];
+  await tikla("metin_onizle", ana);
+  assert.equal(dispatchler.length, 1);
+  assert.equal(dispatchler[0].client_payload.id, "220");
+
+  // uyari_sil ve mesaji_sil geçmiş mesajları körü körüne silmemeli (messageId - 1..6 yok)
+  dispatchler = [];
+  telegramlar = [];
+  await tikla("uyari_sil", []);
+  assert.deepEqual(
+    telegramlar.filter((t) => t.yontem === "deleteMessage").map((t) => t.govde.message_id),
+    [20],
+  );
+  assert.equal(dispatchler.length, 0);
+
+  dispatchler = [];
+  telegramlar = [];
+  await tikla("mesaji_sil", []);
+  assert.deepEqual(
+    telegramlar.filter((t) => t.yontem === "deleteMessage").map((t) => t.govde.message_id),
+    [20],
+  );
+  assert.equal(dispatchler[0].event_type, "bot_yonetim");
+  assert.equal(dispatchler[0].client_payload.eylem, "mesaj_sil");
+  assert.equal(dispatchler[0].client_payload.mesaj_id, 20);
+});

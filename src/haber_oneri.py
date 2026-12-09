@@ -457,6 +457,19 @@ def _oto_zamanli_planla(haber: Dict[str, Any], katman_raporu: List[str], dakika:
         telegram_bot.hedefleri_filtrele("reels,story,th,fb,yt,tt,li,ses_muzikli", is_reels=True)
         or "reels,ses_muzikli"
     )
+    album_mids: List[int] = []
+    if slaytlar or urller:
+        try:
+            album_res = telegram_bot.medya_grubu_gonder(
+                slaytlar or urller,
+                caption=f"⏳ <b>OTOMATİK YAYIN PLANLANDI ({dakika} dk) · #{haber_id}</b>\n📌 {baslik_esc}",
+                yedek_urller=urller,
+            )
+            if isinstance(album_res, list):
+                album_mids = [int(m) for m in album_res if m]
+        except Exception as e:
+            log.debug("Oto plan slayt önizlemesi gönderilemedi #%s: %s", haber_id, e)
+
     mesaj_id = telegram_bot.mesaj_gonder(
         f"⏳ <b>OTOMATİK YAYIN PLANLANDI ({dakika} dk sonra) · #{haber_id}</b>\n\n"
         f"📰 <b>{baslik_esc}</b>\n"
@@ -480,16 +493,25 @@ def _oto_zamanli_planla(haber: Dict[str, Any], katman_raporu: List[str], dakika:
         planlanan_yayin=utc_hedef.isoformat(),
         gonderim_zamani=datetime.now(timezone.utc).isoformat(),
     )
+    simdi_iso = datetime.now(timezone.utc).isoformat()
+    mid = 0
     if mesaj_id:
         mid = int(mesaj_id) if not isinstance(mesaj_id, dict) else int(mesaj_id.get("message_id") or 0)
-        if mid:
-            with db._baglanti_al() as conn:
+    if album_mids or mid:
+        with db._baglanti_al() as conn:
+            for amid in album_mids:
                 conn.execute(
                     "INSERT INTO onay_istekleri (tur, referans_id, telegram_mesaj_id, durum, olusturma_tarihi) VALUES (?, ?, ?, 'bekliyor', ?)",
-                    ("haber", str(haber_id), mid, datetime.now(timezone.utc).isoformat()),
+                    ("haber_album", str(haber_id), amid, simdi_iso),
                 )
-                conn.commit()
-            otomatik_onay.oto_plan_isaretle(mid)
+            if mid:
+                conn.execute(
+                    "INSERT INTO onay_istekleri (tur, referans_id, telegram_mesaj_id, durum, olusturma_tarihi) VALUES (?, ?, ?, 'bekliyor', ?)",
+                    ("haber", str(haber_id), mid, simdi_iso),
+                )
+            conn.commit()
+    if mid:
+        otomatik_onay.oto_plan_isaretle(mid)
     return True
 
 

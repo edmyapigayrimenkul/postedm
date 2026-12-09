@@ -1344,6 +1344,9 @@
      "disable_web_page_preview": true,
      "message_id": 11,
      "parse_mode": "HTML",
+     "reply_markup": {
+      "inline_keyboard": []
+     },
      "text": "⏳ <b>YAYIN DAĞITIMI SÜRÜYOR (Paralel Motor)...</b>\n📌 <b>b</b>\n\n<code>[▰▱] %50 (1/2)</code>\n\n📱 <b>Platform Durumları:</b>\n• <b>Instagram Akış (4:5):</b> ✅ Yayında"
     },
     "metot": "editMessageText",
@@ -1521,6 +1524,9 @@
      "disable_web_page_preview": true,
      "message_id": 11,
      "parse_mode": "HTML",
+     "reply_markup": {
+      "inline_keyboard": []
+     },
      "text": "⏳ <b>&lt;Başlık&gt;</b>\n\n<code>[▰▰▱▱] %50 (2/4)</code>\n<i>ayrıntı &lt;i&gt;</i>"
     },
     "metot": "editMessageText",
@@ -1547,6 +1553,9 @@
      "disable_web_page_preview": true,
      "message_id": 11,
      "parse_mode": "HTML",
+     "reply_markup": {
+      "inline_keyboard": []
+     },
      "text": "⏳ <b>B</b>\n\n<code>[▰] %100 (1/1)</code>\n<i></i>"
     },
     "metot": "editMessageText",
@@ -2069,7 +2078,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -2341,7 +2350,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -2815,7 +2824,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -3052,7 +3061,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -3660,7 +3669,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -3986,7 +3995,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -4227,7 +4236,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -4484,7 +4493,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -4763,7 +4772,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -5006,7 +5015,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -5196,7 +5205,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:1",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -5667,7 +5676,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:3",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -5894,7 +5903,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:3",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -6107,7 +6116,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:3",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -6320,7 +6329,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:3",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -6748,22 +6757,12 @@
       "inline_keyboard": [
        [
         {
-         "callback_data": "onayla:haber:hepsi:84",
-         "text": "▶️ Şimdi Yayınla"
-        },
-        {
-         "callback_data": "yenile:84",
-         "text": "🔄 Yeniden Üret"
-        }
-       ],
-       [
-        {
          "callback_data": "yayin_kontrol:84",
          "text": "🔍 Yayın Kontrolü"
         },
         {
-         "callback_data": "cope_at:84",
-         "text": "🗑️ Çöpe At"
+         "callback_data": "kaldir:haber:84",
+         "text": "🗑️ Yayından Kaldır"
         }
        ],
        [
@@ -7540,6 +7539,10 @@
        "description": "📂 <konu> kronolojik dosya ve süreç analizi"
       },
       {
+       "command": "kronoloji",
+       "description": "📂 <konu> kronolojik dosya ve süreç analizi"
+      },
+      {
        "command": "link",
        "description": "🌐 <url> ile linkten içerik üret"
       },
@@ -7566,10 +7569,6 @@
       {
        "command": "bulten",
        "description": "☕ Taze haberlerden kahve bülteni derle"
-      },
-      {
-       "command": "kronoloji",
-       "description": "📂 <konu> kronolojik dosya ve süreç analizi"
       },
       {
        "command": "sozluk",
@@ -7624,6 +7623,10 @@
        "description": "🎛 Kontrol merkezi ve hızlı işlemler"
       },
       {
+       "command": "mod",
+       "description": "🤖 Aktif yayın modunu görüntüle ve değiştir"
+      },
+      {
        "command": "otomatik",
        "description": "🤖 Tam otomatik yayın moduna geç"
       },
@@ -7632,8 +7635,20 @@
        "description": "👤 Yarı otomatik (onaylı) moda geç"
       },
       {
+       "command": "planlar",
+       "description": "⏰ Bekleyen planlı yayınları yönet"
+      },
+      {
        "command": "sil",
-       "description": "🗑️ Son gönderilen onay kartını ve albümü sil"
+       "description": "🗑️ <id> yayındaki içeriği kaldır"
+      },
+      {
+       "command": "kaldir",
+       "description": "🗑️ <id> yayındaki içeriği kaldır"
+      },
+      {
+       "command": "mesaj_sil",
+       "description": "🧹 Son onay kartını ve albümü sil"
       },
       {
        "command": "ayar",
@@ -7696,6 +7711,10 @@
        "description": "📂 <konu> kronolojik dosya ve süreç analizi"
       },
       {
+       "command": "kronoloji",
+       "description": "📂 <konu> kronolojik dosya ve süreç analizi"
+      },
+      {
        "command": "link",
        "description": "🌐 <url> ile linkten içerik üret"
       },
@@ -7722,10 +7741,6 @@
       {
        "command": "bulten",
        "description": "☕ Taze haberlerden kahve bülteni derle"
-      },
-      {
-       "command": "kronoloji",
-       "description": "📂 <konu> kronolojik dosya ve süreç analizi"
       },
       {
        "command": "sozluk",
@@ -7780,6 +7795,10 @@
        "description": "🎛 Kontrol merkezi ve hızlı işlemler"
       },
       {
+       "command": "mod",
+       "description": "🤖 Aktif yayın modunu görüntüle ve değiştir"
+      },
+      {
        "command": "otomatik",
        "description": "🤖 Tam otomatik yayın moduna geç"
       },
@@ -7788,8 +7807,20 @@
        "description": "👤 Yarı otomatik (onaylı) moda geç"
       },
       {
+       "command": "planlar",
+       "description": "⏰ Bekleyen planlı yayınları yönet"
+      },
+      {
        "command": "sil",
-       "description": "🗑️ Son gönderilen onay kartını ve albümü sil"
+       "description": "🗑️ <id> yayındaki içeriği kaldır"
+      },
+      {
+       "command": "kaldir",
+       "description": "🗑️ <id> yayındaki içeriği kaldır"
+      },
+      {
+       "command": "mesaj_sil",
+       "description": "🧹 Son onay kartını ve albümü sil"
       },
       {
        "command": "ayar",
@@ -7855,6 +7886,10 @@
        "description": "📂 <konu> kronolojik dosya ve süreç analizi"
       },
       {
+       "command": "kronoloji",
+       "description": "📂 <konu> kronolojik dosya ve süreç analizi"
+      },
+      {
        "command": "link",
        "description": "🌐 <url> ile linkten içerik üret"
       },
@@ -7881,10 +7916,6 @@
       {
        "command": "bulten",
        "description": "☕ Taze haberlerden kahve bülteni derle"
-      },
-      {
-       "command": "kronoloji",
-       "description": "📂 <konu> kronolojik dosya ve süreç analizi"
       },
       {
        "command": "sozluk",
@@ -7939,6 +7970,10 @@
        "description": "🎛 Kontrol merkezi ve hızlı işlemler"
       },
       {
+       "command": "mod",
+       "description": "🤖 Aktif yayın modunu görüntüle ve değiştir"
+      },
+      {
        "command": "otomatik",
        "description": "🤖 Tam otomatik yayın moduna geç"
       },
@@ -7947,8 +7982,20 @@
        "description": "👤 Yarı otomatik (onaylı) moda geç"
       },
       {
+       "command": "planlar",
+       "description": "⏰ Bekleyen planlı yayınları yönet"
+      },
+      {
        "command": "sil",
-       "description": "🗑️ Son gönderilen onay kartını ve albümü sil"
+       "description": "🗑️ <id> yayındaki içeriği kaldır"
+      },
+      {
+       "command": "kaldir",
+       "description": "🗑️ <id> yayındaki içeriği kaldır"
+      },
+      {
+       "command": "mesaj_sil",
+       "description": "🧹 Son onay kartını ve albümü sil"
       },
       {
        "command": "ayar",
@@ -8014,6 +8061,10 @@
        "description": "📂 <konu> kronolojik dosya ve süreç analizi"
       },
       {
+       "command": "kronoloji",
+       "description": "📂 <konu> kronolojik dosya ve süreç analizi"
+      },
+      {
        "command": "link",
        "description": "🌐 <url> ile linkten içerik üret"
       },
@@ -8040,10 +8091,6 @@
       {
        "command": "bulten",
        "description": "☕ Taze haberlerden kahve bülteni derle"
-      },
-      {
-       "command": "kronoloji",
-       "description": "📂 <konu> kronolojik dosya ve süreç analizi"
       },
       {
        "command": "sozluk",
@@ -8098,6 +8145,10 @@
        "description": "🎛 Kontrol merkezi ve hızlı işlemler"
       },
       {
+       "command": "mod",
+       "description": "🤖 Aktif yayın modunu görüntüle ve değiştir"
+      },
+      {
        "command": "otomatik",
        "description": "🤖 Tam otomatik yayın moduna geç"
       },
@@ -8106,8 +8157,20 @@
        "description": "👤 Yarı otomatik (onaylı) moda geç"
       },
       {
+       "command": "planlar",
+       "description": "⏰ Bekleyen planlı yayınları yönet"
+      },
+      {
        "command": "sil",
-       "description": "🗑️ Son gönderilen onay kartını ve albümü sil"
+       "description": "🗑️ <id> yayındaki içeriği kaldır"
+      },
+      {
+       "command": "kaldir",
+       "description": "🗑️ <id> yayındaki içeriği kaldır"
+      },
+      {
+       "command": "mesaj_sil",
+       "description": "🧹 Son onay kartını ve albümü sil"
       },
       {
        "command": "ayar",
@@ -8174,6 +8237,10 @@
        "description": "📂 <konu> kronolojik dosya ve süreç analizi"
       },
       {
+       "command": "kronoloji",
+       "description": "📂 <konu> kronolojik dosya ve süreç analizi"
+      },
+      {
        "command": "link",
        "description": "🌐 <url> ile linkten içerik üret"
       },
@@ -8200,10 +8267,6 @@
       {
        "command": "bulten",
        "description": "☕ Taze haberlerden kahve bülteni derle"
-      },
-      {
-       "command": "kronoloji",
-       "description": "📂 <konu> kronolojik dosya ve süreç analizi"
       },
       {
        "command": "sozluk",
@@ -8258,6 +8321,10 @@
        "description": "🎛 Kontrol merkezi ve hızlı işlemler"
       },
       {
+       "command": "mod",
+       "description": "🤖 Aktif yayın modunu görüntüle ve değiştir"
+      },
+      {
        "command": "otomatik",
        "description": "🤖 Tam otomatik yayın moduna geç"
       },
@@ -8266,8 +8333,20 @@
        "description": "👤 Yarı otomatik (onaylı) moda geç"
       },
       {
+       "command": "planlar",
+       "description": "⏰ Bekleyen planlı yayınları yönet"
+      },
+      {
        "command": "sil",
-       "description": "🗑️ Son gönderilen onay kartını ve albümü sil"
+       "description": "🗑️ <id> yayındaki içeriği kaldır"
+      },
+      {
+       "command": "kaldir",
+       "description": "🗑️ <id> yayındaki içeriği kaldır"
+      },
+      {
+       "command": "mesaj_sil",
+       "description": "🧹 Son onay kartını ve albümü sil"
       },
       {
        "command": "ayar",
@@ -8349,6 +8428,10 @@
        "description": "📂 <konu> kronolojik dosya ve süreç analizi"
       },
       {
+       "command": "kronoloji",
+       "description": "📂 <konu> kronolojik dosya ve süreç analizi"
+      },
+      {
        "command": "link",
        "description": "🌐 <url> ile linkten içerik üret"
       },
@@ -8375,10 +8458,6 @@
       {
        "command": "bulten",
        "description": "☕ Taze haberlerden kahve bülteni derle"
-      },
-      {
-       "command": "kronoloji",
-       "description": "📂 <konu> kronolojik dosya ve süreç analizi"
       },
       {
        "command": "sozluk",
@@ -8433,6 +8512,10 @@
        "description": "🎛 Kontrol merkezi ve hızlı işlemler"
       },
       {
+       "command": "mod",
+       "description": "🤖 Aktif yayın modunu görüntüle ve değiştir"
+      },
+      {
        "command": "otomatik",
        "description": "🤖 Tam otomatik yayın moduna geç"
       },
@@ -8441,8 +8524,20 @@
        "description": "👤 Yarı otomatik (onaylı) moda geç"
       },
       {
+       "command": "planlar",
+       "description": "⏰ Bekleyen planlı yayınları yönet"
+      },
+      {
        "command": "sil",
-       "description": "🗑️ Son gönderilen onay kartını ve albümü sil"
+       "description": "🗑️ <id> yayındaki içeriği kaldır"
+      },
+      {
+       "command": "kaldir",
+       "description": "🗑️ <id> yayındaki içeriği kaldır"
+      },
+      {
+       "command": "mesaj_sil",
+       "description": "🧹 Son onay kartını ve albümü sil"
       },
       {
        "command": "ayar",
@@ -8505,6 +8600,10 @@
        "description": "📂 <konu> kronolojik dosya ve süreç analizi"
       },
       {
+       "command": "kronoloji",
+       "description": "📂 <konu> kronolojik dosya ve süreç analizi"
+      },
+      {
        "command": "link",
        "description": "🌐 <url> ile linkten içerik üret"
       },
@@ -8531,10 +8630,6 @@
       {
        "command": "bulten",
        "description": "☕ Taze haberlerden kahve bülteni derle"
-      },
-      {
-       "command": "kronoloji",
-       "description": "📂 <konu> kronolojik dosya ve süreç analizi"
       },
       {
        "command": "sozluk",
@@ -8589,6 +8684,10 @@
        "description": "🎛 Kontrol merkezi ve hızlı işlemler"
       },
       {
+       "command": "mod",
+       "description": "🤖 Aktif yayın modunu görüntüle ve değiştir"
+      },
+      {
        "command": "otomatik",
        "description": "🤖 Tam otomatik yayın moduna geç"
       },
@@ -8597,8 +8696,20 @@
        "description": "👤 Yarı otomatik (onaylı) moda geç"
       },
       {
+       "command": "planlar",
+       "description": "⏰ Bekleyen planlı yayınları yönet"
+      },
+      {
        "command": "sil",
-       "description": "🗑️ Son gönderilen onay kartını ve albümü sil"
+       "description": "🗑️ <id> yayındaki içeriği kaldır"
+      },
+      {
+       "command": "kaldir",
+       "description": "🗑️ <id> yayındaki içeriği kaldır"
+      },
+      {
+       "command": "mesaj_sil",
+       "description": "🧹 Son onay kartını ve albümü sil"
       },
       {
        "command": "ayar",
@@ -8664,6 +8775,10 @@
        "description": "📂 <konu> kronolojik dosya ve süreç analizi"
       },
       {
+       "command": "kronoloji",
+       "description": "📂 <konu> kronolojik dosya ve süreç analizi"
+      },
+      {
        "command": "link",
        "description": "🌐 <url> ile linkten içerik üret"
       },
@@ -8690,10 +8805,6 @@
       {
        "command": "bulten",
        "description": "☕ Taze haberlerden kahve bülteni derle"
-      },
-      {
-       "command": "kronoloji",
-       "description": "📂 <konu> kronolojik dosya ve süreç analizi"
       },
       {
        "command": "sozluk",
@@ -8748,6 +8859,10 @@
        "description": "🎛 Kontrol merkezi ve hızlı işlemler"
       },
       {
+       "command": "mod",
+       "description": "🤖 Aktif yayın modunu görüntüle ve değiştir"
+      },
+      {
        "command": "otomatik",
        "description": "🤖 Tam otomatik yayın moduna geç"
       },
@@ -8756,8 +8871,20 @@
        "description": "👤 Yarı otomatik (onaylı) moda geç"
       },
       {
+       "command": "planlar",
+       "description": "⏰ Bekleyen planlı yayınları yönet"
+      },
+      {
        "command": "sil",
-       "description": "🗑️ Son gönderilen onay kartını ve albümü sil"
+       "description": "🗑️ <id> yayındaki içeriği kaldır"
+      },
+      {
+       "command": "kaldir",
+       "description": "🗑️ <id> yayındaki içeriği kaldır"
+      },
+      {
+       "command": "mesaj_sil",
+       "description": "🧹 Son onay kartını ve albümü sil"
       },
       {
        "command": "ayar",
@@ -8823,6 +8950,10 @@
        "description": "📂 <konu> kronolojik dosya ve süreç analizi"
       },
       {
+       "command": "kronoloji",
+       "description": "📂 <konu> kronolojik dosya ve süreç analizi"
+      },
+      {
        "command": "link",
        "description": "🌐 <url> ile linkten içerik üret"
       },
@@ -8849,10 +8980,6 @@
       {
        "command": "bulten",
        "description": "☕ Taze haberlerden kahve bülteni derle"
-      },
-      {
-       "command": "kronoloji",
-       "description": "📂 <konu> kronolojik dosya ve süreç analizi"
       },
       {
        "command": "sozluk",
@@ -8907,6 +9034,10 @@
        "description": "🎛 Kontrol merkezi ve hızlı işlemler"
       },
       {
+       "command": "mod",
+       "description": "🤖 Aktif yayın modunu görüntüle ve değiştir"
+      },
+      {
        "command": "otomatik",
        "description": "🤖 Tam otomatik yayın moduna geç"
       },
@@ -8915,8 +9046,20 @@
        "description": "👤 Yarı otomatik (onaylı) moda geç"
       },
       {
+       "command": "planlar",
+       "description": "⏰ Bekleyen planlı yayınları yönet"
+      },
+      {
        "command": "sil",
-       "description": "🗑️ Son gönderilen onay kartını ve albümü sil"
+       "description": "🗑️ <id> yayındaki içeriği kaldır"
+      },
+      {
+       "command": "kaldir",
+       "description": "🗑️ <id> yayındaki içeriği kaldır"
+      },
+      {
+       "command": "mesaj_sil",
+       "description": "🧹 Son onay kartını ve albümü sil"
       },
       {
        "command": "ayar",
@@ -8983,6 +9126,10 @@
        "description": "📂 <konu> kronolojik dosya ve süreç analizi"
       },
       {
+       "command": "kronoloji",
+       "description": "📂 <konu> kronolojik dosya ve süreç analizi"
+      },
+      {
        "command": "link",
        "description": "🌐 <url> ile linkten içerik üret"
       },
@@ -9009,10 +9156,6 @@
       {
        "command": "bulten",
        "description": "☕ Taze haberlerden kahve bülteni derle"
-      },
-      {
-       "command": "kronoloji",
-       "description": "📂 <konu> kronolojik dosya ve süreç analizi"
       },
       {
        "command": "sozluk",
@@ -9067,6 +9210,10 @@
        "description": "🎛 Kontrol merkezi ve hızlı işlemler"
       },
       {
+       "command": "mod",
+       "description": "🤖 Aktif yayın modunu görüntüle ve değiştir"
+      },
+      {
        "command": "otomatik",
        "description": "🤖 Tam otomatik yayın moduna geç"
       },
@@ -9075,8 +9222,20 @@
        "description": "👤 Yarı otomatik (onaylı) moda geç"
       },
       {
+       "command": "planlar",
+       "description": "⏰ Bekleyen planlı yayınları yönet"
+      },
+      {
        "command": "sil",
-       "description": "🗑️ Son gönderilen onay kartını ve albümü sil"
+       "description": "🗑️ <id> yayındaki içeriği kaldır"
+      },
+      {
+       "command": "kaldir",
+       "description": "🗑️ <id> yayındaki içeriği kaldır"
+      },
+      {
+       "command": "mesaj_sil",
+       "description": "🧹 Son onay kartını ve albümü sil"
       },
       {
        "command": "ayar",
@@ -9350,7 +9509,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -9520,7 +9679,7 @@
     ],
     [
      {
-      "callback_data": "metin_onizle:5",
+      "callback_data": "metin_onizle",
       "text": "📝 Metinleri Gör"
      },
      {
@@ -9629,7 +9788,7 @@
     ],
     [
      {
-      "callback_data": "metin_onizle:2",
+      "callback_data": "metin_onizle",
       "text": "📝 Metinleri Gör"
      },
      {
@@ -9694,12 +9853,6 @@
      {
       "callback_data": "ayarsec:oto_yayin:false",
       "text": "✅ AÇIK 🤖 Otomatik Yayın Modu (Tıkla → Yarı Otomatik)"
-     }
-    ],
-    [
-     {
-      "callback_data": "ayarsec:reels_varsayilan:true",
-      "text": "⬜ KAPALI 🎬 Varsayılan Reels Modu"
      }
     ],
     [
@@ -9968,7 +10121,7 @@
      [
       {
        "callback_data": "hizli_uret:rotasyon",
-       "text": "📰 Günün Gönderisi (Rotasyon)"
+       "text": "📰 Günün Gönderisi"
       },
       {
        "callback_data": "hizli_uret:reels",
@@ -9978,27 +10131,21 @@
      [
       {
        "callback_data": "hizli_uret:sozluk",
-       "text": "📖 Sözlük Üret"
+       "text": "📖 Sözlük"
       },
       {
        "callback_data": "hizli_uret:nedir_dogrusu",
        "text": "⚖️ Nedir Doğrusu?"
+      },
+      {
+       "callback_data": "hizli_uret:vaka",
+       "text": "📂 Vaka Analizi"
       }
      ],
      [
-      {
-       "callback_data": "hizli_uret:vaka",
-       "text": "📂 Örnek Olay"
-      },
       {
        "callback_data": "hizli_uret:net_cevap",
        "text": "❓ Net Cevap"
-      }
-     ],
-     [
-      {
-       "callback_data": "hizli_uret:haber",
-       "text": "🌐 Taze Haber Tara & Post Yap"
       },
       {
        "callback_data": "hizli_uret:b1",
@@ -10007,44 +10154,40 @@
      ],
      [
       {
+       "callback_data": "hizli_uret:haber",
+       "text": "🌐 Taze Haber"
+      },
+      {
        "callback_data": "populer_tara",
-       "text": "🔥 Popüler Haberler"
+       "text": "🔥 Popüler"
       },
       {
        "callback_data": "bulten_derle",
-       "text": "☕ Kahve Bülteni"
+       "text": "☕ Bülten"
       }
      ],
      [
       {
        "callback_data": "durum",
-       "text": "📊 Sıradaki Post & Durum"
+       "text": "📊 Durum & Takvim"
       },
       {
        "callback_data": "sonpostlar",
        "text": "📰 Son Postlar"
-      }
-     ],
-     [
-      {
-       "callback_data": "kota_goster",
-       "text": "📈 Detaylı Kota Raporu"
       },
       {
-       "callback_data": "ayar",
-       "text": "⚙️ Çalışma Ayarları"
+       "callback_data": "kota_goster",
+       "text": "📈 Kota Raporu"
       }
      ],
      [
       {
        "callback_data": "mod_degistir",
-       "text": "🤖 Mod Değiştir (Oto/Onaylı)"
-      }
-     ],
-     [
+       "text": "🤖 Mod (Oto/Onaylı)"
+      },
       {
-       "callback_data": "saglik_testi",
-       "text": "🩺 Sistem Sağlık Testi"
+       "callback_data": "ayar",
+       "text": "⚙️ Ayarlar"
       },
       {
        "callback_data": "duraklat_menu",
@@ -10053,28 +10196,30 @@
      ],
      [
       {
+       "callback_data": "saglik_testi",
+       "text": "🩺 Sağlık"
+      },
+      {
        "callback_data": "havuz_durum",
-       "text": "🔄 Konu Havuzu Durumu"
+       "text": "🔄 Havuz"
       },
       {
        "callback_data": "hatirlat_tetikle",
-       "text": "⏰ Onayları Hatırlat"
+       "text": "⏰ Hatırlat"
       }
      ],
      [
       {
        "callback_data": "planlar",
-       "text": "⏰ Bekleyen Planlar"
+       "text": "⏰ Planlar"
       },
       {
        "callback_data": "komut_guncelle",
-       "text": "📋 Komut Menüsü"
-      }
-     ],
-     [
+       "text": "📋 Komutlar"
+      },
       {
        "callback_data": "altmenu_ac",
-       "text": "⌨️ Alt Hızlı Menüyü Aç"
+       "text": "⌨️ Alt Menü"
       }
      ]
     ]
@@ -10084,7 +10229,7 @@
      [
       {
        "callback_data": "hizli_uret:rotasyon",
-       "text": "📰 Günün Gönderisi (Rotasyon)"
+       "text": "📰 Günün Gönderisi"
       },
       {
        "callback_data": "hizli_uret:reels",
@@ -10094,27 +10239,21 @@
      [
       {
        "callback_data": "hizli_uret:sozluk",
-       "text": "📖 Sözlük Üret"
+       "text": "📖 Sözlük"
       },
       {
        "callback_data": "hizli_uret:nedir_dogrusu",
        "text": "⚖️ Nedir Doğrusu?"
+      },
+      {
+       "callback_data": "hizli_uret:vaka",
+       "text": "📂 Vaka Analizi"
       }
      ],
      [
-      {
-       "callback_data": "hizli_uret:vaka",
-       "text": "📂 Örnek Olay"
-      },
       {
        "callback_data": "hizli_uret:net_cevap",
        "text": "❓ Net Cevap"
-      }
-     ],
-     [
-      {
-       "callback_data": "hizli_uret:haber",
-       "text": "🌐 Taze Haber Tara & Post Yap"
       },
       {
        "callback_data": "hizli_uret:b1",
@@ -10123,44 +10262,40 @@
      ],
      [
       {
+       "callback_data": "hizli_uret:haber",
+       "text": "🌐 Taze Haber"
+      },
+      {
        "callback_data": "populer_tara",
-       "text": "🔥 Popüler Haberler"
+       "text": "🔥 Popüler"
       },
       {
        "callback_data": "bulten_derle",
-       "text": "☕ Kahve Bülteni"
+       "text": "☕ Bülten"
       }
      ],
      [
       {
        "callback_data": "durum",
-       "text": "📊 Sıradaki Post & Durum"
+       "text": "📊 Durum & Takvim"
       },
       {
        "callback_data": "sonpostlar",
        "text": "📰 Son Postlar"
-      }
-     ],
-     [
-      {
-       "callback_data": "kota_goster",
-       "text": "📈 Detaylı Kota Raporu"
       },
       {
-       "callback_data": "ayar",
-       "text": "⚙️ Çalışma Ayarları"
+       "callback_data": "kota_goster",
+       "text": "📈 Kota Raporu"
       }
      ],
      [
       {
        "callback_data": "mod_degistir",
-       "text": "🤖 Mod Değiştir (Oto/Onaylı)"
-      }
-     ],
-     [
+       "text": "🤖 Mod (Oto/Onaylı)"
+      },
       {
-       "callback_data": "saglik_testi",
-       "text": "🩺 Sistem Sağlık Testi"
+       "callback_data": "ayar",
+       "text": "⚙️ Ayarlar"
       },
       {
        "callback_data": "devam_et",
@@ -10169,28 +10304,30 @@
      ],
      [
       {
+       "callback_data": "saglik_testi",
+       "text": "🩺 Sağlık"
+      },
+      {
        "callback_data": "havuz_durum",
-       "text": "🔄 Konu Havuzu Durumu"
+       "text": "🔄 Havuz"
       },
       {
        "callback_data": "hatirlat_tetikle",
-       "text": "⏰ Onayları Hatırlat"
+       "text": "⏰ Hatırlat"
       }
      ],
      [
       {
        "callback_data": "planlar",
-       "text": "⏰ Bekleyen Planlar"
+       "text": "⏰ Planlar"
       },
       {
        "callback_data": "komut_guncelle",
-       "text": "📋 Komut Menüsü"
-      }
-     ],
-     [
+       "text": "📋 Komutlar"
+      },
       {
        "callback_data": "altmenu_ac",
-       "text": "⌨️ Alt Hızlı Menüyü Aç"
+       "text": "⌨️ Alt Menü"
       }
      ]
     ]
@@ -10513,7 +10650,7 @@
     ],
     [
      {
-      "callback_data": "metin_onizle:2",
+      "callback_data": "metin_onizle",
       "text": "📝 Metinleri Gör"
      },
      {
@@ -10623,7 +10760,7 @@
      ],
      [
       {
-       "callback_data": "metin_onizle:2",
+       "callback_data": "metin_onizle",
        "text": "📝 Metinleri Gör"
       },
       {
@@ -10719,7 +10856,7 @@
      ],
      [
       {
-       "callback_data": "metin_onizle:2",
+       "callback_data": "metin_onizle",
        "text": "📝 Metinleri Gör"
       },
       {
@@ -11558,6 +11695,16 @@
     ],
     [
      {
+      "callback_data": "slayt:6:7",
+      "text": "6"
+     },
+     {
+      "callback_data": "slayt:7:7",
+      "text": "7"
+     }
+    ],
+    [
+     {
       "callback_data": "format_uygula:dailybrief",
       "text": "📰 DailyBrief Haber"
      },
@@ -12147,7 +12294,7 @@
      "chat_id": "-100123",
      "disable_web_page_preview": true,
      "parse_mode": "HTML",
-     "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..."
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -12611,7 +12758,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -12838,7 +12985,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -13133,7 +13280,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -13363,7 +13510,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:1",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -13469,7 +13616,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:1",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -13697,7 +13844,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -13940,7 +14087,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:3",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -14167,7 +14314,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -14394,7 +14541,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -14600,7 +14747,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:1",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -14805,7 +14952,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:1",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -15045,7 +15192,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:1",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -15272,7 +15419,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -15499,7 +15646,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -15675,7 +15822,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:1",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -15851,7 +15998,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:1",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -16078,7 +16225,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -16254,7 +16401,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:1",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -16630,7 +16777,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -16750,7 +16897,7 @@
        [
         {
          "callback_data": "hizli_uret:rotasyon",
-         "text": "📰 Günün Gönderisi (Rotasyon)"
+         "text": "📰 Günün Gönderisi"
         },
         {
          "callback_data": "hizli_uret:reels",
@@ -16760,27 +16907,21 @@
        [
         {
          "callback_data": "hizli_uret:sozluk",
-         "text": "📖 Sözlük Üret"
+         "text": "📖 Sözlük"
         },
         {
          "callback_data": "hizli_uret:nedir_dogrusu",
          "text": "⚖️ Nedir Doğrusu?"
+        },
+        {
+         "callback_data": "hizli_uret:vaka",
+         "text": "📂 Vaka Analizi"
         }
        ],
        [
-        {
-         "callback_data": "hizli_uret:vaka",
-         "text": "📂 Örnek Olay"
-        },
         {
          "callback_data": "hizli_uret:net_cevap",
          "text": "❓ Net Cevap"
-        }
-       ],
-       [
-        {
-         "callback_data": "hizli_uret:haber",
-         "text": "🌐 Taze Haber Tara & Post Yap"
         },
         {
          "callback_data": "hizli_uret:b1",
@@ -16789,44 +16930,40 @@
        ],
        [
         {
+         "callback_data": "hizli_uret:haber",
+         "text": "🌐 Taze Haber"
+        },
+        {
          "callback_data": "populer_tara",
-         "text": "🔥 Popüler Haberler"
+         "text": "🔥 Popüler"
         },
         {
          "callback_data": "bulten_derle",
-         "text": "☕ Kahve Bülteni"
+         "text": "☕ Bülten"
         }
        ],
        [
         {
          "callback_data": "durum",
-         "text": "📊 Sıradaki Post & Durum"
+         "text": "📊 Durum & Takvim"
         },
         {
          "callback_data": "sonpostlar",
          "text": "📰 Son Postlar"
-        }
-       ],
-       [
-        {
-         "callback_data": "kota_goster",
-         "text": "📈 Detaylı Kota Raporu"
         },
         {
-         "callback_data": "ayar",
-         "text": "⚙️ Çalışma Ayarları"
+         "callback_data": "kota_goster",
+         "text": "📈 Kota Raporu"
         }
        ],
        [
         {
          "callback_data": "mod_degistir",
-         "text": "🤖 Mod Değiştir (Oto/Onaylı)"
-        }
-       ],
-       [
+         "text": "🤖 Mod (Oto/Onaylı)"
+        },
         {
-         "callback_data": "saglik_testi",
-         "text": "🩺 Sistem Sağlık Testi"
+         "callback_data": "ayar",
+         "text": "⚙️ Ayarlar"
         },
         {
          "callback_data": "devam_et",
@@ -16835,28 +16972,30 @@
        ],
        [
         {
+         "callback_data": "saglik_testi",
+         "text": "🩺 Sağlık"
+        },
+        {
          "callback_data": "havuz_durum",
-         "text": "🔄 Konu Havuzu Durumu"
+         "text": "🔄 Havuz"
         },
         {
          "callback_data": "hatirlat_tetikle",
-         "text": "⏰ Onayları Hatırlat"
+         "text": "⏰ Hatırlat"
         }
        ],
        [
         {
          "callback_data": "planlar",
-         "text": "⏰ Bekleyen Planlar"
+         "text": "⏰ Planlar"
         },
         {
          "callback_data": "komut_guncelle",
-         "text": "📋 Komut Menüsü"
-        }
-       ],
-       [
+         "text": "📋 Komutlar"
+        },
         {
          "callback_data": "altmenu_ac",
-         "text": "⌨️ Alt Hızlı Menüyü Aç"
+         "text": "⌨️ Alt Menü"
         }
        ]
       ]
@@ -16892,7 +17031,7 @@
        [
         {
          "callback_data": "hizli_uret:rotasyon",
-         "text": "📰 Günün Gönderisi (Rotasyon)"
+         "text": "📰 Günün Gönderisi"
         },
         {
          "callback_data": "hizli_uret:reels",
@@ -16902,27 +17041,21 @@
        [
         {
          "callback_data": "hizli_uret:sozluk",
-         "text": "📖 Sözlük Üret"
+         "text": "📖 Sözlük"
         },
         {
          "callback_data": "hizli_uret:nedir_dogrusu",
          "text": "⚖️ Nedir Doğrusu?"
+        },
+        {
+         "callback_data": "hizli_uret:vaka",
+         "text": "📂 Vaka Analizi"
         }
        ],
        [
-        {
-         "callback_data": "hizli_uret:vaka",
-         "text": "📂 Örnek Olay"
-        },
         {
          "callback_data": "hizli_uret:net_cevap",
          "text": "❓ Net Cevap"
-        }
-       ],
-       [
-        {
-         "callback_data": "hizli_uret:haber",
-         "text": "🌐 Taze Haber Tara & Post Yap"
         },
         {
          "callback_data": "hizli_uret:b1",
@@ -16931,44 +17064,40 @@
        ],
        [
         {
+         "callback_data": "hizli_uret:haber",
+         "text": "🌐 Taze Haber"
+        },
+        {
          "callback_data": "populer_tara",
-         "text": "🔥 Popüler Haberler"
+         "text": "🔥 Popüler"
         },
         {
          "callback_data": "bulten_derle",
-         "text": "☕ Kahve Bülteni"
+         "text": "☕ Bülten"
         }
        ],
        [
         {
          "callback_data": "durum",
-         "text": "📊 Sıradaki Post & Durum"
+         "text": "📊 Durum & Takvim"
         },
         {
          "callback_data": "sonpostlar",
          "text": "📰 Son Postlar"
-        }
-       ],
-       [
-        {
-         "callback_data": "kota_goster",
-         "text": "📈 Detaylı Kota Raporu"
         },
         {
-         "callback_data": "ayar",
-         "text": "⚙️ Çalışma Ayarları"
+         "callback_data": "kota_goster",
+         "text": "📈 Kota Raporu"
         }
        ],
        [
         {
          "callback_data": "mod_degistir",
-         "text": "🤖 Mod Değiştir (Oto/Onaylı)"
-        }
-       ],
-       [
+         "text": "🤖 Mod (Oto/Onaylı)"
+        },
         {
-         "callback_data": "saglik_testi",
-         "text": "🩺 Sistem Sağlık Testi"
+         "callback_data": "ayar",
+         "text": "⚙️ Ayarlar"
         },
         {
          "callback_data": "duraklat_menu",
@@ -16977,28 +17106,30 @@
        ],
        [
         {
+         "callback_data": "saglik_testi",
+         "text": "🩺 Sağlık"
+        },
+        {
          "callback_data": "havuz_durum",
-         "text": "🔄 Konu Havuzu Durumu"
+         "text": "🔄 Havuz"
         },
         {
          "callback_data": "hatirlat_tetikle",
-         "text": "⏰ Onayları Hatırlat"
+         "text": "⏰ Hatırlat"
         }
        ],
        [
         {
          "callback_data": "planlar",
-         "text": "⏰ Bekleyen Planlar"
+         "text": "⏰ Planlar"
         },
         {
          "callback_data": "komut_guncelle",
-         "text": "📋 Komut Menüsü"
-        }
-       ],
-       [
+         "text": "📋 Komutlar"
+        },
         {
          "callback_data": "altmenu_ac",
-         "text": "⌨️ Alt Hızlı Menüyü Aç"
+         "text": "⌨️ Alt Menü"
         }
        ]
       ]
@@ -17035,7 +17166,7 @@
        [
         {
          "callback_data": "hizli_uret:rotasyon",
-         "text": "📰 Günün Gönderisi (Rotasyon)"
+         "text": "📰 Günün Gönderisi"
         },
         {
          "callback_data": "hizli_uret:reels",
@@ -17045,27 +17176,21 @@
        [
         {
          "callback_data": "hizli_uret:sozluk",
-         "text": "📖 Sözlük Üret"
+         "text": "📖 Sözlük"
         },
         {
          "callback_data": "hizli_uret:nedir_dogrusu",
          "text": "⚖️ Nedir Doğrusu?"
+        },
+        {
+         "callback_data": "hizli_uret:vaka",
+         "text": "📂 Vaka Analizi"
         }
        ],
        [
-        {
-         "callback_data": "hizli_uret:vaka",
-         "text": "📂 Örnek Olay"
-        },
         {
          "callback_data": "hizli_uret:net_cevap",
          "text": "❓ Net Cevap"
-        }
-       ],
-       [
-        {
-         "callback_data": "hizli_uret:haber",
-         "text": "🌐 Taze Haber Tara & Post Yap"
         },
         {
          "callback_data": "hizli_uret:b1",
@@ -17074,44 +17199,40 @@
        ],
        [
         {
+         "callback_data": "hizli_uret:haber",
+         "text": "🌐 Taze Haber"
+        },
+        {
          "callback_data": "populer_tara",
-         "text": "🔥 Popüler Haberler"
+         "text": "🔥 Popüler"
         },
         {
          "callback_data": "bulten_derle",
-         "text": "☕ Kahve Bülteni"
+         "text": "☕ Bülten"
         }
        ],
        [
         {
          "callback_data": "durum",
-         "text": "📊 Sıradaki Post & Durum"
+         "text": "📊 Durum & Takvim"
         },
         {
          "callback_data": "sonpostlar",
          "text": "📰 Son Postlar"
-        }
-       ],
-       [
-        {
-         "callback_data": "kota_goster",
-         "text": "📈 Detaylı Kota Raporu"
         },
         {
-         "callback_data": "ayar",
-         "text": "⚙️ Çalışma Ayarları"
+         "callback_data": "kota_goster",
+         "text": "📈 Kota Raporu"
         }
        ],
        [
         {
          "callback_data": "mod_degistir",
-         "text": "🤖 Mod Değiştir (Oto/Onaylı)"
-        }
-       ],
-       [
+         "text": "🤖 Mod (Oto/Onaylı)"
+        },
         {
-         "callback_data": "saglik_testi",
-         "text": "🩺 Sistem Sağlık Testi"
+         "callback_data": "ayar",
+         "text": "⚙️ Ayarlar"
         },
         {
          "callback_data": "duraklat_menu",
@@ -17120,28 +17241,30 @@
        ],
        [
         {
+         "callback_data": "saglik_testi",
+         "text": "🩺 Sağlık"
+        },
+        {
          "callback_data": "havuz_durum",
-         "text": "🔄 Konu Havuzu Durumu"
+         "text": "🔄 Havuz"
         },
         {
          "callback_data": "hatirlat_tetikle",
-         "text": "⏰ Onayları Hatırlat"
+         "text": "⏰ Hatırlat"
         }
        ],
        [
         {
          "callback_data": "planlar",
-         "text": "⏰ Bekleyen Planlar"
+         "text": "⏰ Planlar"
         },
         {
          "callback_data": "komut_guncelle",
-         "text": "📋 Komut Menüsü"
-        }
-       ],
-       [
+         "text": "📋 Komutlar"
+        },
         {
          "callback_data": "altmenu_ac",
-         "text": "⌨️ Alt Hızlı Menüyü Aç"
+         "text": "⌨️ Alt Menü"
         }
        ]
       ]
@@ -17446,7 +17569,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -17724,7 +17847,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -18115,7 +18238,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -18386,7 +18509,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:4",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -18580,7 +18703,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:1",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -18872,7 +18995,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:1",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -19370,14 +19493,14 @@
      "durum": "bekliyor",
      "referans_id": "1",
      "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5003,
+     "telegram_mesaj_id": 5002,
      "tur": "haber_album"
     },
     {
      "durum": "bekliyor",
      "referans_id": "1",
      "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5004,
+     "telegram_mesaj_id": 5003,
      "tur": "haber"
     }
    ]
@@ -19389,17 +19512,7 @@
      "chat_id": "-100123",
      "disable_web_page_preview": true,
      "parse_mode": "HTML",
-     "text": "ℹ️ Sözlük kartı otomatik yayınlanmadı: otomatik yayın anahtarı kapatılmış (SOZLUK_OTO_YAYIN=0). Onayınıza sunuluyor."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "📖 <b>Sözlük kartı</b> · SZ-001 · İPOTEK"
+     "text": "📖 <b>Sözlük kartı</b> · SZ-001 · İPOTEK\nℹ️ otomatik yayınlanmadı (otomatik yayın anahtarı kapatılmış (SOZLUK_OTO_YAYIN=0)); onayınıza sunuluyor."
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -19477,7 +19590,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:1",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -19669,7 +19782,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:1",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -19769,14 +19882,14 @@
      "durum": "bekliyor",
      "referans_id": "1",
      "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5003,
+     "telegram_mesaj_id": 5002,
      "tur": "haber_album"
     },
     {
      "durum": "bekliyor",
      "referans_id": "1",
      "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5004,
+     "telegram_mesaj_id": 5003,
      "tur": "haber"
     }
    ]
@@ -19788,17 +19901,7 @@
      "chat_id": "-100123",
      "disable_web_page_preview": true,
      "parse_mode": "HTML",
-     "text": "ℹ️ Sözlük kartı otomatik yayınlanmadı: bot duraklatılmış. Onayınıza sunuluyor."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "📖 <b>Sözlük kartı</b> · SZ-001 · İPOTEK"
+     "text": "📖 <b>Sözlük kartı</b> · SZ-001 · İPOTEK\nℹ️ otomatik yayınlanmadı (bot duraklatılmış); onayınıza sunuluyor."
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -19876,7 +19979,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:1",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -19976,14 +20079,14 @@
      "durum": "bekliyor",
      "referans_id": "1",
      "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5003,
+     "telegram_mesaj_id": 5002,
      "tur": "haber_album"
     },
     {
      "durum": "bekliyor",
      "referans_id": "1",
      "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5004,
+     "telegram_mesaj_id": 5003,
      "tur": "haber"
     }
    ]
@@ -19995,17 +20098,7 @@
      "chat_id": "-100123",
      "disable_web_page_preview": true,
      "parse_mode": "HTML",
-     "text": "ℹ️ Sözlük kartı otomatik yayınlanmadı: bugün zaten bir sözlük kartı otomatik yayınlandı. Onayınıza sunuluyor."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "📖 <b>Sözlük kartı</b> · SZ-001 · İPOTEK"
+     "text": "📖 <b>Sözlük kartı</b> · SZ-001 · İPOTEK\nℹ️ otomatik yayınlanmadı (bugün zaten bir sözlük kartı otomatik yayınlandı); onayınıza sunuluyor."
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -20083,7 +20176,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:1",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -20178,14 +20271,14 @@
      "durum": "bekliyor",
      "referans_id": "1",
      "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5003,
+     "telegram_mesaj_id": 5002,
      "tur": "haber_album"
     },
     {
      "durum": "bekliyor",
      "referans_id": "1",
      "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5004,
+     "telegram_mesaj_id": 5003,
      "tur": "haber"
     }
    ]
@@ -20197,17 +20290,7 @@
      "chat_id": "-100123",
      "disable_web_page_preview": true,
      "parse_mode": "HTML",
-     "text": "ℹ️ Sözlük kartı otomatik yayınlanmadı: kanun metni alınamadığı için kart doğrulanamadı. Onayınıza sunuluyor."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "📖 <b>Sözlük kartı</b> · SZ-001 · İPOTEK"
+     "text": "📖 <b>Sözlük kartı</b> · SZ-001 · İPOTEK\nℹ️ otomatik yayınlanmadı (kanun metni alınamadığı için kart doğrulanamadı); onayınıza sunuluyor."
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -20285,7 +20368,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:1",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -20489,7 +20572,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:1",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -20697,7 +20780,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:1",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -20862,14 +20945,14 @@
      "durum": "bekliyor",
      "referans_id": "1",
      "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5003,
+     "telegram_mesaj_id": 5002,
      "tur": "haber_album"
     },
     {
      "durum": "bekliyor",
      "referans_id": "1",
      "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5004,
+     "telegram_mesaj_id": 5003,
      "tur": "haber"
     }
    ]
@@ -20881,17 +20964,7 @@
      "chat_id": "-100123",
      "disable_web_page_preview": true,
      "parse_mode": "HTML",
-     "text": "📖 <b>Sözlük kartı</b> · SZ-001 · İPOTEK"
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "📉 <b>Sözlük kartı stoğu azalıyor</b>: bu karttan sonra yayınlanmamış 5 kart kaldı (6 günde bir kartla ≈30 gün). Kartlar bitince sözlük modelle üretilip onayınıza düşer; tekrarsız 2 yıl için 121 kart gerekir. Yeni kart yazılmalı."
+     "text": "📖 <b>Sözlük kartı</b> · SZ-001 · İPOTEK\n📉 <b>Sözlük kartı stoğu azalıyor:</b> yayınlanmamış 5 kart kaldı (6 günde bir ≈30 gün; tekrarsız 2 yıl için 121 kart gerekir)."
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -20969,7 +21042,7 @@
        ],
        [
         {
-         "callback_data": "metin_onizle:1",
+         "callback_data": "metin_onizle",
          "text": "📝 Metinleri Gör"
         },
         {
@@ -21542,19 +21615,12 @@
      "disable_web_page_preview": true,
      "message_id": 70,
      "parse_mode": "HTML",
+     "reply_markup": {
+      "inline_keyboard": []
+     },
      "text": "🗑️ <b>YAYINDAN KALDIRILDI</b>\n\n<b>İçerik:</b> Manşet 60 (#60)\n<b>Kaldıran:</b> Ali &lt;x&gt;\n\n📘 Facebook gönderisi silindi ✓\n🧵 Threads zinciri silindi (3/3 gönderi) ✓\n\n📷 <b>Instagram'dan ELLE silmeniz gerekiyor:</b>\n<i>(Meta Graph API yayınlanmış postların silinmesine izin vermemektedir)</i>\n🔗 <a href='https://www.instagram.com/p/IG1/'>https://www.instagram.com/p/IG1/</a>\n▶️ YouTube Shorts: YouTube Studio üzerinden kaldırabilirsiniz (ID: YT1)\n💼 LinkedIn: Şirket sayfasından kaldırabilirsiniz (ID: LI1)"
     },
     "metot": "editMessageText",
-    "zaman_asimi": 25
-   },
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "🗑️ <b>YAYINDAN KALDIRILDI</b>\n\n<b>İçerik:</b> Manşet 60 (#60)\n<b>Kaldıran:</b> Ali &lt;x&gt;\n\n📘 Facebook gönderisi silindi ✓\n🧵 Threads zinciri silindi (3/3 gönderi) ✓\n\n📷 <b>Instagram'dan ELLE silmeniz gerekiyor:</b>\n<i>(Meta Graph API yayınlanmış postların silinmesine izin vermemektedir)</i>\n🔗 <a href='https://www.instagram.com/p/IG1/'>https://www.instagram.com/p/IG1/</a>\n▶️ YouTube Shorts: YouTube Studio üzerinden kaldırabilirsiniz (ID: YT1)\n💼 LinkedIn: Şirket sayfasından kaldırabilirsiniz (ID: LI1)"
-    },
-    "metot": "sendMessage",
     "zaman_asimi": 25
    }
   ],

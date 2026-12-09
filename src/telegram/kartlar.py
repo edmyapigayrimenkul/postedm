@@ -51,7 +51,10 @@ def icerik_incele_karti(ref_id: int) -> Tuple[str, Dict[str, Any]]:
         pass
 
     spot = detay.get("spot") or haber.get("orijinal_ozet") or ""
-    slayt_sayisi = len(json.loads(haber.get("slayt_yollari") or "[]")) if haber.get("slayt_yollari") else 0
+    try:
+        slayt_sayisi = len(json.loads(haber.get("slayt_yollari") or "[]")) if haber.get("slayt_yollari") else 0
+    except Exception:
+        slayt_sayisi = 0
 
     metin = (
         f"🔍 <b>İÇERİK İNCELEME: #{ref_id}</b>\n\n"
@@ -63,21 +66,34 @@ def icerik_incele_karti(ref_id: int) -> Tuple[str, Dict[str, Any]]:
         f"📝 <b>Spot:</b>\n<i>{html.escape(spot[:200])}...</i>"
     )
 
-    butonlar = {
-        "inline_keyboard": [
-            [
-                {"text": "▶️ Şimdi Yayınla", "callback_data": f"onayla:haber:hepsi:{ref_id}"},   # Worker `yayinla:<id>` işlemez
-                {"text": "🔄 Yeniden Üret", "callback_data": f"yenile:{ref_id}"},
-            ],
-            [
-                {"text": "🔍 Yayın Kontrolü", "callback_data": f"yayin_kontrol:{ref_id}"},
-                {"text": "🗑️ Çöpe At", "callback_data": f"cope_at:{ref_id}"},
-            ],
-            [
-                {"text": "← Kontrol Paneli", "callback_data": "panel"},
-            ],
-        ]
-    }
+    if durum == "yayinlandi":
+        butonlar = {
+            "inline_keyboard": [
+                [
+                    {"text": "🔍 Yayın Kontrolü", "callback_data": f"yayin_kontrol:{ref_id}"},
+                    {"text": "🗑️ Yayından Kaldır", "callback_data": f"kaldir:haber:{ref_id}"},
+                ],
+                [
+                    {"text": "← Kontrol Paneli", "callback_data": "panel"},
+                ],
+            ]
+        }
+    else:
+        butonlar = {
+            "inline_keyboard": [
+                [
+                    {"text": "▶️ Şimdi Yayınla", "callback_data": f"onayla:haber:hepsi:{ref_id}"},   # Worker `yayinla:<id>` işlemez
+                    {"text": "🔄 Yeniden Üret", "callback_data": f"yenile:{ref_id}"},
+                ],
+                [
+                    {"text": "🔍 Yayın Kontrolü", "callback_data": f"yayin_kontrol:{ref_id}"},
+                    {"text": "🗑️ Çöpe At", "callback_data": f"cope_at:{ref_id}"},
+                ],
+                [
+                    {"text": "← Kontrol Paneli", "callback_data": "panel"},
+                ],
+            ]
+        }
     return metin, butonlar
 
 
@@ -111,7 +127,11 @@ def icerik_incele_gonder(ref_id: int) -> bool:
 
     # 2. Fotoğraflı kart olarak göndermeyi dene
     if gorsel_adayi:
-        res = medya_istek.fotograf_gonder(gorsel_adayi, caption=metin[:1024], reply_markup=butonlar)
+        res = medya_istek.fotograf_gonder(
+            gorsel_adayi,
+            caption=istemci.html_guvenli_kisalt(metin, 1024),
+            reply_markup=butonlar,
+        )
         if res:
             return True
 

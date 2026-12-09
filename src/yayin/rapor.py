@@ -96,13 +96,13 @@ def _telafi_dugmeleri(b: YayinBaglami, sonuc: DagitimSonucu) -> List[List[Dict[s
 
 
 def gonder(b: YayinBaglami, sonuc: DagitimSonucu, gecen_sure: float) -> None:
-    """Sonuç mesajı → eski kartların temizliği → kopyalanabilir caption → hazır dikey video → kopyalanabilir açıklama."""
+    """Sonuç mesajı → eski kartların temizliği → (sığmadıysa) tek kopyalanabilir caption → hazır dikey video."""
     ref_id = b.ref_id
     mesaj_id = b.istek.mesaj_id
     caption = b.caption
     temiz_caption = html_lib.escape(caption.strip())
 
-    sonuc_metni, _caption_ayri = _sonuc_metni(b, sonuc, gecen_sure, temiz_caption)
+    sonuc_metni, caption_ayri = _sonuc_metni(b, sonuc, gecen_sure, temiz_caption)
 
     kontrol_dugmesi = [[{"text": "🔍 Yayın durumunu kontrol et", "callback_data": f"yayin_kontrol:{ref_id}"}]]
     silme_dugmesi = [[{"text": "🗑️ Bu Yayını Kaldır", "callback_data": f"kaldir:{b.tur}:{ref_id}"}]]
@@ -125,7 +125,7 @@ def gonder(b: YayinBaglami, sonuc: DagitimSonucu, gecen_sure: float) -> None:
             hata_bildir.RAPOR_ISARET_YOLU.write_text(str(ref_id), encoding="utf-8")
         except Exception:  # noqa: BLE001
             pass
-        if temiz_caption:
+        if caption_ayri and temiz_caption:
             telegram_bot.mesaj_gonder(
                 f"📝 <b>İçerik #{ref_id} Kopyalanabilir Açıklama Metni (Caption):</b>\n\n"
                 f"<pre><code>{temiz_caption}</code></pre>"
@@ -148,15 +148,6 @@ def gonder(b: YayinBaglami, sonuc: DagitimSonucu, gecen_sure: float) -> None:
             )
         except Exception as ve:  # noqa: BLE001
             log.warning("Telegram'a video iletilemedi: %s", ve)
-
-    # 8. Kopyalanabilir açıklama metni (Kullanıcı talebi: yayınla aşamasında video ve kopyalanabilir açıklama)
-    if caption:
-        try:
-            telegram_bot.mesaj_gonder(
-                f"📋 <b>Kopyalanabilir Açıklama (Reels / Post):</b>\n\n<code>{html_lib.escape(caption)}</code>"
-            )
-        except Exception as ce:  # noqa: BLE001
-            log.warning("Telegram'a kopyalanabilir açıklama iletilemedi: %s", ce)
 
 
 def ham_hatayi_kaydet(sonuc: DagitimSonucu) -> None:

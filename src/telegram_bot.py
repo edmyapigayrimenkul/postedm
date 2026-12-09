@@ -113,6 +113,7 @@ _EV = {
     "_bot_bilgileri": "istemci",
     "_istek": "istemci",
     "aciklama_metni_kutusu": "istemci",
+    "html_guvenli_kisalt": "istemci",
     "menuyu_degistir": "istemci",
     "mesaj_gonder": "istemci",
     "mesaji_guncelle": "istemci",
@@ -172,6 +173,7 @@ _EV = {
     "sonucu_yaz": "sonuc_mesaji",
     # temizlik
     "icerik_onceki_mesajlarini_temizle": "temizlik",
+    "mesajdan_temizle": "temizlik",
     "son_mesajlari_sil": "temizlik",
 }
 

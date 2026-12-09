@@ -16,8 +16,10 @@ def slayt_secim_menusu(adet: int = 2, kanallar: Optional[Dict[str, bool]] = None
     """Instabot slayt düzenleme ve format seçim alt menüsü."""
     tuslar = []
     if adet > 1:
-        satir = [{"text": str(i), "callback_data": f"slayt:{i}:{adet}"} for i in range(1, min(adet, 5) + 1)]
-        tuslar.append(satir)
+        toplam = min(adet, 10)
+        for bas in range(1, toplam + 1, 5):
+            satir = [{"text": str(i), "callback_data": f"slayt:{i}:{adet}"} for i in range(bas, min(bas + 5, toplam + 1))]
+            tuslar.append(satir)
     tuslar.extend([
         [
             {"text": "📰 DailyBrief Haber", "callback_data": "format_uygula:dailybrief"},
@@ -104,50 +106,42 @@ def kontrol_merkezi_menusu(duraklatildi: bool = False, kalan_sure: str = "") -> 
     return {
         "inline_keyboard": [
             [
-                {"text": "📰 Günün Gönderisi (Rotasyon)", "callback_data": "hizli_uret:rotasyon"},
+                {"text": "📰 Günün Gönderisi", "callback_data": "hizli_uret:rotasyon"},
                 {"text": "🎬 Reels Videosu (9:16)", "callback_data": "hizli_uret:reels"},
             ],
             [
-                {"text": "📖 Sözlük Üret", "callback_data": "hizli_uret:sozluk"},
+                {"text": "📖 Sözlük", "callback_data": "hizli_uret:sozluk"},
                 {"text": "⚖️ Nedir Doğrusu?", "callback_data": "hizli_uret:nedir_dogrusu"},
+                {"text": "📂 Vaka Analizi", "callback_data": "hizli_uret:vaka"},
             ],
             [
-                {"text": "📂 Örnek Olay", "callback_data": "hizli_uret:vaka"},
                 {"text": "❓ Net Cevap", "callback_data": "hizli_uret:net_cevap"},
-            ],
-            [
-                {"text": "🌐 Taze Haber Tara & Post Yap", "callback_data": "hizli_uret:haber"},
                 {"text": "🏛️ Klasik Otorite (B1)", "callback_data": "hizli_uret:b1"},
             ],
             [
-                {"text": "🔥 Popüler Haberler", "callback_data": "populer_tara"},
-                {"text": "☕ Kahve Bülteni", "callback_data": "bulten_derle"},
+                {"text": "🌐 Taze Haber", "callback_data": "hizli_uret:haber"},
+                {"text": "🔥 Popüler", "callback_data": "populer_tara"},
+                {"text": "☕ Bülten", "callback_data": "bulten_derle"},
             ],
             [
-                {"text": "📊 Sıradaki Post & Durum", "callback_data": "durum"},
+                {"text": "📊 Durum & Takvim", "callback_data": "durum"},
                 {"text": "📰 Son Postlar", "callback_data": "sonpostlar"},
+                {"text": "📈 Kota Raporu", "callback_data": "kota_goster"},
             ],
             [
-                {"text": "📈 Detaylı Kota Raporu", "callback_data": "kota_goster"},
-                {"text": "⚙️ Çalışma Ayarları", "callback_data": "ayar"},
-            ],
-            [
-                {"text": "🤖 Mod Değiştir (Oto/Onaylı)", "callback_data": "mod_degistir"},
-            ],
-            [
-                {"text": "🩺 Sistem Sağlık Testi", "callback_data": "saglik_testi"},
+                {"text": "🤖 Mod (Oto/Onaylı)", "callback_data": "mod_degistir"},
+                {"text": "⚙️ Ayarlar", "callback_data": "ayar"},
                 duraklat_butonu,
             ],
             [
-                {"text": "🔄 Konu Havuzu Durumu", "callback_data": "havuz_durum"},
-                {"text": "⏰ Onayları Hatırlat", "callback_data": "hatirlat_tetikle"},
+                {"text": "🩺 Sağlık", "callback_data": "saglik_testi"},
+                {"text": "🔄 Havuz", "callback_data": "havuz_durum"},
+                {"text": "⏰ Hatırlat", "callback_data": "hatirlat_tetikle"},
             ],
             [
-                {"text": "⏰ Bekleyen Planlar", "callback_data": "planlar"},
-                {"text": "📋 Komut Menüsü", "callback_data": "komut_guncelle"},
-            ],
-            [
-                {"text": "⌨️ Alt Hızlı Menüyü Aç", "callback_data": "altmenu_ac"},
+                {"text": "⏰ Planlar", "callback_data": "planlar"},
+                {"text": "📋 Komutlar", "callback_data": "komut_guncelle"},
+                {"text": "⌨️ Alt Menü", "callback_data": "altmenu_ac"},
             ],
         ]
     }

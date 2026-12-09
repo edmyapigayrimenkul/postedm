@@ -270,6 +270,58 @@ class TestTelegramHataCozumleri(unittest.TestCase):
             self.assertIn("files", mock_post.call_args[1])
             self.assertIn("photo", mock_post.call_args[1]["files"])
 
+    def test_html_guvenli_kisalt_etiketleri_kapatir(self):
+        """html_guvenli_kisalt uzun HTML metnini etiket ve kaçışları bozmadan kapatmalıdır."""
+        ham = "<b>Manşet</b> <pre><code>" + ("A &amp; B " * 40) + "</code></pre>"
+        kisaltilmis = telegram_bot.html_guvenli_kisalt(ham, azami=90)
+        self.assertLessEqual(len(kisaltilmis), 90)
+        self.assertTrue(kisaltilmis.endswith("...</code></pre>"))
+        self.assertNotIn("&am...", kisaltilmis)
+
+    def test_mesajdan_temizle_yalniz_bagli_grubu_siler(self):
+        """mesajdan_temizle kart ve albüm mesajlarını silerken başka içeriğin mesajlarına dokunmaz."""
+        h1 = db.haber_kaydet(kaynak="T", orijinal_baslik="H1", orijinal_url="https://ex.com/1", onem_puani=8, kategori="S1")
+        h2 = db.haber_kaydet(kaynak="T", orijinal_baslik="H2", orijinal_url="https://ex.com/2", onem_puani=8, kategori="S1")
+        db.onay_istegi_kaydet("haber_album", str(h1), 501, 1001)
+        db.onay_istegi_kaydet("haber_album", str(h1), 502, 1001)
+        db.onay_istegi_kaydet("haber", str(h1), 503, 1001)
+        db.onay_istegi_kaydet("haber", str(h2), 504, 1001)
+
+        with patch("src.telegram.istemci.mesaji_sil", return_value=True) as mock_sil:
+            silinen = telegram_bot.mesajdan_temizle(503)
+
+        self.assertEqual(silinen, 3)
+        self.assertEqual([c[0][0] for c in mock_sil.call_args_list], [501, 502, 503])
+
+    def test_yayin_sonucu_tek_caption_gonderir(self):
+        """rapor.gonder sığan caption'ı sonuç kartına koyar, ayrıca 2. ve 3. caption mesajı spamlemez."""
+        from src.yayin import baglam, rapor, sonuc
+
+        istek = baglam.Istek(tur="haber", ref_id="91", hedef="ig", hedefler={"ig"}, mesaj_id=77)
+        b = baglam.YayinBaglami(istek=istek, baslik="Başlık 91", caption="Kısa test açıklaması")
+        ks = sonuc.KanalSonucu(kanal="instagram", etiket="✅ Yayında", kimlik="ig_91")
+        ks.ekle("📸 Instagram: Yayında ✓", sonuc.YAYINDA)
+        ds = sonuc.DagitimSonucu(kanallar={"instagram": ks})
+
+        with patch("src.telegram_bot.sonucu_yaz") as mock_sonuc, \
+             patch("src.telegram_bot.icerik_onceki_mesajlarini_temizle"), \
+             patch("src.telegram_bot.mesaj_gonder") as mock_mesaj:
+            rapor.gonder(b, ds, gecen_sure=1.5)
+
+        mock_sonuc.assert_called_once()
+        self.assertIn("Kısa test açıklaması", mock_sonuc.call_args[0][1])
+        mock_mesaj.assert_not_called()
+
+    def test_komut_menusu_ve_worker_bot_komutlari_esit(self):
+        """src/komutlar.py KOMUT_MENUSU ile worker/index.js BOT_KOMUTLARI aynı komut kümesini taşımalıdır."""
+        import re as _re
+        from src import komutlar
+        worker_js = (Path(__file__).resolve().parent.parent / "worker" / "index.js").read_text(encoding="utf-8")
+        blok = _re.search(r"const BOT_KOMUTLARI = \[(.*?)\];", worker_js, _re.S).group(1)
+        js_komutlar = set(_re.findall(r'command:\s*"([^"]+)"', blok))
+        py_komutlar = {k["command"] for k in komutlar.KOMUT_MENUSU}
+        self.assertEqual(py_komutlar, js_komutlar)
+
 
 if __name__ == "__main__":
     unittest.main()

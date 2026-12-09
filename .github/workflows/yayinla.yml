@@ -17,12 +17,69 @@ on:
         required: true
         default: 'hepsi'
 
-concurrency:
-  group: edm-veritabani-yayin
-  cancel-in-progress: false
-
 jobs:
+  bot_okuma:
+    if: >-
+      github.event.action == 'bot_yonetim' &&
+      contains(fromJSON('["sonpostlar","incele","havuz","hata_ayrinti","yayin_kontrol","kota_raporu","rapor"]'), github.event.client_payload.eylem)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Kodu Çek
+        uses: actions/checkout@v4
+
+      - name: Python Kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Bağımlılıkları Yükle
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Salt-Okunur Sorgu / Rapor
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EYLEM: ${{ github.event.client_payload.eylem }}
+          ICERIK_ID: ${{ github.event.client_payload.id }}
+          KATEGORI: ${{ github.event.client_payload.kategori }}
+        run: |
+          if [ "$EYLEM" = "kota_raporu" ] || [ "$EYLEM" = "rapor" ]; then
+            python scripts/gunluk_rapor.py
+          elif [ "$EYLEM" = "incele" ]; then
+            python -c "import os; from src import telegram_bot; telegram_bot.icerik_incele_gonder(int(os.environ.get('ICERIK_ID', '0')))"
+          elif [ "$EYLEM" = "sonpostlar" ]; then
+            python -c "from src import telegram_bot; m, b = telegram_bot.son_postlar_raporu(); telegram_bot.mesaj_gonder(m, reply_markup=b)"
+          elif [ "$EYLEM" = "havuz" ]; then
+            python -c "from src import telegram_bot; telegram_bot.mesaj_gonder(telegram_bot.havuz_mesaji())"
+          elif [ "$EYLEM" = "hata_ayrinti" ]; then
+            python -c "from src import hata_bildir; hata_bildir.son_hatayi_gonder()"
+          elif [ "$EYLEM" = "yayin_kontrol" ]; then
+            python -c "import os; from src import telegram_bot; m, b = telegram_bot.yayin_kontrol_karti(int(os.environ.get('ICERIK_ID', '0'))); telegram_bot.mesaj_gonder(m, reply_markup=b)"
+          fi
+
+      - name: Hata bildir
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          python -m src.hata_bildir --islem "Bot Okuma" --run-url "$RUN_URL"
+
   yayinla:
+    if: >-
+      github.event.action != 'bot_yonetim' ||
+      !contains(fromJSON('["sonpostlar","incele","havuz","hata_ayrinti","yayin_kontrol","kota_raporu","rapor"]'), github.event.client_payload.eylem)
+    concurrency:
+      group: edm-veritabani-yayin
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     # Takılan tek yayın işi sonraki yayın butonlarını varsayılan 360 dakika boyunca kuyrukta tutmasın.
     timeout-minutes: 40
@@ -80,7 +137,7 @@ jobs:
           elif [ "$EYLEM" = "yayin_kontrol" ]; then
             python -c "import os; from src import telegram_bot; m, b = telegram_bot.yayin_kontrol_karti(int(os.environ.get('ICERIK_ID', '0'))); telegram_bot.mesaj_gonder(m, reply_markup=b)"
           elif [ "$EYLEM" = "son_mesaji_sil" ] || [ "$EYLEM" = "mesaj_sil" ]; then
-            python -c "import os; from src import telegram_bot; a = os.environ.get('ADET', '1'); telegram_bot.son_mesajlari_sil(adet=int(a) if a.isdigit() else 1)"
+            python -c "import os; from src import telegram_bot; mid = os.environ.get('MESAJ_ID', ''); a = os.environ.get('ADET', '1'); (telegram_bot.mesajdan_temizle(int(mid)) if mid.isdigit() and '$EYLEM' == 'mesaj_sil' else telegram_bot.son_mesajlari_sil(adet=int(a) if a.isdigit() else 1))"
           fi
 
 

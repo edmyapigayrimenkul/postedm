@@ -139,11 +139,12 @@ def _geciken_planlari_denetle(tum_bekleyenler: list[dict]) -> None:
             is_reels = (haber.get("kategori") == "REELS" or (haber.get("kaynak") and "reels" in str(haber.get("kaynak")).lower()))
             tur = "reels" if is_reels else "haber"
             hedef = "video" if is_reels else "hepsi"
+            tr_plan_str = an.astimezone(timezone(timedelta(hours=3))).strftime("%d.%m.%Y %H:%M TR")
 
             metin = (
                 f"⏰ <b>Planlanan Yayın Gecikti! (#{haber_id})</b>\n\n"
                 f"📌 <b>Başlık:</b> {html.escape(baslik)}\n"
-                f"⏱️ <b>Planlanan Zaman:</b> {raw_plan}\n"
+                f"⏱️ <b>Planlanan Zaman:</b> {tr_plan_str}\n"
                 f"⚠️ <i>Bu içerik planlanan saatte yayınlanamadı veya askıda kaldı ({int(gecikme_dk)} dk gecikme). "
                 f"Beklemeden yayına almak için aşağıdaki butona basabilirsiniz:</i>"
             )
@@ -153,7 +154,8 @@ def _geciken_planlari_denetle(tum_bekleyenler: list[dict]) -> None:
                         {"text": "🚀 Beklemeden Şimdi Yayınla", "callback_data": f"onayla:{tur}:{hedef}:{haber_id}"},
                     ],
                     [
-                        {"text": "⏹ Planı İptal Et / Çöpe At", "callback_data": f"cope_at:{haber_id}"},
+                        {"text": "⏹ Oto Planı İptal Et", "callback_data": f"oto_plan_iptal:{haber_id}"},
+                        {"text": "🗑️ Çöpe At", "callback_data": f"cope_at:{haber_id}"},
                     ],
                 ]
             }

@@ -17,7 +17,6 @@ log = logging.getLogger(__name__)
 
 DEGISTIRILEBILIR: Dict[str, Tuple[str, list[Any]]] = {
     "oto_yayin": ("🤖 Otomatik Yayın Modu", [True, False]),
-    "reels_varsayilan": ("🎬 Varsayılan Reels Modu", [True, False]),
     "kanal_threads": ("🧵 Threads Paylaşımı", [True, False]),
     "kanal_fb": ("📘 Facebook Paylaşımı", [True, False]),
     "kanal_tiktok": ("🎵 TikTok Paylaşımı", [True, False]),
@@ -27,7 +26,6 @@ DEGISTIRILEBILIR: Dict[str, Tuple[str, list[Any]]] = {
 
 VARSAYILANLAR: Dict[str, Any] = {
     "oto_yayin": True,
-    "reels_varsayilan": False,
     "kanal_threads": True,
     "kanal_fb": True,
     "kanal_tiktok": True,
@@ -78,7 +76,6 @@ def ayar_menusu() -> Dict[str, Any]:
     """Telegram /ayar komutu için veritabanındaki gerçek durumu yansıtan interaktif menü."""
     oto_acik = ayarlar.oto_yayin_modu_acik_mi()
     kanallar = ayarlar.varsayilan_kanallar()
-    reels_varsayilan = _bool_coz(db.ayar_oku("ayar_reels_varsayilan"), False)
 
     def _satir(etiket: str, anahtar: str, acik: bool) -> list[dict[str, str]]:
         simge = "✅ AÇIK" if acik else "⬜ KAPALI"
@@ -96,7 +93,6 @@ def ayar_menusu() -> Dict[str, Any]:
     return {
         "inline_keyboard": [
             [{"text": f"{mod_simge} {mod_etiketi}", "callback_data": f"ayarsec:oto_yayin:{mod_hedef}"}],
-            _satir("🎬 Varsayılan Reels Modu", "reels_varsayilan", reels_varsayilan),
             _satir("🧵 Threads Paylaşımı", "kanal_threads", bool(kanallar.get("threads", True))),
             _satir("📘 Facebook Paylaşımı", "kanal_fb", bool(kanallar.get("facebook", True))),
             _satir("🎵 TikTok Paylaşımı", "kanal_tiktok", bool(kanallar.get("tiktok", True))),
@@ -144,8 +140,6 @@ def ayar_kaydet(anahtar: str, deger: Any, bildir: bool = True) -> bool:
         return True
 
     db.ayar_yaz(f"ayar_{temiz_anahtar}", "1" if acik else "0")
-    if temiz_anahtar == "reels_varsayilan":
-        ayarlar.kanal_ayarla("reels" if acik else "ig", True)
     if bildir:
         istemci.mesaj_gonder(f"⚙️ <b>Ayar kaydedildi:</b> <code>{temiz_anahtar}</code> → {'✅ Açık' if acik else '⬜ Kapalı'}")
     return True

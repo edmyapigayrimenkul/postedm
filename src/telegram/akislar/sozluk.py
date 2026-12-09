@@ -122,19 +122,20 @@ def sozluk_karti_hazirla_ve_sun(oto_yayin: Optional[bool] = None) -> Optional[bo
         elif db.ayar_oku("sozluk_oto_son_gun") == zamanli._tr_bugun():
             neden = "bugün zaten bir sözlük kartı otomatik yayınlandı"
     otomatik = istenen and not neden
+    bilgi_satirlari = [
+        f"📖 <b>Sözlük kartı</b> · {kart['kod']} · {html.escape(kart['terim'])}"
+        + (" · <b>otomatik yayın</b>" if otomatik else "")
+    ]
     if istenen and neden:
-        istemci.mesaj_gonder(f"ℹ️ Sözlük kartı otomatik yayınlanmadı: {neden}. Onayınıza sunuluyor.")
-
-    istemci.mesaj_gonder(f"📖 <b>Sözlük kartı</b> · {kart['kod']} · {html.escape(kart['terim'])}"
-                 + (" · <b>otomatik yayın</b>" if otomatik else ""))
+        bilgi_satirlari.append(f"ℹ️ otomatik yayınlanmadı ({neden}); onayınıza sunuluyor.")
     kalan = sozluk_arsivi.stok_kalan(kart)
     if kalan <= sozluk_arsivi.STOK_UYARI_ESIGI:
-        istemci.mesaj_gonder(
-            f"📉 <b>Sözlük kartı stoğu azalıyor</b>: bu karttan sonra yayınlanmamış {kalan} kart kaldı "
-            f"({sozluk_arsivi.YAYIN_ARALIK_GUN} günde bir kartla ≈{kalan * sozluk_arsivi.YAYIN_ARALIK_GUN} gün). "
-            f"Kartlar bitince sözlük modelle üretilip onayınıza düşer; "
-            f"tekrarsız {sozluk_arsivi.BEKLEME_GUN // 365} yıl için {sozluk_arsivi.HEDEF_KART} kart gerekir. Yeni kart yazılmalı."
+        bilgi_satirlari.append(
+            f"📉 <b>Sözlük kartı stoğu azalıyor:</b> yayınlanmamış {kalan} kart kaldı "
+            f"({sozluk_arsivi.YAYIN_ARALIK_GUN} günde bir ≈{kalan * sozluk_arsivi.YAYIN_ARALIK_GUN} gün; "
+            f"tekrarsız {sozluk_arsivi.BEKLEME_GUN // 365} yıl için {sozluk_arsivi.HEDEF_KART} kart gerekir)."
         )
+    istemci.mesaj_gonder("\n".join(bilgi_satirlari))
     veri = sozluk_arsivi.karttan_veri(kart)
     simdi = datetime.now(timezone.utc).isoformat()
     with db._baglanti_al() as conn:

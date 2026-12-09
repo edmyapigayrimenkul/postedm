@@ -121,9 +121,11 @@ def yayindan_kaldir(
         + "\n".join(satirlar)
     )
 
+    guncellendi = False
     if mesaj_id:
-        istemci.mesaji_guncelle(mesaj_id, rapor_metni, reply_markup=None)
+        guncellendi = bool(istemci.mesaji_guncelle(mesaj_id, rapor_metni, reply_markup={"inline_keyboard": []}))
 
-    istemci.mesaj_gonder(rapor_metni)
+    if not guncellendi:
+        istemci.mesaj_gonder(rapor_metni)
     log.info("İçerik yayından kaldırıldı: tur=%s, ref_id=%s, basan=%s", tur, ref_str, basan)
     return True

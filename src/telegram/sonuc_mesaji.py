@@ -56,4 +56,4 @@ def durum_guncelle(mesaj_id: int, baslik: str, adim: int, toplam_adim: int = 4, 
         f"<code>[{dolu}{bos}] %{yuzde} ({adim}/{toplam_adim})</code>\n"
         f"<i>{html.escape(detay)}</i>"
     )
-    istemci.mesaji_guncelle(mesaj_id, metin)
+    istemci.mesaji_guncelle(mesaj_id, metin, reply_markup={"inline_keyboard": []})

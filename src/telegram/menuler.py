@@ -51,7 +51,7 @@ def ana_menu(adet: int = 2, kanallar: Optional[Dict[str, bool]] = None) -> Dict[
                 {"text": "🎙️ Sesli Yayınla", "callback_data": f"ses_menu:{adet}"},
             ],
             [
-                {"text": "📝 Metinleri Gör", "callback_data": f"metin_onizle:{adet}"},
+                {"text": "📝 Metinleri Gör", "callback_data": "metin_onizle"},
                 {"text": "📲 Manuel Paket", "callback_data": "manuel_paket"},
             ],
             [

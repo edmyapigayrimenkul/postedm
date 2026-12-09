@@ -452,7 +452,7 @@ export default {
 
         if (data === "komut_guncelle" || data === "komutlar_menu") {
           await cevapVer("Komutlar kaydediliyor...");
-          const ok = await telegramKomutlariniKaydet(env);
+          const ok = await telegramKomutlariniKaydet(env, chatId);
           if (ok) {
             await mesajiGuncelle(
               "✅ <b>Telegram Komut Menüsü Başarıyla Güncellendi!</b>\n\n" +
@@ -1127,7 +1127,7 @@ export default {
           return new Response("OK");
         }
 
-        // J. ERTELEME
+        // J. ERTELEME (eski akış kalıntısı; kurtar_menu seçili kanalları korur)
         if (data === "ertele" || data.startsWith("ertele:")) {
           const ertId = icerikIdBul();
           const msgMetin = cb.message?.text || cb.message?.caption || "";
@@ -1139,8 +1139,7 @@ export default {
             `İçerik onay kuyruğunda korunmaktadır; yayınlanmazsa 1 gün sonunda havuza döner.`,
             {
               inline_keyboard: [
-                [{ text: "🚀 Şimdi Yayına Al", callback_data: "yayinla" }],
-                [{ text: "↩️ Menüyü Göster", callback_data: "kurtar_menu:2" }],
+                [{ text: "↩️ Onay Menüsünü Göster", callback_data: "kurtar_menu:2" }],
               ],
             }
           );
@@ -1150,8 +1149,11 @@ export default {
 
         // K. İPTAL / ATLA (HAVUZA DÖNER)
         if (data === "iptal" || data.startsWith("reddet:")) {
-          await cevapVer("İçerik atlandı, konu havuza iade edildi");
-          await mesajiGuncelle(`❌ <b>Bu İçerik Atlandı</b>\n\n<i>Konu havuza iade edildi. Sıradaki içerik rotasyonu hazırlanıyor...</i>`);
+          await cevapVer("İçerik atlandı");
+          await mesajiGuncelle(
+            `❌ <b>Bu İçerik Atlandı</b>\n\n<i>Taslak kapatıldı. Konu bankasından gelen bir içerikse havuza iade edilip sıradaki hazırlanır.</i>`,
+            { inline_keyboard: [[{ text: "🎛 Kontrol Paneli", callback_data: "panel" }]] }
+          );
           let tur = "haber";
           let refId = "";
           if (data.startsWith("reddet:")) {
@@ -1187,13 +1189,16 @@ export default {
           return new Response("OK");
         }
 
-        // L1. MESAJI SİL (TELEGRAM KARTINI VE ALBÜM SLAYTLARINI ANINDA TEMİZLE)
-        if (data === "mesaji_sil" || data.startsWith("mesaji_sil:")) {
-          await cevapVer("🗑️ Mesaj siliniyor...");
+        // L1. MESAJI SİL (TEKLİ UYARI VEYA DB TAKİPLİ ONAY KARTI/ALBÜMÜ)
+        if (data === "uyari_sil") {
+          await cevapVer("İptal edildi");
           await mesajiSil(chatId, messageId);
-          for (let delta = 1; delta <= 6; delta++) {
-            await mesajiSil(chatId, messageId - delta);
-          }
+          return new Response("OK");
+        }
+
+        if (data === "mesaji_sil" || data.startsWith("mesaji_sil:")) {
+          await cevapVer("🗑️ Mesaj ve bağlı slaytlar siliniyor...");
+          await mesajiSil(chatId, messageId);
           await tetikle(env, chatId, "bot_yonetim", { eylem: "mesaj_sil", mesaj_id: messageId });
           return new Response("OK");
         }
@@ -1399,13 +1404,10 @@ export default {
           const userMsgId = update.message.message_id;
           const replyText = rawText.toLowerCase().trim();
 
-          // Reply ile mesaj / onay silme
+          // Reply ile mesaj / onay silme (yalnızca yanıtlanan kart + bağlı albüm DB'den silinir)
           if (replyText === "sil" || replyText === "/sil" || replyText === "iptal" || replyText === "/iptal") {
             await mesajiSil(chatId, userMsgId);
             await mesajiSil(chatId, replyId);
-            for (let delta = 1; delta <= 6; delta++) {
-              await mesajiSil(chatId, replyId - delta);
-            }
             await tetikle(env, chatId, "bot_yonetim", { eylem: "mesaj_sil", mesaj_id: replyId });
             return new Response("OK");
           }
@@ -1467,7 +1469,7 @@ export default {
         }
 
         if (text === "/komutlar" || text === "/komut_guncelle" || text === "/menuguncelle") {
-          const ok = await telegramKomutlariniKaydet(env);
+          const ok = await telegramKomutlariniKaydet(env, chatId);
           if (ok) {
             await mesajGonder("✅ <b>Telegram Komut Menüsü Başarıyla Güncellendi!</b>\n\nTelegram'da mesaj yazma kutusundaki <b>[/]</b> butonuna bastığınızda tüm güncel EDM komutları açıklamalarıyla listelenecektir.");
           } else {
@@ -1507,15 +1509,12 @@ export default {
           return new Response("OK");
         }
 
-        // /mesaj_sil [sayi] — Son Telegram onay kartını ve albüm slaytlarını siler
+        // /mesaj_sil [sayi] — Son Telegram onay kartını ve albüm slaytlarını (DB'den) siler
         if (komut === "/mesaj_sil" || komut === "/sil_mesaj") {
           const userMsgId = update.message.message_id;
           await mesajiSil(chatId, userMsgId);
-          const sayi = /^\d+$/.test(arguman[0]) ? parseInt(arguman[0], 10) : 5;
+          const sayi = /^\d+$/.test(arguman[0]) ? parseInt(arguman[0], 10) : 1;
           const adet = Math.min(Math.max(sayi, 1), 15);
-          for (let i = 1; i <= adet; i++) {
-            await mesajiSil(chatId, userMsgId - i);
-          }
           await tetikle(env, chatId, "bot_yonetim", { eylem: "son_mesaji_sil", adet: adet });
           return new Response("OK");
         }
@@ -1532,6 +1531,8 @@ export default {
           const refId = arguman.length === 1 ? arguman[0] : "";
           if (/^\d+$/.test(refId)) {
             await mesajGonder(kaldirmaOnayMetni(refId), kaldirmaOnayMenusu("haber", refId));
+          } else if (komut === "/kaldir") {
+            await mesajGonder("⚠️ Lütfen kaldırılacak içerik ID'sini belirtin:\n<code>/kaldir 104</code>");
           }
           return new Response("OK");
         }
@@ -1776,41 +1777,48 @@ export default {
             "• <b>/dogrusu</b> — Nedir Doğrusu ikili karşılaştırma kartı üretir.\n" +
             "• <b>/vaka</b> — 2 slaytlık vaka/örnek olay analizi carousel üretir.\n" +
             "• <b>/soru</b> — Soru & Net Cevap rehberi kartı üretir.\n" +
-            "• <b>/haber</b> — Taze sektörel haber tara ve post üret.\n" +
+            "• <b>/haber</b> — Taze sektörel haber önerilerini listeler.\n" +
+            "• <b>/sondakika</b> — Saatlik akıllı haber turunu şimdi çalıştırır.\n" +
+            "• <b>/populer</b> — Sosyal medya etkileşimi yüksek popüler haberleri getirir.\n" +
+            "• <b>/bulten</b> — Taze haberlerden Kahve Bülteni derler.\n" +
+            "• <b>/guncelle</b> — RSS kaynaklarını tarar (metin üretmez).\n" +
             "• <b>/ilanlar</b> — Portföyden ilan seçip yayınlama menüsünü açar.\n" +
             "• <b>/arastir &lt;konu&gt;</b> — Derin mevzuat araştırması ve post üretir.\n" +
             "• <b>/dosya &lt;konu&gt;</b> — Kronolojik dosya ve süreç analizi üretir.\n" +
-            "• <b>/link &lt;url&gt;</b> — Web linkinden otorite postu üretir.\n" +
-            "• <b>/ozel &lt;metin&gt;</b> — Serbest duyuru/konudan post üretir.\n\n" +
+            "• <b>/link &lt;url&gt;</b> veya doğrudan URL yapıştırma — Web linkinden otorite postu üretir.\n" +
+            "• <b>/ozel &lt;metin&gt;</b> veya fotoğraf+açıklama gönderme — Serbest içerik üretir.\n\n" +
             "<b>📢 DAĞITIM KANALLARI & MEDYA:</b>\n" +
-            "• <b>Kanallar:</b> Instagram (Post/Carousel/Story/Reels), Threads, Facebook, LinkedIn (B2B analiz & görsel), YouTube Shorts, TikTok.\n" +
+            "• <b>Kanallar:</b> Instagram (Post/Carousel/Story/Reels), Threads, Facebook, LinkedIn, YouTube Shorts, TikTok.\n" +
             "• <b>🎙️ Sesli Yayın:</b> ElevenLabs & Fish Audio (Türkçe doğal TTS) ile Reels/Shorts/TikTok seslendirmesi.\n" +
-            "• <b>📝 Metinleri Gör:</b> Onay kartından tüm platformların kanca ve açıklamalarını önizleme.\n\n" +
+            "• <b>✍️ Reply Düzenleme:</b> Onay kartını <code>1: Başlık | Açıklama</code> veya <code>başlık: ...</code> şeklinde yanıtlayarak düzenleyebilirsiniz.\n\n" +
             "<b>📊 AKIŞ, İNCELEME & RAPOR:</b>\n" +
-            "• <b>/sonpostlar</b> — Son paylaşılan 5 postu listeler.\n" +
-            "• <b>/incele &lt;id&gt;</b> — Post detaylarını ve slayt metinlerini inceler.\n" +
+            "• <b>/sonpostlar</b> — Son 5 içeriği listeler.\n" +
+            "• <b>/incele &lt;id&gt;</b> — Post detaylarını ve slayt durumunu inceler.\n" +
             "• <b>/yayin_kontrol &lt;id&gt;</b> — Paylaşım ID'sinin kanal yayın durumunu denetler.\n" +
             "• <b>/kurtar &lt;id&gt;</b> — Aksayan yayını tüm kanallara kurtarır.\n" +
-            "• <b>/durum</b> — Bot ve yayın durumunu raporlar.\n" +
+            "• <b>/yenile</b> — Son onay bekleyen içeriği sıfırdan yeniden üretir.\n" +
+            "• <b>/sil &lt;id&gt;</b> veya <b>/kaldir &lt;id&gt;</b> — Yayındaki içeriği sosyal medyadan geri alır.\n" +
+            "• <b>/mesaj_sil [adet]</b> — Son onay kartını ve albüm mesajlarını siler.\n" +
+            "• <b>/durum</b> — Yayın takvimi ve bot durumunu raporlar.\n" +
             "• <b>/rapor</b> — GitHub Actions, yapay zeka ve sistem kota tablosu.\n" +
             "• <b>/havuz</b> — Konu bankası havuz durumunu gösterir.\n\n" +
             "<b>🎛 YÖNETİM & AYARLAR:</b>\n" +
             "• <b>/panel</b> — İnteraktif kontrol merkezini açar.\n" +
-            "• <b>/otomatik</b> — Tam otomatik yayın moduna geçer.\n" +
-            "• <b>/onayli</b> — Yarı otomatik (onaylı) moda geçer.\n" +
-            "• <b>/ayar</b> — Çalışma ayarlarını (kanallar, yayın modu) canlı düzenler.\n" +
+            "• <b>/mod</b>, <b>/otomatik</b>, <b>/onayli</b> — Çalışma modunu görüntüler/değiştirir.\n" +
+            "• <b>/planlar</b> — Bekleyen planlı yayınları yönetir.\n" +
+            "• <b>/ayar</b> — Çalışma ve kanal ayarlarını canlı düzenler.\n" +
             "• <b>/hatirlat</b> — Onay bekleyen paylaşımları anında tarar.\n" +
             "• <b>/temizle</b> — Askıda bekleyen onayları temizler.\n" +
             "• <b>/saglik</b> — API ve sistem bağlantı sağlık testi.\n" +
-            "• <b>/durdur</b> — Otomatik paylaşımları duraklatır.\n" +
-            "• <b>/devam</b> — Duraklatılmış akışı devam ettirir."
+            "• <b>/altmenu</b> — Altta sabit hızlı erişim klavyesini açar.\n" +
+            "• <b>/durdur</b> · <b>/devam</b> — Otomatik akışı duraklatır/devam ettirir."
           );
           await mesajGonder(yardim);
           return new Response("OK");
         }
 
         // --- Akıllı Ham Link Yakalayıcı (/link yazmadan URL yapıştırılınca) ---
-        if (!rawText.startsWith("/") && !update.message.reply_to_message) {
+        if (!rawText.startsWith("/") && !(update.message.reply_to_message?.from?.is_bot && duzenlemeSozdizimiMi(rawText))) {
           const urlMatch = rawText.match(/https?:\/\/[^\s<>"]+/i);
           if (urlMatch) {
             const url = urlMatch[0];
@@ -1821,7 +1829,7 @@ export default {
               {
                 inline_keyboard: [
                   [{ text: "🚀 Bu Linkten Post Üret", callback_data: "oto_link_uret" }],
-                  [{ text: "❌ İptal", callback_data: "mesaji_sil" }],
+                  [{ text: "❌ İptal", callback_data: "uyari_sil" }],
                 ],
               }
             );
@@ -1855,7 +1863,7 @@ export default {
           {
             inline_keyboard: [
               [{ text: "🚀 Bu Fotoğrafla Post Üret", callback_data: `oto_foto_uret:${userMsgId}` }],
-              [{ text: "❌ İptal", callback_data: "mesaji_sil" }],
+              [{ text: "❌ İptal", callback_data: "uyari_sil" }],
             ],
           }
         );
@@ -1894,7 +1902,6 @@ export default {
 
 const VARSAYILAN_AYARLAR = {
   oto_yayin: true,
-  reels_varsayilan: false,
   kanal_threads: true,
   kanal_fb: true,
   kanal_tiktok: true,
@@ -1939,7 +1946,6 @@ function ayarMenusu(ayarlar = {}) {
   return {
     inline_keyboard: [
       [{ text: `${otoAcik ? "✅ AÇIK" : "⬜ KAPALI"} ${modEtiketi}`, callback_data: `ayarsec:oto_yayin:${!otoAcik}` }],
-      [{ text: `${v('reels_varsayilan', false) ? '✅ AÇIK' : '⬜ KAPALI'} 🎬 Varsayılan Reels Modu`, callback_data: `ayarsec:reels_varsayilan:${!v('reels_varsayilan', false)}` }],
       [{ text: `${v('kanal_threads', true) ? '✅ AÇIK' : '⬜ KAPALI'} 🧵 Threads Paylaşımı`, callback_data: `ayarsec:kanal_threads:${!v('kanal_threads', true)}` }],
       [{ text: `${v('kanal_fb', true) ? '✅ AÇIK' : '⬜ KAPALI'} 📘 Facebook Paylaşımı`, callback_data: `ayarsec:kanal_fb:${!v('kanal_fb', true)}` }],
       [{ text: `${v('kanal_tiktok', true) ? '✅ AÇIK' : '⬜ KAPALI'} 🎵 TikTok Paylaşımı`, callback_data: `ayarsec:kanal_tiktok:${!v('kanal_tiktok', true)}` }],
@@ -1954,50 +1960,42 @@ function kontrolMerkeziMenusu() {
   return {
     inline_keyboard: [
       [
-        { text: "📰 Günün Gönderisi (Rotasyon)", callback_data: "hizli_uret:rotasyon" },
+        { text: "📰 Günün Gönderisi", callback_data: "hizli_uret:rotasyon" },
         { text: "🎬 Reels Videosu (9:16)", callback_data: "hizli_uret:reels" },
       ],
       [
-        { text: "📖 Sözlük Üret", callback_data: "hizli_uret:sozluk" },
+        { text: "📖 Sözlük", callback_data: "hizli_uret:sozluk" },
         { text: "⚖️ Nedir Doğrusu?", callback_data: "hizli_uret:nedir_dogrusu" },
-      ],
-      [
         { text: "📂 Vaka Analizi", callback_data: "hizli_uret:vaka" },
-        { text: "❓ Net Cevap", callback_data: "hizli_uret:net_cevap" },
       ],
       [
-        { text: "🌐 Taze Haber Tara & Post Yap", callback_data: "hizli_uret:haber" },
+        { text: "❓ Net Cevap", callback_data: "hizli_uret:net_cevap" },
         { text: "🏛️ Klasik Otorite (B1)", callback_data: "hizli_uret:b1" },
       ],
       [
-        { text: "🔥 Popüler Haberler", callback_data: "populer_tara" },
-        { text: "☕ Kahve Bülteni", callback_data: "bulten_derle" },
+        { text: "🌐 Taze Haber", callback_data: "hizli_uret:haber" },
+        { text: "🔥 Popüler", callback_data: "populer_tara" },
+        { text: "☕ Bülten", callback_data: "bulten_derle" },
       ],
       [
-        { text: "📊 Sıradaki Post & Durum", callback_data: "durum" },
+        { text: "📊 Durum & Takvim", callback_data: "durum" },
         { text: "📰 Son Postlar", callback_data: "sonpostlar" },
+        { text: "📈 Kota Raporu", callback_data: "kota_goster" },
       ],
       [
-        { text: "📈 Detaylı Kota Raporu", callback_data: "kota_goster" },
-        { text: "⚙️ Çalışma Ayarları", callback_data: "ayar" },
+        { text: "🤖 Mod (Oto/Onaylı)", callback_data: "mod_degistir" },
+        { text: "⚙️ Ayarlar", callback_data: "ayar" },
+        { text: "⏸️ Duraklat", callback_data: "duraklat_menu" },
       ],
       [
-        { text: "🤖 Mod Değiştir (Oto/Onaylı)", callback_data: "mod_degistir" },
+        { text: "🩺 Sağlık", callback_data: "saglik_testi" },
+        { text: "🔄 Havuz", callback_data: "havuz_durum" },
+        { text: "⏰ Hatırlat", callback_data: "hatirlat_tetikle" },
       ],
       [
-        { text: "🩺 Sistem Sağlık Testi", callback_data: "saglik_testi" },
-        { text: "⏸️ Akışı Duraklat", callback_data: "duraklat_menu" },
-      ],
-      [
-        { text: "🔄 Konu Havuzu", callback_data: "havuz_durum" },
-        { text: "⏰ Onayları Hatırlat", callback_data: "hatirlat_tetikle" },
-      ],
-      [
-        { text: "⏰ Bekleyen Planlar", callback_data: "planlar" },
-        { text: "📋 Komut Menüsü", callback_data: "komut_guncelle" },
-      ],
-      [
-        { text: "⌨️ Alt Hızlı Menüyü Aç", callback_data: "altmenu_ac" },
+        { text: "⏰ Planlar", callback_data: "planlar" },
+        { text: "📋 Komutlar", callback_data: "komut_guncelle" },
+        { text: "⌨️ Alt Menü", callback_data: "altmenu_ac" },
       ],
     ],
   };
@@ -2091,7 +2089,7 @@ function anaMenu(adet = 2, seciliKanallar = ["ig", "story", "threads", "facebook
         { text: "🎙️ Sesli Yayınla", callback_data: `ses_menu:${adet}` },
       ],
       [
-        { text: "📝 Metinleri Gör", callback_data: `metin_onizle:${adet}` },
+        { text: "📝 Metinleri Gör", callback_data: "metin_onizle" },
         { text: "📲 Manuel Paket", callback_data: "manuel_paket" },
       ],
       [
@@ -2257,11 +2255,14 @@ function metinMenusu(adet = 2, seciliKanallar = ["ig", "story", "threads", "face
 function slaytSecimMenusu(adet = 2, seciliKanallar = ["ig", "story", "threads", "facebook"]) {
   const tuslar = [];
   if (adet > 1) {
-    const satir = [];
-    for (let i = 1; i <= Math.min(adet, 5); i++) {
-      satir.push({ text: String(i), callback_data: `slayt:${i}:${adet}` });
+    const toplam = Math.min(adet, 10);
+    for (let bas = 1; bas <= toplam; bas += 5) {
+      const satir = [];
+      for (let i = bas; i < Math.min(bas + 5, toplam + 1); i++) {
+        satir.push({ text: String(i), callback_data: `slayt:${i}:${adet}` });
+      }
+      tuslar.push(satir);
     }
-    tuslar.push(satir);
   }
   tuslar.push([
     { text: "📰 DailyBrief Haber", callback_data: "format_uygula:dailybrief" },
@@ -2575,45 +2576,76 @@ async function planlariListele(env) {
 }
 
 const BOT_KOMUTLARI = [
-  { command: "gonderi", description: "Günün konusundan onaylı post hazırla" },
-  { command: "reels", description: "9:16 dikey video ve metin üret" },
-  { command: "sozluk", description: "Gayrimenkul sözlüğü kartı üret" },
-  { command: "dogrusu", description: "Nedir Doğrusu karşılaştırma kartı" },
-  { command: "vaka", description: "Hukuki vaka analizi carouseli" },
-  { command: "soru", description: "Net Cevap rehberi kartı üret" },
-  { command: "haber", description: "Sektörel haber önerilerini tara" },
-  { command: "sondakika", description: "Saatlik akıllı haber turunu şimdi çalıştır" },
-  { command: "populer", description: "Etkileşimi yüksek popüler haberleri getir" },
-  { command: "guncelle", description: "RSS kaynaklarını tara (metin üretmez)" },
-  { command: "bulten", description: "Taze haberlerden Kahve Bülteni derle" },
-  { command: "kronoloji", description: "Konunun kronolojik dosya ve süreç analizi" },
-  { command: "altmenu", description: "Altta sabit hızlı erişim klavyesini aç" },
-  { command: "ilanlar", description: "Portföy ilan menüsünü aç" },
-  { command: "panel", description: "İnteraktif kontrol merkezini aç" },
-  { command: "otomatik", description: "Tam otomatik yayın moduna geç" },
-  { command: "onayli", description: "Yarı otomatik (onaylı) moda geç" },
-  { command: "planlar", description: "Bekleyen planlı yayınları yönet" },
-  { command: "durum", description: "Yayın takvimi ve bot durumu" },
-  { command: "rapor", description: "Sistem, bulut ve AI kota tablosu" },
-  { command: "havuz", description: "Konu bankası havuz durumu" },
-  { command: "ayar", description: "Çalışma ve kanal ayarları" },
-  { command: "durdur", description: "Otomatik akışı duraklat" },
-  { command: "devam", description: "Akışı tekrar devam ettir" },
-  { command: "yardim", description: "Kullanım kılavuzu ve komutlar" },
+  { command: "gonderi", description: "✍️ Günün konusundan onaylı post üret (Rotasyon)" },
+  { command: "reels", description: "🎬 9:16 Dikey Reels videosu ve metni üret" },
+  { command: "yenile", description: "🔄 Son içeriği sıfırdan yeniden üret" },
+  { command: "arastir", description: "🔍 <konu> hakkında derin mevzuat araştırması yap" },
+  { command: "dosya", description: "📂 <konu> kronolojik dosya ve süreç analizi" },
+  { command: "kronoloji", description: "📂 <konu> kronolojik dosya ve süreç analizi" },
+  { command: "link", description: "🌐 <url> ile linkten içerik üret" },
+  { command: "ozel", description: "📝 <metin> serbest konudan otorite postu üret" },
+  { command: "haber", description: "📰 Taze sektörel haber tara ve post yap" },
+  { command: "sondakika", description: "⚡ Son dakika emlak haberlerini şimdi tara" },
+  { command: "populer", description: "🔥 Etkileşimi yüksek popüler haberleri getir" },
+  { command: "guncelle", description: "🔄 RSS kaynaklarını şimdi tara (metin üretmez)" },
+  { command: "bulten", description: "☕ Taze haberlerden kahve bülteni derle" },
+  { command: "sozluk", description: "📖 EDM Gayrimenkul Sözlüğü postu üret" },
+  { command: "dogrusu", description: "⚖️ Nedir Doğrusu? (Efsane vs Gerçek) üret" },
+  { command: "vaka", description: "📂 Örnek Olay (çok slaytlı) üret" },
+  { command: "soru", description: "❓ Net Cevap Rehberi (Soru & Hüküm) üret" },
+  { command: "ilanlar", description: "🏡 Portföyden tek tıkla ilan seçip paylaş" },
+  { command: "sonpostlar", description: "📰 Son yayınlanan postları listele" },
+  { command: "incele", description: "🔎 <id> ile içerik detaylarını incele" },
+  { command: "yayin_kontrol", description: "📡 <id> yayın doğrulama ve kanal durumu" },
+  { command: "kurtar", description: "🚀 <id> aksayan yayını kurtar ve paylaş" },
+  { command: "durum", description: "📊 Bot sağlığı, sıradaki post ve durum" },
+  { command: "rapor", description: "📈 GitHub Actions, Yapay Zeka ve Sistem Raporu" },
+  { command: "havuz", description: "🔄 Konu havuzu doluluk ve istatistikleri" },
+  { command: "panel", description: "🎛 Kontrol merkezi ve hızlı işlemler" },
+  { command: "mod", description: "🤖 Aktif yayın modunu görüntüle ve değiştir" },
+  { command: "otomatik", description: "🤖 Tam otomatik yayın moduna geç" },
+  { command: "onayli", description: "👤 Yarı otomatik (onaylı) moda geç" },
+  { command: "planlar", description: "⏰ Bekleyen planlı yayınları yönet" },
+  { command: "sil", description: "🗑️ <id> yayındaki içeriği kaldır" },
+  { command: "kaldir", description: "🗑️ <id> yayındaki içeriği kaldır" },
+  { command: "mesaj_sil", description: "🧹 Son onay kartını ve albümü sil" },
+  { command: "ayar", description: "⚙️ Çalışma ayarlarını canlı düzenle" },
+  { command: "hatirlat", description: "⏰ Onay bekleyen paylaşımları anında tara" },
+  { command: "saglik", description: "🩺 Sistem ve API sağlık testi" },
+  { command: "temizle", description: "🧹 Askıdaki bekleyen onayları temizle" },
+  { command: "durdur", description: "⏸️ Otomatik paylaşımları duraklat" },
+  { command: "devam", description: "▶️ Duraklatılmış botu başlat" },
+  { command: "altmenu", description: "⌨️ Alt hızlı erişim klavyesini aç" },
+  { command: "yardim", description: "❓ Bot komutları ve kullanım kılavuzu" },
 ];
 
-async function telegramKomutlariniKaydet(env) {
-  try {
-    const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/setMyCommands`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ commands: BOT_KOMUTLARI }),
-    });
-    const d = await r.json();
-    return Boolean(d && d.ok);
-  } catch (_) {
-    return false;
+async function telegramKomutlariniKaydet(env, chatId = null) {
+  const kapsamlar = [
+    null,
+    { type: "all_private_chats" },
+    { type: "all_group_chats" },
+  ];
+  const hedefSohbet = chatId || izinliSohbetler(env)[0];
+  if (hedefSohbet && /^-?\d+$/.test(String(hedefSohbet).trim())) {
+    const cid = Number(String(hedefSohbet).trim());
+    kapsamlar.push({ type: "chat", chat_id: cid });
+    kapsamlar.push({ type: "chat_administrators", chat_id: cid });
   }
+  let basarili = 0;
+  for (const scope of kapsamlar) {
+    try {
+      const payload = { commands: BOT_KOMUTLARI };
+      if (scope) payload.scope = scope;
+      const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/setMyCommands`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const d = await r.json();
+      if (d && d.ok) basarili += 1;
+    } catch (_) {}
+  }
+  return basarili > 0;
 }
 
 function hedefKanalEtiketleri(hedef) {

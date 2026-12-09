@@ -80,7 +80,6 @@ def kart_metni(haber_id: int, haber: Dict[str, Any], uyarilar: List[str], gorsel
     if uyarilar:
         log.info("Denetim uyarıları (#%d): %s", haber_id, "; ".join(uyarilar))
 
-    import html as html_lib
     ham_caption = (haber.get("ig_caption") or haber.get("manset") or "").strip()
     try:
         caption_metin = generate_text.caption_zenginlestir(
@@ -92,13 +91,12 @@ def kart_metni(haber_id: int, haber: Dict[str, Any], uyarilar: List[str], gorsel
     except Exception as e:  # noqa: BLE001 — caption süsü yüzünden onay kartı (düğmeler) hiç gitmesin
         log.warning("Caption zenginleştirilemedi (#%d), ham metin kullanılıyor: %s", haber_id, e)
         caption_metin = ham_caption
-    temiz_caption = html_lib.escape(caption_metin) if caption_metin else ""
 
     puan_degeri = min(10, int(haber.get("onem_puani", 8))) if str(haber.get("onem_puani", "")).isdigit() else 8
     paylasim_val = haber.get("paylasim_puani")
     puan_ek = f" · Etkileşim {int(paylasim_val)}/10" if str(paylasim_val or "").isdigit() and int(paylasim_val or 0) > 0 else ""
     ozet_metin = str(haber.get("slayt_ozet") or haber.get("orijinal_ozet") or "").strip()
-    mesaj_metni = (
+    ust_blok = (
         gorsel_notu
         + denetim_basligi
         + kart_baslik
@@ -108,13 +106,24 @@ def kart_metni(haber_id: int, haber: Dict[str, Any], uyarilar: List[str], gorsel
         f"<b>Önem Puanı:</b> {puan_degeri}/10{puan_ek}\n"
         f"<b>İçerik No:</b> #{haber_id}\n\n"
     )
+    alt_satir = "<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+    ozet_kutu = ""
     if ozet_metin and (str(haber.get("orijinal_url") or "").startswith("http")):
-        kisa_ozet = html.escape(ozet_metin[:450], quote=False)
-        mesaj_metni += f"<blockquote expandable>📰 {kisa_ozet}</blockquote>\n\n"
-    if temiz_caption:
-        mesaj_metni += f"<pre><code>{temiz_caption}</code></pre>\n\n"
-    mesaj_metni += "<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
-    return mesaj_metni
+        ozet_limiti = 220 if len(ust_blok) + len(caption_metin or "") > 3000 else 450
+        kisa_ozet = html.escape(ozet_metin[:ozet_limiti], quote=False)
+        ozet_kutu = f"<blockquote expandable>📰 {kisa_ozet}</blockquote>\n\n"
+
+    caption_kutu = ""
+    if caption_metin:
+        kalan_butce = max(120, 3900 - len(ust_blok) - len(ozet_kutu) - len(alt_satir) - 32)
+        kisaltilmis = caption_metin if len(html.escape(caption_metin)) <= kalan_butce else (caption_metin[: max(80, kalan_butce - 120)].rstrip() + "...")
+        temiz_caption = html.escape(kisaltilmis)
+        while len(temiz_caption) > kalan_butce and len(kisaltilmis) > 40:
+            kisaltilmis = kisaltilmis[: max(40, len(kisaltilmis) - 80)].rstrip() + "..."
+            temiz_caption = html.escape(kisaltilmis)
+        caption_kutu = f"<pre><code>{temiz_caption}</code></pre>\n\n"
+
+    return ust_blok + ozet_kutu + caption_kutu + alt_satir
 
 
 def onay_butonlari(slayt_yollari: List[str], is_reels: bool, is_haber: bool) -> Dict[str, Any]:

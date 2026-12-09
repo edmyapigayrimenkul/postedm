@@ -791,6 +791,15 @@ Tüm maddelerin testi var (`tests/test_onay_kuyrugu_ve_iade.py`, `test_hata_gunl
       2. `src/generate_text.py` (`TOPLU_PUAN_PROMPT` + `_kalibre_onem_puani`) & `src/haber_puanlama.py`: henüz kesinleşmemiş tahmin/beklenti/meclis gündemi ve rutin ihale ilanları `9–10` tavanından `<= 6` bandına indirildi; `9–10` yalnız resmî/kesinleşmiş kararlar için tutuldu.
     * **Doğrulama:** `tests/test_dogrula_ve_hook.py`, `tests/test_instabot_tam_parite.py`, tam `unittest`, `node --test`, `scripts/gorsel_denetim.py` ve görsel önizlemeler.
 
+63. **Telegram Arayüzü, Worker Akışı ve Raporlama Denetim Düzeltmeleri — 2026-12-09.**
+    * **Giderilen Bug & Saçmalıklar:**
+      1. **`metin_onizle` ID Bozulması (`src/telegram/menuler.py`, `worker/index.js`):** Ana menü `metin_onizle:${adet}` yolladığı için Worker slayt sayısını haber ID'si sanıyordu (`id: "2"`); düğme `metin_onizle` yapıldı, `icerikIdBul()` doğru ID'yi alır.
+      2. **3x Kopyalanabilir Caption Spam'i (`src/yayin/rapor.py`):** Yayın sonucunda aynı caption hem özet kartına hem 2 ayrı mesaja basılıyordu; özet kartına sığıyorsa tek yerde gider, yalnızca sığmadığında (`caption_ayri=True`) ayrı tek mesaj atılır.
+      3. **Kör `messageId - 1..6` Silmesi (`worker/index.js`, `src/db.py`, `src/telegram/temizlik.py`, `.github/workflows/yayinla.yml`):** Link/foto iptali `uyari_sil` ile yalnız kendi mesajını siler; `mesaji_sil` ve reply `sil/iptal` kör döngü yerine `db.onay_mesaj_grubu_getir` + `temizlik.mesajdan_temizle` ile yalnız bağlı kart + albüm mesajlarını siler.
+      4. **`kaldir.py`, `istemci.py`, `kartlar.py`, `onay_karti.py`, `sozluk.py`:** `kaldir.py` çift mesaj yerine `reply_markup={"inline_keyboard": []}` ile günceller (buton temizleme `durum_metni` & `sonuc_mesaji`na da eklendi); `istemci.html_guvenli_kisalt` uzun HTML'i etiket/kaçış kırmadan kısaltır; `kartlar.py` `"yayinlandi"` içerikte `Yayından Kaldır` sunar ve güvenli JSON okur; `onay_karti.py` uzun metinde özet/caption'ı kırpmadan önce oranlar; `sozluk.py` ön bilgileri tek mesaja toplar; `src/ayar.py` & `worker/index.js`'den ölü `reels_varsayilan` ayarı ve `ertele`deki kanal-silen `"yayinla"` tuşu kaldırıldı, `iptal` mesajı netleştirildi.
+      5. **Oto-Planlı Haber Önizleme, Geciken Plan & Komut/Panel Uyumu:** `haber_oneri._oto_zamanli_planla` 30 dk plan bildirimi öncesi slayt albümünü de gönderir (`haber_album` olarak kaydedilir); `scripts/hatirlat.py` gecikmede `TR` saati + `oto_plan_iptal:{id}` sunar; `slaytSecimMenusu` 10 slayta çıktı; `kontrolMerkeziMenusu` 8 satıra sıkıştırıldı; `BOT_KOMUTLARI` ↔ `KOMUT_MENUSU` eşitlenip çoklu scope'a yazıldı; `yayinla.yml`'de salt-okunur `bot_okuma` işi `edm-veritabani-yayin` kilidinden ayrıldı (`db_kaydet` beklemez).
+    * **Doğrulama:** `node --test tests/*.test.mjs`, `POSTEDM_TEST_MODU=1 .venv/bin/python -m unittest discover tests`, `TELEGRAM_ALTIN_KAYDET=1` / `YAYIN_ALTIN_KAYDET=1` yalnızca değişen ilgili senaryolarla güncellenip doğrulandı. Not: `worker/index.js` değiştiği için `main`'e geçince Actions → **Worker Dağıt** çalıştırılmalıdır.
+
 
 ## 11. İŞ BÖLÜMÜ VE DEVİR — CLAUDE İLE ÇALIŞMA 2026-10-13'TE BİTTİ, DEVAM GEMİNİ İLE
 
