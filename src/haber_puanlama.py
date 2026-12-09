@@ -349,6 +349,16 @@ def degerlendir(baslik: str, ozet: str = "", yas_saat: float = 0.0) -> Degerlend
     if any(p in baslik_k for p in pr_terimleri):
         d.bilesenler["pr"] = -1 if (kamu_kurumu_var and mevzuat_tutan) else -2
         d.isaretler.append("demeç/PR dili")
+    if re.search(
+        r"(?:görüşme(?:si|leri)\s+(?:yarın\s+)?başlıyor|ilk\s+toplantı|tahmini|senaryosu|"
+        r"beklentiler\s+ne\s+yönde|gözler\s+.*kararında)",
+        baslik_k,
+    ) and not re.search(r"(?:belli oldu|resmen açıklandı|yürürlüğe girdi|yayımlandı)", baslik_k):
+        d.bilesenler["beklenti"] = -2
+        d.isaretler.append("beklenti/tahmin haberi")
+    if re.search(r"(?:yıkılması\s+işi|yapım\s+işi|bakım\s+onarım\s+işi|ihalesi\s+ilanı)", baslik_k):
+        d.bilesenler["rutin_ihale"] = -3
+        d.isaretler.append("rutin ihale ilanı")
     if reklam_isaretleri and not kamu_kurumu_var:
         d.bilesenler["reklam"] = -3
         d.isaretler.append(f"reklam dili: {reklam_isaretleri[0]}")

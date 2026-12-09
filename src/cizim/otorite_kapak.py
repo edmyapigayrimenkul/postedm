@@ -210,10 +210,8 @@ def otorite_slayt_1_kapak(veri: Dict[str, Any], cikti_yolu: Optional[Path] = Non
         draw = ImageDraw.Draw(canvas)
 
         tx = box_x + (box_w - v_ink_w) / 2 - bbv[0]
-        ty = box_y + (box_h - v_ink_h) / 2 - vref[1]
-        draw.text((tx, ty), metin, font=font_manset, fill=RENK_BEYAZ)
-        curr_y = box_y + box_h + gap_v
-        ty = box_y + (box_h - v_ink_h) / 2 - vref[1]
+        satir_ink_h = bbv[3] - bbv[1]
+        ty = box_y + (box_h - satir_ink_h) / 2 - bbv[1]
         draw.text((tx, ty), metin, font=font_manset, fill=RENK_BEYAZ)
         curr_y = box_y + box_h + gap_v
 

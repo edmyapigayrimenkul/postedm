@@ -1049,6 +1049,22 @@ class TestInstabotTamParite(unittest.TestCase):
         con_k0.close()
         self.assertTrue(ok_k0, neden_k0)
 
+        # 6) Beklenti/tahmin/toplantı başlangıcı/rutin ihale başlıkları 9-10 puana şişmemeli
+        tahmin_h = {"id": 101, "orijinal_baslik": "Asgari ücret için kritik gün: Zam görüşmeleri yarın başlıyor", "orijinal_ozet": "İlk toplantı öncesi 5 senaryo"}
+        ihale_h = {"id": 102, "orijinal_baslik": "2026 YILI KAÇAK İNŞAATLARIN YIKILMASI İŞİ", "orijinal_ozet": "Belediye ihalesi"}
+        karar_h = {"id": 103, "orijinal_baslik": "Asgari ücret 2027 belli oldu: %30 artışla resmen açıklandı", "orijinal_ozet": "Resmi Gazete"}
+        with patch("src.generate_text._toplu_gemini_puan_cagir", return_value={"puanlar": [
+            {"no": 1, "puan": 10, "paylasim": 8},
+            {"no": 2, "puan": 9, "paylasim": 7},
+            {"no": 3, "puan": 10, "paylasim": 9},
+        ]}):
+            kalibre = generate_text.basliklari_puanla([tahmin_h, ihale_h, karar_h], config.AYARLAR)
+        self.assertLessEqual(kalibre[101][0], 6)
+        self.assertLessEqual(kalibre[102][0], 6)
+        self.assertEqual(kalibre[103][0], 10)
+        self.assertIn("beklenti", haber_puanlama.degerlendir(tahmin_h["orijinal_baslik"], "").bilesenler)
+        self.assertIn("rutin_ihale", haber_puanlama.degerlendir("2026 YILI RUHSATSIZ KONUT İNŞAATLARININ YIKILMASI İŞİ", "").bilesenler)
+
 
 if __name__ == "__main__":
     unittest.main()

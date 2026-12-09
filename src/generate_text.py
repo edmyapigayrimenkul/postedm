@@ -1800,10 +1800,10 @@ Aşağıda numaralı haber başlıkları var. Her birine 1-10 arası ÖNEM PUANI
 ⚠️ HER HABERİ KENDİ BAŞINA DEĞERLENDİR — listedeki diğerleriyle KIYASLAMA.
 
 1) puan (1-10) — Gayrimenkul, kiracı/ev sahibi, tapu/imar, konut kredisi, faiz, enflasyon, vergi, Silivri/Trakya ve belediye/altyapı takipçisinin bilme gereksinimi:
-  9-10 — Kritik etki: tapu/kira/imar yasasında köklü değişiklik · TCMB PPK faiz kararı · Yargıtay/Anayasa Mahkemesi emsal gayrimenkul/kira kararı · Silivri/Trakya/İstanbul'da büyük imar/kentsel dönüşüm/sosyal konut hamlesi · herkesin cebini etkileyen büyük vergi/harç/asgari ücret kararı.
-  7-8  — Yüksek fayda: konut kredisi kampanyası/BDDK adımı · belediye meclisi/askıya çıkan imar planı · TOKİ/Emlak Konut sosyal konut veya arsa ihalesi · TÜİK enflasyon/konut satış istatistikleri · somut rakamlı altyapı/ulaşım yatırımı.
-  4-6  — Orta: genel ekonomi değerlendirmesi, rutin demeç, bölgesel olmayan küçük gelişme.
-  1-3  — Niş, yalnızca demeç/ziyaret, özel şirket proje reklamı.
+  9-10 — ÇOK NADİR (günde en fazla 1-2 haber hak eder) · YALNIZCA KESİNLEŞMİŞ / RESMİ / YÜRÜRLÜĞE GİRMİŞ büyük karar: Resmi Gazete'de yayımlanan tapu/kira/imar değişikliği · AÇIKLANMIŞ TCMB PPK faiz kararı (oran belli) · Yargıtay/AYM emsal kararı · Silivri/Trakya/İstanbul'da askıya çıkan/onaylanan somut imar veya TOKİ başvuru açılışı · RESMEN AÇIKLANMIŞ kesin vergi/harç/asgari ücret rakamı.
+  7-8  — Yüksek somut fayda: bankaların kesin konut kredisi faiz indirimi · askıya çıkan parsel/imar duyurusu · kesinleşen TOKİ/Emlak Konut ihalesi veya son başvuru günü yaklaşan resmi destek · TÜİK enflasyon/konut satış istatistiği.
+  5-6  — HENÜZ KARAR YOKSA 6'YI GEÇME: toplantı/görüşme başlangıcı ("görüşmeler yarın başlıyor", "ilk toplantı"), uzman/köşe yazarı tahmini, anket/beklenti/senaryo ("5 senaryo", "gözler kararda"), rutin belediye meclis gündemi veya bakım/yıkım/yapım ihale ilanı!
+  1-4  — Niş, rutin demeç/ziyaret, özel şirket proje reklamı.
 
 2) paylasim (1-10) — "Okuyan bunu KAYDEDER ya da bir yakınına DM'den GÖNDERİR mi?"
   8-10 — Son başvuru tarihli TOKİ/yarısı bizden/destek ödemesi, kira artış üst sınırı, tapu harcı/vergi düzenlemesi, Silivri-Trakya özel parsel/imar uyarısı, herkesin uygulayabileceği somut hak.
@@ -1888,15 +1888,42 @@ def _satir_okuma(h: Any, *adlar: str) -> str:
     return ""
 
 
+_BEKLENTI_TAHMIN_DESEN = re.compile(
+    r"(?:görüşme(?:si|leri)\s+(?:yarın\s+|bugün\s+)?başl[ıi]yor|maratonu\s+(?:yarın\s+)?başl[ıi]yor|"
+    r"ilk\s+toplant[ıi]\s+(?:yarın|bugün|tarihi)|toplant[ıi]\s+saati\s+değişti|"
+    r"(?:ücret|faiz)\s+tahmin(?:i|leri)|farkl[ıi]\s+(?:zam\s+)?senaryo(?:su|lar[ıi])|"
+    r"beklentiler\s+ne\s+yönde|gözler\s+.*kararında|ortak\s+sinyal|"
+    r"meclis(?:i|inde)\s+.*gündemi|(?:yıkılması|yapım|bakım|onarım)\s+işi\b|ihale(?:si)?\s+ilan[ıi])",
+    re.IGNORECASE,
+)
+_KESIN_KARAR_DESEN = re.compile(
+    r"(?:resm[iî]\s+gazete(?:'de|\s+de)\s+yayımland[ıi]|yürürlüğe\s+girdi|belli\s+oldu|"
+    r"resmen\s+açıklandı|askıya\s+çık(?:tı|arıldı)|%[\d.,]+\s*(?:oldu|indirildi|artırıldı|sabit)|"
+    r"\b[\d.,]+\s*(?:tl|bin\s*tl)\s+oldu\b)",
+    re.IGNORECASE,
+)
+
+
+def _kalibre_onem_puani(baslik: str, ozet: str, puan: int) -> int:
+    """Henüz kesinleşmemiş tahmin/beklenti/meclis gündemi veya rutin ihale ilanını 9-10 tavanından düşürür."""
+    if puan <= 6:
+        return puan
+    birlesik = f"{baslik} {ozet}".strip()
+    if _BEKLENTI_TAHMIN_DESEN.search(birlesik) and not _KESIN_KARAR_DESEN.search(baslik):
+        return 6
+    return puan
+
+
 def basliklari_puanla(haberler: list, ayarlar: Optional[Dict[str, Any]] = None) -> Dict[int, Tuple[int, int]]:
     """Birden çok haber başlığına TEK Gemini isteğiyle (onem_puani, paylasim_puani) verir."""
     if not haberler:
         return {}
-    satirlar, sira_id = [], {}
+    satirlar, sira_id, baslik_ozet = [], {}, {}
     for i, h in enumerate(haberler, 1):
         sira_id[i] = int(h["id"])
         baslik = _satir_okuma(h, "orijinal_baslik", "baslik_orj", "manset")
         ozet = _satir_okuma(h, "orijinal_ozet", "ozet_orj")[:200].replace("\n", " ")
+        baslik_ozet[int(h["id"])] = (baslik, ozet)
         kaynak = _satir_okuma(h, "kaynak") or "Haber"
         satirlar.append(f"{i}. [{kaynak}] {baslik}\n   {ozet}")
 
@@ -1907,8 +1934,11 @@ def basliklari_puanla(haberler: list, ayarlar: Optional[Dict[str, Any]] = None) 
     for kayit in veri.get("puanlar", []):
         no, puan = kayit.get("no"), kayit.get("puan")
         if no in sira_id and isinstance(puan, int) and 1 <= puan <= 10:
+            hid = sira_id[no]
+            b_str, o_str = baslik_ozet.get(hid, ("", ""))
+            kalibre_puan = _kalibre_onem_puani(b_str, o_str, puan)
             pay = kayit.get("paylasim")
-            sonuc[sira_id[no]] = (puan, pay if (isinstance(pay, int) and 1 <= pay <= 10) else 0)
+            sonuc[hid] = (kalibre_puan, pay if (isinstance(pay, int) and 1 <= pay <= 10) else 0)
     log.info("toplu puanlama: %d başlığın %d tanesi puanlandı", len(haberler), len(sonuc))
     return sonuc
 

@@ -193,6 +193,35 @@ class TestKancaKesilmez(unittest.TestCase):
         uyarilar_b = dogrula.denetle(dogru, brief)
         self.assertFalse(any("KAYNAK ÇELİŞKİSİ" in u for u in uyarilar_b), uyarilar_b)
 
+    def test_hook_kirmizi_plaka_dikey_ortalama_ve_stat_etiket_ayrimi(self):
+        """Kırmızı plaka beyaz metni dikey simetrik ortalamalı; stat_punch alt etiketi plakaya binmemeli."""
+        import numpy as np
+        from PIL import Image
+        from src import hook_motoru
+
+        tuval = Image.new("RGB", (1080, 500), (18, 22, 30))
+        res_min = hook_motoru.ciz_minimal_vurgu(tuval, 74, 60, "", "SON BAŞVURU", "15 OCAK 2027", stil="plaka")
+        arr = np.array(res_min)
+        # Kırmızı plaka piksellerini ve içindeki beyaz metin piksellerini bul
+        kirmizi = (arr[:, :, 0] > 200) & (arr[:, :, 1] < 40) & (arr[:, :, 2] < 40)
+        ys_k, xs_k = np.where(kirmizi)
+        k_ust, k_alt = int(ys_k.min()), int(ys_k.max())
+        k_sol, k_sag = int(xs_k.min()), int(xs_k.max())
+        ic_kutu = arr[k_ust:k_alt + 1, k_sol:k_sag + 1]
+        beyaz = (ic_kutu[:, :, 0] > 220) & (ic_kutu[:, :, 1] > 220) & (ic_kutu[:, :, 2] > 220)
+        ys_b = np.where(beyaz)[0]
+        ust_bosluk = int(ys_b.min())
+        alt_bosluk = (ic_kutu.shape[0] - 1) - int(ys_b.max())
+        self.assertLessEqual(abs(ust_bosluk - alt_bosluk), 2, f"üst={ust_bosluk} alt={alt_bosluk}")
+
+        # stat_punch alt etiketi plakanın altına taşmalı, kırmızı kutu içine girmemeli
+        res_stat = hook_motoru.ciz_stat_punch(tuval, 74, 60, "%25", "SINIR", "YASAL TAVAN", "KİRA", "DETAY")
+        arr_s = np.array(res_stat)
+        kirmizi_s = (arr_s[:, :, 0] > 200) & (arr_s[:, :, 1] < 40) & (arr_s[:, :, 2] < 40)
+        sk_alt = int(np.where(kirmizi_s)[0].max())
+        alti_kirec = (arr_s[sk_alt + 4:, 74:360, 0] > 180) & (arr_s[sk_alt + 4:, 74:360, 1] > 180)
+        self.assertTrue(bool(alti_kirec.any()), "stat_punch alt etiketi kırmızı kutunun altında görünmeli")
+
 
 if __name__ == "__main__":
     unittest.main()

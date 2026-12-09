@@ -238,7 +238,13 @@ def ciz_stat_punch(
     satir_adim = max(36, int(f_t.size * 1.22))
     govde_h = max(140, len(satirlar) * satir_adim + 20)
 
-    # 1. Difüzyon Gölgesi (Siyah alfa katman + GaussianBlur)
+    # 1. Difüzyon Gölgesi (plakalı blok ve etiket yüksekliği hesaba katılır)
+    bb_unit = f_unit.getbbox(unit_txt) if unit_txt else (0, 0, 0, 0)
+    plaka_ust = y + min(bb_num[1], (18 + bb_unit[1]) if unit_txt else bb_num[1]) - 11
+    plaka_alt = y + max(bb_num[3], (18 + bb_unit[3]) if unit_txt else bb_num[3]) + 11
+    lbl_y = (plaka_alt + 10) if (stil == "plaka") else (y + max(102, bb_num[3] + 12))
+    govde_h = max(govde_h, (lbl_y - y) + (f_lbl.getbbox(lbl_txt)[3] if lbl_txt else 0) + 12)
+
     shadow = Image.new("RGBA", (toplam_w + 100, govde_h + 80), (0, 0, 0, 0))
     sdraw = ImageDraw.Draw(shadow)
     sx = 40
@@ -247,7 +253,7 @@ def ciz_stat_punch(
     if unit_txt:
         sdraw.text((sx + w_num + 12, sy + 18), unit_txt, font=f_unit, fill=(0, 0, 0, 240))
     if lbl_txt:
-        sdraw.text((sx + 2, sy + 102), lbl_txt, font=f_lbl, fill=(0, 0, 0, 220))
+        sdraw.text((sx + 2, sy + (lbl_y - y)), lbl_txt, font=f_lbl, fill=(0, 0, 0, 220))
     for i, s in enumerate(satirlar):
         sdraw.text((sx + (sep_x - x) + 24, sy + 8 + i * satir_adim), s, font=f_t, fill=(0, 0, 0, 240))
     shadow = shadow.filter(ImageFilter.GaussianBlur(14))
@@ -256,17 +262,17 @@ def ciz_stat_punch(
     # 2. Metin ve Çizgi Çizimi
     draw = ImageDraw.Draw(out)
     if stil == "plaka":
-        draw.rectangle([x - 18, y + bb_num[1] - 8, x + sol_blok + 18, y + bb_num[3] + 14], fill=PLAKA_KIRMIZI)
+        draw.rectangle([x + bb_num[0] - 18, plaka_ust, x + sol_blok + 18, plaka_alt], fill=PLAKA_KIRMIZI)
     elif stil == "cubuk":
         draw.rectangle([x - 26, y + bb_num[1], x - 16, y + bb_num[3] + 6], fill=PLAKA_KIRMIZI)
     draw.text((x, y), num_txt, font=f_num, fill=rakam_renk)
     if unit_txt:
         draw.text((x + w_num + 12, y + 18), unit_txt, font=f_unit, fill=rakam_renk)
     if lbl_txt:
-        draw.text((x + 2, y + 102), lbl_txt, font=f_lbl, fill=KURSUN)
+        draw.text((x + 2, lbl_y), lbl_txt, font=f_lbl, fill=KIREC if stil == "plaka" else KURSUN)
 
     # Dikey ayraç
-    h_cizgi = max(120, len(satirlar) * satir_adim)
+    h_cizgi = max(120, len(satirlar) * satir_adim, (lbl_y - y) + 14 if lbl_txt else 0)
     draw.line([(sep_x, y + 12), (sep_x, y + 12 + h_cizgi)], fill=(255, 255, 255, 80), width=2)
 
     # Sağ blok satırları
@@ -340,7 +346,8 @@ def ciz_minimal_vurgu(
 
     ust = 46 if kicker else 0
     satir_y = int(f_title.size * 1.12)
-    govde_h = ust + (len(satirlar) - 1) * satir_y + int(f_title.size * 1.25)
+    ekstra_plaka_bosluk = 10 if (stil == "plaka" and len(satirlar) > 1) else 0
+    govde_h = ust + (len(satirlar) - 1) * satir_y + ekstra_plaka_bosluk + int(f_title.size * 1.25)
     vurgu_idx = len(satirlar) - 1          # plaka/amber son satıra uygulanır
 
     if stil == "cubuk":
@@ -364,13 +371,16 @@ def ciz_minimal_vurgu(
         orta = y + (f_kicker.getbbox("ÇĞ")[1] + f_kicker.getbbox("ÇĞ")[3]) // 2
         draw.ellipse([x, orta - nokta // 2, x + nokta, orta + nokta // 2], fill=nokta_renk)
         draw.text((kicker_x, y), kicker, font=f_kicker, fill=WHITE)
+    cap_bb = f_title.getbbox("H")
     for i, s in enumerate(satirlar):
-        sy = y + ust + i * satir_y
+        sy = y + ust + i * satir_y + (ekstra_plaka_bosluk if i == vurgu_idx else 0)
         if i == vurgu_idx and stil == "plaka":
             bb = f_title.getbbox(s)
-            pad_x, pad_ust, pad_alt = 20, 6, 14
-            draw.rectangle([x - pad_x, sy + bb[1] - pad_ust, x + (bb[2] - bb[0]) + pad_x + bb[0], sy + bb[3] + pad_alt],
-                           fill=PLAKA_KIRMIZI)
+            pad_x = 20
+            # Yatay ve dikey simetrik iç boşluk; büyük harf gövdesini optik ortalarken üst nokta / alt çengeli kesmez
+            box_ust = sy + min(bb[1] - 9, cap_bb[1] - 13)
+            box_alt = sy + max(bb[3] + 9, cap_bb[3] + 13)
+            draw.rectangle([x + bb[0] - pad_x, box_ust, x + bb[2] + pad_x, box_alt], fill=PLAKA_KIRMIZI)
             draw.text((x, sy), s, font=f_title, fill=WHITE)
         elif i == vurgu_idx and stil == "amber":
             draw.text((x, sy), s, font=f_title, fill=AMBER)

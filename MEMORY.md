@@ -782,6 +782,15 @@ Tüm maddelerin testi var (`tests/test_onay_kuyrugu_ve_iade.py`, `test_hata_gunl
       3. **`src/threads.py` & `src/yayin/kanallar/th.py`:** `_hata_notu_kaydet` / `son_hata_nedeni` / `jeton_suresi_doldu_mu` eklendi. `Session has expired` / `Error validating access token` / kod `190` durumunda carousel/zincir döngüsü beklemeden erken kırılır; `th.py` diğer kanalları düşürmeden `BILGI` satırı (`⏭️ Atlandı (Jeton yenilenmeli)`) yazar.
     * **Doğrulama:** `tests/test_youtube_meta.py`, `tests/test_hata_dayaniklik.py`, `tests/test_yayinla_altin.py`, tam `unittest`, `node --test`, `scripts/gorsel_denetim.py`.
 
+62. **Hook Kırmızı Plaka Dikey Ortalama (`stat_punch` & `minimal_vurgu`) ve 9–10 Puan Enflasyonu Kalibrasyonu — 2026-12-09.**
+    * **Kök Nedenler:**
+      1. `src/hook_motoru.py › ciz_minimal_vurgu` kırmızı plaka kutusu `pad_ust = 6`, `pad_alt = 14` ile asimetrik çizildiği için beyaz metin kutu içinde yukarı kayık duruyordu; 1. satırın `"Ş/Ç"` kuyruğu da alttaki plakaya neredeyse değiyordu. `ciz_stat_punch` tarafında da plaka `(-8, +14)` asimetrikti ve `lbl_txt` (`y + 102`) kırmızı plakanın içine binip okunmaz hale geliyordu. `src/cizim/otorite_kapak.py` içindeyse manşet vurgu metni `vref` üzerinden hizalanıyordu ve `draw.text` blok satırı iki kez kopyalanmıştı.
+      2. Son 7 günde `edm.db` dış haberlerinin 53 tanesi `9–10` puan almıştı (19 adet 10, 34 adet 9): "görüşmeler başlıyor / ilk toplantı / uzmandan tahmin / 5 senaryo / gözler kararda / belediye meclis gündemi / yıkım işi ihalesi" haberleri `TOPLU_PUAN_PROMPT`'ta ayrıştırılmadığı için kesinleşmiş karar gibi `9–10` alıyordu.
+    * **Çözümler:**
+      1. `src/hook_motoru.py`: `ciz_minimal_vurgu` yatay ve dikey simetrik iç boşluk + büyük harf gövdesi optik ortalaması (`cap_bb`) ve çok satırlı kancada `+10px` plaka nefes payı uygular; `ciz_stat_punch` plakayı `%25 SINIR` etrafında simetrik sarıp `lbl_txt`'yi plakanın altına (`plaka_alt + 10`) taşır. `src/cizim/otorite_kapak.py` çift çizim kaldırıldı ve `ty` aynı `bbv` ile ortalandı.
+      2. `src/generate_text.py` (`TOPLU_PUAN_PROMPT` + `_kalibre_onem_puani`) & `src/haber_puanlama.py`: henüz kesinleşmemiş tahmin/beklenti/meclis gündemi ve rutin ihale ilanları `9–10` tavanından `<= 6` bandına indirildi; `9–10` yalnız resmî/kesinleşmiş kararlar için tutuldu.
+    * **Doğrulama:** `tests/test_dogrula_ve_hook.py`, `tests/test_instabot_tam_parite.py`, tam `unittest`, `node --test`, `scripts/gorsel_denetim.py` ve görsel önizlemeler.
+
 
 ## 11. İŞ BÖLÜMÜ VE DEVİR — CLAUDE İLE ÇALIŞMA 2026-10-13'TE BİTTİ, DEVAM GEMİNİ İLE
 
