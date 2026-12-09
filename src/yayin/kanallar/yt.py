@@ -29,7 +29,10 @@ def yayinla(b: YayinBaglami, ilerleme: Ilerleme) -> KanalSonucu:
             res = youtube.shorts_yukle(b.sesli_video_yolu, baslik=b.baslik, aciklama=yt_caption)
             s.ham = res
             if res.get("durum"):
-                s.ekle(f"▶️ <b>YouTube Shorts:</b> <a href='{res.get('url')}'>İzle</a> ✓", YAYINDA)
+                if res.get("publish_at_tsi"):
+                    s.ekle(f"▶️ <b>YouTube Shorts:</b> ⏰ Planlandı ({res['publish_at_tsi']} · <a href='{res.get('url')}'>Önizleme</a>) ✓", YAYINDA)
+                else:
+                    s.ekle(f"▶️ <b>YouTube Shorts:</b> <a href='{res.get('url')}'>İzle</a> ✓", YAYINDA)
             else:
                 s.ekle(f"▶️ <b>YouTube Shorts:</b> {res.get('hata') or 'Hata oluştu'} ✗", HATA)
         except Exception as yayin_hatasi:  # noqa: BLE001
@@ -38,6 +41,6 @@ def yayinla(b: YayinBaglami, ilerleme: Ilerleme) -> KanalSonucu:
     else:
         s.ekle("▶️ <b>YouTube Shorts:</b> Dikey video üretilemedi ✗", HATA)
     if s.ham.get("durum"):
-        s.etiket = "✅ Yayında"
+        s.etiket = f"⏰ Planlandı ({s.ham['publish_at_tsi']})" if s.ham.get("publish_at_tsi") else "✅ Yayında"
     ilerleme.bildir(KANAL, s.etiket, increment=True)
     return s

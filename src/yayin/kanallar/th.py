@@ -7,7 +7,7 @@ import logging
 from ... import generate_text, instagram, make_image, threads, upload_image
 from ..baglam import YayinBaglami
 from ..ilerleme import Ilerleme
-from ..sonuc import HATA, YAYINDA, KanalSonucu
+from ..sonuc import BILGI, HATA, YAYINDA, KanalSonucu
 
 log = logging.getLogger(__name__)
 
@@ -98,10 +98,29 @@ def _metin(b: YayinBaglami) -> str:
     )
 
 
+def _hatayi_isle(s: KanalSonucu, ek_hata: str = "") -> None:
+    """Süresi dolmuş Threads jetonunda diğer kanalları bozmadan atlar; diğer durumlarda HATA yazar."""
+    neden = (threads.son_hata_nedeni(temizle=True) if hasattr(threads, "son_hata_nedeni") else "") or ek_hata
+    jeton_bitti = (
+        (hasattr(threads, "jeton_suresi_doldu_mu") and threads.jeton_suresi_doldu_mu(neden))
+        or "Session has expired" in neden
+        or "Error validating access token" in neden
+    )
+    if jeton_bitti:
+        log.warning("Threads erişim jetonunun süresi dolmuş; diğer kanalları bozmadan atlanıyor: %s", neden)
+        s.ekle("🧵 <b>Threads:</b> ⏭️ Atlandı (Jeton yenilenmeli)", BILGI)
+        s.etiket = "⏭️ Jeton Yenilenmeli"
+        return
+    metin = f"🧵 <b>Threads:</b> Hata ({ek_hata}) ✗" if ek_hata else "🧵 <b>Threads:</b> Hata oluştu ✗"
+    s.ekle(metin, HATA)
+
+
 def yayinla(b: YayinBaglami, ilerleme: Ilerleme) -> KanalSonucu:
     ilerleme.bildir(KANAL, "⏳ Yükleniyor...")
     s = KanalSonucu(KANAL, etiket="❌ Hata")
     try:
+        if hasattr(threads, "_hata_notu_temizle"):
+            threads._hata_notu_temizle()
         threads_urller = _threads_gorselleri(b)
 
         th_tek = (len(threads_urller) <= 1) if threads_urller else b.tek_sayfa
@@ -111,7 +130,7 @@ def yayinla(b: YayinBaglami, ilerleme: Ilerleme) -> KanalSonucu:
             if t_id:
                 s.ekle("🧵 <b>Threads (Tekil Görsel):</b> 4:5 paylaşıldı ✓", YAYINDA)
             else:
-                s.ekle("🧵 <b>Threads:</b> Hata oluştu ✗", HATA)
+                _hatayi_isle(s)
         else:
             sayfalar = threads.metinleri_slaytlara_dagit(
                 b.haber if b.haber_mi() else {"manset": b.baslik, "spot": b.caption}, threads_urller)
@@ -129,17 +148,17 @@ def yayinla(b: YayinBaglami, ilerleme: Ilerleme) -> KanalSonucu:
                         f"yayında, {eksik}. parça yayınlanamadı ✗", HATA
                     )
                 else:
-                    s.ekle("🧵 <b>Threads:</b> Hata oluştu ✗", HATA)
+                    _hatayi_isle(s)
             else:
                 t_id = threads.paylas(_metin(b), threads_urller)
                 s.kimlik = t_id
                 if t_id:
                     s.ekle("🧵 <b>Threads:</b> 4:5 paylaşıldı ✓", YAYINDA)
                 else:
-                    s.ekle("🧵 <b>Threads:</b> Hata oluştu ✗", HATA)
+                    _hatayi_isle(s)
     except Exception as yayin_hatasi:  # noqa: BLE001
         log.warning("Threads yayını hatası: %s", yayin_hatasi)
-        s.ekle(f"🧵 <b>Threads:</b> Hata ({yayin_hatasi}) ✗", HATA)
+        _hatayi_isle(s, ek_hata=str(yayin_hatasi))
     if s.kimlik:
         s.etiket = "✅ Yayında"
     ilerleme.bildir(KANAL, s.etiket, increment=True)

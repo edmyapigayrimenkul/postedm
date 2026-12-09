@@ -18,14 +18,45 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
-from . import config, filtre, haber_alanlari
+from . import config, filtre, gizlilik, haber_alanlari
 
 log = logging.getLogger(__name__)
+
+_TH_HATA = threading.local()
+
+
+def _hata_notu_temizle() -> None:
+    _TH_HATA.mesaj = ""
+
+
+def _hata_notu_kaydet(mesaj: str) -> None:
+    _TH_HATA.mesaj = gizlilik.maskele(str(mesaj or "").strip())[:240]
+
+
+def son_hata_nedeni(temizle: bool = False) -> str:
+    """Son Threads API çağrısında kaydedilen hata özetini döner."""
+    mesaj = str(getattr(_TH_HATA, "mesaj", "") or "")
+    if temizle:
+        _TH_HATA.mesaj = ""
+    return mesaj
+
+
+def jeton_suresi_doldu_mu(hata_metni: str) -> bool:
+    """Hata mesajının Threads OAuth jetonu süre dolumu/yetki düşüşü olup olmadığını döner."""
+    m = str(hata_metni or "")
+    return (
+        "Session has expired" in m
+        or "Error validating access token" in m
+        or '"code": 190' in m
+        or '"code":190' in m
+        or "OAuthException" in m
+    )
 
 THREADS_TABAN = "https://graph.threads.net/v1.0"
 GECICI_HATALAR = {429, 500, 502, 503, 504}
@@ -84,9 +115,11 @@ def _konteyner_olustur(url: str, payload: Dict[str, Any]) -> Optional[str]:
                 time.sleep(bekle)
                 continue
 
+            _hata_notu_kaydet(f"HTTP {resp.status_code}: {resp.text[:220]}")
             log.warning("Threads konteyner oluşturma başarısız [%d]: %s", resp.status_code, resp.text[:200])
             break
         except requests.RequestException as e:
+            _hata_notu_kaydet(f"{type(e).__name__}: {e}")
             log.warning("Threads ağ hatası (deneme %d/%d): %s", deneme, AZAMI_DENEME, e)
             time.sleep(3 * deneme)
 
@@ -144,9 +177,11 @@ def _yayina_al(creation_id: str, kullanici_id: str, access_token: str) -> Option
                 time.sleep(3 * deneme)
                 continue
 
+            _hata_notu_kaydet(f"HTTP {resp.status_code}: {resp.text[:220]}")
             log.warning("Threads yayınlama denemesi %d başarısız: %s", deneme, resp.text[:200])
             break
         except Exception as e:
+            _hata_notu_kaydet(f"{type(e).__name__}: {e}")
             log.error("Threads yayınlama hatası (deneme %d): %s", deneme, e)
             time.sleep(3 * deneme)
     return None
@@ -154,9 +189,11 @@ def _yayina_al(creation_id: str, kullanici_id: str, access_token: str) -> Option
 
 def paylas(metin: str, gorsel_urlleri: Optional[List[str]] = None) -> Optional[str]:
     """Threads'te paylaşım yapar (Salt metin, tek görsel veya çoklu slayt)."""
+    _hata_notu_temizle()
     kullanici_id, token = _hesap_bilgileri()
     if not kullanici_id or not token:
         log.warning("Threads kimlik bilgileri eksik (.env kontrol edin).")
+        _hata_notu_kaydet("Threads kimlik bilgileri eksik")
         return None
 
     # Markdown yıldızlarını ve literal kaçış dizilerini temizle
@@ -206,6 +243,8 @@ def paylas(metin: str, gorsel_urlleri: Optional[List[str]] = None) -> Optional[s
             cocuk_idler.append(cid)
         else:
             log.warning("Threads carousel slaytı oluşturulamadı: %s", g_url)
+            if jeton_suresi_doldu_mu(son_hata_nedeni()):
+                return None
 
         # Meta'nın ardışık istek sınırlamasına karşı güvenli bekleme
         if idx < len(gorsel_urlleri[:10]) - 1:
@@ -516,6 +555,7 @@ def zincir_paylas_sonuc(sayfalar: List[Dict[str, str]]) -> Dict[str, Any]:
     planlanan sayıyı basıyordu — #241'de 6 parçanın 4'ü yayınlandığı halde
     "6 parçalı zincir paylaşıldı ✓" yazdı; eksik olanlar kapanış slaytlarıydı.
     """
+    _hata_notu_temizle()
     sonuc: Dict[str, Any] = {"kok_id": None, "yayinlanan": 0, "toplam": len(sayfalar or []), "eksik": []}
     kullanici_id, token = _hesap_bilgileri()
     if not kullanici_id or not token:
@@ -550,6 +590,8 @@ def zincir_paylas_sonuc(sayfalar: List[Dict[str, str]]) -> Dict[str, Any]:
         if not cid or not _konteyner_bekle(cid, token):
             log.warning("Threads zincir parçası %d hazırlanamadı.", idx + 1)
             sonuc["eksik"].append(idx + 1)
+            if jeton_suresi_doldu_mu(son_hata_nedeni()):
+                break
             continue
 
         yeni_id = _yayina_al(cid, kullanici_id, token)

@@ -332,3 +332,7 @@ seslendirme:
   kapanis_cagrisi:
     haber: "Silivri ve Trakya gündemini kaçırmak istemiyorsanız takipte kalın."
     rehber: "Bu bilgiyi lazım olduğu gün aramak istemiyorsanız kaydedin, takipte kalın."
+
+youtube:
+  # "OTOMATIK": 75-105 dk private + publishAt HD/indeksleme ısınması; "KAPALI" veya 0: anında public
+  isinma_dakika: "OTOMATIK"

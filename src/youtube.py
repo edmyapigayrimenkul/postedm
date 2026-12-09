@@ -15,10 +15,12 @@ Dikey (1080x1920) emlak ve haber videolarını YouTube Shorts olarak yayınlar.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 import logging
 import os
+import random
+import re
 import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -131,12 +133,62 @@ def access_token_al(proje_no: Optional[int] = None) -> Optional[str]:
     return None
 
 
+def _metin_kelime_sinirinda_kirp(metin: str, maks_uzunluk: int) -> str:
+    """Metni kelime ortasından bölmeden maks_uzunluk sınırında zarifçe kırpar."""
+    temiz = re.sub(r"\s+", " ", (metin or "")).strip()
+    if len(temiz) <= maks_uzunluk:
+        return temiz
+    kesik = temiz[: max(1, maks_uzunluk - 1)].rsplit(" ", 1)[0].rstrip(" ,;:-•")
+    if len(kesik) < maks_uzunluk // 2:
+        kesik = temiz[: max(1, maks_uzunluk - 1)].rstrip(" ,;:-•")
+    return f"{kesik}…"
+
+
+def _isinma_dakikasi_sec(
+    planli_yayin_dakika: Optional[int],
+    publish_at_iso: Optional[str],
+    gizlilik: str,
+) -> tuple[Optional[str], Optional[str]]:
+    """YouTube private ısınma + yerel publishAt zamanı hesaplar: (utc_iso, tsi_etiket)."""
+    if publish_at_iso:
+        return publish_at_iso.strip(), publish_at_iso.strip()
+
+    dakika: Optional[int] = None
+    if planli_yayin_dakika is not None:
+        dakika = int(planli_yayin_dakika)
+    elif gizlilik == "public":
+        ayar_ham: Any = None
+        try:
+            ayar_ham = db.ayar_oku("ayar_youtube_isinma_dakika", None)
+        except Exception:
+            ayar_ham = None
+        if ayar_ham is None:
+            ayar_ham = config.ayar_al("youtube.isinma_dakika", "OTOMATIK")
+        ayar = str(ayar_ham or "OTOMATIK").strip().upper()
+        if ayar in ("0", "KAPALI", "HEMEN", "FALSE"):
+            dakika = 0
+        elif ayar.isdigit():
+            dakika = int(ayar)
+        else:
+            dakika = random.randint(75, 105)
+
+    if not dakika or dakika <= 0:
+        return None, None
+
+    hedef_utc = datetime.now(timezone.utc) + timedelta(minutes=dakika, seconds=random.randint(7, 53))
+    utc_iso = hedef_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+    hedef_tsi = hedef_utc.astimezone(timezone(timedelta(hours=3)))
+    return utc_iso, hedef_tsi.strftime("%H:%M TSİ")
+
+
 def shorts_yukle(
     video_yolu: Path | str,
     baslik: str,
     aciklama: str = "",
     etiketler: Optional[List[str]] = None,
     gizlilik: str = "public",
+    planli_yayin_dakika: Optional[int] = None,
+    publish_at_iso: Optional[str] = None,
 ) -> Dict[str, Any]:
     """1080x1920 MP4 videosunu YouTube Shorts olarak yükler."""
     yol = Path(video_yolu)
@@ -181,8 +233,11 @@ def shorts_yukle(
         temiz_baslik = temiz_baslik.replace(eski, yeni)
 
     if "#Shorts" not in temiz_baslik and "#shorts" not in temiz_baslik:
-        if len(temiz_baslik) <= 90:
-            temiz_baslik = f"{temiz_baslik} #Shorts"
+        if len(temiz_baslik) > 90:
+            temiz_baslik = _metin_kelime_sinirinda_kirp(temiz_baslik, 90)
+        temiz_baslik = f"{temiz_baslik} #Shorts"
+    else:
+        temiz_baslik = _metin_kelime_sinirinda_kirp(temiz_baslik, 100)
 
     imza = "\n\nEDM Yapı & Gayrimenkul · Güvenilir Emlak & Yatırım Danışmanlığı\n0212 727 29 55 · edmyapigayrimenkul.com\n\n#Shorts #Emlak #Gayrimenkul #Silivri #Yatırım"
     if not aciklama:
@@ -194,12 +249,29 @@ def shorts_yukle(
             aciklama = f"{aciklama.strip()}{imza}"
 
     sabit_etiketler = ["Shorts", "Emlak", "Gayrimenkul", "Silivri", "Arsa", "Konut", "Yatırım", "EDM Yapı", "Tapu", "İmar"]
-    # Hukuk bürosu algısı oluşturabilecek etiketleri filtrele
-    filtrelenmis_etiketler = [
-        t for t in (etiketler or [])
-        if not any(yasak in filtre.kucult(t) for yasak in ["hukuk", "avukat", "dava", "adliye", "baro"])
-    ]
-    tags = list(set(filtrelenmis_etiketler + sabit_etiketler))
+    aciklama_etiketleri = re.findall(r"#([0-9A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ_]+)", aciklama or "")
+    # Hukuk bürosu algısı oluşturabilecek etiketleri filtrele; verilen + sabit etiketleri başa alıp 15 ile sınırla
+    yasak_kokler = ("hukuk", "avukat", "dava", "adliye", "baro")
+    tags: List[str] = []
+    gorulen: set[str] = set()
+    for aday in list(etiketler or []) + sabit_etiketler + aciklama_etiketleri:
+        temiz_tag = str(aday or "").replace("#", "").strip()
+        if not temiz_tag or any(y in filtre.kucult(temiz_tag) for y in yasak_kokler):
+            continue
+        k_tag = filtre.kucult(temiz_tag)
+        if k_tag not in gorulen:
+            gorulen.add(k_tag)
+            tags.append(temiz_tag)
+        if len(tags) >= 15:
+            break
+
+    publish_at_str, publish_at_tsi = _isinma_dakikasi_sec(planli_yayin_dakika, publish_at_iso, gizlilik)
+    status_dict: Dict[str, Any] = {
+        "privacyStatus": "private" if publish_at_str else gizlilik,
+        "selfDeclaredMadeForKids": False,
+    }
+    if publish_at_str:
+        status_dict["publishAt"] = publish_at_str
 
     meta_payload = {
         "snippet": {
@@ -208,11 +280,9 @@ def shorts_yukle(
             "tags": tags,
             "categoryId": "22",  # People & Blogs / Guides
             "defaultLanguage": "tr",
+            "defaultAudioLanguage": "tr",
         },
-        "status": {
-            "privacyStatus": gizlilik,
-            "selfDeclaredMadeForKids": False,
-        },
+        "status": status_dict,
     }
 
     # Ses miksi dene
@@ -283,9 +353,16 @@ def shorts_yukle(
                         veri = r_up.json()
                         vid_id = veri.get("id")
                         video_url = f"https://youtube.com/shorts/{vid_id}"
-                        log.info("YouTube Shorts yayını başarılı (Proje %d)! URL: %s", p["proje_no"], video_url)
+                        if publish_at_str:
+                            log.info("YouTube Shorts yüklendi ve %s (%s) için zamanlandı (Proje %d)! URL: %s", publish_at_tsi, publish_at_str, p["proje_no"], video_url)
+                        else:
+                            log.info("YouTube Shorts yayını başarılı (Proje %d)! URL: %s", p["proje_no"], video_url)
                         gunluk_yukleme_sayisi_artir()
-                        return {"durum": True, "video_id": vid_id, "url": video_url, "proje": p["proje_no"]}
+                        sonuc_dict: Dict[str, Any] = {"durum": True, "video_id": vid_id, "url": video_url, "proje": p["proje_no"]}
+                        if publish_at_str:
+                            sonuc_dict["publish_at"] = publish_at_str
+                            sonuc_dict["publish_at_tsi"] = publish_at_tsi
+                        return sonuc_dict
 
                     if r_up.status_code in (500, 502, 503, 504):
                         log.warning("YouTube Proje %d video yükleme geçici hata [%d], tekrar deneniyor", p["proje_no"], r_up.status_code)

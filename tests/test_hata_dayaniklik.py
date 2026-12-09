@@ -529,6 +529,35 @@ class TestHataDayaniklik(unittest.TestCase):
         m_db_ekle.assert_called_once()
         self.assertEqual(m_db_ekle.call_args.args[0], "yayin.dagitim")
 
+    def test_17_threads_suresi_dolmus_jeton_izole_edilir(self):
+        """Threads jeton süresi dolduğunda döngü erken kırılır ve diğer kanalları bozmadan BILGI olarak atlanır."""
+        from src.yayin.baglam import Istek, YayinBaglami
+        from src.yayin.ilerleme import Ilerleme
+        from src.yayin.kanallar import th as th_kanal
+        from src.yayin.sonuc import BILGI, DagitimSonucu
+
+        expired_resp = MagicMock(
+            status_code=400,
+            text='{"error":{"message":"Error validating access token: Session has expired","code":190}}',
+            json=lambda: {"error": {"message": "Error validating access token: Session has expired", "code": 190}},
+        )
+        b = YayinBaglami(
+            istek=Istek(tur="haber", ref_id="1", hedef="threads", hedefler={"threads"}),
+            baslik="Başlık",
+            caption="Metin",
+            public_urller=["https://cdn.example.com/1.jpg", "https://cdn.example.com/2.jpg"],
+            tek_sayfa=False,
+        )
+        with patch("src.threads._hesap_bilgileri", return_value=("th_uid", "th_tok")), \
+             patch("src.threads.requests.post", return_value=expired_resp) as m_post, \
+             patch("src.threads.metinleri_slaytlara_dagit", return_value=[{"metin": "P1", "gorsel_url": "https://cdn.example.com/1.jpg"}, {"metin": "P2", "gorsel_url": "https://cdn.example.com/2.jpg"}]):
+            ks = th_kanal.yayinla(b, Ilerleme(["threads"], None, "Başlık"))
+
+        self.assertEqual(m_post.call_count, 1)  # süresi dolunca 2. halkaya beklemeden kırılmalı
+        self.assertEqual(ks.satirlar[0].durum, BILGI)
+        self.assertIn("Jeton yenilenmeli", ks.satirlar[0].metin)
+        self.assertFalse(DagitimSonucu(kanallar={"threads": ks}).hata_var)
+
 
 if __name__ == "__main__":
     unittest.main()

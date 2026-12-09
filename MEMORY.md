@@ -775,6 +775,13 @@ Tüm maddelerin testi var (`tests/test_onay_kuyrugu_ve_iade.py`, `test_hata_gunl
       3. `src/haber_oneri.py` `yedi_acik = (bos_tur >= 1) or (bugunku == 0 and datetime.now(TR).hour >= 18)`; `src/dogrula.py › kaynak_denetle` `>= 300` karakter doğrulanmış `makale_metni` varsa gereksiz çıplak GET atmaz; `src/otomatik_onay.py › _K0_GENEL_KALIP` `{"türkiye", "turkiye", "türk", "haberleri"}` eklendi.
     * **Doğrulama:** FFmpeg stream testi + tam `unittest`, `node --test`, `gorsel_denetim.py`; canlı IG Reels & akşam oto-yayın doğrulanması bir sonraki `hazirla.yml`/`reels` çalışmasına bağlıdır.
 
+61. **EzanPlusBot YouTube (`publishAt` Isınma / Başlık / Etiket) ve Threads Süresi Dolmuş Jeton İzolasyonu Uyarlaması — 2026-12-09.**
+    * **Yapılanlar (`EzanPlusBot` `861352a` & `55be728` referansıyla):**
+      1. **`src/youtube.py` & `config.yaml` & `src/yayin/kanallar/yt.py`:** `shorts_yukle` (`planli_yayin_dakika`, `publish_at_iso`) artık varsayılan `youtube.isinma_dakika: "OTOMATIK"` (`db.ayar_oku("ayar_youtube_isinma_dakika")` ile geçersiz kılınabilir; `"KAPALI"`/`0` anında yayınlar) düzeninde `75–105` dk + 7–53 sn jitter sonrası için `privacyStatus="private"` + `status.publishAt` UTC ISO üretir; HD/indeksleme tamamlanınca kendiliğinden açılır ve raporda `⏰ Planlandı (SS:DD TSİ · Önizleme)` gösterir (`tests/altin/yayinla.json` kırılmadan).
+      2. **YouTube Kanca / `#Shorts` / Etiket / Ses Dili:** `_metin_kelime_sinirinda_kirp` ile `> 90` karakter başlıklarda da kelime ortasından kesmeden `#Shorts` eklenir; açıklamadaki `#etiket` ifadeleri yasaklı hukuk terimleri filtrelenerek `tags` listesine (azami 15) eklenir; `defaultAudioLanguage="tr"` tanımlandı.
+      3. **`src/threads.py` & `src/yayin/kanallar/th.py`:** `_hata_notu_kaydet` / `son_hata_nedeni` / `jeton_suresi_doldu_mu` eklendi. `Session has expired` / `Error validating access token` / kod `190` durumunda carousel/zincir döngüsü beklemeden erken kırılır; `th.py` diğer kanalları düşürmeden `BILGI` satırı (`⏭️ Atlandı (Jeton yenilenmeli)`) yazar.
+    * **Doğrulama:** `tests/test_youtube_meta.py`, `tests/test_hata_dayaniklik.py`, `tests/test_yayinla_altin.py`, tam `unittest`, `node --test`, `scripts/gorsel_denetim.py`.
+
 
 ## 11. İŞ BÖLÜMÜ VE DEVİR — CLAUDE İLE ÇALIŞMA 2026-10-13'TE BİTTİ, DEVAM GEMİNİ İLE
 
