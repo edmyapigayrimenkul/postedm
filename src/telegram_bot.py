@@ -157,6 +157,7 @@ _EV = {
     "format_secim_menusu": "menuler_panel",
     "kalici_alt_menu_klavyesi": "menuler_panel",
     "kontrol_merkezi_menusu": "menuler_panel",
+    "kontrol_sistem_menusu": "menuler_panel",
     "slayt_islem_menusu": "menuler_panel",
     "slayt_secim_menusu": "menuler_panel",
     # paneller
@@ -169,7 +170,9 @@ _EV = {
     "panel_gonder": "paneller",
     "yayin_kontrol_karti": "paneller",
     # sonuc_mesaji
+    "durum_adimi": "sonuc_mesaji",
     "durum_guncelle": "sonuc_mesaji",
+    "durum_mesajini_temizle": "sonuc_mesaji",
     "sonucu_yaz": "sonuc_mesaji",
     # temizlik
     "icerik_onceki_mesajlarini_temizle": "temizlik",

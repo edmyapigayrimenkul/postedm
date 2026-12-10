@@ -61,12 +61,18 @@ def _url_bilgisi_al(url: str) -> Tuple[str, str, Optional[str], str]:
 def linkten_icerik_uret(url: str) -> Optional[int]:
     """Verilen URL'den makaleyi çeker, EDM otorite formatına dönüştürür ve onay kartını gönderir."""
     log.info("Linkten içerik üretimi başladı: %s", url)
-    telegram_bot.mesaj_gonder(f"🌐 <b>Link taranıyor:</b>\n<code>{url[:70]}...</code>\n<i>Metin çekiliyor ve analiz ediliyor...</i>")
+    import os
+    durum_aktif = os.environ.get("DURUM_MESAJ_ID", "").strip().isdigit()
+    if durum_aktif:
+        telegram_bot.durum_adimi("Link İçeriği Hazırlanıyor", 2, 4, "Sayfa metni çekiliyor…")
+    else:
+        telegram_bot.mesaj_gonder(f"🌐 <b>Link taranıyor:</b>\n<code>{url[:70]}...</code>\n<i>Metin çekiliyor ve analiz ediliyor...</i>")
 
     try:
         baslik, govde, gorsel_url, kaynak = _url_bilgisi_al(url)
     except Exception as e:
         log.error("URL kazıma hatası: %s", e)
+        telegram_bot.durum_mesajini_temizle()
         telegram_bot.mesaj_gonder(f"⚠️ Link içeriği okunamadı: {e}")
         return None
 
@@ -89,9 +95,13 @@ def linkten_icerik_uret(url: str) -> Optional[int]:
         "_makale": govde[:8000],
     }
 
-    telegram_bot.mesaj_gonder("🤖 <b>Gemini haber hazırlıyor...</b>\n<i>EDM haber slaytları ve açıklama metni hazırlanıyor...</i>")
+    if durum_aktif:
+        telegram_bot.durum_adimi("Link İçeriği Hazırlanıyor", 3, 4, "EDM slayt metinleri yazılıyor…")
+    else:
+        telegram_bot.mesaj_gonder("🤖 <b>Gemini haber hazırlıyor...</b>\n<i>EDM haber slaytları ve açıklama metni hazırlanıyor...</i>")
     veri = generate_text.konudan_uret(konu_dict, format_turu="dailybrief")
     if not veri:
+        telegram_bot.durum_mesajini_temizle()
         telegram_bot.mesaj_gonder("❌ Gemini içerik üretemedi.")
         return None
     veri.setdefault("format_turu", "dailybrief")
@@ -166,7 +176,11 @@ def linkten_icerik_uret(url: str) -> Optional[int]:
 def konudan_ozel_icerik_uret(konu_metni: str) -> Optional[int]:
     """Kullanıcının girdiği serbest konudan / sorudan EDM otorite içeriği üretir."""
     log.info("Özel konudan içerik üretimi başladı: %s", konu_metni[:50])
-    telegram_bot.mesaj_gonder(f"✍️ <b>Özel konu işleniyor:</b>\n<i>\"{html.escape(konu_metni[:120])}\"</i>\n\nİçerik ve slaytlar hazırlanıyor...")
+    import os
+    if os.environ.get("DURUM_MESAJ_ID", "").strip().isdigit():
+        telegram_bot.durum_adimi("Özel İçerik Hazırlanıyor", 2, 4, "Yapay zekâ slaytları yazıyor…")
+    else:
+        telegram_bot.mesaj_gonder(f"✍️ <b>Özel konu işleniyor:</b>\n<i>\"{html.escape(konu_metni[:120])}\"</i>\n\nİçerik ve slaytlar hazırlanıyor...")
 
     simdi = datetime.now(timezone.utc).isoformat()
     konu_kodu = f"OZEL_{int(time.time())}"
@@ -229,11 +243,15 @@ def arastir_icerik_uret(konu: str) -> Optional[int]:
     içeren otorite karuseli üretir.
     """
     log.info("Konu araştırma süreci başlatıldı: %s", konu[:50])
-    telegram_bot.mesaj_gonder(
-        f"🔍 <b>Derin Gayrimenkul Araştırması Başlatıldı:</b>\n"
-        f"<i>\"{html.escape(konu[:120])}\"</i>\n\n"
-        f"⏳ İlgili mevzuat hükümleri taranıyor, uzman analizi ve slaytlar hazırlanıyor..."
-    )
+    import os
+    if os.environ.get("DURUM_MESAJ_ID", "").strip().isdigit():
+        telegram_bot.durum_adimi("Derin Araştırma", 2, 4, "Mevzuat hükümleri ve uzman analizi hazırlanıyor…")
+    else:
+        telegram_bot.mesaj_gonder(
+            f"🔍 <b>Derin Gayrimenkul Araştırması Başlatıldı:</b>\n"
+            f"<i>\"{html.escape(konu[:120])}\"</i>\n\n"
+            f"⏳ İlgili mevzuat hükümleri taranıyor, uzman analizi ve slaytlar hazırlanıyor..."
+        )
 
     arastirma_promptu = (
         f"Sen Türkiye'nin en saygın gayrimenkul hukuku ve tapu danışmanlığı şirketi EDM Yapı'nın "
@@ -324,11 +342,15 @@ def dosya_icerik_uret(konu: str) -> Optional[int]:
     adım adım süreç, kritik dönüm noktaları ve risk tablosu içeren prestij dosya haberine dönüştürür.
     """
     log.info("Dosya haberi üretimi başlatıldı: %s", konu[:50])
-    telegram_bot.mesaj_gonder(
-        f"📂 <b>Özel Dosya / Süreç Analizi Başlatıldı:</b>\n"
-        f"<i>\"{html.escape(konu[:120])}\"</i>\n\n"
-        f"⏳ Kronolojik aşamalar, riskler ve çözüm adımları derleniyor..."
-    )
+    import os
+    if os.environ.get("DURUM_MESAJ_ID", "").strip().isdigit():
+        telegram_bot.durum_adimi("Dosya Analizi", 2, 4, "Süreç adımları ve risk tablosu derleniyor…")
+    else:
+        telegram_bot.mesaj_gonder(
+            f"📂 <b>Özel Dosya / Süreç Analizi Başlatıldı:</b>\n"
+            f"<i>\"{html.escape(konu[:120])}\"</i>\n\n"
+            f"⏳ Kronolojik aşamalar, riskler ve çözüm adımları derleniyor..."
+        )
 
     dosya_promptu = (
         f"Sen EDM Yapı & Gayrimenkul Baş Danışmanısın. Aşağıdaki konu hakkında adım adım süreç analizi yap:\n"
@@ -434,7 +456,11 @@ def _telegram_foto_indir(file_id: str) -> Optional[str]:
 def fotodan_ozel_icerik_uret(file_id: str, metin: str) -> Optional[int]:
     """Telegram'a atılan fotoğraf + açıklama metninden DailyBrief / EDM gönderisi üretir."""
     log.info("Fotoğraflı özel içerik üretimi başladı: %s", metin[:50])
-    telegram_bot.mesaj_gonder(f"📸 <b>Fotoğraflı İçerik Hazırlanıyor:</b>\n<i>\"{html.escape(metin[:120])}\"</i>")
+    import os
+    if os.environ.get("DURUM_MESAJ_ID", "").strip().isdigit():
+        telegram_bot.durum_adimi("Fotoğraflı İçerik", 2, 4, "Fotoğraf ve açıklama işleniyor…")
+    else:
+        telegram_bot.mesaj_gonder(f"📸 <b>Fotoğraflı İçerik Hazırlanıyor:</b>\n<i>\"{html.escape(metin[:120])}\"</i>")
     gorsel_yol = _telegram_foto_indir(file_id)
     baslik = metin.split("\n")[0][:90] or "EDM Gündem Paylaşımı"
     konu_kodu = f"FOTO_{int(time.time())}"

@@ -920,13 +920,56 @@ def onerileri_gonder(
         telegram_bot.mesaj_gonder(
             f"📭 Şu an önerilecek taze haber yok (son {TAZELIK_SAAT} saat, puan ≥ {esik})."
         )
+    telegram_bot.durum_mesajini_temizle()
     log.info("%d haber önerisi gönderildi (offset=%d, oto_yayin=%s).", gonderilen, offset, oto_yayin)
     return gonderilen
+
+
+def havuzda_ara_ve_oner(sorgu: str, limit: int = 5) -> int:
+    """`/haber <kelime>`: Son 7 günün haber havuzunda anahtar kelime arayıp seçim kartı olarak sunar."""
+    from . import telegram_bot
+
+    temiz = " ".join(str(sorgu or "").split()).strip()
+    if len(temiz) < 2:
+        telegram_bot.durum_mesajini_temizle()
+        telegram_bot.mesaj_gonder("⚠️ Aramak istediğin kelimeyi yaz:\n<code>/haber silivri imar</code>")
+        return 0
+
+    kelimeler = [k for k in temiz.split() if len(k) >= 2][:4]
+    if not kelimeler:
+        kelimeler = [temiz]
+    sinir = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
+    kosul = " AND ".join("(orijinal_baslik LIKE ? OR COALESCE(orijinal_ozet, '') LIKE ? OR COALESCE(manset, '') LIKE ?)" for _ in kelimeler)
+    paramlar: List[Any] = [sinir]
+    for k in kelimeler:
+        kalip = f"%{k}%"
+        paramlar.extend([kalip, kalip, kalip])
+    with db._baglanti_al() as conn:
+        eslesen = [
+            dict(r) for r in conn.execute(
+                f"SELECT * FROM haberler WHERE COALESCE(kategori, '') != 'rehber' "
+                f"AND COALESCE(yayin_tarihi, eklenme_tarihi) >= ? AND ({kosul}) "
+                f"ORDER BY onem_puani DESC, id DESC LIMIT ?",
+                (*paramlar, max(1, min(int(limit), 5))),
+            ).fetchall()
+        ]
+    telegram_bot.durum_mesajini_temizle()
+    if not eslesen:
+        telegram_bot.mesaj_gonder(f"🔎 <b>\"{html.escape(temiz)}\"</b> için son 7 günlük havuzda eşleşen haber bulunamadı.")
+        return 0
+
+    metin, klavye = oneri_listesi_mesaji(eslesen, offset=0)
+    baslik = f"🔎 <b>Havuz Arama: “{html.escape(temiz)}”</b>"
+    metin = metin.replace("📰 <b>Günün Öne Çıkan Haber Adayları</b>", baslik, 1)
+    if telegram_bot.mesaj_gonder(metin, reply_markup=klavye):
+        return len(eslesen)
+    return 0
 
 
 def populer_onerileri_gonder(tara: bool = True, limit: int = 5) -> int:
     """`/populer`: Sosyal medya etkileşim & merak potansiyeli yüksek en iyi haberleri tarar ve sunar."""
     from . import telegram_bot
+    telegram_bot.durum_adimi("Popüler Haberler Taranıyor", 2, 4, "Son haberler çekilip değerlendiriliyor…")
     if tara:
         fetch_news.rss_tara()
     sinir = (datetime.now(timezone.utc) - timedelta(hours=TAZELIK_SAAT)).isoformat()
@@ -940,8 +983,10 @@ def populer_onerileri_gonder(tara: bool = True, limit: int = 5) -> int:
             ).fetchall()
         ]
     if not havuz:
+        telegram_bot.durum_mesajini_temizle()
         telegram_bot.mesaj_gonder("📭 Popülerlik için değerlendirilecek taze haber bulunamadı.")
         return 0
+    telegram_bot.durum_adimi("Popüler Haberler Taranıyor", 3, 4, "Etkileşim potansiyeli puanlanıyor…")
     pop_puanlar = generate_text.basliklari_populerlik_puanla(havuz[:24], config.AYARLAR)
     for h in havuz:
         hid = int(h["id"])
@@ -952,6 +997,7 @@ def populer_onerileri_gonder(tara: bool = True, limit: int = 5) -> int:
     secilen = havuz[:max(1, min(limit, 5))]
     metin, klavye = oneri_listesi_mesaji(secilen, offset=0)
     metin = metin.replace("📰 <b>Günün Öne Çıkan Haber Adayları</b>", "🔥 <b>Sosyal Medya Etkileşimi Yüksek Popüler Haberler</b>", 1)
+    telegram_bot.durum_mesajini_temizle()
     if telegram_bot.mesaj_gonder(metin, reply_markup=klavye):
         return len(secilen)
     return 0
@@ -974,6 +1020,7 @@ def kahve_bulteni_derle(tara: bool = True, limit: int = 5) -> Optional[int]:
         ]
     secilen = _kume_tekillestir(adaylar)[:max(3, min(limit, 5))]
     if len(secilen) < 2:
+        telegram_bot.durum_mesajini_temizle()
         telegram_bot.mesaj_gonder("📭 Kahve bülteni için yeterli taze haber adayı bulunamadı.")
         return None
     maddeler = [f"• {h.get('orijinal_baslik', '').strip()} ({h.get('kaynak', '')})" for h in secilen]

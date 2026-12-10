@@ -13,7 +13,7 @@ import json
 import logging
 
 from ... import db, generate_text
-from .. import album, istemci, temizlik
+from .. import album, istemci, sonuc_mesaji, temizlik
 from . import kapi, onay_karti, onay_slayt, otomatik
 
 log = logging.getLogger(__name__)
@@ -40,9 +40,11 @@ def _haber_onayina_sun(haber_id: int, yeniden_ciz: bool = True, oto_yayin: bool 
 
     # 1. Metin yoksa üret
     if not haber.get("manset"):
+        sonuc_mesaji.durum_adimi("İçerik Hazırlanıyor", 2, 4, "Başlık ve sosyal medya metinleri yazılıyor…")
         metin_sonuc = generate_text.haber_metinleri_uret(haber)
         if not metin_sonuc:
             log.error("Haber metni üretilemedi (#%d)", haber_id)
+            sonuc_mesaji.durum_mesajini_temizle()
             return False
         haber = db.haber_getir(haber_id)
 
@@ -59,6 +61,7 @@ def _haber_onayina_sun(haber_id: int, yeniden_ciz: bool = True, oto_yayin: bool 
     kart_mi = bool(isinstance(otorite_verisi, dict) and (otorite_verisi.get("_brief") or {}).get("kart"))
     gecti, uyarilar = kapi.yayin_kapisi(haber_id, haber, kapi._denetim_verisi(haber, otorite_verisi), anlam_denetimi=not kart_mi)
     if not gecti:
+        sonuc_mesaji.durum_mesajini_temizle()
         return False
     if oto_yayin and uyarilar:
         # Finanstaki kural: otomatik yayın insan onayını atlıyor, bu yüzden EN UFAK uyarıda durur
@@ -74,9 +77,11 @@ def _haber_onayina_sun(haber_id: int, yeniden_ciz: bool = True, oto_yayin: bool 
         oto_yayin = False
 
     if not slayt_yollari:
+        sonuc_mesaji.durum_adimi("Görseller Çiziliyor", 3, 4, "Slayt tasarımları oluşturuluyor…")
         slayt_yollari = onay_slayt.slaytlari_ciz(haber_id, haber, otorite_verisi, format_turu)
 
     # 2.5 Slaytları Public CDN'e yükle (Runner bağımsızlığı ve API'ler için)
+    sonuc_mesaji.durum_adimi("Onay Kartı Hazırlanıyor", 4, 4, "Görseller yüklenip Telegram'a sunuluyor…")
     slayt_urlleri = onay_slayt.cdn_yukle(slayt_yollari)
 
     # 2.6 Veritabanına kaydet (Video onaya sunulmaz; kullanıcı 'Yayınla' dediğinde derlenir - Instabot standardı)
@@ -96,7 +101,8 @@ def _haber_onayina_sun(haber_id: int, yeniden_ciz: bool = True, oto_yayin: bool 
             return True
         istemci.mesaj_gonder(f"⚠️ #{haber_id} otomatik yayınlanamadı; içerik onayınıza sunuluyor.")
 
-    # 2.7 Önceki tüm mesajları (eski onay kartı ve albüm slaytları) temizle
+    # 2.7 Önceki tüm mesajları (eski onay kartı ve albüm slaytları) ve varsa geçici ilerleme mesajını temizle
+    sonuc_mesaji.durum_mesajini_temizle()
     temizlik.icerik_onceki_mesajlarini_temizle("haber_album", haber_id)
     temizlik.icerik_onceki_mesajlarini_temizle("haber", haber_id)
 

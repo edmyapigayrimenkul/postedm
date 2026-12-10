@@ -45,6 +45,8 @@ jobs:
     env:
       ZAMANLANMIS: ${{ github.event.client_payload.zamanli == true }}
       ZAMANLI_SLOT: ${{ github.event.client_payload.slot || 'haber_oneri_sabah' }}
+      DURUM_MESAJ_ID: ${{ github.event.client_payload.durum_mesaj_id || '' }}
+      ARANAN: ${{ github.event.client_payload.aranan || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -55,7 +57,7 @@ jobs:
 
       - name: Zamanlı koruma (günde bir kez)
         id: koruma
-        if: github.event.action != 'haber_saatlik'
+        if: github.event.action != 'haber_saatlik' && github.event.client_payload.aranan == ''
         run: python scripts/zamanli_koruma.py kontrol
 
       - name: Haberleri tara ve öner
@@ -67,14 +69,16 @@ jobs:
           ELLE: ${{ github.event_name != 'schedule' && github.event.client_payload.zamanli != true }}
           OFFSET: ${{ github.event.client_payload.offset || 0 }}
         run: |
-          if [ "$ELLE" = "true" ]; then
+          if [ -n "$ARANAN" ]; then
+            python scripts/hazirla.py --haber-ara "$ARANAN"
+          elif [ "$ELLE" = "true" ]; then
             python scripts/hazirla.py --slot haber --offset "$OFFSET"
           else
             python scripts/hazirla.py --haber-oneri --offset "$OFFSET"
           fi
 
       - name: Zamanlı işi işaretle
-        if: success() && steps.koruma.outputs.atla != 'true' && github.event.action != 'haber_saatlik'
+        if: success() && steps.koruma.outputs.atla != 'true' && github.event.action != 'haber_saatlik' && github.event.client_payload.aranan == ''
         run: python scripts/zamanli_koruma.py isaretle
 
       - name: Saatlik Haber Turu & 7/24 Akıllı Oto-Yayın
@@ -97,6 +101,9 @@ jobs:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_CLIENT_ID_2: ${{ secrets.YOUTUBE_CLIENT_ID_2 }}
+          YOUTUBE_CLIENT_SECRET_2: ${{ secrets.YOUTUBE_CLIENT_SECRET_2 }}
+          YOUTUBE_REFRESH_TOKEN_2: ${{ secrets.YOUTUBE_REFRESH_TOKEN_2 }}
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
           TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}

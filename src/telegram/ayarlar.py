@@ -90,7 +90,7 @@ def varsayilan_kanallar() -> Dict[str, bool]:
             pass
     return {
         "ig": True, "reels": False, "story": True, "threads": True,
-        "facebook": True, "youtube": True, "tiktok": True, "linkedin": True,
+        "facebook": True, "youtube": True, "tiktok": False, "linkedin": True,
     }
 
 
@@ -111,7 +111,7 @@ def kanal_ayarla(kanal: str, aktif: bool) -> Dict[str, bool]:
 def secili_kanallari_cikar(klavye: Optional[List[List[Dict[str, Any]]]]) -> List[str]:
     """Inline keyboard'dan seçili kanalları (✅ ile başlayan) listeler."""
     if not klavye:
-        return ["ig", "story", "threads", "facebook", "youtube", "tiktok", "linkedin"]
+        return ["ig", "story", "threads", "facebook", "youtube", "linkedin"]
     secili = []
     bulundu = False
     for satir in klavye:
@@ -123,7 +123,7 @@ def secili_kanallari_cikar(klavye: Optional[List[List[Dict[str, Any]]]]) -> List
                     kanal_adi = cb.replace("kanal_toggle:", "").replace("kanal:", "")
                     secili.append(kanal_adi)
     if not bulundu:
-        return ["ig", "story", "threads", "facebook", "youtube", "tiktok", "linkedin"]
+        return ["ig", "story", "threads", "facebook", "youtube", "linkedin"]
     return secili
 
 
@@ -185,7 +185,7 @@ def hedefleri_filtrele(ham: str, is_reels: bool = False) -> str:
             if (is_reels and not ig_tamamen_kapali) or tercih.get("reels", False):
                 sonuc.append(p)
         elif anahtar in kanal_adlari:
-            if tercih.get(anahtar, True):
+            if tercih.get(anahtar, anahtar != "tiktok"):
                 sonuc.append(p)
         else:
             sonuc.append(p)

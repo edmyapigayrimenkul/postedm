@@ -47,7 +47,9 @@ def main(argv: list[str] | None = None) -> int:
     db.bayat_haberleri_ayikla(saat=36)
 
     if args.guncelle:
+        telegram_bot.durum_adimi("RSS Kaynakları Taranıyor", 2, 3, "Güncel emlak ve ekonomi akışları çekiliyor…")
         yeni = fetch_news.rss_tara()
+        telegram_bot.durum_mesajini_temizle()
         telegram_bot.mesaj_gonder(f"🔄 <b>RSS Havuzu Güncellendi:</b> {len(yeni)} yeni haber adayı eklendi.")
         return 0
 

@@ -92,7 +92,9 @@ class TestGorselVeOnayParitesi(unittest.TestCase):
         self.assertIn("<b>Manşet:</b> İNTİFA HAKKI NEDİR?", msg_text)
         self.assertIn("<b>Önem Puanı:</b> 8/10", msg_text)
         self.assertIn(f"<b>İçerik No:</b> #{haber_id}", msg_text)
-        self.assertIn("<pre><code>", msg_text)
+        self.assertNotIn("<pre><code>", msg_text)
+        self.assertIn("<blockquote>", msg_text)
+        self.assertIn("Metinleri Gör", msg_text)
         self.assertIn("Bu içeriği onaylıyor musunuz?", msg_text)
 
         # 3. Buton yapısı haberle birebir aynı ana_menu

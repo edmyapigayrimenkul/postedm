@@ -18,11 +18,11 @@ def kanal_butonlari(kanallar: Optional[Dict[str, bool]] = None) -> List[List[Dic
     if kanallar is None:
         kanallar = {
             "ig": True, "reels": False, "story": True, "threads": True,
-            "facebook": True, "youtube": True, "tiktok": True, "linkedin": True,
+            "facebook": True, "youtube": True, "tiktok": False, "linkedin": True,
         }
 
     def _simge(k: str) -> str:
-        varsayilan_kapali = k in ("reels",)
+        varsayilan_kapali = k in ("reels", "tiktok")
         return "✅" if kanallar.get(k, False if varsayilan_kapali else True) else "⬜"
 
     return [
@@ -47,8 +47,8 @@ def ana_menu(adet: int = 2, kanallar: Optional[Dict[str, bool]] = None) -> Dict[
         "inline_keyboard": [
             *kanal_butonlari(kanallar),
             [
-                {"text": "✅ Yayınla", "callback_data": f"yayin_menu:{adet}"},
-                {"text": "🎙️ Sesli Yayınla", "callback_data": f"ses_menu:{adet}"},
+                {"text": "✅ Yayınla", "callback_data": f"yayin_menu:{adet}", "style": "success"},
+                {"text": "🎙️ Sesli Yayınla", "callback_data": f"ses_menu:{adet}", "style": "primary"},
             ],
             [
                 {"text": "📝 Metinleri Gör", "callback_data": "metin_onizle"},
@@ -62,12 +62,8 @@ def ana_menu(adet: int = 2, kanallar: Optional[Dict[str, bool]] = None) -> Dict[
                 {"text": f"🎨 Slayt düzenle ({adet} slayt)", "callback_data": f"slayt_menu:{adet}"},
             ],
             [
-                {"text": "🔄 Sıfırdan Yeniden Üret", "callback_data": f"yenile:{adet}"},
-                {"text": "🗑️ Mesajı Sil", "callback_data": "mesaji_sil"},
-            ],
-            [
                 {"text": "❌ Bu turu atla (Havuza döner)", "callback_data": "iptal"},
-                {"text": "🗑️ Çöpe At", "callback_data": f"cope_menu:{adet}"},
+                {"text": "🗑️ Çöpe At", "callback_data": f"cope_menu:{adet}", "style": "danger"},
             ],
         ]
     }
@@ -205,7 +201,7 @@ def reels_onay_menusu(haber_id: int, kanallar: Optional[Dict[str, bool]] = None)
     if kanallar is None:
         kanallar = {
             "ig": False, "reels": True, "story": True, "threads": True,
-            "facebook": True, "youtube": True, "tiktok": True,
+            "facebook": True, "youtube": True, "tiktok": False,
         }
     return ana_menu(adet=2, kanallar=kanallar)
 

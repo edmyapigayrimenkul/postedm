@@ -47,8 +47,6 @@ def ilan_postunu_hazirla_ve_sor(ilan_id: str) -> bool:
     if not ilan:
         return False
 
-    istemci.mesaj_gonder(f"⏳ <b>#{ilan_id}</b> nolu ilan için görseller ve açıklama hazırlanıyor...")
-
     # 1. Metin üret
     metinler = generate_text.ilan_metinleri_uret(ilan)
 

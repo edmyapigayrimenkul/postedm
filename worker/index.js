@@ -371,6 +371,17 @@ export default {
           return new Response("OK");
         }
 
+        if (data === "panel_sistem") {
+          await cevapVer("🔧 Sistem & Diğer");
+          await mesajiGuncelle(
+            "🔧 <b>EDM YAPI & GAYRİMENKUL // SİSTEM & DİĞER</b>\n\n" +
+            "Daha seyrek kullanılan formatları buradan üretebilir, " +
+            "mod, duraklatma, sağlık, kota ve havuz kontrollerini yönetebilirsiniz.",
+            kontrolSistemMenusu()
+          );
+          return new Response("OK");
+        }
+
         if (data === "duraklat_menu") {
           await cevapVer();
           await mesajiGuncelle(
@@ -564,54 +575,39 @@ export default {
         if (data.startsWith("hizli_uret:")) {
           const format = data.split(":")[1];
           await cevapVer("İçerik üretimi başlatıldı");
+          const panelGeri = { inline_keyboard: [[{ text: "← Kontrol Paneli", callback_data: "panel" }]] };
           if (format === "reels") {
-            await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ chat_id: chatId, text: `🎬 <b>EDM Reels Videosu</b> hazırlanıyor, videonuz ve metniniz birazdan gruba iletilecek...`, parse_mode: "HTML" }),
-            });
+            await mesajiGuncelle(`🎬 <b>EDM Reels Videosu</b> hazırlanıyor, videonuz ve metniniz birazdan gruba iletilecek...`, panelGeri);
             await tetikle(env, chatId, "sabah_hazirla", { format_turu: "reels", kaynak: "hizli_uret_reels" });
             return new Response("OK");
           }
           if (format === "rotasyon") {
-            await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ chat_id: chatId, text: `⏳ <b>Günün Gönderisi (Bilgilendirici Rotasyon)</b> hazırlanıyor, onayınıza sunulacak...`, parse_mode: "HTML" }),
-            });
+            await mesajiGuncelle(`⏳ <b>Günün Gönderisi (Bilgilendirici Rotasyon)</b> hazırlanıyor, onayınıza sunulacak...`, panelGeri);
             await tetikle(env, chatId, "sabah_hazirla", { slot: "bilgilendirici", kaynak: "hizli_uret_rotasyon" });
             return new Response("OK");
           }
           if (format === "haber") {
             // Haber artık içerik üretmez, ÖNERİ düşürür (2026-09-24): içerik günde bir,
             // haber ondan bağımsız; hangisinin içeriğe çevrileceğine insan karar verir.
-            await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ chat_id: chatId, text: `🌐 <b>Taze emlak haberleri</b> taranıyor; öneriler tarihleriyle birazdan düşecek...`, parse_mode: "HTML" }),
-            });
+            await mesajiGuncelle(`🌐 <b>Taze emlak haberleri</b> taranıyor; öneriler tarihleriyle birazdan düşecek...`, panelGeri);
             await tetikle(env, chatId, "haber_oneri", { kaynak: "hizli_uret_haber" });
             return new Response("OK");
           }
-          await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ chat_id: chatId, text: `⏳ <b>${format.toUpperCase()}</b> formatında içerik hazırlanıyor, onayınıza sunulacak...`, parse_mode: "HTML" }),
-          });
+          await mesajiGuncelle(`⏳ <b>${format.toUpperCase()}</b> formatında içerik hazırlanıyor, onayınıza sunulacak...`, panelGeri);
           await tetikle(env, chatId, "sabah_hazirla", { format_turu: format, kaynak: "hizli_uret_butonu" });
           return new Response("OK");
         }
 
         if (data === "populer_tara") {
           await cevapVer("Popüler haberler taranıyor...");
-          await sohbeteGonder(env, chatId, "🔥 <b>Sosyal Medya Etkileşimi Yüksek Popüler Haberler Taranıyor...</b>");
+          await mesajiGuncelle("🔥 <b>Sosyal Medya Etkileşimi Yüksek Popüler Haberler Taranıyor...</b>", { inline_keyboard: [[{ text: "← Kontrol Paneli", callback_data: "panel" }]] });
           await tetikle(env, chatId, "haber_saatlik", { populer: true, kaynak: "panel_populer" });
           return new Response("OK");
         }
 
         if (data === "bulten_derle") {
           await cevapVer("Kahve bülteni derleniyor...");
-          await sohbeteGonder(env, chatId, "☕ <b>Taze Haberlerden Kahve Bülteni Derleniyor...</b>");
+          await mesajiGuncelle("☕ <b>Taze Haberlerden Kahve Bülteni Derleniyor...</b>", { inline_keyboard: [[{ text: "← Kontrol Paneli", callback_data: "panel" }]] });
           await tetikle(env, chatId, "haber_saatlik", { bulten: true, kaynak: "panel_bulten" });
           return new Response("OK");
         }
@@ -994,12 +990,12 @@ export default {
           return new Response("OK");
         }
 
-        // --- Kurtar: Worker onay menüsünü ve butonları anında geri yükler ---
+        // --- Kurtar: Worker onay menüsünü ve butonları (seçili kanallarla) anında geri yükler ---
         if (data.startsWith("kurtar_menu:") || data.startsWith("menu_kurtar:")) {
           const parts = data.split(":");
           const adet = parseInt(parts[1] || "2", 10) || 2;
           const klavye = cb.message?.reply_markup?.inline_keyboard || [];
-          const secili = seciliKanallariCikar(klavye);
+          const secili = parts[2] ? kanallariCoz(parts[2]) : seciliKanallariCikar(klavye);
           let temizMetin = (cb.message?.text || cb.message?.caption || "").replace(/^⏳[^\n]*\n\n/, "");
           await mesajiGuncelle(temizMetin || "EDM Günlük Onay Menüsü", anaMenu(adet, secili));
           await cevapVer("✅ Menü geri yüklendi");
@@ -1017,12 +1013,7 @@ export default {
           await cevapVer(`${etiket} hazırlanıyor...`);
           await mesajiGuncelle(
             `✍️ <b>Metin Düzenleniyor: ${etiket}</b>\n\nYapay zeka metni yeniden işliyor, lütfen bekleyin...`,
-            {
-              inline_keyboard: [
-                [{ text: `⏳ ${etiket} İşleniyor…`, callback_data: "isleniyor" }],
-                [{ text: "↩️ Menüyü Geri Getir", callback_data: "kurtar_menu:2" }],
-              ],
-            }
+            islemKlavyesi(`⏳ ${etiket} İşleniyor…`, cb.message?.reply_markup?.inline_keyboard || [])
           );
           await tetikle(env, chatId, "yayinla", { tur: tur, hedef: eylem, id: mId, mesaj_id: messageId });
           return new Response("OK");
@@ -1062,12 +1053,7 @@ export default {
           await cevapVer(`${adayNo}. aday uygulanıyor...`);
           await mesajiGuncelle(
             `🎨 <b>${adayNo}. Görsel Adayı Seçildi</b>\n\nİçeriğe uygulanıyor ve slaytlar yeniden çiziliyor...`,
-            {
-              inline_keyboard: [
-                [{ text: `⏳ Görsel Uygulanıyor…`, callback_data: "isleniyor" }],
-                [{ text: "↩️ Menüyü Geri Getir", callback_data: "kurtar_menu:2" }],
-              ],
-            }
+            islemKlavyesi("⏳ Görsel Uygulanıyor…", cb.message?.reply_markup?.inline_keyboard || [])
           );
           await tetikle(env, chatId, "yayinla", { hedef: `gorsel_sec:${adayNo}`, id: fId, mesaj_id: messageId });
           return new Response("OK");
@@ -1078,12 +1064,7 @@ export default {
           await cevapVer("3 aday hazırlanıyor...");
           await mesajiGuncelle(
             `✨ <b>3 Alternatif Görsel Adayı Hazırlanıyor...</b>\n\nBirazdan albüm olarak sunulacak, dilediğinizi tek tıkla seçebileceksiniz.`,
-            {
-              inline_keyboard: [
-                [{ text: `⏳ Adaylar Hazırlanıyor…`, callback_data: "isleniyor" }],
-                [{ text: "↩️ Menüyü Geri Getir", callback_data: "kurtar_menu:2" }],
-              ],
-            }
+            islemKlavyesi("⏳ Adaylar Hazırlanıyor…", cb.message?.reply_markup?.inline_keyboard || [])
           );
           await tetikle(env, chatId, "yayinla", { hedef: "foto_adaylar", id: fId, mesaj_id: messageId });
           return new Response("OK");
@@ -1096,12 +1077,7 @@ export default {
           await cevapVer(`${etiket} uygulanıyor...`);
           await mesajiGuncelle(
             `🖼️ <b>Görsel Güncelleniyor: ${etiket}</b>\n\nSeçilen görsel stiline göre slaytlar yeniden çiziliyor...`,
-            {
-              inline_keyboard: [
-                [{ text: `⏳ Görsel Hazırlanıyor…`, callback_data: "isleniyor" }],
-                [{ text: "↩️ Menüyü Geri Getir", callback_data: "kurtar_menu:2" }],
-              ],
-            }
+            islemKlavyesi("⏳ Görsel Hazırlanıyor…", cb.message?.reply_markup?.inline_keyboard || [])
           );
           await tetikle(env, chatId, "yayinla", { hedef: eylem, id: fId, mesaj_id: messageId });
           return new Response("OK");
@@ -1116,12 +1092,7 @@ export default {
           await cevapVer(`${fEtiket} formatına dönüştürülüyor...`);
           await mesajiGuncelle(
             `🎨 <b>Format Dönüştürülüyor: ${fEtiket}</b>\n\nİçerik yeni şablon ve tasarım kurallarına göre yeniden derleniyor...`,
-            {
-              inline_keyboard: [
-                [{ text: `⏳ Format Çiziliyor…`, callback_data: "isleniyor" }],
-                [{ text: "↩️ Menüyü Geri Getir", callback_data: "kurtar_menu:2" }],
-              ],
-            }
+            islemKlavyesi("⏳ Format Çiziliyor…", cb.message?.reply_markup?.inline_keyboard || [])
           );
           await tetikle(env, chatId, "format_donustur", { format_turu: format, id: fmtId, haber_id: fmtId, mesaj_id: messageId });
           return new Response("OK");
@@ -1133,13 +1104,17 @@ export default {
           const msgMetin = cb.message?.text || cb.message?.caption || "";
           const isIlan = /PORTFÖY|İLAN/i.test(msgMetin);
           const tur = isIlan ? "ilan" : "haber";
+          const klavye = cb.message?.reply_markup?.inline_keyboard || [];
+          const kurtarAdet = menuAdedi(klavye);
+          const kurtarK = kanallariKodla(seciliKanallariCikar(klavye));
+          const kurtarCb = kurtarK ? `kurtar_menu:${kurtarAdet}:${kurtarK}` : `kurtar_menu:${kurtarAdet}`;
           await cevapVer("Yayın 1 saat ertelendi");
           await mesajiGuncelle(
             `⏰ <b>Yayın 1 Saat Ertelendi</b>\n\n` +
             `İçerik onay kuyruğunda korunmaktadır; yayınlanmazsa 1 gün sonunda havuza döner.`,
             {
               inline_keyboard: [
-                [{ text: "↩️ Onay Menüsünü Göster", callback_data: "kurtar_menu:2" }],
+                [{ text: "↩️ Onay Menüsünü Göster", callback_data: kurtarCb }],
               ],
             }
           );
@@ -1274,7 +1249,10 @@ export default {
           const [eylem, sira] = data.split(":");
           const etiket = eylemEtiketi(eylem);
           await cevapVer(`${sira}. Slayt: ${etiket}`);
-          await mesajiGuncelle(`⏳ <b>${sira}. Slayt Güncelleniyor: ${etiket}</b>\n\nLütfen bekleyin, slayt parametreleri işleniyor...`);
+          await mesajiGuncelle(
+            `⏳ <b>${sira}. Slayt Güncelleniyor: ${etiket}</b>\n\nLütfen bekleyin, slayt parametreleri işleniyor...`,
+            islemKlavyesi(`⏳ ${sira}. Slayt: ${etiket}…`, cb.message?.reply_markup?.inline_keyboard || [])
+          );
           await tetikle(env, chatId, "slayt_islem", {
             eylem,
             sira: parseInt(sira, 10),
@@ -1351,32 +1329,56 @@ export default {
             disable_web_page_preview: true,
           };
           if (replyMarkup) body.reply_markup = replyMarkup;
-          await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
-          });
+          try {
+            const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+            });
+            const veri = await res.json();
+            return veri?.result?.message_id ?? null;
+          } catch (_) {
+            return null;
+          }
+        };
+
+        const durumlaTetikle = async (olay, metin, payload = {}) => {
+          const durumId = await mesajGonder(metin);
+          const ek = durumId ? { ...payload, durum_mesaj_id: durumId } : payload;
+          await tetikle(env, chatId, olay, ek);
         };
 
         // --- Kalıcı Alt Hızlı Menü Butonları ---
         if (rawText === "⚡ Son Dakika") {
-          await mesajGonder("⚡ <b>Saatlik akıllı haber taraması başlatıldı...</b>");
-          await tetikle(env, chatId, "haber_saatlik", { sondakika: true, kaynak: "alt_menu" });
+          await durumlaTetikle(
+            "haber_saatlik",
+            "⚡ <b>Saatlik akıllı haber taraması başlatıldı...</b>\n<code>[▰▱▱▱] %25 (1/4)</code>",
+            { sondakika: true, kaynak: "alt_menu" },
+          );
           return new Response("OK");
         }
         if (rawText === "🔥 Popüler Haberler") {
-          await mesajGonder("🔥 <b>Sosyal medya etkileşimi yüksek popüler haberler taranıyor...</b>");
-          await tetikle(env, chatId, "haber_saatlik", { populer: true, kaynak: "alt_menu" });
+          await durumlaTetikle(
+            "haber_saatlik",
+            "🔥 <b>Sosyal medya etkileşimi yüksek popüler haberler taranıyor...</b>",
+            { populer: true, kaynak: "alt_menu" },
+          );
           return new Response("OK");
         }
         if (rawText === "📖 Sözlük") {
-          await mesajGonder("⏳ <b>EDM Gayrimenkul Sözlüğü</b> içeriği hazırlanıyor...");
-          await tetikle(env, chatId, "sabah_hazirla", { format_turu: "sozluk", kaynak: "alt_menu" });
+          await durumlaTetikle(
+            "sabah_hazirla",
+            "⏳ <b>EDM Gayrimenkul Sözlüğü</b> içeriği hazırlanıyor...",
+            { format_turu: "sozluk", kaynak: "alt_menu" },
+          );
           return new Response("OK");
         }
         if (rawText === "✍️ Günün Gönderisi") {
-          await mesajGonder("⏳ Günün konusu hazırlanıyor ve onayınıza sunulacak...");
-          await tetikle(env, chatId, "sabah_hazirla", { slot: "bilgilendirici", kaynak: "alt_menu" });
+          await durumlaTetikle(
+            "sabah_hazirla",
+            "⏳ Günün konusu hazırlanıyor ve onayınıza sunulacak...",
+            { slot: "bilgilendirici", kaynak: "alt_menu" },
+          );
           return new Response("OK");
         }
         if (rawText === "🎛 Kontrol Paneli") {
@@ -1425,8 +1427,7 @@ export default {
             const replyMetin = rawText;
             const gonderen = update.message.from ? `${update.message.from.first_name || ""} ${update.message.from.username ? "@" + update.message.from.username : ""}`.trim() : "";
 
-            await mesajGonder("✍️ Yeni metin işleniyor, slaytlar yeniden çiziliyor...");
-            await tetikle(env, chatId, "metin_duzenle", {
+            await durumlaTetikle("metin_duzenle", "✍️ Yeni metin işleniyor, slaytlar yeniden çiziliyor...", {
               mesaj_id: replyId,
               metin: replyMetin,
               gonderen: gonderen,
@@ -1485,8 +1486,7 @@ export default {
             await mesajGonder("⚠️ Lütfen geçerli bir web linki girin:\n<code>/link https://...</code>");
             return new Response("OK");
           }
-          await mesajGonder(`🌐 <b>Link taranıyor ve özel içerik hazırlanıyor...</b>\n<code>${url.slice(0, 70)}...</code>`);
-          await tetikle(env, chatId, "ozel_uret", { tur: "link", url });
+          await durumlaTetikle("ozel_uret", `🌐 <b>Link taranıyor ve özel içerik hazırlanıyor...</b>\n<code>${url.slice(0, 70)}...</code>`, { tur: "link", url });
           return new Response("OK");
         }
 
@@ -1497,8 +1497,7 @@ export default {
             await mesajGonder("⚠️ Lütfen üretmek istediğiniz konuyu yazın:\n<code>/ozel Hisseli tapuda şufa hakkı...</code>");
             return new Response("OK");
           }
-          await mesajGonder(`✍️ <b>Özel konu için içerik hazırlanıyor...</b>\n<i>"${metin.slice(0, 100)}..."</i>`);
-          await tetikle(env, chatId, "ozel_uret", { tur: "ozel", metin });
+          await durumlaTetikle("ozel_uret", `✍️ <b>Özel konu için içerik hazırlanıyor...</b>\n<i>"${metin.slice(0, 100)}..."</i>`, { tur: "ozel", metin });
           return new Response("OK");
         }
 
@@ -1553,46 +1552,52 @@ export default {
         }
 
         if (text === "/gonderi" || text === "/yeni" || text === "/uret" || text === "/hazirla") {
-          await mesajGonder("⏳ Günün konusu hazırlanıyor ve onayınıza sunulacak...");
-          await tetikle(env, chatId, "sabah_hazirla", { slot: "bilgilendirici", kaynak: "telegram_komut" });
+          await durumlaTetikle("sabah_hazirla", "⏳ Günün konusu hazırlanıyor ve onayınıza sunulacak...", { slot: "bilgilendirici", kaynak: "telegram_komut" });
           return new Response("OK");
         }
 
         const haberUretMatch = text.match(/^\/(?:haber|haber_uret|haberden)(?:\s+|_)#?(\d+)$/i);
         if (haberUretMatch) {
           const haberId = haberUretMatch[1];
-          await mesajGonder(`⏳ <b>Haber #${haberId}</b> içeriğe çevriliyor, onay kartı birazdan hazırlanacak...`);
-          await tetikle(env, chatId, "haber_uret", { haber_id: haberId });
+          await durumlaTetikle("haber_uret", `⏳ <b>Haber #${haberId}</b> içeriğe çevriliyor, onay kartı birazdan hazırlanacak...`, { haber_id: haberId });
           return new Response("OK");
         }
 
-        if (text === "/haber") {
-          await mesajGonder("🌐 Taze emlak haberleri taranıyor; öneriler tarihleriyle birazdan düşecek...");
-          await tetikle(env, chatId, "haber_oneri", { kaynak: "telegram_komut" });
+        if (komut === "/haber") {
+          const aranan = argumanMetni.trim();
+          if (aranan.length >= 2) {
+            await durumlaTetikle(
+              "haber_oneri",
+              `🔎 <b>“${htmlKacis(aranan.slice(0, 60))}”</b> havuzda aranıyor...`,
+              { aranan: aranan.slice(0, 100) },
+            );
+          } else {
+            await durumlaTetikle(
+              "haber_oneri",
+              "🌐 Taze emlak haberleri taranıyor; öneriler tarihleriyle birazdan düşecek...",
+              { kaynak: "telegram_komut" },
+            );
+          }
           return new Response("OK");
         }
 
         if (text === "/sondakika") {
-          await mesajGonder("⚡ <b>Saatlik akıllı haber taraması başlatıldı...</b>\n<i>Yeni haberler puanlanıp 9+ otomatik yayın ya da öneri olarak gelecek.</i>");
-          await tetikle(env, chatId, "haber_saatlik", { sondakika: true, kaynak: "telegram_sondakika" });
+          await durumlaTetikle("haber_saatlik", "⚡ <b>Saatlik akıllı haber taraması başlatıldı...</b>\n<i>Yeni haberler puanlanıp 9+ otomatik yayın ya da öneri olarak gelecek.</i>", { sondakika: true, kaynak: "telegram_sondakika" });
           return new Response("OK");
         }
 
         if (text === "/populer" || text === "/popüler" || text === "populer") {
-          await mesajGonder("🔥 <b>Sosyal medyada merak uyandıran popüler haberler taranıyor...</b>");
-          await tetikle(env, chatId, "haber_saatlik", { populer: true, kaynak: "telegram_populer" });
+          await durumlaTetikle("haber_saatlik", "🔥 <b>Sosyal medyada merak uyandıran popüler haberler taranıyor...</b>", { populer: true, kaynak: "telegram_populer" });
           return new Response("OK");
         }
 
         if (text === "/guncelle") {
-          await mesajGonder("🔄 <b>RSS haber kaynakları şimdi taranıyor...</b>\n<i>Yalnızca yeni haberler havuza alınır, otomatik içerik üretilmez.</i>");
-          await tetikle(env, chatId, "haber_saatlik", { guncelle: true, kaynak: "telegram_guncelle" });
+          await durumlaTetikle("haber_saatlik", "🔄 <b>RSS haber kaynakları şimdi taranıyor...</b>\n<i>Yalnızca yeni haberler havuza alınır, otomatik içerik üretilmez.</i>", { guncelle: true, kaynak: "telegram_guncelle" });
           return new Response("OK");
         }
 
         if (text === "/bulten" || text === "/kahve") {
-          await mesajGonder("☕ <b>Taze emlak & ekonomi haberlerinden Kahve Bülteni derleniyor...</b>");
-          await tetikle(env, chatId, "haber_saatlik", { bulten: true, kaynak: "telegram_bulten" });
+          await durumlaTetikle("haber_saatlik", "☕ <b>Taze emlak & ekonomi haberlerinden Kahve Bülteni derleniyor...</b>", { bulten: true, kaynak: "telegram_bulten" });
           return new Response("OK");
         }
 
@@ -1605,32 +1610,27 @@ export default {
         }
 
         if (text === "/sozluk") {
-          await mesajGonder("⏳ <b>EDM Gayrimenkul Sözlüğü</b> içeriği hazırlanıyor...");
-          await tetikle(env, chatId, "sabah_hazirla", { format_turu: "sozluk", kaynak: "slash_sozluk" });
+          await durumlaTetikle("sabah_hazirla", "⏳ <b>EDM Gayrimenkul Sözlüğü</b> içeriği hazırlanıyor...", { format_turu: "sozluk", kaynak: "slash_sozluk" });
           return new Response("OK");
         }
 
         if (text === "/dogrusu") {
-          await mesajGonder("⏳ <b>Nedir Doğrusu?</b> içeriği hazırlanıyor...");
-          await tetikle(env, chatId, "sabah_hazirla", { format_turu: "nedir_dogrusu", kaynak: "slash_dogrusu" });
+          await durumlaTetikle("sabah_hazirla", "⏳ <b>Nedir Doğrusu?</b> içeriği hazırlanıyor...", { format_turu: "nedir_dogrusu", kaynak: "slash_dogrusu" });
           return new Response("OK");
         }
 
         if (text === "/vaka") {
-          await mesajGonder("⏳ <b>Hukuki Vaka Analizi</b> içeriği hazırlanıyor...");
-          await tetikle(env, chatId, "sabah_hazirla", { format_turu: "vaka", kaynak: "slash_vaka" });
+          await durumlaTetikle("sabah_hazirla", "⏳ <b>Hukuki Vaka Analizi</b> içeriği hazırlanıyor...", { format_turu: "vaka", kaynak: "slash_vaka" });
           return new Response("OK");
         }
 
         if (text === "/soru") {
-          await mesajGonder("⏳ <b>Net Cevap Rehberi</b> içeriği hazırlanıyor...");
-          await tetikle(env, chatId, "sabah_hazirla", { format_turu: "net_cevap", kaynak: "slash_soru" });
+          await durumlaTetikle("sabah_hazirla", "⏳ <b>Net Cevap Rehberi</b> içeriği hazırlanıyor...", { format_turu: "net_cevap", kaynak: "slash_soru" });
           return new Response("OK");
         }
 
         if (text === "/reels" || text === "/video") {
-          await mesajGonder("🎬 <b>EDM Reels Videosu (9:16 Dikey)</b> hazırlanıyor, birazdan video ve metin gruba iletilecek...");
-          await tetikle(env, chatId, "sabah_hazirla", { format_turu: "reels", kaynak: "slash_reels" });
+          await durumlaTetikle("sabah_hazirla", "🎬 <b>EDM Reels Videosu (9:16 Dikey)</b> hazırlanıyor, birazdan video ve metin gruba iletilecek...", { format_turu: "reels", kaynak: "slash_reels" });
           return new Response("OK");
         }
 
@@ -1669,8 +1669,7 @@ export default {
             await mesajGonder("⚠️ Lütfen araştırmak istediğiniz konuyu yazın:\n<code>/arastir 2026 tapu harcı muafiyeti şartları</code>");
             return new Response("OK");
           }
-          await mesajGonder(`🔍 <b>Derin araştırma başlatıldı...</b>\n<i>"${metin.slice(0, 100)}..."</i>`);
-          await tetikle(env, chatId, "ozel_uret", { tur: "arastir", metin });
+          await durumlaTetikle("ozel_uret", `🔍 <b>Derin araştırma başlatıldı...</b>\n<i>"${metin.slice(0, 100)}..."</i>`, { tur: "arastir", metin });
           return new Response("OK");
         }
 
@@ -1680,8 +1679,7 @@ export default {
             await mesajGonder("⚠️ Lütfen dosya konusunu yazın:\n<code>/dosya Kentsel Dönüşüm Hukuki Süreci</code>");
             return new Response("OK");
           }
-          await mesajGonder(`📂 <b>Özel dosya ve süreç analizi hazırlanıyor...</b>\n<i>"${metin.slice(0, 100)}..."</i>`);
-          await tetikle(env, chatId, "ozel_uret", { tur: "dosya", metin });
+          await durumlaTetikle("ozel_uret", `📂 <b>Özel dosya ve süreç analizi hazırlanıyor...</b>\n<i>"${metin.slice(0, 100)}..."</i>`, { tur: "dosya", metin });
           return new Response("OK");
         }
 
@@ -1904,7 +1902,7 @@ const VARSAYILAN_AYARLAR = {
   oto_yayin: true,
   kanal_threads: true,
   kanal_fb: true,
-  kanal_tiktok: true,
+  kanal_tiktok: false,
   kanal_youtube: true,
   kanal_linkedin: true,
 };
@@ -1948,7 +1946,7 @@ function ayarMenusu(ayarlar = {}) {
       [{ text: `${otoAcik ? "✅ AÇIK" : "⬜ KAPALI"} ${modEtiketi}`, callback_data: `ayarsec:oto_yayin:${!otoAcik}` }],
       [{ text: `${v('kanal_threads', true) ? '✅ AÇIK' : '⬜ KAPALI'} 🧵 Threads Paylaşımı`, callback_data: `ayarsec:kanal_threads:${!v('kanal_threads', true)}` }],
       [{ text: `${v('kanal_fb', true) ? '✅ AÇIK' : '⬜ KAPALI'} 📘 Facebook Paylaşımı`, callback_data: `ayarsec:kanal_fb:${!v('kanal_fb', true)}` }],
-      [{ text: `${v('kanal_tiktok', true) ? '✅ AÇIK' : '⬜ KAPALI'} 🎵 TikTok Paylaşımı`, callback_data: `ayarsec:kanal_tiktok:${!v('kanal_tiktok', true)}` }],
+      [{ text: `${v('kanal_tiktok', false) ? '✅ AÇIK' : '⬜ KAPALI'} 🎵 TikTok Paylaşımı`, callback_data: `ayarsec:kanal_tiktok:${!v('kanal_tiktok', false)}` }],
       [{ text: `${v('kanal_youtube', true) ? '✅ AÇIK' : '⬜ KAPALI'} ▶️ YouTube Shorts`, callback_data: `ayarsec:kanal_youtube:${!v('kanal_youtube', true)}` }],
       [{ text: `${v('kanal_linkedin', true) ? '✅ AÇIK' : '⬜ KAPALI'} 💼 LinkedIn Paylaşımı`, callback_data: `ayarsec:kanal_linkedin:${!v('kanal_linkedin', true)}` }],
       [{ text: "← Kontrol Paneli", callback_data: "panel" }],
@@ -1961,41 +1959,56 @@ function kontrolMerkeziMenusu() {
     inline_keyboard: [
       [
         { text: "📰 Günün Gönderisi", callback_data: "hizli_uret:rotasyon" },
-        { text: "🎬 Reels Videosu (9:16)", callback_data: "hizli_uret:reels" },
-      ],
-      [
-        { text: "📖 Sözlük", callback_data: "hizli_uret:sozluk" },
-        { text: "⚖️ Nedir Doğrusu?", callback_data: "hizli_uret:nedir_dogrusu" },
-        { text: "📂 Vaka Analizi", callback_data: "hizli_uret:vaka" },
-      ],
-      [
-        { text: "❓ Net Cevap", callback_data: "hizli_uret:net_cevap" },
-        { text: "🏛️ Klasik Otorite (B1)", callback_data: "hizli_uret:b1" },
+        { text: "🎬 Reels (9:16)", callback_data: "hizli_uret:reels" },
       ],
       [
         { text: "🌐 Taze Haber", callback_data: "hizli_uret:haber" },
+        { text: "📖 Sözlük", callback_data: "hizli_uret:sozluk" },
+      ],
+      [
         { text: "🔥 Popüler", callback_data: "populer_tara" },
         { text: "☕ Bülten", callback_data: "bulten_derle" },
       ],
       [
         { text: "📊 Durum & Takvim", callback_data: "durum" },
         { text: "📰 Son Postlar", callback_data: "sonpostlar" },
-        { text: "📈 Kota Raporu", callback_data: "kota_goster" },
+      ],
+      [
+        { text: "⚙️ Ayarlar", callback_data: "ayar" },
+        { text: "🔧 Sistem & Diğer", callback_data: "panel_sistem" },
+      ],
+    ],
+  };
+}
+
+function kontrolSistemMenusu() {
+  return {
+    inline_keyboard: [
+      [
+        { text: "⚖️ Nedir Doğrusu?", callback_data: "hizli_uret:nedir_dogrusu" },
+        { text: "📂 Vaka Analizi", callback_data: "hizli_uret:vaka" },
+      ],
+      [
+        { text: "❓ Net Cevap", callback_data: "hizli_uret:net_cevap" },
+        { text: "🏛️ Klasik (B1)", callback_data: "hizli_uret:b1" },
       ],
       [
         { text: "🤖 Mod (Oto/Onaylı)", callback_data: "mod_degistir" },
-        { text: "⚙️ Ayarlar", callback_data: "ayar" },
         { text: "⏸️ Duraklat", callback_data: "duraklat_menu" },
       ],
       [
         { text: "🩺 Sağlık", callback_data: "saglik_testi" },
+        { text: "📈 Kota Raporu", callback_data: "kota_goster" },
         { text: "🔄 Havuz", callback_data: "havuz_durum" },
-        { text: "⏰ Hatırlat", callback_data: "hatirlat_tetikle" },
       ],
       [
         { text: "⏰ Planlar", callback_data: "planlar" },
+        { text: "⏰ Hatırlat", callback_data: "hatirlat_tetikle" },
         { text: "📋 Komutlar", callback_data: "komut_guncelle" },
+      ],
+      [
         { text: "⌨️ Alt Menü", callback_data: "altmenu_ac" },
+        { text: "← Ana Panel", callback_data: "panel" },
       ],
     ],
   };
@@ -2054,15 +2067,15 @@ function kanallariCoz(str) {
 }
 
 function seciliKanallariCikar(klavye) {
-  if (!klavye || !klavye.length) return ["ig", "story", "threads", "facebook", "youtube", "tiktok", "linkedin"];
+  if (!klavye || !klavye.length) return ["ig", "story", "threads", "facebook", "youtube", "linkedin"];
   const kanalButonlari = klavye.flat().filter(b => String(b.callback_data || "").startsWith("kanal:"));
-  if (kanalButonlari.length === 0) return ["ig", "story", "threads", "facebook", "youtube", "tiktok", "linkedin"];
+  if (kanalButonlari.length === 0) return ["ig", "story", "threads", "facebook", "youtube", "linkedin"];
   return kanalButonlari
     .filter(b => String(b.text || "").startsWith("✅"))
     .map(b => b.callback_data.replace(/^kanal:/, ""));
 }
 
-function kanalButonlariSatirlari(secili = ["ig", "story", "threads", "facebook", "youtube", "tiktok", "linkedin"]) {
+function kanalButonlariSatirlari(secili = ["ig", "story", "threads", "facebook", "youtube", "linkedin"]) {
   const varMi = (k) => Array.isArray(secili) ? secili.includes(k) : Boolean(secili && secili[k]);
   return [
     [
@@ -2080,13 +2093,13 @@ function kanalButonlariSatirlari(secili = ["ig", "story", "threads", "facebook",
   ];
 }
 
-function anaMenu(adet = 2, seciliKanallar = ["ig", "story", "threads", "facebook", "youtube", "tiktok", "linkedin"]) {
+function anaMenu(adet = 2, seciliKanallar = ["ig", "story", "threads", "facebook", "youtube", "linkedin"]) {
   return {
     inline_keyboard: [
       ...kanalButonlariSatirlari(seciliKanallar),
       [
-        { text: "✅ Yayınla", callback_data: `yayin_menu:${adet}` },
-        { text: "🎙️ Sesli Yayınla", callback_data: `ses_menu:${adet}` },
+        { text: "✅ Yayınla", callback_data: `yayin_menu:${adet}`, style: "success" },
+        { text: "🎙️ Sesli Yayınla", callback_data: `ses_menu:${adet}`, style: "primary" },
       ],
       [
         { text: "📝 Metinleri Gör", callback_data: "metin_onizle" },
@@ -2101,7 +2114,7 @@ function anaMenu(adet = 2, seciliKanallar = ["ig", "story", "threads", "facebook
       ],
       [
         { text: "❌ Bu turu atla (Havuza döner)", callback_data: "iptal" },
-        { text: "🗑️ Çöpe At", callback_data: `cope_menu:${adet}` },
+        { text: "🗑️ Çöpe At", callback_data: `cope_menu:${adet}`, style: "danger" },
       ],
     ],
   };
@@ -2109,16 +2122,15 @@ function anaMenu(adet = 2, seciliKanallar = ["ig", "story", "threads", "facebook
 
 const KALICI_ALT_MENU = {
   keyboard: [
-    [{ text: "⚡ Son Dakika" }, { text: "🔥 Popüler Haberler" }],
-    [{ text: "📖 Sözlük" }, { text: "✍️ Günün Gönderisi" }],
+    [{ text: "⚡ Son Dakika" }, { text: "✍️ Günün Gönderisi" }],
     [{ text: "🎛 Kontrol Paneli" }, { text: "📊 Durum" }],
   ],
   resize_keyboard: true,
-  is_persistent: true,
+  is_persistent: false,
   input_field_placeholder: "Komut seçin, haber linki yapıştırın veya fotoğraflı metin atın...",
 };
 
-function copeSebepMenusu(adet = 2, seciliKanallar = ["ig", "story", "threads", "facebook", "youtube", "tiktok", "linkedin"]) {
+function copeSebepMenusu(adet = 2, seciliKanallar = ["ig", "story", "threads", "facebook", "youtube", "linkedin"]) {
   return {
     inline_keyboard: [
       ...kanalButonlariSatirlari(seciliKanallar),
@@ -2133,7 +2145,7 @@ function copeSebepMenusu(adet = 2, seciliKanallar = ["ig", "story", "threads", "
       ],
       [
         { text: "⚠️ Hassas / riskli konu", callback_data: "cope_neden:riskli" },
-        { text: "🗑️ Sebepsiz çöpe at", callback_data: "cope_at" },
+        { text: "🗑️ Sebepsiz çöpe at", callback_data: "cope_at", style: "danger" },
       ],
       [{ text: "↩️ Ana Menüye Dön", callback_data: `geri:${adet}` }],
     ],
@@ -2318,7 +2330,7 @@ function slaytIslemMenusu(sira, adet, seciliKanallar = ["ig", "story", "threads"
 
 // Geriye dönük uyumluluk takma adları
 const standartOnayMenusu = (id, kanallar) => anaMenu(2, ["ig", "story", "threads", "facebook"]);
-const reelsOnayMenusu = (id, kanallar) => anaMenu(2, ["reels", "story", "threads", "facebook", "youtube", "tiktok"]);
+const reelsOnayMenusu = (id, kanallar) => anaMenu(2, ["reels", "story", "threads", "facebook", "youtube"]);
 const formatSecimMenusu = (id) => slaytSecimMenusu(2);
 const metinSecimMenusu = (id, tur) => metinMenusu(2);
 const fotoSecimMenusu = (id, tur) => fotoMenusu(2);
@@ -2417,7 +2429,7 @@ const ZAMANLI_ISLER = {
   "30 18 * * *": { olay: "hatirlat",     slot: "hatirlat_aksam",    ad: "Onay hatırlatıcı" },    // 21:30 TR
 };
 const ZAMANLI_TETIK_DENEME = 3;
-const SAATLIK_HABER_CRON = "12 2,5-20,23 * * *";
+const SAATLIK_HABER_CRON = "12 2,5-21,23 * * *";
 
 // Zamanlanmış işi GitHub'a yollar. GitHub 5xx/ağ hatası verirse kısa beklemelerle yeniden dener (Cloudflare cron'u
 // başarısız çalıştırmayı kendisi yeniden denemez); yine olmazsa gruba haber verir: sessizce gün kaybolmasın.
@@ -2455,11 +2467,24 @@ function trSaati(an) {
 }
 
 function menuAdedi(klavye) {
-  for (const b of klavye.flat()) {
-    const m = /^(?:yayin_geri|ses_menu):(\d{1,2})$/.exec(String(b.callback_data || ""));
+  for (const b of (klavye || []).flat()) {
+    const m = /^(?:yayin_menu|yayin_geri|ses_menu|slayt_menu|foto_menu|metin_menu|cope_menu):(\d{1,2})/.exec(String(b.callback_data || ""));
     if (m) return parseInt(m[1], 10);
   }
   return 2;
+}
+
+function islemKlavyesi(etiket, klavye = []) {
+  const adet = menuAdedi(klavye);
+  const secili = seciliKanallariCikar(klavye);
+  const kStr = secili ? kanallariKodla(secili) : "";
+  const kurtarCb = kStr ? `kurtar_menu:${adet}:${kStr}` : `kurtar_menu:${adet}`;
+  return {
+    inline_keyboard: [
+      [{ text: etiket, callback_data: "isleniyor" }],
+      [{ text: "↩️ Menüyü Geri Getir", callback_data: kurtarCb }],
+    ],
+  };
 }
 
 // Vakti gelen planları yayınlar. GitHub yalnızca gerçek iş varken uyandırılır.

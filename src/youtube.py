@@ -92,7 +92,16 @@ def projeleri_getir() -> List[Dict[str, Any]]:
 
 
 def azami_gunluk_video() -> int:
-    """Mevcut YouTube proje sayısına göre günlük azami video kotasını döner (proje başına 5 video)."""
+    """Günlük azami video kotasını döner (`youtube.gunluk_azami_video` 0/'KAPALI' ise sınırsız = 0)."""
+    ayar = config.ayar_al("youtube.gunluk_azami_video", None)
+    if ayar is not None:
+        metin = str(ayar).strip().upper()
+        if metin in ("0", "KAPALI", "FALSE", "SINIRSIZ", "YOK", ""):
+            return 0
+        try:
+            return max(0, int(ayar))
+        except (ValueError, TypeError):
+            pass
     p_sayisi = len(projeleri_getir())
     return max(5, p_sayisi * 5)
 
@@ -195,10 +204,10 @@ def shorts_yukle(
     if not yol.exists() or yol.stat().st_size == 0:
         return {"durum": False, "hata": f"Video dosyası bulunamadı veya boş: {yol}"}
 
-    # 1. Günlük YouTube Kota Denetimi (Mevcut proje sayısına göre dinamik)
+    # 1. Günlük YouTube Kota Denetimi (0 = yazılımsal sınır kapalı)
     yuklenen_bugun = gunluk_yukleme_sayisi_al()
     azami_video = azami_gunluk_video()
-    if yuklenen_bugun >= azami_video:
+    if azami_video > 0 and yuklenen_bugun >= azami_video:
         log.warning(
             "YouTube günlük kota koruması: bugün zaten %d video yüklendi (azami: %d). Kota aşımını önlemek için atlanıyor.",
             yuklenen_bugun,

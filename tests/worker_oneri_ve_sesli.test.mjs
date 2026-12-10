@@ -320,3 +320,42 @@ test("metin_onizle slayt adedi yerine içerik #ID taşır ve uyari_sil yalnız k
   assert.equal(dispatchler[0].client_payload.eylem, "mesaj_sil");
   assert.equal(dispatchler[0].client_payload.mesaj_id, 20);
 });
+
+test("/haber <kelime> havuz araması, durum_mesaj_id ve slayt işleminde kanallı kurtar_menu", async () => {
+  const eskiFetch = globalThis.fetch;
+  globalThis.fetch = async (url, secenek = {}) => {
+    const res = await eskiFetch(url, secenek);
+    if (String(url).endsWith("/sendMessage")) {
+      return new Response(JSON.stringify({ ok: true, result: { message_id: 901 } }), { status: 200 });
+    }
+    return res;
+  };
+
+  dispatchler = [];
+  telegramlar = [];
+  await yaz("/haber silivri arsa");
+  assert.equal(dispatchler.length, 1);
+  assert.equal(dispatchler[0].event_type, "haber_oneri");
+  assert.equal(dispatchler[0].client_payload.aranan, "silivri arsa");
+  assert.equal(dispatchler[0].client_payload.durum_mesaj_id, 901);
+
+  // slayt_carpici:2 seçili kanalları kurtar_menu'ye gömüp güvenlik tuşu bırakmalı
+  dispatchler = [];
+  telegramlar = [];
+  await tikla("slayt_carpici:2", kanallar(["ig", "threads"]));
+  assert.equal(dispatchler.length, 1);
+  assert.equal(dispatchler[0].event_type, "slayt_islem");
+  const guncelKlavye = telegramlar.filter((t) => t.yontem === "editMessageText").pop().govde.reply_markup.inline_keyboard;
+  const kurtarBtn = guncelKlavye.flat().find((b) => String(b.callback_data || "").startsWith("kurtar_menu:"));
+  assert.ok(kurtarBtn, "slayt_* işleminde Menüyü Geri Getir butonu olmalı");
+  assert.match(kurtarBtn.callback_data, /^kurtar_menu:\d+:i,t$/);
+
+  await tikla(kurtarBtn.callback_data, guncelKlavye);
+  const geriKlavye = telegramlar.filter((t) => t.yontem === "editMessageText").pop().govde.reply_markup.inline_keyboard.flat();
+  const igBtn = geriKlavye.find((b) => b.callback_data === "kanal:ig");
+  const thBtn = geriKlavye.find((b) => b.callback_data === "kanal:threads");
+  const fbBtn = geriKlavye.find((b) => b.callback_data === "kanal:facebook");
+  assert.ok(igBtn.text.startsWith("✅"));
+  assert.ok(thBtn.text.startsWith("✅"));
+  assert.ok(fbBtn.text.startsWith("⬜"));
+});

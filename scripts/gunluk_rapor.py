@@ -163,7 +163,7 @@ def main() -> int:
     if not args.sessiz:
         try:
             from src import telegram_bot
-            m_id_env = config.env_al("MESAJ_ID")
+            m_id_env = config.env_al("MESAJ_ID") or config.env_al("DURUM_MESAJ_ID")
             m_id = int(m_id_env) if m_id_env and str(m_id_env).isdigit() else None
 
             if args.sade:

@@ -57,11 +57,6 @@ def _yeni_haber_kaydet(
 
 def haberden_icerik_hazirla(haber: Dict[str, Any], brief: Dict[str, Any]) -> bool:
     """Triyajdan geçmiş haberi, konu bankası akışıyla AYNI yoldan içeriğe çevirir."""
-    istemci.mesaj_gonder(
-        f"📰 <b>Haber içeriği</b> · {brief['sutun']} · {brief['bicim']} · puan {brief['_guven']}\n"
-        f"<i>{haber.get('orijinal_baslik', '')[:120]}</i>\n\nİçerik hazırlanıyor..."
-    )
-
     if not brief.get("_dayanak"):
         brief["_dayanak"] = haber.get("orijinal_ozet") or haber.get("orijinal_baslik") or ""
     brief["bicim"] = "B5"
@@ -108,11 +103,6 @@ def konu_bankasindan_hazirla(gun: Optional[int] = None, oto_yayin: bool = False)
             "<code>data/konu_bankasi.yaml</code> dosyasına yeni konu eklenmeli."
         )
         return False
-
-    istemci.mesaj_gonder(
-        f"⏳ <b>{konu['kod']}</b> · {konu['sutun']} · {konu['bicim']}\n"
-        f"<i>{konu['baslik']}</i>\n\nİçerik hazırlanıyor..."
-    )
 
     veri = generate_text.konudan_uret(konu)
     if not veri:
@@ -187,17 +177,9 @@ def slot_icerigi_hazirla_ve_sun(slot: str = "bilgilendirici", oto_yayin: Optiona
 
 def _format_hazirla(format_turu: Optional[str] = None, oto_yayin: bool = False) -> bool:
     """Özel format (sozluk, nedir_dogrusu, vaka, net_cevap) üretir; oto_yayin yalnızca zamanlı otorite döngüsünde True olur."""
-    etiketler = {
-        "sozluk": "📖 EDM Gayrimenkul Sözlüğü",
-        "nedir_dogrusu": "⚖️ Nedir Doğrusu?",
-        "vaka": "📂 Örnek Olay",
-        "net_cevap": "❓ Net Cevap Rehberi",
-    }
-    format_etiketi = etiketler.get(format_turu or "", "Otorite İçeriği")
     havuzdan = havuz.havuzdan_sun(format_turu or "", oto_yayin=True) if oto_yayin else havuz.havuzdan_sun(format_turu or "")
     if havuzdan is not None:
         return havuzdan
-    istemci.mesaj_gonder(f"⏳ <b>{format_etiketi}</b> için sıradaki konu hazırlanıyor...")
 
     konu = konu_bankasi.sonraki_konu(format_turu=format_turu)
     if not konu:

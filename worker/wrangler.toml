@@ -44,7 +44,7 @@ GITHUB_REPOSITORY = "edmyapigayrimenkul/postedm"
 #     "17 15 * * *"  18:17 TR  haber önerisi (akşam)   → haber_oneri
 #     "0 16 * * *"   19:00 TR  akşam reels (otorite)   → slot_hazirla
 #     "30 18 * * *"  21:30 TR  onay hatırlatıcı (akşam)→ hatirlat
-#     "12 2,5-20,23 * * *" Saatlik haber & 7/24 oto → haber_saatlik
+#     "12 2,5-21,23 * * *" Saatlik haber & 7/24 oto → haber_saatlik
 #
 # GÜNDE İKİ KEZ OLMASIN (tests/test_sozlesme.py › test_tek_tetikleyici_kurali, tests/test_zamanli_isler.py): ilgili workflow'lardaki
 # aynı saatli GitHub cron'ları SİLİNMEDİ, gecikmeli YEDEK olarak duruyor; aynı slot aynı Türkiye gününde ikinci kez çalışmaz
@@ -60,7 +60,7 @@ crons = [
   "*/10 * * * *",
   "40 5 * * *", "17 6 * * *", "0 7 * * *", "30 9 * * *",
   "30 10 * * *", "17 15 * * *", "0 16 * * *", "30 18 * * *",
-  "12 2,5-20,23 * * *",
+  "12 2,5-21,23 * * *",
 ]
 
 # Planlar: anahtar plan:<telegram mesaj id>, değer JSON {an, payload, secili, ...}.

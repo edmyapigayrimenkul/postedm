@@ -144,7 +144,7 @@ test("bilinmeyen cron hiçbir şey yollamaz", async () => {
 });
 
 test("saatlik haber cron'u haber_saatlik dispatch'i yollar", async () => {
-  await cron("12 2,5-20,23 * * *");
+  await cron("12 2,5-21,23 * * *");
   assert.equal(dispatchler.length, 1);
   assert.equal(dispatchler[0].event_type, "haber_saatlik");
   assert.equal(dispatchler[0].client_payload.saatlik, true);

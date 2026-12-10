@@ -61,9 +61,6 @@ def _reels_hazirla_ve_sun(
     slaytları Telegram grubuna görsel olarak gönderir ve haberle birebir aynı
     onay kartı ve buton yapısıyla onaya sunar (oto_yayin aktif ve denetim temizse otomatik yayınlar).
     """
-    etiket = f" · {format_turu}" if format_turu else ""
-    istemci.mesaj_gonder(f"⏳ <b>EDM Reels Videosu (9:16 Dikey{etiket})</b> hazırlanıyor, lütfen bekleyin...")
-
     hedef_fmt = format_turu or "reels"
     konu = konu_bankasi.sonraki_konu(format_turu=hedef_fmt) if not konu_kodu else next((k for k in konu_bankasi.havuzu_yukle() if k["kod"] == konu_kodu), None)
     if not konu:

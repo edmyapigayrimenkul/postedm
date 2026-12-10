@@ -41,7 +41,10 @@ class TestTelegramInstabotSeviyesi(unittest.TestCase):
         # Varsayılanlar
         self.assertTrue(ayar.ayar_oku("oto_yayin"))
         self.assertTrue(ayar.ayar_oku("kanal_threads"))
+        self.assertFalse(ayar.ayar_oku("kanal_tiktok"))
         self.assertFalse(ayar.ayar_oku("reels_varsayilan"))
+        self.assertFalse(telegram_bot.varsayilan_kanallar()["tiktok"])
+        self.assertNotIn("tiktok", telegram_bot.hedefleri_filtrele("hepsi"))
 
         # Güncelleme
         basarili = ayar.ayar_kaydet("oto_yayin", False)
@@ -248,6 +251,55 @@ class TestTelegramInstabotSeviyesi(unittest.TestCase):
             self.assertIn(cmd, worker_js, f"Worker index.js eksik komut: {cmd}")
         for cb in ["ayarsec:", "incele:", "yayin_kontrol:", "kurtar:", "retry_kanal:"]:
             self.assertIn(cb, worker_js, f"Worker index.js eksik callback: {cb}")
+
+    @patch("src.telegram.istemci.mesaji_sil", return_value=True)
+    @patch("src.telegram.istemci.mesaji_guncelle", return_value=True)
+    def test_durum_adimi_ve_temizle(self, mock_guncelle, mock_sil):
+        """DURUM_MESAJ_ID varsa tek ilerleme çubuğu güncellenir ve işlem sonunda bir kez silinir."""
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("DURUM_MESAJ_ID", None)
+            telegram_bot.durum_adimi("Başlık", 1, 4, "Detay")
+            telegram_bot.durum_mesajini_temizle()
+            mock_guncelle.assert_not_called()
+            mock_sil.assert_not_called()
+
+        with patch.dict(os.environ, {"DURUM_MESAJ_ID": "98765"}, clear=False):
+            telegram_bot.durum_adimi("Başlık", 2, 4, "Adım 2")
+            mock_guncelle.assert_called_once()
+            self.assertEqual(mock_guncelle.call_args.args[0], 98765)
+            self.assertIn("%50", mock_guncelle.call_args.args[1])
+
+            telegram_bot.durum_mesajini_temizle()
+            telegram_bot.durum_mesajini_temizle()  # ikinci çağrı tekrar silmez
+            mock_sil.assert_called_once_with(98765)
+
+    @patch("src.telegram.istemci.mesaj_gonder", return_value={"message_id": 777})
+    def test_haber_havuzda_ara_ve_oner(self, mock_gonder):
+        """`/haber <kelime>` son 7 gün havuzunda arama yapıp öneri kartı sunmalı."""
+        from datetime import datetime, timezone
+        from src import haber_oneri
+
+        simdi = datetime.now(timezone.utc).isoformat()
+        with db._baglanti_al() as conn:
+            conn.execute(
+                """INSERT INTO haberler (kaynak, orijinal_baslik, orijinal_url, orijinal_ozet,
+                                         eklenme_tarihi, yayin_tarihi, onem_puani, kategori, durum)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'yeni')""",
+                ("AA", "Silivri Yeni İmar Planı Onaylandı", "https://example.com/silivri-imar",
+                 "Silivri Belediyesi imar planı detayları.", simdi, simdi, 8, "SEKTOREL"),
+            )
+            conn.commit()
+
+        bulunan = haber_oneri.havuzda_ara_ve_oner("silivri imar")
+        self.assertEqual(bulunan, 1)
+        mesaj = mock_gonder.call_args.args[0]
+        self.assertIn("Havuz Arama", mesaj)
+        self.assertIn("Silivri Yeni İmar Planı", mesaj)
+
+        mock_gonder.reset_mock()
+        yok = haber_oneri.havuzda_ara_ve_oner("bulunmayan_terim_xyz")
+        self.assertEqual(yok, 0)
+        self.assertIn("eşleşen haber bulunamadı", mock_gonder.call_args.args[0])
 
 
 if __name__ == "__main__":

@@ -105,7 +105,14 @@ def main() -> None:
                         help="Haber öneri havuzunda başlangıç ofseti")
     parser.add_argument("--haberden", dest="haberden_id",
                         help="Önerilen haber(ler)i triyajdan geçirip içerik olarak onaya sunar: 272 ya da 272,273")
+    parser.add_argument("--haber-ara", dest="haber_ara",
+                        help="/haber <kelime>: Havuzdaki haberlerde anahtar kelime arayıp öneri kartı sunar")
     args = parser.parse_args()
+
+    if args.haber_ara:
+        from src import haber_oneri
+        haber_oneri.havuzda_ara_ve_oner(args.haber_ara)
+        return
 
     # İnsan "İçeriğe çevir" ya da "▶️ Hazırla" dediyse duraklatma sorulmaz: bu bir elle istek
     if args.haberden_id:

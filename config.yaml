@@ -336,3 +336,5 @@ seslendirme:
 youtube:
   # "OTOMATIK": 75-105 dk private + publishAt HD/indeksleme ısınması; "KAPALI" veya 0: anında public
   isinma_dakika: "OTOMATIK"
+  # 2 Google Cloud projesi (Proje 1 + Yedek Proje 2) ile günde azami 12 Shorts (0: sınırsız)
+  gunluk_azami_video: 12

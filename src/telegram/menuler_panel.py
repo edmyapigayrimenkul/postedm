@@ -97,66 +97,81 @@ def format_secim_menusu(haber_id: int) -> Dict[str, Any]:
 
 
 def kontrol_merkezi_menusu(duraklatildi: bool = False, kalan_sure: str = "") -> Dict[str, Any]:
-    """Telegram /panel ve /menu komutları için interaktif kontrol paneli."""
-    duraklat_butonu = (
-        {"text": f"▶️ Botu Devam Ettir ({kalan_sure})", "callback_data": "devam_et"}
-        if duraklatildi
-        else {"text": "⏸️ Otomatik Akışı Duraklat", "callback_data": "duraklat_menu"}
-    )
+    """Telegram /panel ve /menu komutları için sade ana kontrol paneli (sık kullanılanlar)."""
     return {
         "inline_keyboard": [
             [
                 {"text": "📰 Günün Gönderisi", "callback_data": "hizli_uret:rotasyon"},
-                {"text": "🎬 Reels Videosu (9:16)", "callback_data": "hizli_uret:reels"},
-            ],
-            [
-                {"text": "📖 Sözlük", "callback_data": "hizli_uret:sozluk"},
-                {"text": "⚖️ Nedir Doğrusu?", "callback_data": "hizli_uret:nedir_dogrusu"},
-                {"text": "📂 Vaka Analizi", "callback_data": "hizli_uret:vaka"},
-            ],
-            [
-                {"text": "❓ Net Cevap", "callback_data": "hizli_uret:net_cevap"},
-                {"text": "🏛️ Klasik Otorite (B1)", "callback_data": "hizli_uret:b1"},
+                {"text": "🎬 Reels (9:16)", "callback_data": "hizli_uret:reels"},
             ],
             [
                 {"text": "🌐 Taze Haber", "callback_data": "hizli_uret:haber"},
+                {"text": "📖 Sözlük", "callback_data": "hizli_uret:sozluk"},
+            ],
+            [
                 {"text": "🔥 Popüler", "callback_data": "populer_tara"},
                 {"text": "☕ Bülten", "callback_data": "bulten_derle"},
             ],
             [
                 {"text": "📊 Durum & Takvim", "callback_data": "durum"},
                 {"text": "📰 Son Postlar", "callback_data": "sonpostlar"},
-                {"text": "📈 Kota Raporu", "callback_data": "kota_goster"},
+            ],
+            [
+                {"text": "⚙️ Ayarlar", "callback_data": "ayar"},
+                {"text": "🔧 Sistem & Diğer", "callback_data": "panel_sistem"},
+            ],
+        ]
+    }
+
+
+def kontrol_sistem_menusu(duraklatildi: bool = False, kalan_sure: str = "") -> Dict[str, Any]:
+    """Seyrek formatlar ve sistem yönetim araçları alt sekmesi."""
+    duraklat_butonu = (
+        {"text": f"▶️ Devam Et ({kalan_sure})", "callback_data": "devam_et"}
+        if duraklatildi
+        else {"text": "⏸️ Duraklat", "callback_data": "duraklat_menu"}
+    )
+    return {
+        "inline_keyboard": [
+            [
+                {"text": "⚖️ Nedir Doğrusu?", "callback_data": "hizli_uret:nedir_dogrusu"},
+                {"text": "📂 Vaka Analizi", "callback_data": "hizli_uret:vaka"},
+            ],
+            [
+                {"text": "❓ Net Cevap", "callback_data": "hizli_uret:net_cevap"},
+                {"text": "🏛️ Klasik (B1)", "callback_data": "hizli_uret:b1"},
             ],
             [
                 {"text": "🤖 Mod (Oto/Onaylı)", "callback_data": "mod_degistir"},
-                {"text": "⚙️ Ayarlar", "callback_data": "ayar"},
                 duraklat_butonu,
             ],
             [
                 {"text": "🩺 Sağlık", "callback_data": "saglik_testi"},
+                {"text": "📈 Kota Raporu", "callback_data": "kota_goster"},
                 {"text": "🔄 Havuz", "callback_data": "havuz_durum"},
-                {"text": "⏰ Hatırlat", "callback_data": "hatirlat_tetikle"},
             ],
             [
                 {"text": "⏰ Planlar", "callback_data": "planlar"},
+                {"text": "⏰ Hatırlat", "callback_data": "hatirlat_tetikle"},
                 {"text": "📋 Komutlar", "callback_data": "komut_guncelle"},
+            ],
+            [
                 {"text": "⌨️ Alt Menü", "callback_data": "altmenu_ac"},
+                {"text": "← Ana Panel", "callback_data": "panel"},
             ],
         ]
     }
 
 
 def kalici_alt_menu_klavyesi() -> Dict[str, Any]:
-    """Ekranın en altında duran kalıcı hızlı erişim klavyesi (ReplyKeyboardMarkup)."""
+    """Ekranın en altında duran sade 2x2 hızlı erişim klavyesi (ReplyKeyboardMarkup)."""
     return {
         "keyboard": [
-            [{"text": "⚡ Son Dakika"}, {"text": "🔥 Popüler Haberler"}],
-            [{"text": "📖 Sözlük"}, {"text": "✍️ Günün Gönderisi"}],
+            [{"text": "⚡ Son Dakika"}, {"text": "✍️ Günün Gönderisi"}],
             [{"text": "🎛 Kontrol Paneli"}, {"text": "📊 Durum"}],
         ],
         "resize_keyboard": True,
-        "is_persistent": True,
+        "is_persistent": False,
         "input_field_placeholder": "Komut seçin, haber linki yapıştırın veya fotoğraflı metin atın...",
     }
 
@@ -178,7 +193,7 @@ def cope_secim_menusu(adet: int = 2, kanallar: Optional[Dict[str, bool]] = None)
             ],
             [
                 {"text": "⚠️ Hassas / riskli konu", "callback_data": "cope_neden:riskli"},
-                {"text": "🗑️ Sebepsiz çöpe at", "callback_data": "cope_at"},
+                {"text": "🗑️ Sebepsiz çöpe at", "callback_data": "cope_at", "style": "danger"},
             ],
             [{"text": "↩️ Ana Menüye Dön", "callback_data": f"geri:{adet}"}],
         ]

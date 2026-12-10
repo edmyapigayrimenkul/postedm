@@ -127,6 +127,27 @@ class TestYouTubeMeta(unittest.TestCase):
         self.assertEqual(ks.satirlar[0].durum, YAYINDA)
         self.assertIn("Planlandı (19:15 TSİ", ks.satirlar[0].metin)
 
+    def test_youtube_azami_gunluk_video_sifir_kotayi_kapatir(self):
+        with patch("src.config.ayar_al", return_value=0):
+            self.assertEqual(youtube.azami_gunluk_video(), 0)
+        with patch("src.config.ayar_al", return_value=12):
+            self.assertEqual(youtube.azami_gunluk_video(), 12)
+        with patch("src.config.ayar_al", return_value=0), \
+             patch("src.youtube.projeleri_getir", return_value=[{"proje_no": 1, "client_id": "c1", "client_secret": "s1", "refresh_token": "r1"}]), \
+             patch("src.youtube.access_token_al", return_value="tok"), \
+             patch("src.youtube.gunluk_yukleme_sayisi_al", return_value=25), \
+             patch("src.youtube.gunluk_yukleme_sayisi_artir"), \
+             patch("src.youtube.youtube_icin_sesli_video_hazirla", return_value=Path("x.mp4")), \
+             patch("src.youtube.db.ayar_oku", return_value="KAPALI"), \
+             patch("requests.post", return_value=MagicMock(status_code=200, headers={"Location": "https://upload.url"})), \
+             patch.object(Path, "exists", return_value=True), \
+             patch.object(Path, "stat", return_value=MagicMock(st_size=512)), \
+             patch.object(Path, "read_bytes", return_value=b"v" * 512), \
+             patch("requests.put", return_value=MagicMock(status_code=200, json=lambda: {"id": "vid_nolimit"})):
+            res = youtube.shorts_yukle("video.mp4", baslik="Kota Testi", aciklama="Test")
+        self.assertTrue(res["durum"])
+        self.assertEqual(res["video_id"], "vid_nolimit")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -270,7 +270,8 @@ class TestHataDayaniklik(unittest.TestCase):
                 self.assertEqual(sayi, 5)
 
                 # 5 limitinde shorts_yukle çağrılırsa kota uyarısı vermeli ve durum=False dönmeli
-                res = youtube.shorts_yukle(tmp_vid.name, "Test Shorts", "Açıklama")
+                with patch("src.config.ayar_al", return_value=5):
+                    res = youtube.shorts_yukle(tmp_vid.name, "Test Shorts", "Açıklama")
                 self.assertFalse(res["durum"])
                 self.assertTrue(res.get("kota_siniri"))
 

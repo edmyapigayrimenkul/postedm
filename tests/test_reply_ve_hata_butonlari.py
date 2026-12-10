@@ -93,12 +93,17 @@ class TestReplyVeHataButonlari(unittest.TestCase):
             capture_output=True,
             text=True,
         )
-    def test_09_ana_menu_yeniden_uret_ve_mesaji_sil(self):
+    def test_09_ana_menu_sade_ve_renkli_stiller(self):
         from src import telegram_bot
         menu = telegram_bot.ana_menu(adet=3)
-        callbacks = [btn["callback_data"] for row in menu["inline_keyboard"] for btn in row]
-        self.assertIn("yenile:3", callbacks)
-        self.assertIn("mesaji_sil", callbacks)
+        dugmeler = [btn for row in menu["inline_keyboard"] for btn in row]
+        callbacks = [btn["callback_data"] for btn in dugmeler]
+        self.assertNotIn("yenile:3", callbacks)
+        self.assertNotIn("mesaji_sil", callbacks)
+        stiller = {btn["callback_data"]: btn.get("style") for btn in dugmeler}
+        self.assertEqual(stiller.get("yayin_menu:3"), "success")
+        self.assertEqual(stiller.get("ses_menu:3"), "primary")
+        self.assertEqual(stiller.get("cope_menu:3"), "danger")
 
     def test_10_son_onay_istegi_mesajlarini_getir_ve_sil(self):
         from unittest.mock import patch

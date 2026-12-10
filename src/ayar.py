@@ -28,7 +28,7 @@ VARSAYILANLAR: Dict[str, Any] = {
     "oto_yayin": True,
     "kanal_threads": True,
     "kanal_fb": True,
-    "kanal_tiktok": True,
+    "kanal_tiktok": False,
     "kanal_youtube": True,
     "kanal_linkedin": True,
 }
@@ -95,7 +95,7 @@ def ayar_menusu() -> Dict[str, Any]:
             [{"text": f"{mod_simge} {mod_etiketi}", "callback_data": f"ayarsec:oto_yayin:{mod_hedef}"}],
             _satir("🧵 Threads Paylaşımı", "kanal_threads", bool(kanallar.get("threads", True))),
             _satir("📘 Facebook Paylaşımı", "kanal_fb", bool(kanallar.get("facebook", True))),
-            _satir("🎵 TikTok Paylaşımı", "kanal_tiktok", bool(kanallar.get("tiktok", True))),
+            _satir("🎵 TikTok Paylaşımı", "kanal_tiktok", bool(kanallar.get("tiktok", False))),
             _satir("▶️ YouTube Shorts", "kanal_youtube", bool(kanallar.get("youtube", True))),
             _satir("💼 LinkedIn Paylaşımı", "kanal_linkedin", bool(kanallar.get("linkedin", True))),
             [{"text": "← Kontrol Paneli", "callback_data": "panel"}],

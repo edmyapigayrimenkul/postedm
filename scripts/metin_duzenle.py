@@ -288,6 +288,7 @@ def main():
         sys.exit(1)
 
     log.info("İçerik tespit edildi: tur=%s, ref_id=%s", tur, ref_id)
+    telegram_bot.durum_adimi("Metin Düzenleniyor", 2, 4, "Yeni metin uygulanıp slaytlar yeniden çiziliyor…")
 
     basarili = False
     if tur == "ilan":
@@ -295,6 +296,7 @@ def main():
     else:
         basarili = haber_metni_guncelle(int(ref_id), icerik, yeni_baslik, yeni_aciklama, sira=sira)
 
+    telegram_bot.durum_mesajini_temizle()
     if basarili:
         kullanici_notu = f" ({args.gonderen})" if args.gonderen else ""
         bildirim = (

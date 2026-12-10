@@ -86,9 +86,13 @@ class TestInstabotYeniModuller(unittest.TestCase):
         self.assertGreaterEqual(len(bolumler[1]), 1)
 
     def test_youtube_coklu_proje_kotasi(self):
-        """YouTube proje sayısına göre dinamik günlük kota hesabı (5 video / proje)."""
-        azami = youtube.azami_gunluk_video()
-        self.assertGreaterEqual(azami, 5)
+        """YouTube proje sayısına göre dinamik günlük kota hesabı (5 video / proje; config=12)."""
+        from unittest.mock import patch
+
+        with patch("src.config.ayar_al", return_value=None):
+            azami = youtube.azami_gunluk_video()
+            self.assertGreaterEqual(azami, 5)
+        self.assertEqual(youtube.azami_gunluk_video(), 12)
 
 
 if __name__ == "__main__":

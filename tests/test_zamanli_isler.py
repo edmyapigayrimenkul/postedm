@@ -69,7 +69,7 @@ class TestUcYerinUyumu(unittest.TestCase):
         self.assertEqual(len(tablo), 8, f"ZAMANLI_ISLER 8 iş içermeli (3 içerik turu, rapor, 2 haber önerisi, 2 hatırlatma): {tablo}")
 
     def test_wrangler_crons_worker_tablosu_ve_plan_cronu_ile_ayni(self):
-        beklenen = set(_worker_tablosu()) | {"*/10 * * * *", "12 2,5-20,23 * * *"}
+        beklenen = set(_worker_tablosu()) | {"*/10 * * * *", "12 2,5-21,23 * * *"}
         self.assertEqual(set(_wrangler_cronlari()), beklenen,
                          "wrangler.toml › triggers.crons ile index.js › ZAMANLI_ISLER (+ plan cron'u) birebir aynı olmalı: "
                          "tabloda olup toml'da olmayan iş hiç tetiklenmez, toml'da olup tabloda olmayan cron boşa çalışır.")

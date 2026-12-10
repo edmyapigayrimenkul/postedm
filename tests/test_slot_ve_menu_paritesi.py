@@ -182,18 +182,26 @@ class TestSlotVeMenuParitesi(unittest.TestCase):
         self.assertIn("cope_menu:3", [b["callback_data"] for r in telegram_bot.ana_menu(adet=3)["inline_keyboard"] for b in r])
         self.assertIn("cope_at", [b["callback_data"] for r in telegram_bot.cope_secim_menusu(adet=3)["inline_keyboard"] for b in r])
 
-        # Kontrol paneli butonları
+        # Kontrol paneli butonları (2 sekme: ana panel + sistem/diğer)
         panel = telegram_bot.kontrol_merkezi_menusu()
+        sistem = telegram_bot.kontrol_sistem_menusu()
         p_cb = [btn["callback_data"] for row in panel["inline_keyboard"] for btn in row]
+        s_cb = [btn["callback_data"] for row in sistem["inline_keyboard"] for btn in row]
         self.assertIn("hizli_uret:rotasyon", p_cb)
         self.assertIn("hizli_uret:reels", p_cb)
-        self.assertIn("hizli_uret:sozluk", p_cb)
-        self.assertIn("hizli_uret:nedir_dogrusu", p_cb)
-        self.assertIn("hizli_uret:vaka", p_cb)
-        self.assertIn("hizli_uret:net_cevap", p_cb)
         self.assertIn("hizli_uret:haber", p_cb)
-        self.assertIn("hizli_uret:b1", p_cb)
-        self.assertIn("mod_degistir", p_cb)
+        self.assertIn("hizli_uret:sozluk", p_cb)
+        self.assertIn("panel_sistem", p_cb)
+        self.assertIn("hizli_uret:nedir_dogrusu", s_cb)
+        self.assertIn("hizli_uret:vaka", s_cb)
+        self.assertIn("hizli_uret:net_cevap", s_cb)
+        self.assertIn("hizli_uret:b1", s_cb)
+        self.assertIn("mod_degistir", s_cb)
+        self.assertIn("panel", s_cb)
+
+        alt_menu = telegram_bot.kalici_alt_menu_klavyesi()
+        self.assertEqual(len(alt_menu["keyboard"]), 2)
+        self.assertFalse(alt_menu["is_persistent"])
 
     def test_komutlar_sozlugu(self):
         """Komutlar sözlüğünde /gonderi, /reels, /haber, /otomatik, /onayli ve tüm temel komutlar tanımlı olmalı."""

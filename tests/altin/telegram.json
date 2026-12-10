@@ -1636,7 +1636,7 @@
        ]
       ]
      },
-     "text": "📊 <b>EDM SİSTEM & YAYIN DURUMU</b>\n\n• <b>Otomasyon:</b> 🟢 Aktif (Zamanlanmış Akış)\n• <b>Yayın Kanalları:</b> ✅ IG · ⬜ REELS · ✅ STORY · ✅ THREADS · ✅ FACEBOOK · ✅ YOUTUBE · ✅ TIKTOK · ✅ LINKEDIN\n• <b>Konu Bankası:</b> 80/120 bakir konu (~11 hafta)\n• <b>Sütun Dağılımı:</b> S1:20 · S2:25 · S3:20 · S4:15\n• <b>Son Yayın:</b> Henüz kayıt yok\n\n<i>Otomatik akış: 10:00 Günün Gönderisi · 12:30 Sözlük (6 günde bir) · 19:00 Reels · Saatlik Akıllı Haber (günde 1-5 oto-yayın).</i>"
+     "text": "📊 <b>EDM SİSTEM & YAYIN DURUMU</b>\n\n• <b>Otomasyon:</b> 🟢 Aktif (Zamanlanmış Akış)\n• <b>Yayın Kanalları:</b> ✅ IG · ⬜ REELS · ✅ STORY · ✅ THREADS · ✅ FACEBOOK · ✅ YOUTUBE · ⬜ TIKTOK · ✅ LINKEDIN\n• <b>Konu Bankası:</b> 80/120 bakir konu (~11 hafta)\n• <b>Sütun Dağılımı:</b> S1:20 · S2:25 · S3:20 · S4:15\n• <b>Son Yayın:</b> Henüz kayıt yok\n\n<i>Otomatik akış: 10:00 Günün Gönderisi · 12:30 Sözlük (6 günde bir) · 19:00 Reels · Saatlik Akıllı Haber (günde 1-5 oto-yayın).</i>"
     },
     "metot": "editMessageText",
     "zaman_asimi": 25
@@ -1691,7 +1691,7 @@
        ]
       ]
      },
-     "text": "📊 <b>EDM SİSTEM & YAYIN DURUMU</b>\n\n• <b>Otomasyon:</b> 🟢 Aktif (Zamanlanmış Akış)\n• <b>Yayın Kanalları:</b> ✅ IG · ⬜ REELS · ✅ STORY · ✅ THREADS · ✅ FACEBOOK · ✅ YOUTUBE · ✅ TIKTOK · ✅ LINKEDIN\n• <b>Konu Bankası:</b> 80/120 bakir konu (~11 hafta)\n• <b>Sütun Dağılımı:</b> S1:20 · S2:25 · S3:20 · S4:15\n• <b>Son Yayın:</b> #98 — Manşet 98\n\n<i>Otomatik akış: 10:00 Günün Gönderisi · 12:30 Sözlük (6 günde bir) · 19:00 Reels · Saatlik Akıllı Haber (günde 1-5 oto-yayın).</i>"
+     "text": "📊 <b>EDM SİSTEM & YAYIN DURUMU</b>\n\n• <b>Otomasyon:</b> 🟢 Aktif (Zamanlanmış Akış)\n• <b>Yayın Kanalları:</b> ✅ IG · ⬜ REELS · ✅ STORY · ✅ THREADS · ✅ FACEBOOK · ✅ YOUTUBE · ⬜ TIKTOK · ✅ LINKEDIN\n• <b>Konu Bankası:</b> 80/120 bakir konu (~11 hafta)\n• <b>Sütun Dağılımı:</b> S1:20 · S2:25 · S3:20 · S4:15\n• <b>Son Yayın:</b> #98 — Manşet 98\n\n<i>Otomatik akış: 10:00 Günün Gönderisi · 12:30 Sözlük (6 günde bir) · 19:00 Reels · Saatlik Akıllı Haber (günde 1-5 oto-yayın).</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -1703,7 +1703,7 @@
   "cagrilar": [
    "{\"args\": [\"F1-001\"], \"islev\": \"konu_bankasi.kullanildi_isaretle\", \"kwargs\": {\"format_turu\": \"finans\", \"haber_id\": 1}}",
    "{\"args\": [\"P:finans.mp4\"], \"islev\": \"ses.sesli_video_hazirla\", \"kwargs\": {\"ses_seviyesi\": 0.2}}",
-   "{\"args\": [[\"<PY>\", \"<KOK>/scripts/yayinla.py\", \"--tur\", \"haber\", \"--id\", \"1\", \"--hedef\", \"ig,threads,story,tiktok,facebook,youtube,linkedin\"]], \"islev\": \"subprocess.run\", \"kwargs\": {}}",
+   "{\"args\": [[\"<PY>\", \"<KOK>/scripts/yayinla.py\", \"--tur\", \"haber\", \"--id\", \"1\", \"--hedef\", \"ig,threads,story,facebook,youtube,linkedin\"]], \"islev\": \"subprocess.run\", \"kwargs\": {}}",
    "{\"args\": [[\"<TMP>/cizim/haber_1_besleme_1.jpg\", \"<TMP>/cizim/haber_1_besleme_2.jpg\", \"<TMP>/cizim/haber_1_besleme_3.jpg\", \"<TMP>/cizim/haber_1_besleme_4.jpg\"]], \"islev\": \"video.slaytlardan_reels_uret\", \"kwargs\": {}}",
    "{\"args\": [[\"P:haber_1_besleme_1.jpg\", \"P:haber_1_besleme_2.jpg\", \"P:haber_1_besleme_3.jpg\", \"P:haber_1_besleme_4.jpg\"]], \"islev\": \"upload_image.coklu_gorsel_yukle\", \"kwargs\": {}}",
    "{\"args\": [], \"islev\": \"konu_bankasi.sonraki_finans_konusu\", \"kwargs\": {\"format_turu\": \"finans\"}}",
@@ -2059,7 +2059,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -2069,10 +2069,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -2104,27 +2106,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n🏛 <b>YENİ OTORİTE İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> HUKUK &amp; YATIRIM REHBERİ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n🏛 <b>YENİ OTORİTE İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> HUKUK &amp; YATIRIM REHBERİ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -2331,7 +2324,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -2341,10 +2334,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -2376,27 +2371,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n🏛 <b>YENİ OTORİTE İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> HUKUK &amp; YATIRIM REHBERİ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n🏛 <b>YENİ OTORİTE İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> HUKUK &amp; YATIRIM REHBERİ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -2408,7 +2394,7 @@
   "cagrilar": [
    "{\"args\": [\"F1-001\"], \"islev\": \"konu_bankasi.kullanildi_isaretle\", \"kwargs\": {\"format_turu\": \"finans\", \"haber_id\": 1}}",
    "{\"args\": [\"P:finans.mp4\"], \"islev\": \"ses.sesli_video_hazirla\", \"kwargs\": {\"ses_seviyesi\": 0.2}}",
-   "{\"args\": [[\"<PY>\", \"<KOK>/scripts/yayinla.py\", \"--tur\", \"haber\", \"--id\", \"1\", \"--hedef\", \"ig,threads,story,tiktok,facebook,youtube,linkedin\"]], \"islev\": \"subprocess.run\", \"kwargs\": {}}",
+   "{\"args\": [[\"<PY>\", \"<KOK>/scripts/yayinla.py\", \"--tur\", \"haber\", \"--id\", \"1\", \"--hedef\", \"ig,threads,story,facebook,youtube,linkedin\"]], \"islev\": \"subprocess.run\", \"kwargs\": {}}",
    "{\"args\": [[\"<TMP>/cizim/haber_1_besleme_1.jpg\", \"<TMP>/cizim/haber_1_besleme_2.jpg\", \"<TMP>/cizim/haber_1_besleme_3.jpg\", \"<TMP>/cizim/haber_1_besleme_4.jpg\"]], \"islev\": \"video.slaytlardan_reels_uret\", \"kwargs\": {}}",
    "{\"args\": [[\"P:haber_1_besleme_1.jpg\", \"P:haber_1_besleme_2.jpg\", \"P:haber_1_besleme_3.jpg\", \"P:haber_1_besleme_4.jpg\"]], \"islev\": \"upload_image.coklu_gorsel_yukle\", \"kwargs\": {}}",
    "{\"args\": [], \"islev\": \"konu_bankasi.sonraki_finans_konusu\", \"kwargs\": {\"format_turu\": \"finans\"}}",
@@ -2545,7 +2531,7 @@
  "finans_video_uretilemez_yine_yayinlar": {
   "cagrilar": [
    "{\"args\": [\"F1-001\"], \"islev\": \"konu_bankasi.kullanildi_isaretle\", \"kwargs\": {\"format_turu\": \"finans\", \"haber_id\": 1}}",
-   "{\"args\": [[\"<PY>\", \"<KOK>/scripts/yayinla.py\", \"--tur\", \"haber\", \"--id\", \"1\", \"--hedef\", \"ig,threads,story,tiktok,facebook,youtube,linkedin\"]], \"islev\": \"subprocess.run\", \"kwargs\": {}}",
+   "{\"args\": [[\"<PY>\", \"<KOK>/scripts/yayinla.py\", \"--tur\", \"haber\", \"--id\", \"1\", \"--hedef\", \"ig,threads,story,facebook,youtube,linkedin\"]], \"islev\": \"subprocess.run\", \"kwargs\": {}}",
    "{\"args\": [[\"<TMP>/cizim/haber_1_besleme_1.jpg\", \"<TMP>/cizim/haber_1_besleme_2.jpg\", \"<TMP>/cizim/haber_1_besleme_3.jpg\", \"<TMP>/cizim/haber_1_besleme_4.jpg\"]], \"islev\": \"video.slaytlardan_reels_uret\", \"kwargs\": {}}",
    "{\"args\": [[\"P:haber_1_besleme_1.jpg\", \"P:haber_1_besleme_2.jpg\", \"P:haber_1_besleme_3.jpg\", \"P:haber_1_besleme_4.jpg\"]], \"islev\": \"upload_image.coklu_gorsel_yukle\", \"kwargs\": {}}",
    "{\"args\": [], \"islev\": \"konu_bankasi.sonraki_finans_konusu\", \"kwargs\": {\"format_turu\": \"finans\"}}",
@@ -2805,7 +2791,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -2815,10 +2801,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -2850,27 +2838,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n📂 <b>VAKA ANALİZİ ONAY BEKLİYOR (#131)</b>\n\n<b>Kategori:</b> HUKUKİ VAKA ANALİZİ\n<b>Dayanak:</b> EDM Konu Bankası // S1-001\n<b>Manşet:</b> Manşet 131\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #131\n\n<pre><code>[instagram] Açıklama 131</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n📂 <b>VAKA ANALİZİ ONAY BEKLİYOR (#131)</b>\n\n<b>Kategori:</b> HUKUKİ VAKA ANALİZİ\n<b>Dayanak:</b> EDM Konu Bankası // S1-001\n<b>Manşet:</b> Manşet 131\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #131\n\n<blockquote>[instagram] Açıklama 131</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -3042,7 +3021,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -3052,10 +3031,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -3087,27 +3068,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n⚖️ <b>NEDİR DOĞRUSU İÇERİĞİ ONAY BEKLİYOR (#130)</b>\n\n<b>Kategori:</b> NEDİR DOĞRUSU?\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 130\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #130\n\n<pre><code>[instagram] Açıklama 130</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n⚖️ <b>NEDİR DOĞRUSU İÇERİĞİ ONAY BEKLİYOR (#130)</b>\n\n<b>Kategori:</b> NEDİR DOĞRUSU?\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 130\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #130\n\n<blockquote>[instagram] Açıklama 130</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -3521,6 +3493,13 @@
      "durum": "bekliyor",
      "referans_id": "140",
      "telegram_chat_id": -100123,
+     "telegram_mesaj_id": 5001,
+     "tur": "haber_album"
+    },
+    {
+     "durum": "bekliyor",
+     "referans_id": "140",
+     "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5002,
      "tur": "haber_album"
     },
@@ -3543,29 +3522,12 @@
      "referans_id": "140",
      "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5005,
-     "tur": "haber_album"
-    },
-    {
-     "durum": "bekliyor",
-     "referans_id": "140",
-     "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5006,
      "tur": "haber"
     }
    ]
   },
   "donus": true,
   "http": [
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "📰 <b>Haber içeriği</b> · S1 · B5 · puan 7\n<i>Emlak vergisinde yeni dönem</i>\n\nİçerik hazırlanıyor..."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
    {
     "data": {
      "chat_id": "-100123",
@@ -3650,7 +3612,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -3660,10 +3622,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -3695,27 +3659,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n📰 <b>GÜNCEL HABER BÜLTENİ ONAY BEKLİYOR (#140)</b>\n\n<b>Kategori:</b> GÜNCEL HABER &amp; GÜNDEM\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #140\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n📰 <b>GÜNCEL HABER BÜLTENİ ONAY BEKLİYOR (#140)</b>\n\n<b>Kategori:</b> GÜNCEL HABER &amp; GÜNDEM\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #140\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -3753,16 +3708,6 @@
   },
   "donus": false,
   "http": [
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "📰 <b>Haber içeriği</b> · S1 · B5 · puan 7\n<i>Emlak vergisinde yeni dönem</i>\n\nİçerik hazırlanıyor..."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
    {
     "json": {
      "chat_id": "-100123",
@@ -3847,6 +3792,13 @@
      "durum": "bekliyor",
      "referans_id": "1",
      "telegram_chat_id": -100123,
+     "telegram_mesaj_id": 5001,
+     "tur": "haber_album"
+    },
+    {
+     "durum": "bekliyor",
+     "referans_id": "1",
+     "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5002,
      "tur": "haber_album"
     },
@@ -3869,29 +3821,12 @@
      "referans_id": "1",
      "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5005,
-     "tur": "haber_album"
-    },
-    {
-     "durum": "bekliyor",
-     "referans_id": "1",
-     "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5006,
      "tur": "haber"
     }
    ]
   },
   "donus": true,
   "http": [
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "⏳ <b>S1-001</b> · S1 · B1\n<i>Önalım hakkı nedir?</i>\n\nİçerik hazırlanıyor..."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
    {
     "data": {
      "chat_id": "-100123",
@@ -3976,7 +3911,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -3986,10 +3921,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -4021,27 +3958,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n🏛 <b>YENİ OTORİTE İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> HUKUK &amp; YATIRIM REHBERİ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n🏛 <b>YENİ OTORİTE İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> HUKUK &amp; YATIRIM REHBERİ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -4088,6 +4016,13 @@
      "durum": "bekliyor",
      "referans_id": "1",
      "telegram_chat_id": -100123,
+     "telegram_mesaj_id": 5001,
+     "tur": "haber_album"
+    },
+    {
+     "durum": "bekliyor",
+     "referans_id": "1",
+     "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5002,
      "tur": "haber_album"
     },
@@ -4110,29 +4045,12 @@
      "referans_id": "1",
      "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5005,
-     "tur": "haber_album"
-    },
-    {
-     "durum": "bekliyor",
-     "referans_id": "1",
-     "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5006,
      "tur": "haber"
     }
    ]
   },
   "donus": true,
   "http": [
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "⏳ <b>Otorite İçeriği</b> için sıradaki konu hazırlanıyor..."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
    {
     "data": {
      "chat_id": "-100123",
@@ -4217,7 +4135,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -4227,10 +4145,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -4262,27 +4182,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n🏛 <b>YENİ OTORİTE İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> HUKUK &amp; YATIRIM REHBERİ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n🏛 <b>YENİ OTORİTE İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> HUKUK &amp; YATIRIM REHBERİ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -4345,6 +4256,13 @@
      "durum": "bekliyor",
      "referans_id": "1",
      "telegram_chat_id": -100123,
+     "telegram_mesaj_id": 5001,
+     "tur": "haber_album"
+    },
+    {
+     "durum": "bekliyor",
+     "referans_id": "1",
+     "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5002,
      "tur": "haber_album"
     },
@@ -4367,29 +4285,12 @@
      "referans_id": "1",
      "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5005,
-     "tur": "haber_album"
-    },
-    {
-     "durum": "bekliyor",
-     "referans_id": "1",
-     "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5006,
      "tur": "haber"
     }
    ]
   },
   "donus": true,
   "http": [
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "⏳ <b>⚖️ Nedir Doğrusu?</b> için sıradaki konu hazırlanıyor..."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
    {
     "data": {
      "chat_id": "-100123",
@@ -4474,7 +4375,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -4484,10 +4385,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -4519,27 +4422,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n⚖️ <b>NEDİR DOĞRUSU İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> NEDİR DOĞRUSU?\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n⚖️ <b>NEDİR DOĞRUSU İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> NEDİR DOĞRUSU?\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -4562,16 +4456,6 @@
   },
   "donus": false,
   "http": [
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "⏳ <b>❓ Net Cevap Rehberi</b> için sıradaki konu hazırlanıyor..."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
    {
     "json": {
      "chat_id": "-100123",
@@ -4624,6 +4508,13 @@
      "durum": "bekliyor",
      "referans_id": "1",
      "telegram_chat_id": -100123,
+     "telegram_mesaj_id": 5001,
+     "tur": "haber_album"
+    },
+    {
+     "durum": "bekliyor",
+     "referans_id": "1",
+     "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5002,
      "tur": "haber_album"
     },
@@ -4646,29 +4537,12 @@
      "referans_id": "1",
      "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5005,
-     "tur": "haber_album"
-    },
-    {
-     "durum": "bekliyor",
-     "referans_id": "1",
-     "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5006,
      "tur": "haber"
     }
    ]
   },
   "donus": true,
   "http": [
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "⏳ <b>EDM Reels Videosu (9:16 Dikey)</b> hazırlanıyor, lütfen bekleyin..."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
    {
     "data": {
      "chat_id": "-100123",
@@ -4753,7 +4627,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -4763,10 +4637,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -4798,27 +4674,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n🎬 <b>GÜNCEL REELS İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> REELS &amp; VİDEO (9:16)\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n🎬 <b>GÜNCEL REELS İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> REELS &amp; VİDEO (9:16)\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -4867,6 +4734,13 @@
      "durum": "bekliyor",
      "referans_id": "1",
      "telegram_chat_id": -100123,
+     "telegram_mesaj_id": 5001,
+     "tur": "haber_album"
+    },
+    {
+     "durum": "bekliyor",
+     "referans_id": "1",
+     "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5002,
      "tur": "haber_album"
     },
@@ -4889,29 +4763,12 @@
      "referans_id": "1",
      "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5005,
-     "tur": "haber_album"
-    },
-    {
-     "durum": "bekliyor",
-     "referans_id": "1",
-     "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5006,
      "tur": "haber"
     }
    ]
   },
   "donus": true,
   "http": [
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "⏳ <b>S1-001</b> · S1 · B1\n<i>Önalım hakkı nedir?</i>\n\nİçerik hazırlanıyor..."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
    {
     "data": {
      "chat_id": "-100123",
@@ -4996,7 +4853,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -5006,10 +4863,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -5041,27 +4900,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n🏛 <b>YENİ OTORİTE İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> HUKUK &amp; YATIRIM REHBERİ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n🏛 <b>YENİ OTORİTE İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> HUKUK &amp; YATIRIM REHBERİ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -5108,30 +4958,20 @@
      "durum": "bekliyor",
      "referans_id": "1",
      "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5002,
+     "telegram_mesaj_id": 5001,
      "tur": "haber_album"
     },
     {
      "durum": "bekliyor",
      "referans_id": "1",
      "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5003,
+     "telegram_mesaj_id": 5002,
      "tur": "haber"
     }
    ]
   },
   "donus": true,
   "http": [
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "⏳ <b>📖 EDM Gayrimenkul Sözlüğü</b> için sıradaki konu hazırlanıyor..."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
    {
     "data": {
      "caption": "📖 <b>EDM GAYRİMENKUL SÖZLÜĞÜ (4:5)</b>\n📌 Üretilen Manşet",
@@ -5186,7 +5026,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -5196,10 +5036,12 @@
        [
         {
          "callback_data": "yayin_menu:1",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:1",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -5231,27 +5073,18 @@
        ],
        [
         {
-         "callback_data": "yenile:1",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:1",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -5273,16 +5106,6 @@
   },
   "donus": false,
   "http": [
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "⏳ <b>📂 Örnek Olay</b> için sıradaki konu hazırlanıyor..."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
    {
     "json": {
      "chat_id": "-100123",
@@ -5404,23 +5227,13 @@
      "durum": "bekliyor",
      "referans_id": "ilan-1",
      "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5002,
+     "telegram_mesaj_id": 5001,
      "tur": "ilan"
     }
    ]
   },
   "donus": true,
   "http": [
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "⏳ <b>#ilan-1</b> nolu ilan için görseller ve açıklama hazırlanıyor..."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
    {
     "data": {
      "chat_id": "-100123",
@@ -5667,10 +5480,12 @@
        [
         {
          "callback_data": "yayin_menu:3",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:3",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -5702,21 +5517,12 @@
        ],
        [
         {
-         "callback_data": "yenile:3",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:3",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
@@ -5770,6 +5576,13 @@
      "durum": "bekliyor",
      "referans_id": "ilan-1",
      "telegram_chat_id": -100123,
+     "telegram_mesaj_id": 5001,
+     "tur": "ilan_album"
+    },
+    {
+     "durum": "bekliyor",
+     "referans_id": "ilan-1",
+     "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5002,
      "tur": "ilan_album"
     },
@@ -5785,29 +5598,12 @@
      "referans_id": "ilan-1",
      "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5004,
-     "tur": "ilan_album"
-    },
-    {
-     "durum": "bekliyor",
-     "referans_id": "ilan-1",
-     "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5005,
      "tur": "ilan"
     }
    ]
   },
   "donus": true,
   "http": [
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "⏳ <b>#ilan-1</b> nolu ilan için görseller ve açıklama hazırlanıyor..."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
    {
     "data": {
      "chat_id": "-100123",
@@ -5894,10 +5690,12 @@
        [
         {
          "callback_data": "yayin_menu:3",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:3",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -5929,21 +5727,12 @@
        ],
        [
         {
-         "callback_data": "yenile:3",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:3",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
@@ -5983,6 +5772,13 @@
      "durum": "bekliyor",
      "referans_id": "ilan-1",
      "telegram_chat_id": -100123,
+     "telegram_mesaj_id": 5001,
+     "tur": "ilan_album"
+    },
+    {
+     "durum": "bekliyor",
+     "referans_id": "ilan-1",
+     "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5002,
      "tur": "ilan_album"
     },
@@ -5998,29 +5794,12 @@
      "referans_id": "ilan-1",
      "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5004,
-     "tur": "ilan_album"
-    },
-    {
-     "durum": "bekliyor",
-     "referans_id": "ilan-1",
-     "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5005,
      "tur": "ilan"
     }
    ]
   },
   "donus": true,
   "http": [
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "⏳ <b>#ilan-1</b> nolu ilan için görseller ve açıklama hazırlanıyor..."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
    {
     "data": {
      "chat_id": "-100123",
@@ -6107,10 +5886,12 @@
        [
         {
          "callback_data": "yayin_menu:3",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:3",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -6142,21 +5923,12 @@
        ],
        [
         {
-         "callback_data": "yenile:3",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:3",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
@@ -6196,6 +5968,13 @@
      "durum": "bekliyor",
      "referans_id": "ilan-1",
      "telegram_chat_id": -100123,
+     "telegram_mesaj_id": 5001,
+     "tur": "ilan_album"
+    },
+    {
+     "durum": "bekliyor",
+     "referans_id": "ilan-1",
+     "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5002,
      "tur": "ilan_album"
     },
@@ -6211,29 +5990,12 @@
      "referans_id": "ilan-1",
      "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5004,
-     "tur": "ilan_album"
-    },
-    {
-     "durum": "bekliyor",
-     "referans_id": "ilan-1",
-     "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5005,
      "tur": "ilan"
     }
    ]
   },
   "donus": true,
   "http": [
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "⏳ <b>#ilan-1</b> nolu ilan için görseller ve açıklama hazırlanıyor..."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
    {
     "data": {
      "chat_id": "-100123",
@@ -6320,10 +6082,12 @@
        [
         {
          "callback_data": "yayin_menu:3",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:3",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -6355,21 +6119,12 @@
        ],
        [
         {
-         "callback_data": "yenile:3",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:3",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
@@ -6842,7 +6597,7 @@
    "ayarlar": [
     {
      "anahtar": "aktif_kanallar",
-     "deger": "{\"ig\": true, \"reels\": false, \"story\": true, \"threads\": true, \"facebook\": true, \"youtube\": true, \"tiktok\": true, \"linkedin\": true}"
+     "deger": "{\"ig\": true, \"reels\": false, \"story\": true, \"threads\": true, \"facebook\": true, \"youtube\": true, \"tiktok\": false, \"linkedin\": true}"
     }
    ],
    "haberler": [],
@@ -6859,7 +6614,7 @@
     "reels": true,
     "story": true,
     "threads": true,
-    "tiktok": true,
+    "tiktok": false,
     "youtube": true
    },
    {
@@ -6869,7 +6624,7 @@
     "reels": false,
     "story": true,
     "threads": true,
-    "tiktok": true,
+    "tiktok": false,
     "youtube": true
    }
   ],
@@ -6882,7 +6637,7 @@
    "ayarlar": [
     {
      "anahtar": "aktif_kanallar",
-     "deger": "{\"ig\": true, \"reels\": false, \"story\": true, \"threads\": false, \"facebook\": true, \"youtube\": true, \"tiktok\": true, \"linkedin\": true}"
+     "deger": "{\"ig\": true, \"reels\": false, \"story\": true, \"threads\": false, \"facebook\": true, \"youtube\": true, \"tiktok\": false, \"linkedin\": true}"
     }
    ],
    "haberler": [],
@@ -6898,7 +6653,7 @@
    "reels": false,
    "story": true,
    "threads": false,
-   "tiktok": true,
+   "tiktok": false,
    "youtube": true
   },
   "http": [],
@@ -6910,7 +6665,7 @@
    "ayarlar": [
     {
      "anahtar": "aktif_kanallar",
-     "deger": "{\"ig\": false, \"reels\": true, \"story\": true, \"threads\": true, \"facebook\": true, \"youtube\": true, \"tiktok\": true, \"linkedin\": true}"
+     "deger": "{\"ig\": false, \"reels\": true, \"story\": true, \"threads\": true, \"facebook\": true, \"youtube\": true, \"tiktok\": false, \"linkedin\": true}"
     }
    ],
    "haberler": [],
@@ -6926,7 +6681,7 @@
    "reels": true,
    "story": true,
    "threads": true,
-   "tiktok": true,
+   "tiktok": false,
    "youtube": true
   },
   "http": [],
@@ -6972,7 +6727,7 @@
     },
     {
      "callback_data": "kanal:tiktok",
-     "text": "✅ TT"
+     "text": "⬜ TT"
     },
     {
      "callback_data": "kanal:linkedin",
@@ -7023,7 +6778,7 @@
     },
     {
      "callback_data": "kanal:tiktok",
-     "text": "✅ TT"
+     "text": "⬜ TT"
     },
     {
      "callback_data": "kanal:linkedin",
@@ -7074,7 +6829,7 @@
     },
     {
      "callback_data": "kanal:tiktok",
-     "text": "✅ TT"
+     "text": "⬜ TT"
     },
     {
      "callback_data": "kanal:linkedin",
@@ -7125,7 +6880,7 @@
     },
     {
      "callback_data": "kanal:tiktok",
-     "text": "✅ TT"
+     "text": "⬜ TT"
     },
     {
      "callback_data": "kanal:linkedin",
@@ -7176,7 +6931,7 @@
     },
     {
      "callback_data": "kanal:tiktok",
-     "text": "✅ TT"
+     "text": "⬜ TT"
     },
     {
      "callback_data": "kanal:linkedin",
@@ -7227,7 +6982,7 @@
     },
     {
      "callback_data": "kanal:tiktok",
-     "text": "✅ TT"
+     "text": "⬜ TT"
     },
     {
      "callback_data": "kanal:linkedin",
@@ -7260,7 +7015,7 @@
    "reels": false,
    "story": true,
    "threads": true,
-   "tiktok": true,
+   "tiktok": false,
    "youtube": true
   },
   "http": [],
@@ -7305,7 +7060,7 @@
    "reels": false,
    "story": true,
    "threads": true,
-   "tiktok": true,
+   "tiktok": false,
    "youtube": true
   },
   "http": [],
@@ -9361,6 +9116,13 @@
      "durum": "bekliyor",
      "referans_id": "1",
      "telegram_chat_id": -100123,
+     "telegram_mesaj_id": 5001,
+     "tur": "haber_album"
+    },
+    {
+     "durum": "bekliyor",
+     "referans_id": "1",
+     "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5002,
      "tur": "haber_album"
     },
@@ -9383,29 +9145,12 @@
      "referans_id": "1",
      "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5005,
-     "tur": "haber_album"
-    },
-    {
-     "durum": "bekliyor",
-     "referans_id": "1",
-     "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5006,
      "tur": "haber"
     }
    ]
   },
   "donus": true,
   "http": [
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "⏳ <b>S1-001</b> · S1 · B1\n<i>Önalım hakkı nedir?</i>\n\nİçerik hazırlanıyor..."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
    {
     "data": {
      "chat_id": "-100123",
@@ -9490,7 +9235,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -9500,10 +9245,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -9535,27 +9282,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n🏛 <b>YENİ OTORİTE İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> HUKUK &amp; YATIRIM REHBERİ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n🏛 <b>YENİ OTORİTE İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> HUKUK &amp; YATIRIM REHBERİ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -9578,16 +9316,6 @@
   },
   "donus": false,
   "http": [
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "⏳ <b>S1-001</b> · S1 · B1\n<i>Önalım hakkı nedir?</i>\n\nİçerik hazırlanıyor..."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
    {
     "json": {
      "chat_id": "-100123",
@@ -9670,10 +9398,12 @@
     [
      {
       "callback_data": "yayin_menu:5",
+      "style": "success",
       "text": "✅ Yayınla"
      },
      {
       "callback_data": "ses_menu:5",
+      "style": "primary",
       "text": "🎙️ Sesli Yayınla"
      }
     ],
@@ -9705,21 +9435,12 @@
     ],
     [
      {
-      "callback_data": "yenile:5",
-      "text": "🔄 Sıfırdan Yeniden Üret"
-     },
-     {
-      "callback_data": "mesaji_sil",
-      "text": "🗑️ Mesajı Sil"
-     }
-    ],
-    [
-     {
       "callback_data": "iptal",
       "text": "❌ Bu turu atla (Havuza döner)"
      },
      {
       "callback_data": "cope_menu:5",
+      "style": "danger",
       "text": "🗑️ Çöpe At"
      }
     ]
@@ -9769,7 +9490,7 @@
      },
      {
       "callback_data": "kanal:tiktok",
-      "text": "✅ TT"
+      "text": "⬜ TT"
      },
      {
       "callback_data": "kanal:linkedin",
@@ -9779,10 +9500,12 @@
     [
      {
       "callback_data": "yayin_menu:2",
+      "style": "success",
       "text": "✅ Yayınla"
      },
      {
       "callback_data": "ses_menu:2",
+      "style": "primary",
       "text": "🎙️ Sesli Yayınla"
      }
     ],
@@ -9814,21 +9537,12 @@
     ],
     [
      {
-      "callback_data": "yenile:2",
-      "text": "🔄 Sıfırdan Yeniden Üret"
-     },
-     {
-      "callback_data": "mesaji_sil",
-      "text": "🗑️ Mesajı Sil"
-     }
-    ],
-    [
-     {
       "callback_data": "iptal",
       "text": "❌ Bu turu atla (Havuza döner)"
      },
      {
       "callback_data": "cope_menu:2",
+      "style": "danger",
       "text": "🗑️ Çöpe At"
      }
     ]
@@ -9869,8 +9583,8 @@
     ],
     [
      {
-      "callback_data": "ayarsec:kanal_tiktok:false",
-      "text": "✅ AÇIK 🎵 TikTok Paylaşımı"
+      "callback_data": "ayarsec:kanal_tiktok:true",
+      "text": "⬜ KAPALI 🎵 TikTok Paylaşımı"
      }
     ],
     [
@@ -10039,7 +9753,7 @@
      },
      {
       "callback_data": "kanal:tiktok",
-      "text": "✅ TT"
+      "text": "⬜ TT"
      },
      {
       "callback_data": "kanal:linkedin",
@@ -10125,31 +9839,7 @@
       },
       {
        "callback_data": "hizli_uret:reels",
-       "text": "🎬 Reels Videosu (9:16)"
-      }
-     ],
-     [
-      {
-       "callback_data": "hizli_uret:sozluk",
-       "text": "📖 Sözlük"
-      },
-      {
-       "callback_data": "hizli_uret:nedir_dogrusu",
-       "text": "⚖️ Nedir Doğrusu?"
-      },
-      {
-       "callback_data": "hizli_uret:vaka",
-       "text": "📂 Vaka Analizi"
-      }
-     ],
-     [
-      {
-       "callback_data": "hizli_uret:net_cevap",
-       "text": "❓ Net Cevap"
-      },
-      {
-       "callback_data": "hizli_uret:b1",
-       "text": "🏛️ Klasik Otorite (B1)"
+       "text": "🎬 Reels (9:16)"
       }
      ],
      [
@@ -10157,6 +9847,12 @@
        "callback_data": "hizli_uret:haber",
        "text": "🌐 Taze Haber"
       },
+      {
+       "callback_data": "hizli_uret:sozluk",
+       "text": "📖 Sözlük"
+      }
+     ],
+     [
       {
        "callback_data": "populer_tara",
        "text": "🔥 Popüler"
@@ -10174,52 +9870,16 @@
       {
        "callback_data": "sonpostlar",
        "text": "📰 Son Postlar"
-      },
-      {
-       "callback_data": "kota_goster",
-       "text": "📈 Kota Raporu"
       }
      ],
      [
-      {
-       "callback_data": "mod_degistir",
-       "text": "🤖 Mod (Oto/Onaylı)"
-      },
       {
        "callback_data": "ayar",
        "text": "⚙️ Ayarlar"
       },
       {
-       "callback_data": "duraklat_menu",
-       "text": "⏸️ Otomatik Akışı Duraklat"
-      }
-     ],
-     [
-      {
-       "callback_data": "saglik_testi",
-       "text": "🩺 Sağlık"
-      },
-      {
-       "callback_data": "havuz_durum",
-       "text": "🔄 Havuz"
-      },
-      {
-       "callback_data": "hatirlat_tetikle",
-       "text": "⏰ Hatırlat"
-      }
-     ],
-     [
-      {
-       "callback_data": "planlar",
-       "text": "⏰ Planlar"
-      },
-      {
-       "callback_data": "komut_guncelle",
-       "text": "📋 Komutlar"
-      },
-      {
-       "callback_data": "altmenu_ac",
-       "text": "⌨️ Alt Menü"
+       "callback_data": "panel_sistem",
+       "text": "🔧 Sistem & Diğer"
       }
      ]
     ]
@@ -10233,31 +9893,7 @@
       },
       {
        "callback_data": "hizli_uret:reels",
-       "text": "🎬 Reels Videosu (9:16)"
-      }
-     ],
-     [
-      {
-       "callback_data": "hizli_uret:sozluk",
-       "text": "📖 Sözlük"
-      },
-      {
-       "callback_data": "hizli_uret:nedir_dogrusu",
-       "text": "⚖️ Nedir Doğrusu?"
-      },
-      {
-       "callback_data": "hizli_uret:vaka",
-       "text": "📂 Vaka Analizi"
-      }
-     ],
-     [
-      {
-       "callback_data": "hizli_uret:net_cevap",
-       "text": "❓ Net Cevap"
-      },
-      {
-       "callback_data": "hizli_uret:b1",
-       "text": "🏛️ Klasik Otorite (B1)"
+       "text": "🎬 Reels (9:16)"
       }
      ],
      [
@@ -10265,6 +9901,12 @@
        "callback_data": "hizli_uret:haber",
        "text": "🌐 Taze Haber"
       },
+      {
+       "callback_data": "hizli_uret:sozluk",
+       "text": "📖 Sözlük"
+      }
+     ],
+     [
       {
        "callback_data": "populer_tara",
        "text": "🔥 Popüler"
@@ -10282,52 +9924,16 @@
       {
        "callback_data": "sonpostlar",
        "text": "📰 Son Postlar"
-      },
-      {
-       "callback_data": "kota_goster",
-       "text": "📈 Kota Raporu"
       }
      ],
      [
-      {
-       "callback_data": "mod_degistir",
-       "text": "🤖 Mod (Oto/Onaylı)"
-      },
       {
        "callback_data": "ayar",
        "text": "⚙️ Ayarlar"
       },
       {
-       "callback_data": "devam_et",
-       "text": "▶️ Botu Devam Ettir (2 sa 5 dk)"
-      }
-     ],
-     [
-      {
-       "callback_data": "saglik_testi",
-       "text": "🩺 Sağlık"
-      },
-      {
-       "callback_data": "havuz_durum",
-       "text": "🔄 Havuz"
-      },
-      {
-       "callback_data": "hatirlat_tetikle",
-       "text": "⏰ Hatırlat"
-      }
-     ],
-     [
-      {
-       "callback_data": "planlar",
-       "text": "⏰ Planlar"
-      },
-      {
-       "callback_data": "komut_guncelle",
-       "text": "📋 Komutlar"
-      },
-      {
-       "callback_data": "altmenu_ac",
-       "text": "⌨️ Alt Menü"
+       "callback_data": "panel_sistem",
+       "text": "🔧 Sistem & Diğer"
       }
      ]
     ]
@@ -10377,7 +9983,7 @@
      },
      {
       "callback_data": "kanal:tiktok",
-      "text": "✅ TT"
+      "text": "⬜ TT"
      },
      {
       "callback_data": "kanal:linkedin",
@@ -10457,7 +10063,7 @@
       },
       {
        "callback_data": "kanal:tiktok",
-       "text": "✅ TT"
+       "text": "⬜ TT"
       },
       {
        "callback_data": "kanal:linkedin",
@@ -10523,7 +10129,7 @@
       },
       {
        "callback_data": "kanal:tiktok",
-       "text": "✅ TT"
+       "text": "⬜ TT"
       },
       {
        "callback_data": "kanal:linkedin",
@@ -10631,7 +10237,7 @@
      },
      {
       "callback_data": "kanal:tiktok",
-      "text": "✅ TT"
+      "text": "⬜ TT"
      },
      {
       "callback_data": "kanal:linkedin",
@@ -10641,10 +10247,12 @@
     [
      {
       "callback_data": "yayin_menu:2",
+      "style": "success",
       "text": "✅ Yayınla"
      },
      {
       "callback_data": "ses_menu:2",
+      "style": "primary",
       "text": "🎙️ Sesli Yayınla"
      }
     ],
@@ -10676,21 +10284,12 @@
     ],
     [
      {
-      "callback_data": "yenile:2",
-      "text": "🔄 Sıfırdan Yeniden Üret"
-     },
-     {
-      "callback_data": "mesaji_sil",
-      "text": "🗑️ Mesajı Sil"
-     }
-    ],
-    [
-     {
       "callback_data": "iptal",
       "text": "❌ Bu turu atla (Havuza döner)"
      },
      {
       "callback_data": "cope_menu:2",
+      "style": "danger",
       "text": "🗑️ Çöpe At"
      }
     ]
@@ -10741,7 +10340,7 @@
       },
       {
        "callback_data": "kanal:tiktok",
-       "text": "✅ TT"
+       "text": "⬜ TT"
       },
       {
        "callback_data": "kanal:linkedin",
@@ -10751,10 +10350,12 @@
      [
       {
        "callback_data": "yayin_menu:2",
+       "style": "success",
        "text": "✅ Yayınla"
       },
       {
        "callback_data": "ses_menu:2",
+       "style": "primary",
        "text": "🎙️ Sesli Yayınla"
       }
      ],
@@ -10786,21 +10387,12 @@
      ],
      [
       {
-       "callback_data": "yenile:2",
-       "text": "🔄 Sıfırdan Yeniden Üret"
-      },
-      {
-       "callback_data": "mesaji_sil",
-       "text": "🗑️ Mesajı Sil"
-      }
-     ],
-     [
-      {
        "callback_data": "iptal",
        "text": "❌ Bu turu atla (Havuza döner)"
       },
       {
        "callback_data": "cope_menu:2",
+       "style": "danger",
        "text": "🗑️ Çöpe At"
       }
      ]
@@ -10847,10 +10439,12 @@
      [
       {
        "callback_data": "yayin_menu:2",
+       "style": "success",
        "text": "✅ Yayınla"
       },
       {
        "callback_data": "ses_menu:2",
+       "style": "primary",
        "text": "🎙️ Sesli Yayınla"
       }
      ],
@@ -10882,21 +10476,12 @@
      ],
      [
       {
-       "callback_data": "yenile:2",
-       "text": "🔄 Sıfırdan Yeniden Üret"
-      },
-      {
-       "callback_data": "mesaji_sil",
-       "text": "🗑️ Mesajı Sil"
-      }
-     ],
-     [
-      {
        "callback_data": "iptal",
        "text": "❌ Bu turu atla (Havuza döner)"
       },
       {
        "callback_data": "cope_menu:2",
+       "style": "danger",
        "text": "🗑️ Çöpe At"
       }
      ]
@@ -10947,7 +10532,7 @@
      },
      {
       "callback_data": "kanal:tiktok",
-      "text": "✅ TT"
+      "text": "⬜ TT"
      },
      {
       "callback_data": "kanal:linkedin",
@@ -11016,7 +10601,7 @@
      },
      {
       "callback_data": "kanal:tiktok",
-      "text": "✅ TT"
+      "text": "⬜ TT"
      },
      {
       "callback_data": "kanal:linkedin",
@@ -11105,7 +10690,7 @@
      },
      {
       "callback_data": "kanal:tiktok",
-      "text": "✅ TT"
+      "text": "⬜ TT"
      },
      {
       "callback_data": "kanal:linkedin",
@@ -12739,7 +12324,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -12749,10 +12334,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -12784,27 +12371,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "⚠️ <b>Slayt görselleri Telegram'a iletilemedi.</b>\nGörselleri buradan açabilirsiniz: <a href=\"https://cdn.example.com/gonderi_112_story_1.jpg\">1. slayt</a> · <a href=\"https://cdn.example.com/gonderi_112_story_2.jpg\">2. slayt</a> · <a href=\"https://cdn.example.com/gonderi_112_story_3.jpg\">3. slayt</a> · <a href=\"https://cdn.example.com/gonderi_112_story_4.jpg\">4. slayt</a>\n<i>Yayınlamadan önce görselleri kontrol edin; sorun varsa “🔄 Sıfırdan Yeniden Üret”.</i>\n\n✅ <b>Denetim temiz</b>\n\n📰 <b>GÜNCEL HABER BÜLTENİ ONAY BEKLİYOR (#112)</b>\n\n<b>Kategori:</b> GÜNCEL HABER &amp; GÜNDEM\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 112\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #112\n\n<pre><code>[instagram] Açıklama 112</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "⚠️ <b>Slayt görselleri Telegram'a iletilemedi.</b>\nGörselleri buradan açabilirsiniz: <a href=\"https://cdn.example.com/gonderi_112_story_1.jpg\">1. slayt</a> · <a href=\"https://cdn.example.com/gonderi_112_story_2.jpg\">2. slayt</a> · <a href=\"https://cdn.example.com/gonderi_112_story_3.jpg\">3. slayt</a> · <a href=\"https://cdn.example.com/gonderi_112_story_4.jpg\">4. slayt</a>\n<i>Yayınlamadan önce görselleri kontrol edin; sorun varsa “🔄 Sıfırdan Yeniden Üret”.</i>\n\n✅ <b>Denetim temiz</b>\n\n📰 <b>GÜNCEL HABER BÜLTENİ ONAY BEKLİYOR (#112)</b>\n\n<b>Kategori:</b> GÜNCEL HABER &amp; GÜNDEM\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 112\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #112\n\n<blockquote>[instagram] Açıklama 112</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -12966,7 +12544,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -12976,10 +12554,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -13011,27 +12591,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n📰 <b>GÜNCEL HABER BÜLTENİ ONAY BEKLİYOR (#105)</b>\n\n<b>Kategori:</b> GÜNCEL HABER &amp; GÜNDEM\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 105\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #105\n\n<pre><code>[instagram] Açıklama 105</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n📰 <b>GÜNCEL HABER BÜLTENİ ONAY BEKLİYOR (#105)</b>\n\n<b>Kategori:</b> GÜNCEL HABER &amp; GÜNDEM\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 105\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #105\n\n<blockquote>[instagram] Açıklama 105</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -13261,7 +12832,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -13271,10 +12842,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -13306,27 +12879,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n📰 <b>GÜNCEL HABER BÜLTENİ ONAY BEKLİYOR (#108)</b>\n\n<b>Kategori:</b> GÜNCEL HABER &amp; GÜNDEM\n<b>Dayanak:</b> EDM Konu Bankası // S1-001\n<b>Manşet:</b> Manşet 108\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #108\n\n<pre><code>[instagram] Açıklama 108</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n📰 <b>GÜNCEL HABER BÜLTENİ ONAY BEKLİYOR (#108)</b>\n\n<b>Kategori:</b> GÜNCEL HABER &amp; GÜNDEM\n<b>Dayanak:</b> EDM Konu Bankası // S1-001\n<b>Manşet:</b> Manşet 108\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #108\n\n<blockquote>[instagram] Açıklama 108</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -13491,7 +13055,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -13501,10 +13065,12 @@
        [
         {
          "callback_data": "yayin_menu:1",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:1",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -13536,27 +13102,18 @@
        ],
        [
         {
-         "callback_data": "yenile:1",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:1",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#113)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 113\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #113\n\n<pre><code>[instagram] Açıklama 113</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#113)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 113\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #113\n\n<blockquote>[instagram] Açıklama 113</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -13597,7 +13154,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -13607,10 +13164,12 @@
        [
         {
          "callback_data": "yayin_menu:1",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:1",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -13642,21 +13201,12 @@
        ],
        [
         {
-         "callback_data": "yenile:1",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:1",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
@@ -13825,7 +13375,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -13835,10 +13385,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -13870,27 +13422,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n📰 <b>GÜNCEL HABER BÜLTENİ ONAY BEKLİYOR (#109)</b>\n\n<b>Kategori:</b> GÜNCEL HABER &amp; GÜNDEM\n<b>Dayanak:</b> EDM Konu Bankası // S1-001\n<b>Manşet:</b> \n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #109\n\n<pre><code>[instagram] Açıklama 109</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n📰 <b>GÜNCEL HABER BÜLTENİ ONAY BEKLİYOR (#109)</b>\n\n<b>Kategori:</b> GÜNCEL HABER &amp; GÜNDEM\n<b>Dayanak:</b> EDM Konu Bankası // S1-001\n<b>Manşet:</b> \n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #109\n\n<blockquote>[instagram] Açıklama 109</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -14068,7 +13611,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -14078,10 +13621,12 @@
        [
         {
          "callback_data": "yayin_menu:3",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:3",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -14113,27 +13658,18 @@
        ],
        [
         {
-         "callback_data": "yenile:3",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:3",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n📰 <b>GÜNCEL HABER BÜLTENİ ONAY BEKLİYOR (#111)</b>\n\n<b>Kategori:</b> GÜNCEL HABER &amp; GÜNDEM\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 111\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #111\n\n<pre><code>[instagram] Açıklama 111</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n📰 <b>GÜNCEL HABER BÜLTENİ ONAY BEKLİYOR (#111)</b>\n\n<b>Kategori:</b> GÜNCEL HABER &amp; GÜNDEM\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 111\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #111\n\n<blockquote>[instagram] Açıklama 111</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -14295,7 +13831,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -14305,10 +13841,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -14340,27 +13878,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n⚖️ <b>NEDİR DOĞRUSU İÇERİĞİ ONAY BEKLİYOR (#102)</b>\n\n<b>Kategori:</b> NEDİR DOĞRUSU?\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 102\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #102\n\n<pre><code>[instagram] Açıklama 102</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n⚖️ <b>NEDİR DOĞRUSU İÇERİĞİ ONAY BEKLİYOR (#102)</b>\n\n<b>Kategori:</b> NEDİR DOĞRUSU?\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 102\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #102\n\n<blockquote>[instagram] Açıklama 102</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -14522,7 +14051,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -14532,10 +14061,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -14567,27 +14098,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n❓ <b>NET CEVAP REHBERİ ONAY BEKLİYOR (#104)</b>\n\n<b>Kategori:</b> NET CEVAP REHBERİ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 104\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #104\n\n<pre><code>[instagram] Açıklama 104</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n❓ <b>NET CEVAP REHBERİ ONAY BEKLİYOR (#104)</b>\n\n<b>Kategori:</b> NET CEVAP REHBERİ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 104\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #104\n\n<blockquote>[instagram] Açıklama 104</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -14728,7 +14250,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -14738,10 +14260,12 @@
        [
         {
          "callback_data": "yayin_menu:1",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:1",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -14773,27 +14297,18 @@
        ],
        [
         {
-         "callback_data": "yenile:1",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:1",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#114)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 114\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #114\n\n<pre><code>[instagram] Açıklama 114</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#114)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 114\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #114\n\n<blockquote>[instagram] Açıklama 114</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -14805,7 +14320,7 @@
   "cagrilar": [
    "{\"args\": [\"Açıklama 119\"], \"islev\": \"generate_text.caption_zenginlestir\", \"kwargs\": {\"kategori_kodu\": \"TAPU_VE_HUKUK\", \"manset\": \"Manşet 119\", \"platform\": \"instagram\"}}",
    "{\"args\": [\"db: haber #119 onaya sunuldu\"], \"islev\": \"db_senkron.hemen_kaydet\", \"kwargs\": {}}",
-   "{\"args\": [[\"<PY>\", \"<KOK>/scripts/yayinla.py\", \"--tur\", \"haber\", \"--id\", \"119\", \"--hedef\", \"ig,threads,story,tiktok,facebook,youtube,linkedin,ses_muzikli\"]], \"islev\": \"subprocess.run\", \"kwargs\": {}}",
+   "{\"args\": [[\"<PY>\", \"<KOK>/scripts/yayinla.py\", \"--tur\", \"haber\", \"--id\", \"119\", \"--hedef\", \"ig,threads,story,facebook,youtube,linkedin,ses_muzikli\"]], \"islev\": \"subprocess.run\", \"kwargs\": {}}",
    "{\"args\": [[\"<TMP>/cizim/gonderi_119_besleme_1.jpg\"]], \"islev\": \"upload_image.coklu_gorsel_yukle\", \"kwargs\": {}}",
    "{\"args\": [{\"caption_instagram\": \"Açıklama 119\", \"caption_threads\": \"Threads 119\", \"format_turu\": \"sozluk\", \"kategori_kodu\": \"TAPU_VE_HUKUK\", \"manset\": \"Üretilen Manşet\", \"onem_puani\": 8, \"spot\": \"Spot metni\", \"yasal_dayanak\": \"TMK md. 732\"}, {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"manset\\\": \\\"Üretilen Manşet\\\", \\\"spot\\\": \\\"Spot metni\\\", \\\"kategori_kodu\\\": \\\"TAPU_VE_HUKUK\\\", \\\"caption_instagram\\\": \\\"IG açıklama\\\", \\\"caption_threads\\\": \\\"Threads metni\\\", \\\"onem_puani\\\": 8, \\\"yasal_dayanak\\\": \\\"TMK md. 732\\\", \\\"format_turu\\\": \\\"sozluk\\\"}\", \"durum\": \"yeni\", \"eklenme_tarihi\": \"<ISO>\", \"facebook_post_id\": null, \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 119, \"ig_caption\": \"Açıklama 119\", \"instagram_post_id\": null, \"kategori\": \"TAPU_VE_HUKUK\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Manşet 119\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 119\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/119\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": null, \"slayt_yollari\": null, \"son_dakika\": 0, \"sutun\": null, \"threads_metin\": \"Threads 119\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}], \"islev\": \"dogrula.icerigi_denetle\", \"kwargs\": {\"anlam\": true}}",
    "{\"args\": [{\"caption_instagram\": \"IG açıklama\", \"caption_threads\": \"Threads metni\", \"format_turu\": \"sozluk\", \"foto_yolu\": null, \"gorsel_yolu\": null, \"kategori_kodu\": \"TAPU_VE_HUKUK\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"manset\": \"Üretilen Manşet\", \"onem_puani\": 8, \"orijinal_baslik\": \"Orijinal başlık 119\", \"spot\": \"Spot metni\", \"yasal_dayanak\": \"TMK md. 732\"}], \"islev\": \"yeni_formatlar.slaytlari_uret\", \"kwargs\": {\"cikti_onek\": \"gonderi_119\", \"format_turu\": \"sozluk\", \"olcu\": \"besleme\"}}"
@@ -14933,7 +14448,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -14943,10 +14458,12 @@
        [
         {
          "callback_data": "yayin_menu:1",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:1",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -14978,27 +14495,18 @@
        ],
        [
         {
-         "callback_data": "yenile:1",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:1",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#119)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 119\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #119\n\n<pre><code>[instagram] Açıklama 119</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#119)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 119\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #119\n\n<blockquote>[instagram] Açıklama 119</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -15008,7 +14516,7 @@
  },
  "onay_oto_yayin_basarili": {
   "cagrilar": [
-   "{\"args\": [[\"<PY>\", \"<KOK>/scripts/yayinla.py\", \"--tur\", \"haber\", \"--id\", \"118\", \"--hedef\", \"ig,threads,story,tiktok,facebook,youtube,linkedin,ses_muzikli\"]], \"islev\": \"subprocess.run\", \"kwargs\": {}}",
+   "{\"args\": [[\"<PY>\", \"<KOK>/scripts/yayinla.py\", \"--tur\", \"haber\", \"--id\", \"118\", \"--hedef\", \"ig,threads,story,facebook,youtube,linkedin,ses_muzikli\"]], \"islev\": \"subprocess.run\", \"kwargs\": {}}",
    "{\"args\": [[\"<TMP>/cizim/gonderi_118_besleme_1.jpg\"]], \"islev\": \"upload_image.coklu_gorsel_yukle\", \"kwargs\": {}}",
    "{\"args\": [{\"caption_instagram\": \"Açıklama 118\", \"caption_threads\": \"Threads 118\", \"format_turu\": \"sozluk\", \"kategori_kodu\": \"TAPU_VE_HUKUK\", \"manset\": \"Üretilen Manşet\", \"onem_puani\": 8, \"spot\": \"Spot metni\", \"yasal_dayanak\": \"TMK md. 732\"}, {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"manset\\\": \\\"Üretilen Manşet\\\", \\\"spot\\\": \\\"Spot metni\\\", \\\"kategori_kodu\\\": \\\"TAPU_VE_HUKUK\\\", \\\"caption_instagram\\\": \\\"IG açıklama\\\", \\\"caption_threads\\\": \\\"Threads metni\\\", \\\"onem_puani\\\": 8, \\\"yasal_dayanak\\\": \\\"TMK md. 732\\\", \\\"format_turu\\\": \\\"sozluk\\\"}\", \"durum\": \"yeni\", \"eklenme_tarihi\": \"<ISO>\", \"facebook_post_id\": null, \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 118, \"ig_caption\": \"Açıklama 118\", \"instagram_post_id\": null, \"kategori\": \"TAPU_VE_HUKUK\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Manşet 118\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 118\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/118\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": null, \"slayt_yollari\": null, \"son_dakika\": 0, \"sutun\": null, \"threads_metin\": \"Threads 118\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}], \"islev\": \"dogrula.icerigi_denetle\", \"kwargs\": {\"anlam\": true}}",
    "{\"args\": [{\"caption_instagram\": \"IG açıklama\", \"caption_threads\": \"Threads metni\", \"format_turu\": \"sozluk\", \"foto_yolu\": null, \"gorsel_yolu\": null, \"kategori_kodu\": \"TAPU_VE_HUKUK\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"manset\": \"Üretilen Manşet\", \"onem_puani\": 8, \"orijinal_baslik\": \"Orijinal başlık 118\", \"spot\": \"Spot metni\", \"yasal_dayanak\": \"TMK md. 732\"}], \"islev\": \"yeni_formatlar.slaytlari_uret\", \"kwargs\": {\"cikti_onek\": \"gonderi_118\", \"format_turu\": \"sozluk\", \"olcu\": \"besleme\"}}"
@@ -15173,7 +14681,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -15183,10 +14691,12 @@
        [
         {
          "callback_data": "yayin_menu:1",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:1",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -15218,27 +14728,18 @@
        ],
        [
         {
-         "callback_data": "yenile:1",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:1",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "⚠️ <b>1 uyarı</b>\n⚠️ ABARTI DİLİ\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#120)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 120\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #120\n\n<pre><code>[instagram] Açıklama 120</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "⚠️ <b>1 uyarı</b>\n⚠️ ABARTI DİLİ\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#120)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 120\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #120\n\n<blockquote>[instagram] Açıklama 120</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -15400,7 +14901,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -15410,10 +14911,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -15445,27 +14948,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n🏛 <b>YENİ OTORİTE İÇERİĞİ ONAY BEKLİYOR (#107)</b>\n\n<b>Kategori:</b> ÖZEL ROZET &amp; TEST\n<b>Dayanak:</b> A &lt; B &amp; C\n<b>Manşet:</b> Manşet 107\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #107\n\n<pre><code>[instagram] Açıklama 107</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n🏛 <b>YENİ OTORİTE İÇERİĞİ ONAY BEKLİYOR (#107)</b>\n\n<b>Kategori:</b> ÖZEL ROZET &amp; TEST\n<b>Dayanak:</b> A &lt; B &amp; C\n<b>Manşet:</b> Manşet 107\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #107\n\n<blockquote>[instagram] Açıklama 107</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -15627,7 +15121,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -15637,10 +15131,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -15672,27 +15168,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n🎬 <b>GÜNCEL REELS İÇERİĞİ ONAY BEKLİYOR (#106)</b>\n\n<b>Kategori:</b> REELS &amp; VİDEO (9:16)\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 106\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #106\n\n<pre><code>[instagram] Açıklama 106</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n🎬 <b>GÜNCEL REELS İÇERİĞİ ONAY BEKLİYOR (#106)</b>\n\n<b>Kategori:</b> REELS &amp; VİDEO (9:16)\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 106\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #106\n\n<blockquote>[instagram] Açıklama 106</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -15803,7 +15290,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -15813,10 +15300,12 @@
        [
         {
          "callback_data": "yayin_menu:1",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:1",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -15848,27 +15337,18 @@
        ],
        [
         {
-         "callback_data": "yenile:1",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:1",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#101)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 101\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #101\n\n<pre><code>[instagram] Açıklama 101</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#101)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 101\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #101\n\n<blockquote>[instagram] Açıklama 101</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -15979,7 +15459,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -15989,10 +15469,12 @@
        [
         {
          "callback_data": "yayin_menu:1",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:1",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -16024,27 +15506,18 @@
        ],
        [
         {
-         "callback_data": "yenile:1",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:1",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "⚠️ <b>1 uyarı</b>\n⚠️ ABARTI DİLİ: \"kaçırmayın\" geçiyor.\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#116)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 116\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #116\n\n<pre><code>[instagram] Açıklama 116</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "⚠️ <b>1 uyarı</b>\n⚠️ ABARTI DİLİ: \"kaçırmayın\" geçiyor.\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#116)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 116\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #116\n\n<blockquote>[instagram] Açıklama 116</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -16206,7 +15679,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -16216,10 +15689,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -16251,27 +15726,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n📂 <b>VAKA ANALİZİ ONAY BEKLİYOR (#103)</b>\n\n<b>Kategori:</b> HUKUKİ VAKA ANALİZİ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 103\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #103\n\n<pre><code>[instagram] Açıklama 103</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n📂 <b>VAKA ANALİZİ ONAY BEKLİYOR (#103)</b>\n\n<b>Kategori:</b> HUKUKİ VAKA ANALİZİ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 103\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #103\n\n<blockquote>[instagram] Açıklama 103</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -16382,7 +15848,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -16392,10 +15858,12 @@
        [
         {
          "callback_data": "yayin_menu:1",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:1",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -16427,27 +15895,18 @@
        ],
        [
         {
-         "callback_data": "yenile:1",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:1",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#121)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 121\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #121\n\n<pre><code>[instagram] Açıklama 121</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#121)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Manşet 121\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #121\n\n<blockquote>[instagram] Açıklama 121</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -16758,7 +16217,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -16768,10 +16227,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -16803,27 +16264,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n🏛 <b>YENİ OTORİTE İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> HUKUK &amp; YATIRIM REHBERİ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n🏛 <b>YENİ OTORİTE İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> HUKUK &amp; YATIRIM REHBERİ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -16901,31 +16353,7 @@
         },
         {
          "callback_data": "hizli_uret:reels",
-         "text": "🎬 Reels Videosu (9:16)"
-        }
-       ],
-       [
-        {
-         "callback_data": "hizli_uret:sozluk",
-         "text": "📖 Sözlük"
-        },
-        {
-         "callback_data": "hizli_uret:nedir_dogrusu",
-         "text": "⚖️ Nedir Doğrusu?"
-        },
-        {
-         "callback_data": "hizli_uret:vaka",
-         "text": "📂 Vaka Analizi"
-        }
-       ],
-       [
-        {
-         "callback_data": "hizli_uret:net_cevap",
-         "text": "❓ Net Cevap"
-        },
-        {
-         "callback_data": "hizli_uret:b1",
-         "text": "🏛️ Klasik Otorite (B1)"
+         "text": "🎬 Reels (9:16)"
         }
        ],
        [
@@ -16933,6 +16361,12 @@
          "callback_data": "hizli_uret:haber",
          "text": "🌐 Taze Haber"
         },
+        {
+         "callback_data": "hizli_uret:sozluk",
+         "text": "📖 Sözlük"
+        }
+       ],
+       [
         {
          "callback_data": "populer_tara",
          "text": "🔥 Popüler"
@@ -16950,52 +16384,16 @@
         {
          "callback_data": "sonpostlar",
          "text": "📰 Son Postlar"
-        },
-        {
-         "callback_data": "kota_goster",
-         "text": "📈 Kota Raporu"
         }
        ],
        [
-        {
-         "callback_data": "mod_degistir",
-         "text": "🤖 Mod (Oto/Onaylı)"
-        },
         {
          "callback_data": "ayar",
          "text": "⚙️ Ayarlar"
         },
         {
-         "callback_data": "devam_et",
-         "text": "▶️ Botu Devam Ettir (Süresiz)"
-        }
-       ],
-       [
-        {
-         "callback_data": "saglik_testi",
-         "text": "🩺 Sağlık"
-        },
-        {
-         "callback_data": "havuz_durum",
-         "text": "🔄 Havuz"
-        },
-        {
-         "callback_data": "hatirlat_tetikle",
-         "text": "⏰ Hatırlat"
-        }
-       ],
-       [
-        {
-         "callback_data": "planlar",
-         "text": "⏰ Planlar"
-        },
-        {
-         "callback_data": "komut_guncelle",
-         "text": "📋 Komutlar"
-        },
-        {
-         "callback_data": "altmenu_ac",
-         "text": "⌨️ Alt Menü"
+         "callback_data": "panel_sistem",
+         "text": "🔧 Sistem & Diğer"
         }
        ]
       ]
@@ -17035,31 +16433,7 @@
         },
         {
          "callback_data": "hizli_uret:reels",
-         "text": "🎬 Reels Videosu (9:16)"
-        }
-       ],
-       [
-        {
-         "callback_data": "hizli_uret:sozluk",
-         "text": "📖 Sözlük"
-        },
-        {
-         "callback_data": "hizli_uret:nedir_dogrusu",
-         "text": "⚖️ Nedir Doğrusu?"
-        },
-        {
-         "callback_data": "hizli_uret:vaka",
-         "text": "📂 Vaka Analizi"
-        }
-       ],
-       [
-        {
-         "callback_data": "hizli_uret:net_cevap",
-         "text": "❓ Net Cevap"
-        },
-        {
-         "callback_data": "hizli_uret:b1",
-         "text": "🏛️ Klasik Otorite (B1)"
+         "text": "🎬 Reels (9:16)"
         }
        ],
        [
@@ -17067,6 +16441,12 @@
          "callback_data": "hizli_uret:haber",
          "text": "🌐 Taze Haber"
         },
+        {
+         "callback_data": "hizli_uret:sozluk",
+         "text": "📖 Sözlük"
+        }
+       ],
+       [
         {
          "callback_data": "populer_tara",
          "text": "🔥 Popüler"
@@ -17084,52 +16464,16 @@
         {
          "callback_data": "sonpostlar",
          "text": "📰 Son Postlar"
-        },
-        {
-         "callback_data": "kota_goster",
-         "text": "📈 Kota Raporu"
         }
        ],
        [
-        {
-         "callback_data": "mod_degistir",
-         "text": "🤖 Mod (Oto/Onaylı)"
-        },
         {
          "callback_data": "ayar",
          "text": "⚙️ Ayarlar"
         },
         {
-         "callback_data": "duraklat_menu",
-         "text": "⏸️ Otomatik Akışı Duraklat"
-        }
-       ],
-       [
-        {
-         "callback_data": "saglik_testi",
-         "text": "🩺 Sağlık"
-        },
-        {
-         "callback_data": "havuz_durum",
-         "text": "🔄 Havuz"
-        },
-        {
-         "callback_data": "hatirlat_tetikle",
-         "text": "⏰ Hatırlat"
-        }
-       ],
-       [
-        {
-         "callback_data": "planlar",
-         "text": "⏰ Planlar"
-        },
-        {
-         "callback_data": "komut_guncelle",
-         "text": "📋 Komutlar"
-        },
-        {
-         "callback_data": "altmenu_ac",
-         "text": "⌨️ Alt Menü"
+         "callback_data": "panel_sistem",
+         "text": "🔧 Sistem & Diğer"
         }
        ]
       ]
@@ -17170,31 +16514,7 @@
         },
         {
          "callback_data": "hizli_uret:reels",
-         "text": "🎬 Reels Videosu (9:16)"
-        }
-       ],
-       [
-        {
-         "callback_data": "hizli_uret:sozluk",
-         "text": "📖 Sözlük"
-        },
-        {
-         "callback_data": "hizli_uret:nedir_dogrusu",
-         "text": "⚖️ Nedir Doğrusu?"
-        },
-        {
-         "callback_data": "hizli_uret:vaka",
-         "text": "📂 Vaka Analizi"
-        }
-       ],
-       [
-        {
-         "callback_data": "hizli_uret:net_cevap",
-         "text": "❓ Net Cevap"
-        },
-        {
-         "callback_data": "hizli_uret:b1",
-         "text": "🏛️ Klasik Otorite (B1)"
+         "text": "🎬 Reels (9:16)"
         }
        ],
        [
@@ -17202,6 +16522,12 @@
          "callback_data": "hizli_uret:haber",
          "text": "🌐 Taze Haber"
         },
+        {
+         "callback_data": "hizli_uret:sozluk",
+         "text": "📖 Sözlük"
+        }
+       ],
+       [
         {
          "callback_data": "populer_tara",
          "text": "🔥 Popüler"
@@ -17219,52 +16545,16 @@
         {
          "callback_data": "sonpostlar",
          "text": "📰 Son Postlar"
-        },
-        {
-         "callback_data": "kota_goster",
-         "text": "📈 Kota Raporu"
         }
        ],
        [
-        {
-         "callback_data": "mod_degistir",
-         "text": "🤖 Mod (Oto/Onaylı)"
-        },
         {
          "callback_data": "ayar",
          "text": "⚙️ Ayarlar"
         },
         {
-         "callback_data": "duraklat_menu",
-         "text": "⏸️ Otomatik Akışı Duraklat"
-        }
-       ],
-       [
-        {
-         "callback_data": "saglik_testi",
-         "text": "🩺 Sağlık"
-        },
-        {
-         "callback_data": "havuz_durum",
-         "text": "🔄 Havuz"
-        },
-        {
-         "callback_data": "hatirlat_tetikle",
-         "text": "⏰ Hatırlat"
-        }
-       ],
-       [
-        {
-         "callback_data": "planlar",
-         "text": "⏰ Planlar"
-        },
-        {
-         "callback_data": "komut_guncelle",
-         "text": "📋 Komutlar"
-        },
-        {
-         "callback_data": "altmenu_ac",
-         "text": "⌨️ Alt Menü"
+         "callback_data": "panel_sistem",
+         "text": "🔧 Sistem & Diğer"
         }
        ]
       ]
@@ -17317,16 +16607,6 @@
      "chat_id": "-100123",
      "disable_web_page_preview": true,
      "parse_mode": "HTML",
-     "text": "⏳ <b>EDM Reels Videosu (9:16 Dikey)</b> hazırlanıyor, lütfen bekleyin..."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
      "reply_markup": {
       "inline_keyboard": [
        [
@@ -17359,16 +16639,6 @@
   },
   "donus": false,
   "http": [
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "⏳ <b>EDM Reels Videosu (9:16 Dikey)</b> hazırlanıyor, lütfen bekleyin..."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
    {
     "json": {
      "chat_id": "-100123",
@@ -17421,6 +16691,13 @@
      "durum": "bekliyor",
      "referans_id": "1",
      "telegram_chat_id": -100123,
+     "telegram_mesaj_id": 5001,
+     "tur": "haber_album"
+    },
+    {
+     "durum": "bekliyor",
+     "referans_id": "1",
+     "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5002,
      "tur": "haber_album"
     },
@@ -17443,29 +16720,12 @@
      "referans_id": "1",
      "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5005,
-     "tur": "haber_album"
-    },
-    {
-     "durum": "bekliyor",
-     "referans_id": "1",
-     "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5006,
      "tur": "haber"
     }
    ]
   },
   "donus": true,
   "http": [
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "⏳ <b>EDM Reels Videosu (9:16 Dikey)</b> hazırlanıyor, lütfen bekleyin..."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
    {
     "data": {
      "chat_id": "-100123",
@@ -17550,7 +16810,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -17560,10 +16820,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -17595,27 +16857,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n🎬 <b>GÜNCEL REELS İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> REELS &amp; VİDEO (9:16)\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n🎬 <b>GÜNCEL REELS İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> REELS &amp; VİDEO (9:16)\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -17637,16 +16890,6 @@
   },
   "donus": false,
   "http": [
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "⏳ <b>EDM Reels Videosu (9:16 Dikey)</b> hazırlanıyor, lütfen bekleyin..."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
    {
     "json": {
      "chat_id": "-100123",
@@ -17699,6 +16942,13 @@
      "durum": "bekliyor",
      "referans_id": "1",
      "telegram_chat_id": -100123,
+     "telegram_mesaj_id": 5001,
+     "tur": "haber_album"
+    },
+    {
+     "durum": "bekliyor",
+     "referans_id": "1",
+     "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5002,
      "tur": "haber_album"
     },
@@ -17721,29 +16971,12 @@
      "referans_id": "1",
      "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5005,
-     "tur": "haber_album"
-    },
-    {
-     "durum": "bekliyor",
-     "referans_id": "1",
-     "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5006,
      "tur": "haber"
     }
    ]
   },
   "donus": true,
   "http": [
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "⏳ <b>EDM Reels Videosu (9:16 Dikey)</b> hazırlanıyor, lütfen bekleyin..."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
    {
     "data": {
      "chat_id": "-100123",
@@ -17828,7 +17061,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -17838,10 +17071,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -17873,27 +17108,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n🎬 <b>GÜNCEL REELS İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> REELS &amp; VİDEO (9:16)\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n🎬 <b>GÜNCEL REELS İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> REELS &amp; VİDEO (9:16)\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -17916,16 +17142,6 @@
   },
   "donus": false,
   "http": [
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "⏳ <b>EDM Reels Videosu (9:16 Dikey)</b> hazırlanıyor, lütfen bekleyin..."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
    {
     "json": {
      "chat_id": "-100123",
@@ -17956,7 +17172,6 @@
     "threads",
     "facebook",
     "youtube",
-    "tiktok",
     "linkedin"
    ],
    [
@@ -17965,7 +17180,6 @@
     "threads",
     "facebook",
     "youtube",
-    "tiktok",
     "linkedin"
    ],
    [
@@ -17974,7 +17188,6 @@
     "threads",
     "facebook",
     "youtube",
-    "tiktok",
     "linkedin"
    ]
   ],
@@ -17996,7 +17209,6 @@
    "threads",
    "facebook",
    "youtube",
-   "tiktok",
    "linkedin"
   ],
   "http": [],
@@ -18090,6 +17302,13 @@
      "durum": "bekliyor",
      "referans_id": "1",
      "telegram_chat_id": -100123,
+     "telegram_mesaj_id": 5001,
+     "tur": "haber_album"
+    },
+    {
+     "durum": "bekliyor",
+     "referans_id": "1",
+     "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5002,
      "tur": "haber_album"
     },
@@ -18112,29 +17331,12 @@
      "referans_id": "1",
      "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5005,
-     "tur": "haber_album"
-    },
-    {
-     "durum": "bekliyor",
-     "referans_id": "1",
-     "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5006,
      "tur": "haber"
     }
    ]
   },
   "donus": true,
   "http": [
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "⏳ <b>S1-001</b> · S1 · B1\n<i>Önalım hakkı nedir?</i>\n\nİçerik hazırlanıyor..."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
    {
     "data": {
      "chat_id": "-100123",
@@ -18219,7 +17421,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -18229,10 +17431,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -18264,27 +17468,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n🏛 <b>YENİ OTORİTE İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> HUKUK &amp; YATIRIM REHBERİ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n🏛 <b>YENİ OTORİTE İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> HUKUK &amp; YATIRIM REHBERİ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -18361,6 +17556,13 @@
      "durum": "bekliyor",
      "referans_id": "1",
      "telegram_chat_id": -100123,
+     "telegram_mesaj_id": 5001,
+     "tur": "haber_album"
+    },
+    {
+     "durum": "bekliyor",
+     "referans_id": "1",
+     "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5002,
      "tur": "haber_album"
     },
@@ -18383,29 +17585,12 @@
      "referans_id": "1",
      "telegram_chat_id": -100123,
      "telegram_mesaj_id": 5005,
-     "tur": "haber_album"
-    },
-    {
-     "durum": "bekliyor",
-     "referans_id": "1",
-     "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5006,
      "tur": "haber"
     }
    ]
   },
   "donus": true,
   "http": [
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "⏳ <b>⚖️ Nedir Doğrusu?</b> için sıradaki konu hazırlanıyor..."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
    {
     "data": {
      "chat_id": "-100123",
@@ -18490,7 +17675,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -18500,10 +17685,12 @@
        [
         {
          "callback_data": "yayin_menu:4",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:4",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -18535,27 +17722,18 @@
        ],
        [
         {
-         "callback_data": "yenile:4",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:4",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n⚖️ <b>NEDİR DOĞRUSU İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> NEDİR DOĞRUSU?\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n⚖️ <b>NEDİR DOĞRUSU İÇERİĞİ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> NEDİR DOĞRUSU?\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -18684,7 +17862,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -18694,10 +17872,12 @@
        [
         {
          "callback_data": "yayin_menu:1",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:1",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -18729,27 +17909,18 @@
        ],
        [
         {
-         "callback_data": "yenile:1",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:1",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -18776,7 +17947,7 @@
  "slot_sozluk": {
   "cagrilar": [
    "{\"args\": [\"SZ-001\"], \"islev\": \"konu_bankasi.kullanildi_isaretle\", \"kwargs\": {\"format_turu\": \"sozluk\", \"haber_id\": 1}}",
-   "{\"args\": [[\"<PY>\", \"<KOK>/scripts/yayinla.py\", \"--tur\", \"haber\", \"--id\", \"1\", \"--hedef\", \"ig,threads,story,tiktok,facebook,youtube,linkedin,ses_muzikli\"]], \"islev\": \"subprocess.run\", \"kwargs\": {}}",
+   "{\"args\": [[\"<PY>\", \"<KOK>/scripts/yayinla.py\", \"--tur\", \"haber\", \"--id\", \"1\", \"--hedef\", \"ig,threads,story,facebook,youtube,linkedin,ses_muzikli\"]], \"islev\": \"subprocess.run\", \"kwargs\": {}}",
    "{\"args\": [[\"<TMP>/cizim/gonderi_1_besleme_1.jpg\"]], \"islev\": \"upload_image.coklu_gorsel_yukle\", \"kwargs\": {}}",
    "{\"args\": [], \"islev\": \"sozluk_arsivi.sonraki_kart\", \"kwargs\": {\"haric\": []}}",
    "{\"args\": [{\"caption_instagram\": \"IG açıklama\", \"caption_threads\": \"Threads metni\", \"format_turu\": \"sozluk\", \"foto_yolu\": null, \"gorsel_yolu\": null, \"kategori_kodu\": \"TAPU_VE_HUKUK\", \"kaynak\": \"EDM Sözlük Kartı // SZ-001\", \"manset\": \"Üretilen Manşet\", \"onem_puani\": 8, \"orijinal_baslik\": \"İPOTEK nedir?\", \"spot\": \"Spot metni\", \"terim\": \"İPOTEK\", \"yasal_dayanak\": \"TMK md. 732\"}], \"islev\": \"yeni_formatlar.slaytlari_uret\", \"kwargs\": {\"cikti_onek\": \"gonderi_1\", \"format_turu\": \"sozluk\", \"olcu\": \"besleme\"}}",
@@ -18888,14 +18059,14 @@
      "durum": "bekliyor",
      "referans_id": "1",
      "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5003,
+     "telegram_mesaj_id": 5002,
      "tur": "haber_album"
     },
     {
      "durum": "bekliyor",
      "referans_id": "1",
      "telegram_chat_id": -100123,
-     "telegram_mesaj_id": 5004,
+     "telegram_mesaj_id": 5003,
      "tur": "haber"
     }
    ]
@@ -18908,16 +18079,6 @@
      "disable_web_page_preview": true,
      "parse_mode": "HTML",
      "text": "ℹ️ Yayınlanabilir hazır sözlük kartı kalmadı; konu bankasından üretilip onayınıza sunuluyor."
-    },
-    "metot": "sendMessage",
-    "zaman_asimi": 25
-   },
-   {
-    "json": {
-     "chat_id": "-100123",
-     "disable_web_page_preview": true,
-     "parse_mode": "HTML",
-     "text": "⏳ <b>📖 EDM Gayrimenkul Sözlüğü</b> için sıradaki konu hazırlanıyor..."
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -18976,7 +18137,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -18986,10 +18147,12 @@
        [
         {
          "callback_data": "yayin_menu:1",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:1",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -19021,27 +18184,18 @@
        ],
        [
         {
-         "callback_data": "yenile:1",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:1",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -19375,7 +18529,7 @@
  "sozluk_karti_anahtar_db_acik": {
   "cagrilar": [
    "{\"args\": [\"SZ-001\"], \"islev\": \"konu_bankasi.kullanildi_isaretle\", \"kwargs\": {\"format_turu\": \"sozluk\", \"haber_id\": 1}}",
-   "{\"args\": [[\"<PY>\", \"<KOK>/scripts/yayinla.py\", \"--tur\", \"haber\", \"--id\", \"1\", \"--hedef\", \"ig,threads,story,tiktok,facebook,youtube,linkedin,ses_muzikli\"]], \"islev\": \"subprocess.run\", \"kwargs\": {}}",
+   "{\"args\": [[\"<PY>\", \"<KOK>/scripts/yayinla.py\", \"--tur\", \"haber\", \"--id\", \"1\", \"--hedef\", \"ig,threads,story,facebook,youtube,linkedin,ses_muzikli\"]], \"islev\": \"subprocess.run\", \"kwargs\": {}}",
    "{\"args\": [[\"<TMP>/cizim/gonderi_1_besleme_1.jpg\"]], \"islev\": \"upload_image.coklu_gorsel_yukle\", \"kwargs\": {}}",
    "{\"args\": [], \"islev\": \"sozluk_arsivi.sonraki_kart\", \"kwargs\": {\"haric\": []}}",
    "{\"args\": [{\"caption_instagram\": \"IG açıklama\", \"caption_threads\": \"Threads metni\", \"format_turu\": \"sozluk\", \"foto_yolu\": null, \"gorsel_yolu\": null, \"kategori_kodu\": \"TAPU_VE_HUKUK\", \"kaynak\": \"EDM Sözlük Kartı // SZ-001\", \"manset\": \"Üretilen Manşet\", \"onem_puani\": 8, \"orijinal_baslik\": \"İPOTEK nedir?\", \"spot\": \"Spot metni\", \"terim\": \"İPOTEK\", \"yasal_dayanak\": \"TMK md. 732\"}], \"islev\": \"yeni_formatlar.slaytlari_uret\", \"kwargs\": {\"cikti_onek\": \"gonderi_1\", \"format_turu\": \"sozluk\", \"olcu\": \"besleme\"}}",
@@ -19571,7 +18725,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -19581,10 +18735,12 @@
        [
         {
          "callback_data": "yayin_menu:1",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:1",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -19616,27 +18772,18 @@
        ],
        [
         {
-         "callback_data": "yenile:1",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:1",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -19763,7 +18910,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -19773,10 +18920,12 @@
        [
         {
          "callback_data": "yayin_menu:1",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:1",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -19808,27 +18957,18 @@
        ],
        [
         {
-         "callback_data": "yenile:1",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:1",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -19960,7 +19100,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -19970,10 +19110,12 @@
        [
         {
          "callback_data": "yayin_menu:1",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:1",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -20005,27 +19147,18 @@
        ],
        [
         {
-         "callback_data": "yenile:1",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:1",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -20157,7 +19290,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -20167,10 +19300,12 @@
        [
         {
          "callback_data": "yayin_menu:1",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:1",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -20202,27 +19337,18 @@
        ],
        [
         {
-         "callback_data": "yenile:1",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:1",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -20349,7 +19475,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -20359,10 +19485,12 @@
        [
         {
          "callback_data": "yayin_menu:1",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:1",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -20394,27 +19522,18 @@
        ],
        [
         {
-         "callback_data": "yenile:1",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:1",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -20553,7 +19672,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -20563,10 +19682,12 @@
        [
         {
          "callback_data": "yayin_menu:1",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:1",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -20598,27 +19719,18 @@
        ],
        [
         {
-         "callback_data": "yenile:1",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:1",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -20761,7 +19873,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -20771,10 +19883,12 @@
        [
         {
          "callback_data": "yayin_menu:1",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:1",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -20806,27 +19920,18 @@
        ],
        [
         {
-         "callback_data": "yenile:1",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:1",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25
@@ -20837,7 +19942,7 @@
  "sozluk_karti_otomatik": {
   "cagrilar": [
    "{\"args\": [\"SZ-001\"], \"islev\": \"konu_bankasi.kullanildi_isaretle\", \"kwargs\": {\"format_turu\": \"sozluk\", \"haber_id\": 1}}",
-   "{\"args\": [[\"<PY>\", \"<KOK>/scripts/yayinla.py\", \"--tur\", \"haber\", \"--id\", \"1\", \"--hedef\", \"ig,threads,story,tiktok,facebook,youtube,linkedin,ses_muzikli\"]], \"islev\": \"subprocess.run\", \"kwargs\": {}}",
+   "{\"args\": [[\"<PY>\", \"<KOK>/scripts/yayinla.py\", \"--tur\", \"haber\", \"--id\", \"1\", \"--hedef\", \"ig,threads,story,facebook,youtube,linkedin,ses_muzikli\"]], \"islev\": \"subprocess.run\", \"kwargs\": {}}",
    "{\"args\": [[\"<TMP>/cizim/gonderi_1_besleme_1.jpg\"]], \"islev\": \"upload_image.coklu_gorsel_yukle\", \"kwargs\": {}}",
    "{\"args\": [], \"islev\": \"sozluk_arsivi.sonraki_kart\", \"kwargs\": {\"haric\": []}}",
    "{\"args\": [{\"caption_instagram\": \"IG açıklama\", \"caption_threads\": \"Threads metni\", \"format_turu\": \"sozluk\", \"foto_yolu\": null, \"gorsel_yolu\": null, \"kategori_kodu\": \"TAPU_VE_HUKUK\", \"kaynak\": \"EDM Sözlük Kartı // SZ-001\", \"manset\": \"Üretilen Manşet\", \"onem_puani\": 8, \"orijinal_baslik\": \"İPOTEK nedir?\", \"spot\": \"Spot metni\", \"terim\": \"İPOTEK\", \"yasal_dayanak\": \"TMK md. 732\"}], \"islev\": \"yeni_formatlar.slaytlari_uret\", \"kwargs\": {\"cikti_onek\": \"gonderi_1\", \"format_turu\": \"sozluk\", \"olcu\": \"besleme\"}}",
@@ -21023,7 +20128,7 @@
         },
         {
          "callback_data": "kanal:tiktok",
-         "text": "✅ TT"
+         "text": "⬜ TT"
         },
         {
          "callback_data": "kanal:linkedin",
@@ -21033,10 +20138,12 @@
        [
         {
          "callback_data": "yayin_menu:1",
+         "style": "success",
          "text": "✅ Yayınla"
         },
         {
          "callback_data": "ses_menu:1",
+         "style": "primary",
          "text": "🎙️ Sesli Yayınla"
         }
        ],
@@ -21068,27 +20175,18 @@
        ],
        [
         {
-         "callback_data": "yenile:1",
-         "text": "🔄 Sıfırdan Yeniden Üret"
-        },
-        {
-         "callback_data": "mesaji_sil",
-         "text": "🗑️ Mesajı Sil"
-        }
-       ],
-       [
-        {
          "callback_data": "iptal",
          "text": "❌ Bu turu atla (Havuza döner)"
         },
         {
          "callback_data": "cope_menu:1",
+         "style": "danger",
          "text": "🗑️ Çöpe At"
         }
        ]
       ]
      },
-     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<pre><code>[instagram] IG açıklama</code></pre>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
+     "text": "✅ <b>Denetim temiz</b>\n\n📖 <b>GAYRİMENKUL SÖZLÜĞÜ ONAY BEKLİYOR (#1)</b>\n\n<b>Kategori:</b> GAYRİMENKUL SÖZLÜĞÜ\n<b>Dayanak:</b> TMK md. 732\n<b>Manşet:</b> Üretilen Manşet\n<b>Önem Puanı:</b> 8/10\n<b>İçerik No:</b> #1\n\n<blockquote>[instagram] IG açıklama</blockquote>\n<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n<i>Bu içeriği onaylıyor musunuz? Kanalları seçip tek tıkla yayınlayabilirsiniz:</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25

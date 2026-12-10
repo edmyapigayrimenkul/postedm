@@ -115,13 +115,12 @@ def kart_metni(haber_id: int, haber: Dict[str, Any], uyarilar: List[str], gorsel
 
     caption_kutu = ""
     if caption_metin:
-        kalan_butce = max(120, 3900 - len(ust_blok) - len(ozet_kutu) - len(alt_satir) - 32)
-        kisaltilmis = caption_metin if len(html.escape(caption_metin)) <= kalan_butce else (caption_metin[: max(80, kalan_butce - 120)].rstrip() + "...")
-        temiz_caption = html.escape(kisaltilmis)
-        while len(temiz_caption) > kalan_butce and len(kisaltilmis) > 40:
-            kisaltilmis = kisaltilmis[: max(40, len(kisaltilmis) - 80)].rstrip() + "..."
-            temiz_caption = html.escape(kisaltilmis)
-        caption_kutu = f"<pre><code>{temiz_caption}</code></pre>\n\n"
+        tek_satir = " ".join(str(caption_metin).split())
+        kisa_caption = tek_satir[:180].rstrip() + ("..." if len(tek_satir) > 180 else "")
+        caption_kutu = (
+            f"<blockquote>{html.escape(kisa_caption)}</blockquote>\n"
+            "<i>Tam metin ve açıklama için 📝 Metinleri Gör'e bas.</i>\n\n"
+        )
 
     return ust_blok + ozet_kutu + caption_kutu + alt_satir
 

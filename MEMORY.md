@@ -800,6 +800,19 @@ Tüm maddelerin testi var (`tests/test_onay_kuyrugu_ve_iade.py`, `test_hata_gunl
       5. **Oto-Planlı Haber Önizleme, Geciken Plan & Komut/Panel Uyumu:** `haber_oneri._oto_zamanli_planla` 30 dk plan bildirimi öncesi slayt albümünü de gönderir (`haber_album` olarak kaydedilir); `scripts/hatirlat.py` gecikmede `TR` saati + `oto_plan_iptal:{id}` sunar; `slaytSecimMenusu` 10 slayta çıktı; `kontrolMerkeziMenusu` 8 satıra sıkıştırıldı; `BOT_KOMUTLARI` ↔ `KOMUT_MENUSU` eşitlenip çoklu scope'a yazıldı; `yayinla.yml`'de salt-okunur `bot_okuma` işi `edm-veritabani-yayin` kilidinden ayrıldı (`db_kaydet` beklemez).
     * **Doğrulama:** `node --test tests/*.test.mjs`, `POSTEDM_TEST_MODU=1 .venv/bin/python -m unittest discover tests`, `TELEGRAM_ALTIN_KAYDET=1` / `YAYIN_ALTIN_KAYDET=1` yalnızca değişen ilgili senaryolarla güncellenip doğrulandı. Not: `worker/index.js` değiştiği için `main`'e geçince Actions → **Worker Dağıt** çalıştırılmalıdır.
 
+64. **YouTube Kota Esnekliği, TikTok Varsayılan KAPALI, Gece Yarısı `00:12` Cron'u ve Telegram Instabot Sadeleştirmesi — 2026-12-10.**
+    * **Karar ve Gerekçeler:**
+      1. **YouTube Günlük Kota = 12 & Yedek Proje Workflow Bağlantısı (`config.yaml`, `src/youtube.py`, `.github/workflows/*.yml`):** `youtube.gunluk_azami_video: 12` ayarlandı ve `YOUTUBE_CLIENT_ID_2`, `YOUTUBE_CLIENT_SECRET_2`, `YOUTUBE_REFRESH_TOKEN_2` ortam değişkenleri 5 workflow'un tamamına (`yayinla`, `hazirla`, `jeton-yenile`, `gunluk-rapor`, `haber-oneri`) eklendi. `gunluk_azami_oto: 18` korundu. (Not: 2. proje sırrının GitHub Repository Secrets altında da tanımlı olması gerekir.)
+      2. **TikTok Varsayılan KAPALI (`src/ayar.py`, `src/telegram/ayarlar.py`, `src/telegram/menuler.py`, `worker/index.js`):** TikTok'un denetimsiz hesapta 5 bekleyen inbox taslağı sınırına takılması (`spam_risk_too_many_pending_share`) nedeniyle `kanal_tiktok` varsayılanı tüm onay kartlarında (`⬜ TT`), `/ayar`'da ve otomatik yayın (`hedefleri_filtrele`) çıkışlarında `False` yapıldı (isteyen kullanıcı `/ayar` veya onay kartı butonuyla hâlâ açabilir).
+      3. **Gece Yarısı Saatlik Cron Boşluğu (`worker/index.js`, `worker/wrangler.toml`, `.github/workflows/worker-dagit.yml`):** `SAATLIK_HABER_CRON` `"12 2,5-20,23 * * *"` → `"12 2,5-21,23 * * *"` olarak güncellendi; `00:12 TSİ` dilimindeki gece oto-yayın boşluğu kapatıldı.
+      4. **Telegram Sadeleştirme & Instabot Eksikleri (`src/telegram/*`, `src/ozel_icerik.py`, `src/haber_oneri.py`, `scripts/*`, `worker/index.js`):**
+         - `/panel` 2 temiz sekmeye bölündü (`kontrol_merkezi_menusu` 10 günlük buton + `🔧 Sistem & Diğer` → `kontrol_sistem_menusu`).
+         - Alt hızlı menü (`kalici_alt_menu_klavyesi` / `KALICI_ALT_MENU`) `2x2` hale getirildi (`is_persistent: false`).
+         - Onay kartındaki düğmelere Instabot `style` renkleri (`success` / `primary` / `danger`) eklendi, gereksiz `[yenile, mesaji_sil]` satırı `ana_menu`'den kaldırıldı, dev `<pre><code>` duvarı kısa alıntı + `📝 Metinleri Gör` yönlendirmesiyle değiştirildi.
+         - Worker panel aksiyonları paneli günceller; `uretim.py`, `reels.py`, `ilan.py` çift `"⏳"` spam'i kaldırıldı; `durumlaTetikle` + `DURUM_MESAJ_ID` + `sonuc_mesaji.durum_adimi` / `durum_mesajini_temizle` ile tek ilerleme çubuğu zinciri kuruldu.
+         - `islemKlavyesi` + kanal-korumalı `kurtar_menu` tüm ara işlemlerde (`slayt_*`, `foto_*`, `metin_*`, `format_uygula`) ortak kullanıldı; `/haber <kelime>` (`--haber-ara` → `havuzda_ara_ve_oner`) havuz araması eklendi.
+    * **Doğrulama:** `node --check worker/index.js`, `node --test tests/*.test.mjs`, `tests/altin/telegram.json` güncellenip doğrulandı, tam `unittest discover tests` çalıştırıldı. **Not:** `worker/index.js` ve `worker/wrangler.toml` değiştiği için `main`'e geçince Actions → **Worker Dağıt** (`worker-dagit.yml`) çalıştırılmalıdır.
+
 
 ## 11. İŞ BÖLÜMÜ VE DEVİR — CLAUDE İLE ÇALIŞMA 2026-10-13'TE BİTTİ, DEVAM GEMİNİ İLE
 
@@ -844,7 +857,7 @@ Madde 1–8 `main`'de ve canlıda (PR #1–#5 birleşti; #4'ü kullanıcının "
 | 12:30 | Sözlük kartı, **6 günde bir**, temiz geçerse **otomatik yayın**; ElevenLabs Alex sesli 9:16 video ile YouTube Shorts & FB Reels'e de gider | Cloudflare → `slot_hazirla` {sozluk} |
 | 13:30 ve 21:30 | Sessiz kuyruk bakımı (**hatırlatma YOK**): 1 günü dolduran içerik havuza/arşive | Cloudflare → `hatirlat` |
 | 19:00 | Günün Reels'i (döngü: `nedir_dogrusu` ⇄ `vaka`); seslendirmeli 9:16 video; temizse **otomatik yayın**, uyarıda onaya düşer | Cloudflare → `slot_hazirla` {slot_reels} |
-| `12 2,5-20,23 * * *` | Saatlik Akıllı Haber (Instabot mimarisi; **günde 1–5 haber**): 9+ anında oto-yayın, 8+ 30 dk planlı oto, 7+ gün sonu taban telafisi | Cloudflare → `haber_saatlik` → `scripts/haber_saatlik.py` |
+| `12 2,5-21,23 * * *` | Saatlik Akıllı Haber (Instabot mimarisi; **günde 1–5 haber**): 9+ anında oto-yayın, 8+ 30 dk planlı oto, 7+ gün sonu taban telafisi | Cloudflare → `haber_saatlik` → `scripts/haber_saatlik.py` |
 | 10 dk'da bir | "30 dk / 1-4 saat sonra yayınla" çalar saati | Worker `PLANLAR` KV |
 Elle: `/sozluk` `/dogrusu` `/vaka` `/soru` `/reels` `/haber` `/sondakika` `/populer` `/guncelle` `/bulten` `/altmenu` `/rapor` `/hatirlat` `/panel` `/otomatik` `/onayli`, ham link / foto+açıklama yapıştırma ve paneldeki düğmeler; hepsi Telegram'a tam teslim edilir. Günlük slotların günde bir kez koruması `scripts/zamanli_koruma.py` (saatlik `haber_saatlik` 15 dk soğumalı) ile sağlanır.
 

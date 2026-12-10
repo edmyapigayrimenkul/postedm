@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import html
 import logging
+import os
 from typing import Any, Dict, List, Optional
 
 
@@ -57,3 +58,22 @@ def durum_guncelle(mesaj_id: int, baslik: str, adim: int, toplam_adim: int = 4, 
         f"<i>{html.escape(detay)}</i>"
     )
     istemci.mesaji_guncelle(mesaj_id, metin, reply_markup={"inline_keyboard": []})
+
+
+def durum_adimi(baslik: str, adim: int, toplam_adim: int = 4, detay: str = "") -> None:
+    """Ortamda DURUM_MESAJ_ID varsa tek canlı ilerleme çubuğunu günceller (yoksa sessiz)."""
+    ham = os.environ.get("DURUM_MESAJ_ID", "").strip()
+    if ham.isdigit():
+        durum_guncelle(int(ham), baslik, adim, toplam_adim, detay)
+
+
+def durum_mesajini_temizle() -> None:
+    """Geçici '⏳ ...' ilerleme mesajı varsa sohbet kirlenmesin diye tek seferde siler."""
+    ham = os.environ.get("DURUM_MESAJ_ID", "").strip()
+    if not ham.isdigit():
+        return
+    os.environ.pop("DURUM_MESAJ_ID", None)
+    try:
+        istemci.mesaji_sil(int(ham))
+    except Exception:
+        pass

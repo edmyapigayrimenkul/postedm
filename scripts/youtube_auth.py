@@ -5,10 +5,12 @@ kalıcı YOUTUBE_REFRESH_TOKEN'ı alıp .env dosyasına otomatik kaydeder.
 
 Kullanım:
     python scripts/youtube_auth.py
+    python scripts/youtube_auth.py --proje 2
 """
 
 from __future__ import annotations
 
+import argparse
 import http.server
 import json
 import os
@@ -63,15 +65,25 @@ class OAuthCallbackHandler(http.server.SimpleHTTPRequestHandler):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="EDM YouTube Shorts OAuth2 Yetkilendirme Sihirbazı")
+    parser.add_argument("--proje", type=int, choices=[1, 2], default=1, help="1: Ana proje, 2: Yedek proje (_2)")
+    parser.add_argument("kod_veya_url", nargs="?", default="", help="Opsiyonel callback URL veya code")
+    args = parser.parse_args()
+
+    sonek = "" if args.proje == 1 else "_2"
+    id_anahtar = f"YOUTUBE_CLIENT_ID{sonek}"
+    secret_anahtar = f"YOUTUBE_CLIENT_SECRET{sonek}"
+    token_anahtar = f"YOUTUBE_REFRESH_TOKEN{sonek}"
+
     print("=" * 65)
-    print("🎬 EDM YAPI & GAYRİMENKUL — YOUTUBE SHORTS BAĞLANTI SİHİRBAZI")
+    print(f"🎬 EDM YAPI & GAYRİMENKUL — YOUTUBE SHORTS BAĞLANTI (PROJE {args.proje})")
     print("=" * 65)
 
-    client_id = os.getenv("YOUTUBE_CLIENT_ID", "").strip()
-    client_secret = os.getenv("YOUTUBE_CLIENT_SECRET", "").strip()
+    client_id = os.getenv(id_anahtar, "").strip()
+    client_secret = os.getenv(secret_anahtar, "").strip()
 
     if not client_id or not client_secret:
-        print("\n❌ .env dosyasında YOUTUBE_CLIENT_ID veya YOUTUBE_CLIENT_SECRET eksik.")
+        print(f"\n❌ .env dosyasında {id_anahtar} veya {secret_anahtar} eksik.")
         return
 
     auth_url = (
@@ -87,8 +99,8 @@ def main():
     )
 
     code = None
-    if len(sys.argv) > 1 and sys.argv[1].strip():
-        arg = sys.argv[1].strip()
+    if args.kod_veya_url.strip():
+        arg = args.kod_veya_url.strip()
         if "code=" in arg:
             parsed = urllib.parse.urlparse(arg)
             params = urllib.parse.parse_qs(parsed.query)
@@ -159,23 +171,23 @@ def main():
     yeni_satirlar = []
     bulundu = False
     for s in satirlar:
-        if s.startswith("YOUTUBE_REFRESH_TOKEN="):
-            yeni_satirlar.append(f"YOUTUBE_REFRESH_TOKEN={refresh_token}")
+        if s.startswith(f"{token_anahtar}="):
+            yeni_satirlar.append(f"{token_anahtar}={refresh_token}")
             bulundu = True
         else:
             yeni_satirlar.append(s)
 
     if not bulundu:
-        yeni_satirlar.append(f"YOUTUBE_REFRESH_TOKEN={refresh_token}")
+        yeni_satirlar.append(f"{token_anahtar}={refresh_token}")
 
     env_path.write_text("\n".join(yeni_satirlar) + "\n", encoding="utf-8")
-    print(f"💾 Kalıcı Refresh Token postedm/.env dosyasına kaydedildi.")
+    print(f"💾 Kalıcı {token_anahtar} postedm/.env dosyasına kaydedildi.")
 
     # GitHub Actions Secrets Güncelle (gh CLI varsa)
     try:
         from src.refresh_token import github_secret_guncelle
-        if github_secret_guncelle(refresh_token, "YOUTUBE_REFRESH_TOKEN"):
-            print("🔒 GitHub Actions Secrets (YOUTUBE_REFRESH_TOKEN) otomatik güncellendi.")
+        if github_secret_guncelle(refresh_token, token_anahtar):
+            print(f"🔒 GitHub Actions Secrets ({token_anahtar}) otomatik güncellendi.")
     except Exception as e:
         print(f"ℹ️ GitHub secret güncellenemedi (manuel girilebilir): {e}")
 

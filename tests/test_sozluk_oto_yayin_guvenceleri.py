@@ -369,7 +369,9 @@ class TestOtoYayinla(unittest.TestCase):
         _, run, _ = self._calistir(return_value=subprocess.CompletedProcess([], 0, stdout="", stderr=""))
         komut = run.call_args.args[0]
         self.assertIn("--hedef", komut)
-        self.assertEqual(komut[komut.index("--hedef") + 1], tb.OTO_YAYIN_HEDEFLERI)
+        hedef_arg = komut[komut.index("--hedef") + 1]
+        self.assertEqual(hedef_arg, tb.hedefleri_filtrele(tb.OTO_YAYIN_HEDEFLERI))
+        self.assertNotIn("tiktok", hedef_arg.split(","))
         self.assertEqual(komut[komut.index("--id") + 1], "77")
         self.assertEqual(komut[komut.index("--tur") + 1], "haber")
 
