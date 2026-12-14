@@ -58,21 +58,44 @@ def _url_bilgisi_al(url: str) -> Tuple[str, str, Optional[str], str]:
     return baslik or "Özel Gayrimenkul Rehberi", govde, gorsel, domain or "EDM Yapı & Gayrimenkul"
 
 
+def _yerel_durum_ayarla(yerel_id: Optional[int], metin: str) -> Optional[int]:
+    """DURUM_MESAJ_ID yoksa tek geçici durum mesajı açar veya onu günceller."""
+    if yerel_id:
+        telegram_bot.mesaji_guncelle(yerel_id, metin)
+        return yerel_id
+    res = telegram_bot.mesaj_gonder(metin)
+    if isinstance(res, dict) and res.get("message_id"):
+        return int(res["message_id"])
+    if isinstance(res, int) and not isinstance(res, bool) and res > 0:
+        return res
+    return None
+
+
+def _yerel_durum_sil(yerel_id: Optional[int]) -> None:
+    if yerel_id:
+        try:
+            telegram_bot.mesaji_sil(yerel_id)
+        except Exception:
+            pass
+
+
 def linkten_icerik_uret(url: str) -> Optional[int]:
     """Verilen URL'den makaleyi çeker, EDM otorite formatına dönüştürür ve onay kartını gönderir."""
     log.info("Linkten içerik üretimi başladı: %s", url)
     import os
     durum_aktif = os.environ.get("DURUM_MESAJ_ID", "").strip().isdigit()
+    yerel_id: Optional[int] = None
     if durum_aktif:
         telegram_bot.durum_adimi("Link İçeriği Hazırlanıyor", 2, 4, "Sayfa metni çekiliyor…")
     else:
-        telegram_bot.mesaj_gonder(f"🌐 <b>Link taranıyor:</b>\n<code>{url[:70]}...</code>\n<i>Metin çekiliyor ve analiz ediliyor...</i>")
+        yerel_id = _yerel_durum_ayarla(None, f"🌐 <b>Link taranıyor:</b>\n<code>{url[:70]}...</code>\n<i>Metin çekiliyor ve analiz ediliyor...</i>")
 
     try:
         baslik, govde, gorsel_url, kaynak = _url_bilgisi_al(url)
     except Exception as e:
         log.error("URL kazıma hatası: %s", e)
         telegram_bot.durum_mesajini_temizle()
+        _yerel_durum_sil(yerel_id)
         telegram_bot.mesaj_gonder(f"⚠️ Link içeriği okunamadı: {e}")
         return None
 
@@ -98,10 +121,11 @@ def linkten_icerik_uret(url: str) -> Optional[int]:
     if durum_aktif:
         telegram_bot.durum_adimi("Link İçeriği Hazırlanıyor", 3, 4, "EDM slayt metinleri yazılıyor…")
     else:
-        telegram_bot.mesaj_gonder("🤖 <b>Gemini haber hazırlıyor...</b>\n<i>EDM haber slaytları ve açıklama metni hazırlanıyor...</i>")
+        yerel_id = _yerel_durum_ayarla(yerel_id, "🤖 <b>Gemini haber hazırlıyor...</b>\n<i>EDM haber görseli ve açıklama metni hazırlanıyor...</i>")
     veri = generate_text.konudan_uret(konu_dict, format_turu="dailybrief")
     if not veri:
         telegram_bot.durum_mesajini_temizle()
+        _yerel_durum_sil(yerel_id)
         telegram_bot.mesaj_gonder("❌ Gemini içerik üretemedi.")
         return None
     veri.setdefault("format_turu", "dailybrief")
@@ -169,6 +193,7 @@ def linkten_icerik_uret(url: str) -> Optional[int]:
         conn.commit()
 
     db_senkron.hemen_kaydet(f"db: linkten haber #{haber_id} olusturuldu")
+    _yerel_durum_sil(yerel_id)
     telegram_bot.haber_onayina_sun(haber_id)
     return haber_id
 
@@ -177,10 +202,11 @@ def konudan_ozel_icerik_uret(konu_metni: str) -> Optional[int]:
     """Kullanıcının girdiği serbest konudan / sorudan EDM otorite içeriği üretir."""
     log.info("Özel konudan içerik üretimi başladı: %s", konu_metni[:50])
     import os
+    yerel_id: Optional[int] = None
     if os.environ.get("DURUM_MESAJ_ID", "").strip().isdigit():
         telegram_bot.durum_adimi("Özel İçerik Hazırlanıyor", 2, 4, "Yapay zekâ slaytları yazıyor…")
     else:
-        telegram_bot.mesaj_gonder(f"✍️ <b>Özel konu işleniyor:</b>\n<i>\"{html.escape(konu_metni[:120])}\"</i>\n\nİçerik ve slaytlar hazırlanıyor...")
+        yerel_id = _yerel_durum_ayarla(None, f"✍️ <b>Özel konu işleniyor:</b>\n<i>\"{html.escape(konu_metni[:120])}\"</i>\n\nİçerik ve slaytlar hazırlanıyor...")
 
     simdi = datetime.now(timezone.utc).isoformat()
     konu_kodu = f"OZEL_{int(time.time())}"
@@ -204,6 +230,8 @@ def konudan_ozel_icerik_uret(konu_metni: str) -> Optional[int]:
 
     veri = generate_text.konudan_uret(konu_dict)
     if not veri:
+        telegram_bot.durum_mesajini_temizle()
+        _yerel_durum_sil(yerel_id)
         telegram_bot.mesaj_gonder("❌ Gemini içerik üretemedi.")
         return None
 
@@ -232,6 +260,7 @@ def konudan_ozel_icerik_uret(konu_metni: str) -> Optional[int]:
         conn.commit()
 
     db_senkron.hemen_kaydet(f"db: ozel haber #{haber_id} olusturuldu")
+    _yerel_durum_sil(yerel_id)
     telegram_bot.haber_onayina_sun(haber_id)
     return haber_id
 
@@ -244,10 +273,12 @@ def arastir_icerik_uret(konu: str) -> Optional[int]:
     """
     log.info("Konu araştırma süreci başlatıldı: %s", konu[:50])
     import os
+    yerel_id: Optional[int] = None
     if os.environ.get("DURUM_MESAJ_ID", "").strip().isdigit():
         telegram_bot.durum_adimi("Derin Araştırma", 2, 4, "Mevzuat hükümleri ve uzman analizi hazırlanıyor…")
     else:
-        telegram_bot.mesaj_gonder(
+        yerel_id = _yerel_durum_ayarla(
+            None,
             f"🔍 <b>Derin Gayrimenkul Araştırması Başlatıldı:</b>\n"
             f"<i>\"{html.escape(konu[:120])}\"</i>\n\n"
             f"⏳ İlgili mevzuat hükümleri taranıyor, uzman analizi ve slaytlar hazırlanıyor..."
@@ -300,6 +331,8 @@ def arastir_icerik_uret(konu: str) -> Optional[int]:
 
     veri = generate_text.konudan_uret(konu_dict, format_turu="dailybrief")
     if not veri:
+        telegram_bot.durum_mesajini_temizle()
+        _yerel_durum_sil(yerel_id)
         telegram_bot.mesaj_gonder("❌ Araştırma sonucundan içerik üretilemedi.")
         return None
     veri.setdefault("format_turu", "dailybrief")
@@ -332,6 +365,7 @@ def arastir_icerik_uret(konu: str) -> Optional[int]:
         conn.commit()
 
     db_senkron.hemen_kaydet(f"db: arastirma haberi #{haber_id} olusturuldu")
+    _yerel_durum_sil(yerel_id)
     telegram_bot.haber_onayina_sun(haber_id)
     return haber_id
 
@@ -343,10 +377,12 @@ def dosya_icerik_uret(konu: str) -> Optional[int]:
     """
     log.info("Dosya haberi üretimi başlatıldı: %s", konu[:50])
     import os
+    yerel_id: Optional[int] = None
     if os.environ.get("DURUM_MESAJ_ID", "").strip().isdigit():
         telegram_bot.durum_adimi("Dosya Analizi", 2, 4, "Süreç adımları ve risk tablosu derleniyor…")
     else:
-        telegram_bot.mesaj_gonder(
+        yerel_id = _yerel_durum_ayarla(
+            None,
             f"📂 <b>Özel Dosya / Süreç Analizi Başlatıldı:</b>\n"
             f"<i>\"{html.escape(konu[:120])}\"</i>\n\n"
             f"⏳ Kronolojik aşamalar, riskler ve çözüm adımları derleniyor..."
@@ -394,6 +430,8 @@ def dosya_icerik_uret(konu: str) -> Optional[int]:
 
     veri = generate_text.konudan_uret(konu_dict, format_turu="dailybrief")
     if not veri:
+        telegram_bot.durum_mesajini_temizle()
+        _yerel_durum_sil(yerel_id)
         telegram_bot.mesaj_gonder("❌ Dosya analizi içeriği üretilemedi.")
         return None
     veri.setdefault("format_turu", "dailybrief")
@@ -426,6 +464,7 @@ def dosya_icerik_uret(konu: str) -> Optional[int]:
         conn.commit()
 
     db_senkron.hemen_kaydet(f"db: dosya haberi #{haber_id} olusturuldu")
+    _yerel_durum_sil(yerel_id)
     telegram_bot.haber_onayina_sun(haber_id)
     return haber_id
 
@@ -457,10 +496,11 @@ def fotodan_ozel_icerik_uret(file_id: str, metin: str) -> Optional[int]:
     """Telegram'a atılan fotoğraf + açıklama metninden DailyBrief / EDM gönderisi üretir."""
     log.info("Fotoğraflı özel içerik üretimi başladı: %s", metin[:50])
     import os
+    yerel_id: Optional[int] = None
     if os.environ.get("DURUM_MESAJ_ID", "").strip().isdigit():
         telegram_bot.durum_adimi("Fotoğraflı İçerik", 2, 4, "Fotoğraf ve açıklama işleniyor…")
     else:
-        telegram_bot.mesaj_gonder(f"📸 <b>Fotoğraflı İçerik Hazırlanıyor:</b>\n<i>\"{html.escape(metin[:120])}\"</i>")
+        yerel_id = _yerel_durum_ayarla(None, f"📸 <b>Fotoğraflı İçerik Hazırlanıyor:</b>\n<i>\"{html.escape(metin[:120])}\"</i>")
     gorsel_yol = _telegram_foto_indir(file_id)
     baslik = metin.split("\n")[0][:90] or "EDM Gündem Paylaşımı"
     konu_kodu = f"FOTO_{int(time.time())}"
@@ -478,6 +518,8 @@ def fotodan_ozel_icerik_uret(file_id: str, metin: str) -> Optional[int]:
     }
     veri = generate_text.konudan_uret(konu_dict, format_turu="dailybrief")
     if not veri:
+        telegram_bot.durum_mesajini_temizle()
+        _yerel_durum_sil(yerel_id)
         telegram_bot.mesaj_gonder("❌ Fotoğraflı içerik için metin üretilemedi.")
         return None
     veri.setdefault("format_turu", "dailybrief")
@@ -512,5 +554,6 @@ def fotodan_ozel_icerik_uret(file_id: str, metin: str) -> Optional[int]:
         haber_id = int(cur.lastrowid)
         conn.commit()
     db_senkron.hemen_kaydet(f"db: fotografli haber #{haber_id} olusturuldu")
+    _yerel_durum_sil(yerel_id)
     telegram_bot.haber_onayina_sun(haber_id)
     return haber_id

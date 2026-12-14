@@ -145,6 +145,48 @@ class TestCaptionVeHashtag(unittest.TestCase):
         yt_tags = re.findall(r"#[A-Za-z0-9ÇĞİÖŞÜçğıöşü_]+", yt_imza)
         self.assertLessEqual(len(yt_tags), 5, f"YouTube'da 5'ten fazla etiket var: {yt_tags}")
 
+    def test_etkilesim_sorusu_guvenlik_kapilari_ve_idempotency(self):
+        """Geçerli deneyim sorusu eklenir ve idempotent kalır; hassas/klişe/uydurma soru reddedilir."""
+        metin = "TOKİ yeni sosyal konut projesinde %10 peşinat ve 240 ay vade ile başvurular başladı."
+        iyi_soru = "Konut alırken önce peşinat oranına mı yoksa aylık taksit tutarına mı bakıyorsunuz?"
+        bir = generate_text.caption_zenginlestir(
+            metin, kategori_kodu="YATIRIM_VE_PIYASA", platform="instagram", etkilesim_sorusu=iyi_soru
+        )
+        iki = generate_text.caption_zenginlestir(
+            bir, kategori_kodu="YATIRIM_VE_PIYASA", platform="instagram", etkilesim_sorusu=iyi_soru
+        )
+        uc = generate_text.caption_zenginlestir(
+            bir, kategori_kodu="YATIRIM_VE_PIYASA", platform="instagram"
+        )
+        self.assertIn(iyi_soru, bir)
+        self.assertEqual(bir.count(iyi_soru), 1)
+        self.assertEqual(bir, iki)
+        self.assertEqual(bir, uc)
+        # TOKİ ve SosyalKonut konu etiketleri eklenmeli
+        self.assertIn("#TOKİ", bir)
+        self.assertIn("#SosyalKonut", bir)
+
+        # Hassas / afet / adli metinde soru eklenmemeli
+        self.assertFalse(generate_text.etkilesim_sorusu_gecerli_mi(
+            "Deprem sonrası bina denetimi yaptırmayı düşünüyor musunuz?",
+            baglam_metni="Depremde hasar gören riskli binaların yıkımı sürüyor.",
+        ))
+        # Klişe soru reddedilmeli
+        self.assertFalse(generate_text.etkilesim_sorusu_gecerli_mi(
+            "Siz bu konuda ne düşünüyorsunuz?",
+            baglam_metni=metin,
+        ))
+        # Kaynakta olmayan sayı veya yerel ad uydurması reddedilmeli
+        self.assertFalse(generate_text.etkilesim_sorusu_gecerli_mi(
+            "Silivri'de 500 bin TL peşinatla konut alır mısınız?",
+            baglam_metni=metin,
+        ))
+        # İlan ve Sözlük'te soru eklenmemeli
+        self.assertFalse(generate_text.etkilesim_sorusu_gecerli_mi(iyi_soru, baglam_metni=metin, kategori_kodu="ILAN"))
+        self.assertFalse(generate_text.etkilesim_sorusu_gecerli_mi(iyi_soru, baglam_metni=metin, kategori_kodu="SOZLUK"))
+        # Alakasız kredi notu haberi #KonutKredisi almamalı
+        self.assertNotIn("#KonutKredisi", generate_text.konu_etiketleri("Fitch kredi notu değerlendirmesi açıklandı"))
+
 
 if __name__ == "__main__":
     unittest.main()

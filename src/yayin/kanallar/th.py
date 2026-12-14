@@ -90,11 +90,18 @@ def _metin(b: YayinBaglami) -> str:
         or (b.haber.get("threads_metin") if b.haber and b.haber_mi() else "")
         or b.caption
     )
+    soru = (
+        b.detay.get("etkilesim_sorusu")
+        if isinstance(b.detay, dict) and str(b.detay.get("format_turu") or "").lower() not in ("sozluk", "sozluk_uret")
+        else None
+    )
+    ek_kw = {"etkilesim_sorusu": soru} if soru else {}
     return generate_text.caption_zenginlestir(
         th_metin,
         kategori_kodu=b.haber.get("kategori") if b.haber else None,
         platform="threads",
         manset=b.baslik,
+        **ek_kw,
     )
 
 

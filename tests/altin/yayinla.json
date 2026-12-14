@@ -697,7 +697,6 @@
  },
  "foto_adaylar_hic_aday_yok": {
   "cagrilar": [
-   "{\"args\": [\"🖼️ <b>Haber #833 görseli güncellendi (foto_adaylar) ve yeni önizleme sunuldu.</b>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [833], \"islev\": \"telegram_bot.haber_onayina_sun\", \"kwargs\": {}}",
    "{\"args\": [], \"islev\": \"make_image.haber_dailybrief_slayti_ciz\", \"kwargs\": {\"cikti_yolu\": \"P:aday_833_1.jpg\", \"foto_kaynak\": \"gercek\", \"saf_editoryal\": null, \"sayfa_no\": \"1/3\"}}",
    "{\"args\": [], \"islev\": \"make_image.haber_dailybrief_slayti_ciz\", \"kwargs\": {\"cikti_yolu\": \"P:aday_833_2.jpg\", \"foto_kaynak\": \"stok\", \"saf_editoryal\": null, \"sayfa_no\": \"2/3\"}}",
@@ -729,19 +728,10 @@
   },
   "istisna": null,
   "stdout": [],
-  "telegram": [
-   {
-    "args": [
-     "🖼️ <b>Haber #833 görseli güncellendi (foto_adaylar) ve yeni önizleme sunuldu.</b>"
-    ],
-    "islev": "telegram_bot.mesaj_gonder",
-    "kwargs": {}
-   }
-  ]
+  "telegram": []
  },
  "foto_ai_reels": {
   "cagrilar": [
-   "{\"args\": [\"🖼️ <b>Reels Videosu #749 görseli güncellendi (foto_ai) ve yeni önizleme sunuldu.</b>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [], \"islev\": \"telegram_bot.reels_hazirla_ve_sun\", \"kwargs\": {}}"
   ],
   "db": {
@@ -770,19 +760,10 @@
   },
   "istisna": null,
   "stdout": [],
-  "telegram": [
-   {
-    "args": [
-     "🖼️ <b>Reels Videosu #749 görseli güncellendi (foto_ai) ve yeni önizleme sunuldu.</b>"
-    ],
-    "islev": "telegram_bot.mesaj_gonder",
-    "kwargs": {}
-   }
-  ]
+  "telegram": []
  },
  "foto_degistir_detaysiz": {
   "cagrilar": [
-   "{\"args\": [\"🖼️ <b>Haber #755 görseli güncellendi (foto_degistir) ve yeni önizleme sunuldu.</b>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [755], \"islev\": \"telegram_bot.haber_onayina_sun\", \"kwargs\": {}}"
   ],
   "db": {
@@ -811,19 +792,10 @@
   },
   "istisna": null,
   "stdout": [],
-  "telegram": [
-   {
-    "args": [
-     "🖼️ <b>Haber #755 görseli güncellendi (foto_degistir) ve yeni önizleme sunuldu.</b>"
-    ],
-    "islev": "telegram_bot.mesaj_gonder",
-    "kwargs": {}
-   }
-  ]
+  "telegram": []
  },
  "foto_editoryal": {
   "cagrilar": [
-   "{\"args\": [\"🖼️ <b>Haber #751 görseli güncellendi (foto_editoryal) ve yeni önizleme sunuldu.</b>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [751], \"islev\": \"telegram_bot.haber_onayina_sun\", \"kwargs\": {}}"
   ],
   "db": {
@@ -852,19 +824,10 @@
   },
   "istisna": null,
   "stdout": [],
-  "telegram": [
-   {
-    "args": [
-     "🖼️ <b>Haber #751 görseli güncellendi (foto_editoryal) ve yeni önizleme sunuldu.</b>"
-    ],
-    "islev": "telegram_bot.mesaj_gonder",
-    "kwargs": {}
-   }
-  ]
+  "telegram": []
  },
  "foto_ilk_ve_editoryal": {
   "cagrilar": [
-   "{\"args\": [\"🖼️ <b>Haber #750 görseli güncellendi (foto_ilk) ve yeni önizleme sunuldu.</b>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [750], \"islev\": \"telegram_bot.haber_onayina_sun\", \"kwargs\": {}}"
   ],
   "db": {
@@ -893,15 +856,7 @@
   },
   "istisna": null,
   "stdout": [],
-  "telegram": [
-   {
-    "args": [
-     "🖼️ <b>Haber #750 görseli güncellendi (foto_ilk) ve yeni önizleme sunuldu.</b>"
-    ],
-    "islev": "telegram_bot.mesaj_gonder",
-    "kwargs": {}
-   }
-  ]
+  "telegram": []
  },
  "foto_islemi_haber_yok": {
   "cagrilar": [
@@ -920,7 +875,6 @@
  },
  "foto_stok": {
   "cagrilar": [
-   "{\"args\": [\"🖼️ <b>Haber #748 görseli güncellendi (foto_stok) ve yeni önizleme sunuldu.</b>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [748], \"islev\": \"telegram_bot.haber_onayina_sun\", \"kwargs\": {}}"
   ],
   "db": {
@@ -949,19 +903,10 @@
   },
   "istisna": null,
   "stdout": [],
-  "telegram": [
-   {
-    "args": [
-     "🖼️ <b>Haber #748 görseli güncellendi (foto_stok) ve yeni önizleme sunuldu.</b>"
-    ],
-    "islev": "telegram_bot.mesaj_gonder",
-    "kwargs": {}
-   }
-  ]
+  "telegram": []
  },
  "gorsel_sec_1": {
   "cagrilar": [
-   "{\"args\": [\"🖼️ <b>Haber #753 görseli güncellendi (gorsel_sec:1) ve yeni önizleme sunuldu.</b>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [753, {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"format_turu\\\": \\\"dailybrief\\\", \\\"manset\\\": \\\"Detay manşeti\\\", \\\"spot\\\": \\\"Spot\\\"}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 753, \"ig_caption\": \"Açıklama 753\", \"instagram_post_id\": null, \"kategori\": \"TAPU_VE_HUKUK\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Manşet 753\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 753\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/753\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": null, \"slayt_yollari\": null, \"son_dakika\": 0, \"sutun\": null, \"threads_metin\": \"Threads metni 753\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}, {\"caption_instagram\": \"Açıklama 753\", \"caption_threads\": \"Threads metni 753\", \"format_turu\": \"dailybrief\", \"manset\": \"Detay manşeti\", \"spot\": \"Spot\"}], \"islev\": \"telegram_bot.yayin_kapisi\", \"kwargs\": {\"anlam_denetimi\": false, \"durum_yaz\": true}}",
    "{\"args\": [753], \"islev\": \"telegram_bot.haber_onayina_sun\", \"kwargs\": {}}"
   ],
@@ -991,19 +936,10 @@
   },
   "istisna": null,
   "stdout": [],
-  "telegram": [
-   {
-    "args": [
-     "🖼️ <b>Haber #753 görseli güncellendi (gorsel_sec:1) ve yeni önizleme sunuldu.</b>"
-    ],
-    "islev": "telegram_bot.mesaj_gonder",
-    "kwargs": {}
-   }
-  ]
+  "telegram": []
  },
  "gorsel_sec_3": {
   "cagrilar": [
-   "{\"args\": [\"🖼️ <b>Haber #754 görseli güncellendi (gorsel_sec:3) ve yeni önizleme sunuldu.</b>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [754, {\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": \"{\\\"format_turu\\\": \\\"dailybrief\\\", \\\"manset\\\": \\\"Detay manşeti\\\", \\\"spot\\\": \\\"Spot\\\"}\", \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 754, \"ig_caption\": \"Açıklama 754\", \"instagram_post_id\": null, \"kategori\": \"TAPU_VE_HUKUK\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Manşet 754\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 754\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/754\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": null, \"slayt_yollari\": null, \"son_dakika\": 0, \"sutun\": null, \"threads_metin\": \"Threads metni 754\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}, {\"caption_instagram\": \"Açıklama 754\", \"caption_threads\": \"Threads metni 754\", \"format_turu\": \"dailybrief\", \"manset\": \"Detay manşeti\", \"spot\": \"Spot\"}], \"islev\": \"telegram_bot.yayin_kapisi\", \"kwargs\": {\"anlam_denetimi\": false, \"durum_yaz\": true}}",
    "{\"args\": [754], \"islev\": \"telegram_bot.haber_onayina_sun\", \"kwargs\": {}}"
   ],
@@ -1033,15 +969,7 @@
   },
   "istisna": null,
   "stdout": [],
-  "telegram": [
-   {
-    "args": [
-     "🖼️ <b>Haber #754 görseli güncellendi (gorsel_sec:3) ve yeni önizleme sunuldu.</b>"
-    ],
-    "islev": "telegram_bot.mesaj_gonder",
-    "kwargs": {}
-   }
-  ]
+  "telegram": []
  },
  "haber_bulunamadi_hata": {
   "cagrilar": [
@@ -4394,7 +4322,6 @@
  },
  "metin_detaylandir_reels": {
   "cagrilar": [
-   "{\"args\": [\"✍️ <b>Haber #746 metni güncellendi (metin_detaylandir) ve onayınıza sunuldu.</b>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [], \"islev\": \"telegram_bot.reels_hazirla_ve_sun\", \"kwargs\": {}}",
    "{\"args\": [{\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": null, \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 746, \"ig_caption\": \"Açıklama 746\", \"instagram_post_id\": null, \"kategori\": \"REELS\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Manşet 746\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 746\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/746\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h746_1.jpg\\\", \\\"https://cdn.example.com/h746_2.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h746_1.jpg\\\", \\\"<TMP>/slaytlar/h746_2.jpg\\\"]\", \"son_dakika\": 0, \"sutun\": null, \"threads_metin\": \"Threads metni 746\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}], \"islev\": \"generate_text.haber_metinleri_uret\", \"kwargs\": {\"ek_talimat\": \"İçeriğe daha fazla hukuki derinlik ve hak arama yolları ekle. Brief'te veya kaynakta geçmeyen kanun/madde numarası YAZMA.\"}}"
   ],
@@ -4424,15 +4351,7 @@
   },
   "istisna": null,
   "stdout": [],
-  "telegram": [
-   {
-    "args": [
-     "✍️ <b>Haber #746 metni güncellendi (metin_detaylandir) ve onayınıza sunuldu.</b>"
-    ],
-    "islev": "telegram_bot.mesaj_gonder",
-    "kwargs": {}
-   }
-  ]
+  "telegram": []
  },
  "metin_islemi_haber_yok": {
   "cagrilar": [
@@ -4451,7 +4370,6 @@
  },
  "metin_ozetle_haber": {
   "cagrilar": [
-   "{\"args\": [\"✍️ <b>Haber #745 metni güncellendi (metin_ozetle) ve onayınıza sunuldu.</b>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [745], \"islev\": \"telegram_bot.haber_onayina_sun\", \"kwargs\": {}}",
    "{\"args\": [{\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": null, \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 745, \"ig_caption\": \"Açıklama 745\", \"instagram_post_id\": null, \"kategori\": \"TAPU_VE_HUKUK\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Manşet 745\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 745\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/745\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": \"[\\\"https://cdn.example.com/h745_1.jpg\\\", \\\"https://cdn.example.com/h745_2.jpg\\\"]\", \"slayt_yollari\": \"[\\\"<TMP>/slaytlar/h745_1.jpg\\\", \\\"<TMP>/slaytlar/h745_2.jpg\\\"]\", \"son_dakika\": 0, \"sutun\": null, \"threads_metin\": \"Threads metni 745\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}], \"islev\": \"generate_text.haber_metinleri_uret\", \"kwargs\": {\"ek_talimat\": \"Metinleri daha vurucu, kısa ve net bir özet olarak hazırla.\"}}"
   ],
@@ -4481,19 +4399,10 @@
   },
   "istisna": null,
   "stdout": [],
-  "telegram": [
-   {
-    "args": [
-     "✍️ <b>Haber #745 metni güncellendi (metin_ozetle) ve onayınıza sunuldu.</b>"
-    ],
-    "islev": "telegram_bot.mesaj_gonder",
-    "kwargs": {}
-   }
-  ]
+  "telegram": []
  },
  "metin_yenile_haber": {
   "cagrilar": [
-   "{\"args\": [\"✍️ <b>Haber #747 metni güncellendi (metin_yenile) ve onayınıza sunuldu.</b>\"], \"islev\": \"telegram_bot.mesaj_gonder\", \"kwargs\": {}}",
    "{\"args\": [747], \"islev\": \"telegram_bot.haber_onayina_sun\", \"kwargs\": {}}",
    "{\"args\": [{\"agirlik\": 5, \"atlanma_zamani\": null, \"daha_once_yayinlandi\": 0, \"detay_metni\": null, \"durum\": \"onay_bekliyor\", \"eklenme_tarihi\": \"2026-10-01T10:00:00+00:00\", \"facebook_post_id\": null, \"foto_atif\": null, \"golge_karar\": null, \"gonderim_zamani\": null, \"gorsel_baglam\": null, \"gorsel_kaynagi\": null, \"gorsel_konu\": null, \"gorsel_ozne_tipi\": null, \"gorsel_url\": null, \"hatirlatma_sayisi\": 0, \"id\": 747, \"ig_caption\": \"Açıklama 747\", \"instagram_post_id\": null, \"kategori\": \"TAPU_VE_HUKUK\", \"kaynak\": \"EDM Konu Bankası // S1-001\", \"linkedin_post_id\": null, \"makale_metni\": null, \"manset\": \"Manşet 747\", \"odak_kilitli\": 0, \"odak_x_yuzde\": 50, \"onem_puani\": 8, \"oneri_gonderildi\": 0, \"orijinal_baslik\": \"Orijinal başlık 747\", \"orijinal_ozet\": null, \"orijinal_url\": \"edm://altin/747\", \"paylasim_puani\": 0, \"planlanan_yayin\": null, \"sadece_tur\": 0, \"slayt_ozet\": null, \"slayt_urlleri\": null, \"slayt_yollari\": null, \"son_dakika\": 0, \"sutun\": null, \"threads_metin\": \"Threads metni 747\", \"threads_post_id\": null, \"tiktok_publish_id\": null, \"tur\": null, \"twitter_tweet_id\": null, \"video_yolu\": null, \"yayin_kanallari\": null, \"yayin_tarihi\": null, \"yayin_zamani\": null, \"youtube_video_id\": null}], \"islev\": \"generate_text.haber_metinleri_uret\", \"kwargs\": {\"ek_talimat\": \"Farklı bir anlatım açısı ve taze bir üslupla baştan hazırla.\"}}"
   ],
@@ -4523,15 +4432,7 @@
   },
   "istisna": null,
   "stdout": [],
-  "telegram": [
-   {
-    "args": [
-     "✍️ <b>Haber #747 metni güncellendi (metin_yenile) ve onayınıza sunuldu.</b>"
-    ],
-    "islev": "telegram_bot.mesaj_gonder",
-    "kwargs": {}
-   }
-  ]
+  "telegram": []
  },
  "plan_ayarla": {
   "cagrilar": [],

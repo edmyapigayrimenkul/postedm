@@ -164,9 +164,12 @@ def foto(istek: Istek) -> None:
         db.haber_guncelle(int(ref_id), odak_kilitli=0, odak_x_yuzde=50)
 
     db.haber_guncelle(int(ref_id), detay_metni=json.dumps(detay, ensure_ascii=False), slayt_yollari=None, slayt_urlleri=None, video_yolu=None)
+    if hedef.startswith("gorsel_sec:") and istek.mesaj_id:
+        try:
+            telegram_bot.mesaji_sil(istek.mesaj_id)
+        except Exception:
+            pass
     if tur == "reels":
         telegram_bot.reels_hazirla_ve_sun()
     else:
         telegram_bot.haber_onayina_sun(int(ref_id))
-    ad = "Reels Videosu" if tur == "reels" else "Haber"
-    telegram_bot.mesaj_gonder(f"🖼️ <b>{ad} #{ref_id} görseli güncellendi ({hedef}) ve yeni önizleme sunuldu.</b>")

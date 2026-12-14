@@ -137,11 +137,21 @@ def _haber_icerigi(b: YayinBaglami) -> None:
 
     b.baslik = haber.get("manset") or haber.get("orijinal_baslik")
     raw_caption = haber.get("ig_caption") or b.baslik
+    soru = None
+    try:
+        det_ham = haber.get("detay_metni")
+        det_obj = json.loads(det_ham) if isinstance(det_ham, str) and det_ham.strip().startswith("{") else (det_ham if isinstance(det_ham, dict) else {})
+        if isinstance(det_obj, dict) and str(det_obj.get("format_turu") or "").lower() not in ("sozluk", "sozluk_uret"):
+            soru = det_obj.get("etkilesim_sorusu") or None
+    except Exception:
+        soru = None
+    ek_kw = {"etkilesim_sorusu": soru} if soru else {}
     b.caption = generate_text.caption_zenginlestir(
         raw_caption,
         kategori_kodu=haber.get("kategori"),
         platform="instagram",
         manset=b.baslik,
+        **ek_kw,
     )
 
     # 1. Önceden yüklenmiş Public URL'leri kontrol et

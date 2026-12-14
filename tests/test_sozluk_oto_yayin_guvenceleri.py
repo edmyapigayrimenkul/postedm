@@ -360,10 +360,12 @@ class TestOnayaSunOtoYayin(unittest.TestCase):
 
 class TestOtoYayinla(unittest.TestCase):
     def _calistir(self, **sonuc):
-        with patch("src.telegram.album.medya_grubu_gonder", return_value=[1]) as album, \
+        with patch("src.telegram.istemci.mesaj_gonder", return_value={"message_id": 911}) as msg, \
+             patch("src.telegram.istemci.mesaji_sil") as sil, \
              patch("subprocess.run", **sonuc) as run:
+            self._son_sil = sil
             yanit = tb._oto_yayinla(77, ["a.jpg"], {"manset": "Başlık <b>"})
-        return yanit, run, album
+        return yanit, run, msg
 
     def test_komut_dogru_hedeflerle_kurulur(self):
         _, run, _ = self._calistir(return_value=subprocess.CompletedProcess([], 0, stdout="", stderr=""))
@@ -424,15 +426,23 @@ class TestOtoYayinla(unittest.TestCase):
         self.assertFalse(self._calistir(side_effect=subprocess.TimeoutExpired("x", 1))[0])
 
     def test_album_ve_baslik_html_kacirilir(self):
-        _, _, album = self._calistir(return_value=subprocess.CompletedProcess([], 0, stdout="", stderr=""))
-        self.assertIn("Başlık &lt;b&gt;", album.call_args.kwargs["caption"])
-        self.assertIn("OTOMATİK YAYIN", album.call_args.kwargs["caption"])
+        _, run, msg = self._calistir(return_value=subprocess.CompletedProcess([], 0, stdout="", stderr=""))
+        self.assertIn("Başlık &lt;b&gt;", msg.call_args[0][0])
+        self.assertIn("OTOMATİK YAYIN", msg.call_args[0][0])
+        komut = run.call_args.args[0]
+        self.assertEqual(komut[komut.index("--mesaj-id") + 1], "911")
 
     def test_album_gonderilemese_de_yayin_denenir(self):
-        with patch("src.telegram.album.medya_grubu_gonder", side_effect=RuntimeError("ağ")), \
+        with patch("src.telegram.istemci.mesaj_gonder", side_effect=RuntimeError("ağ")), \
              patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0, stdout="", stderr="")) as run:
             self.assertTrue(tb._oto_yayinla(77, ["a.jpg"], {"manset": "x"}))
         run.assert_called_once()
+        self.assertNotIn("--mesaj-id", run.call_args.args[0])
+
+    def test_basarisiz_yayinda_durum_mesaji_temizlenir(self):
+        ok, _, _ = self._calistir(return_value=subprocess.CompletedProcess([], 1, stdout="", stderr="err"))
+        self.assertFalse(ok)
+        self._son_sil.assert_called_once_with(911)
 
 
 class TestSlotYonlendirme(unittest.TestCase):

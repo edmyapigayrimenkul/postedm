@@ -19,11 +19,18 @@ def yayinla(b: YayinBaglami, ilerleme: Ilerleme) -> KanalSonucu:
     ilerleme.bildir(kanal, "⏳ Yükleniyor...")
     s = KanalSonucu(kanal, etiket="❌ Hata")
     fb_caption = (b.detay.get("caption_facebook") if isinstance(b.detay, dict) else "") or b.caption
+    soru = (
+        b.detay.get("etkilesim_sorusu")
+        if isinstance(b.detay, dict) and str(b.detay.get("format_turu") or "").lower() not in ("sozluk", "sozluk_uret")
+        else None
+    )
+    ek_kw = {"etkilesim_sorusu": soru} if soru else {}
     fb_caption = generate_text.caption_zenginlestir(
         fb_caption,
         kategori_kodu=b.haber.get("kategori") if b.haber else None,
         platform="facebook",
         manset=b.baslik,
+        **ek_kw,
     )
     if fb_reels_mi:
         atif = str((b.ses_sonucu or {}).get("fon_muzik_atif") or "").strip()

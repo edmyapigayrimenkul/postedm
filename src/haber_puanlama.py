@@ -53,6 +53,7 @@ YANLIS_ESLESME = {
     "daire": ["dairesel"],
     "imar": ["imaj", "imalat", "imam"],
     "kat": ["katıl", "katk", "katil", "katman", "kate", "katr"],
+    "emsal": ["emsalleri", "emsaline", "emsalinden"],
     "ev": [],          # "ev" tek başına çok kısa; aşağıda özel ele alınıyor
 }
 
@@ -151,17 +152,30 @@ SUTUN_TERIMLERI: Dict[str, List[str]] = {
            "tramvay", "marmaray", "yht", "sanayi bölge", "toplu taşıma", "hal",
            "kent lokantası", "sahil düzenle"],
     "S4": ["konut fiyat", "metrekare", "m2", "kira çarpan", "getiri",
-           "konut satış", "faiz", "konut kredisi", "enflasyon", "amortisman",
+           "konut satış", "faiz", "konut kredisi", "mortgage", "enflasyon", "amortisman",
            "değer artış", "emlak vergisi", "rayiç", "tcmb", "bddk", "toki",
            "emlak konut", "gyo", "değerli konut vergisi", "tapu harcı",
            "inşaat maliyet", "ipotekli satış", "yabancıya konut", "politika faiz",
            "kredi faiz", "kira yardım", "sosyal konut", "gayrimenkul sertifika",
-           "merkez bankası", "ppk", "faiz karar", "tüfe", "üfe", "ovp",
-           "orta vadeli program", "ekonomi paket", "vergi düzenle", "vergi aff",
-           "yeniden değerleme", "asgari ücret", "kredi limit", "tüketici kredisi",
-           "ticari kredi", "mevduat faiz", "bütçe", "cari açık", "büyüme",
-           "gsyh", "hazine bonosu"],
+           "merkez bankası", "ppk", "faiz karar", "tüfe", "üfe",
+           "vergi düzenle", "vergi aff", "yeniden değerleme", "asgari ücret",
+           "kredi limit", "mevduat faiz"],
 }
+
+# Doğrudan gayrimenkul/konut/kira/tapu/imar çıpası: S4'teki genel makro kelimeler
+# (tcmb, enflasyon, asgari ücret, yeniden değerleme, mevduat...) bu çıpa OLMADAN
+# (kesinleşmiş PPK politika faizi kararı hariç) yüksek puan alıp oto-yayına sızamaz.
+DOGRUDAN_GAYRIMENKUL_TERIMLERI: List[str] = [
+    "emlak", "gayrimenkul", "konut", "daire", "kira", "kiracı", "ev sahip",
+    "tapu", "arsa", "tarla", "imar", "parsel", "toki", "emlak konut", "gyo",
+    "inşaat", "kentsel dönüşüm", "yarısı bizden", "sosyal konut", "konut kredisi",
+    "mortgage", "rayiç", "tapu harc", "emlak vergisi", "değerli konut",
+    "kat mülkiyet", "kat irtifak", "iskân", "iskan", "yapı ruhsat", "yapı kayıt",
+    "tahliye", "depozito", "aidat", "site yönetim", "ortak alan", "hisseli",
+    "şufa", "önalım", "izale-i şuyu", "ecrimisil", "satış vaadi", "eids",
+    "tiny house", "kamulaştırma", "milli emlak", "hazine arazi", "dask",
+    "ekspertiz", "ipotek", "metrekare", "m2",
+]
 
 # Kamu kurumları ve resmi veri kaynakları: özel proje reklamı ("kampanya", "taksitle",
 # "satışa çıktı") veya PR demeci sanılarak elenmemesi gereken resmi aktörler.
@@ -170,7 +184,7 @@ KAMU_KURUMLARI = [
     "bddk", "tapu ve kadastro", "tkgm", "çevre, şehircilik", "çevre ve şehircilik",
     "ticaret bakanlığı", "hazine ve maliye", "resmi gazete", "resmî gazete",
     "büyükşehir belediye", "silivri belediye", "belediye meclis",
-    "gelir idaresi", "gib", "epdk", "rekabet kurumu", "tbb", "bankalar birliği",
+    "gelir idaresi", "gib", "tbb", "bankalar birliği",
     "ibb", "tekirdağ büyükşehir", "ulaştırma ve altyapı",
 ]
 
@@ -215,6 +229,11 @@ DISLANAN = [
     "siber", "hacker", "istismar", "uyuşturucu",
     "magazin", "ünlü", "oyuncu", "şarkıcı", "futbol", "basketbol", "süper lig",
     "şampiyonlar ligi", "derbi", "puan durumu",
+    "pert araç", "ağır hasarlı araç", "motorlu araç sigorta", "sovtaj", "kasko",
+    "trafik sigorta", "rekabet kurumu", "rekabet cezası", "rekabetin korunması",
+    "cari işlemler", "cari denge", "cari açık", "cari fazla", "menkul kıymet",
+    "devlet iç borçlanma", "hazine bonosu", "fitch", "moody's", "tl payı hedef",
+    "zorunlu karşılık", "dış ticaret", "otomobil satış", "akaryakıt zam",
 ]
 
 # Türkiye dışı — okuyucumuz için eyleme dönüşmez
@@ -350,10 +369,11 @@ def degerlendir(baslik: str, ozet: str = "", yas_saat: float = 0.0) -> Degerlend
         d.bilesenler["pr"] = -1 if (kamu_kurumu_var and mevzuat_tutan) else -2
         d.isaretler.append("demeç/PR dili")
     if re.search(
-        r"(?:görüşme(?:si|leri)\s+(?:yarın\s+)?başlıyor|ilk\s+toplantı|tahmini|senaryosu|"
-        r"beklentiler\s+ne\s+yönde|gözler\s+.*kararında)",
-        baslik_k,
-    ) and not re.search(r"(?:belli oldu|resmen açıklandı|yürürlüğe girdi|yayımlandı)", baslik_k):
+        r"(?:görüşme(?:si|leri)\s+(?:yarın\s+|bugün\s+)?başl[ıi]yor|ilk\s+toplant[ıi]|tahmin(?:i|leri)|senaryo(?:su|lar[ıi])|"
+        r"beklentiler\s+ne\s+yönde|gözler\s+.*kararında|ekonomistlerin\s+beklentisi|"
+        r"faiz\s+karar[ıi]\s+öncesi|beklenti\s+anketi)",
+        metin_k,
+    ) and not re.search(r"(?:belli\s+oldu|resmen\s+açıklandı|yürürlüğe\s+girdi|yayımlandı)", baslik_k):
         d.bilesenler["beklenti"] = -2
         d.isaretler.append("beklenti/tahmin haberi")
     if re.search(r"(?:yıkılması\s+işi|yapım\s+işi|bakım\s+onarım\s+işi|ihalesi\s+ilanı)", baslik_k):
@@ -388,6 +408,23 @@ def degerlendir(baslik: str, ozet: str = "", yas_saat: float = 0.0) -> Degerlend
         d.bilesenler["paylasilabilirlik"] = min(2, len(fayda_tutan))
         d.isaretler.append(f"yüksek paylaşım potansiyeli: {', '.join(fayda_tutan[:2])}")
 
+    # --- S4 Gayrimenkul Çıpası: Genel makro haberleri emlak bağlantısı yoksa oto-yayına çıkamaz ---
+    dogrudan_emlak = bool(_kacini_tutuyor(metin, DOGRUDAN_GAYRIMENKUL_TERIMLERI))
+    kesin_ppk_karari = (
+        bool(_kacini_tutuyor(metin, ["tcmb", "merkez bankası", "ppk"]))
+        and bool(_kacini_tutuyor(metin, ["politika faiz", "faiz karar"]))
+        and "beklenti" not in d.bilesenler
+        and bool(re.search(r"(?:sabit\s+(?:tuttu|bıraktı)|indirdi|artırdı|yükseltti|çekti|açıkladı|belli\s+oldu)", metin_k))
+    )
+    if kesin_ppk_karari:
+        d.bilesenler["ppk_karari"] = 2
+        d.isaretler.append("kesinleşmiş TCMB/PPK faiz kararı")
+    if d.sutun == "S4" and not dogrudan_emlak and not kesin_ppk_karari:
+        d.bilesenler["genel_makro"] = -4
+        d.isaretler.append("doğrudan gayrimenkul bağlantısı zayıf (genel makro)")
+
     raw_puan = sum(d.bilesenler.values())
     d.puan = min(10, max(0, raw_puan))
+    if d.sutun == "S4" and not dogrudan_emlak and not kesin_ppk_karari:
+        d.puan = min(d.puan, 4)
     return d

@@ -12,15 +12,9 @@ from ..icerik import haber_taze
 log = logging.getLogger(__name__)
 
 
-def taslagi_at(tur: str, ref_id: str, mevcut: Optional[Dict[str, Any]], fiil: str, simge: str) -> None:
-    """Atla / çöpe at: taslağı kapatır, konuyu havuza geri verir, gerekirse yerine yenisini üretir.
-
-    Önceki sürüm iki şeyi yanlış yapıyordu: (1) "konu havuza iade edildi" diyordu ama konu üretim anında
-    tüketilmişti ve geri verilmiyordu; (2) içeriğin ne olduğuna bakmadan HER durumda yeni bir B1 üretiyordu
-    (reddedilen sözlük kartı ya da haber öneri taslağı da karusel doğuruyordu).
-
-    Yenisi yalnız `EDM Konu Bankası` içeriklerinde (ve Reels'te) üretilir: sözlük 12:30'da, haber önerisi
-    09:17/18:17'de kendi saatinde gelir."""
+def taslagi_at(tur: str, ref_id: str, mevcut: Optional[Dict[str, Any]], fiil: str, simge: str,
+               mesaj_id: Optional[int] = None) -> None:
+    """Atla / çöpe at: taslağı kapatır, konuyu havuza geri verir, gerekirse yerine yenisini üretir."""
     db.haber_guncelle(int(ref_id), durum="iptal")
     db.onay_istegi_sonuclandir(tur, str(ref_id), "iptal")
     iade = konu_bankasi.konuyu_havuza_iade_et(int(ref_id))
@@ -33,9 +27,17 @@ def taslagi_at(tur: str, ref_id: str, mevcut: Optional[Dict[str, Any]], fiil: st
     if yenisi_uretilsin:
         notlar.append("Sıradaki içerik hazırlanıyor...")
     log.info("%s #%s %s (konu iadesi: %d, yenisi üretilecek: %s).", tur_adi, ref_id, fiil, iade, yenisi_uretilsin)
-    telegram_bot.mesaj_gonder(
-        f"{simge} <b>{tur_adi} #{ref_id} {fiil}.</b>" + (f"\n<i>{' '.join(notlar)}</i>" if notlar else "")
-    )
+    ozet_metin = f"{simge} <b>{tur_adi} #{ref_id} {fiil}.</b>" + (f"\n<i>{' '.join(notlar)}</i>" if notlar else "")
+    if mesaj_id:
+        guncellendi = telegram_bot.mesaji_guncelle(
+            mesaj_id,
+            ozet_metin,
+            reply_markup={"inline_keyboard": [[{"text": "🎛 Kontrol Paneli", "callback_data": "panel"}]]},
+        )
+        if not guncellendi:
+            telegram_bot.mesaj_gonder(ozet_metin)
+    else:
+        telegram_bot.mesaj_gonder(ozet_metin)
     if yenisi_uretilsin:
         if tur == "reels":
             telegram_bot.reels_hazirla_ve_sun()
@@ -47,12 +49,13 @@ def reddet(istek: Istek, mevcut: Optional[Dict[str, Any]]) -> None:
     """Reddet / iptal (konu havuza döner, yerine yenisi yalnız konu bankası içeriğinde üretilir)."""
     tur, ref_id = istek.tur, istek.ref_id
     if tur in ("haber", "reels"):
-        taslagi_at(tur, ref_id, mevcut, "atlandı", "❌")
+        taslagi_at(tur, ref_id, mevcut, "atlandı", "❌", mesaj_id=istek.mesaj_id)
     elif tur == "ilan":
         db.ilan_reddedildi_isaretle(ref_id)
         db.onay_istegi_sonuclandir(tur, str(ref_id), "reddedildi")
         log.info("İlan #%s reddedildi olarak işaretlendi.", ref_id)
-        telegram_bot.mesaj_gonder(f"❌ <b>İlan #{ref_id} reddedildi ve arşive kaldırıldı.</b>")
+        if not istek.mesaj_id:
+            telegram_bot.mesaj_gonder(f"❌ <b>İlan #{ref_id} reddedildi ve arşive kaldırıldı.</b>")
 
 
 def cope_at(istek: Istek, mevcut: Optional[Dict[str, Any]]) -> None:
@@ -66,12 +69,13 @@ def cope_at(istek: Istek, mevcut: Optional[Dict[str, Any]]) -> None:
             except Exception as e:
                 log.warning("Red günlüğü kaydı atlandı (#%s): %s", ref_id, e)
         neden_ek = f" (neden: {sebep})" if sebep else ""
-        taslagi_at(tur, ref_id, mevcut, f"taslağı çöpe atıldı{neden_ek}", "🗑️")
+        taslagi_at(tur, ref_id, mevcut, f"taslağı çöpe atıldı{neden_ek}", "🗑️", mesaj_id=istek.mesaj_id)
     elif tur == "ilan":
         db.ilan_reddedildi_isaretle(ref_id)
         db.onay_istegi_sonuclandir(tur, str(ref_id), "engellendi")
         log.info("İlan #%s çöpe atıldı ve arşivlendi.", ref_id)
-        telegram_bot.mesaj_gonder(f"🗑️ <b>İlan #{ref_id} çöpe atıldı ve arşive kaldırıldı.</b>")
+        if not istek.mesaj_id:
+            telegram_bot.mesaj_gonder(f"🗑️ <b>İlan #{ref_id} çöpe atıldı ve arşive kaldırıldı.</b>")
 
 
 def yenile(istek: Istek) -> None:
@@ -120,4 +124,3 @@ def metin(istek: Istek) -> None:
         telegram_bot.reels_hazirla_ve_sun()
     else:
         telegram_bot.haber_onayina_sun(int(ref_id))
-    telegram_bot.mesaj_gonder(f"✍️ <b>Haber #{ref_id} metni güncellendi ({hedef}) ve onayınıza sunuldu.</b>")

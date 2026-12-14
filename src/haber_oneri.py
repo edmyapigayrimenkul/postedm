@@ -434,8 +434,66 @@ def _haber_hazirla_ve_dogrula(haber_id: int) -> Optional[Dict[str, Any]]:
     return db.haber_getir(haber_id)
 
 
-def _oto_zamanli_planla(haber: Dict[str, Any], katman_raporu: List[str], dakika: int = 30, etiket: str = "") -> bool:
-    """8+ veya gün sonu taban (7+) haberini dakika sonrası için planlar; kullanıcı müdahale düğmeleriyle bildirir."""
+def _simdi_utc() -> datetime:
+    """Güncel UTC zamanını döner (prime-time hesaplamalarında test edilebilirlik için ayrı yardımcı)."""
+    return datetime.now(timezone.utc)
+
+
+def prime_time_hedef_hesapla(
+    simdi_utc: Optional[datetime] = None,
+    dakika: int = 30,
+    acil: bool = False,
+) -> Tuple[datetime, bool]:
+    """Oto-yayın zamanını aktif prime-time (varsayılan 12:00-22:00 TSİ; 9+ acil 09:00-22:00 TSİ) penceresine hizalar.
+
+    Döner: `(hedef_utc, prime_time_kaydirildi_mi)`.
+    """
+    simdi = simdi_utc or _simdi_utc()
+    if simdi.tzinfo is None:
+        simdi = simdi.replace(tzinfo=timezone.utc)
+    ham = simdi + timedelta(minutes=dakika)
+    if not config.ayar_al("haberler.prime_time_aktif", True):
+        return ham, False
+
+    bas_varsayilan = 9 if acil else 12
+    bas_saat = int(
+        config.ayar_al(
+            "haberler.prime_time_acil_baslangic_saat" if acil else "haberler.prime_time_baslangic_saat",
+            bas_varsayilan,
+        )
+        or bas_varsayilan
+    )
+    bit_saat = int(config.ayar_al("haberler.prime_time_bitis_saat", 22) or 22)
+    tr_ham = ham.astimezone(TR)
+    if bas_saat <= tr_ham.hour < bit_saat:
+        return ham, False
+    if tr_ham.hour < bas_saat:
+        tr_hedef = tr_ham.replace(hour=bas_saat, minute=5, second=0, microsecond=0)
+    else:
+        yarin = tr_ham + timedelta(days=1)
+        tr_hedef = yarin.replace(hour=bas_saat, minute=5, second=0, microsecond=0)
+    return tr_hedef.astimezone(timezone.utc), True
+
+
+def _acil_aninda_saat_uygun_mu(simdi_utc: Optional[datetime] = None) -> bool:
+    """9+ son dakika haberinin beklemeden anında yayınlanabileceği saat aralığında mıyız (09:00-22:00 TSİ)?"""
+    if not config.ayar_al("haberler.prime_time_aktif", True):
+        return True
+    simdi = simdi_utc or _simdi_utc()
+    if simdi.tzinfo is None:
+        simdi = simdi.replace(tzinfo=timezone.utc)
+    bas_saat = int(config.ayar_al("haberler.prime_time_acil_baslangic_saat", 9) or 9)
+    bit_saat = int(config.ayar_al("haberler.prime_time_bitis_saat", 22) or 22)
+    return bas_saat <= simdi.astimezone(TR).hour < bit_saat
+
+
+def _oto_zamanli_planla(
+    haber: Dict[str, Any],
+    katman_raporu: List[str],
+    dakika: int = 30,
+    etiket: str = "",
+) -> bool:
+    """8+ veya gün sonu taban (7+) haberini prime-time penceresine uygun planlar; müdahale düğmeleriyle bildirir."""
     from . import telegram_bot
     from .telegram.akislar import onay_slayt
 
@@ -446,12 +504,15 @@ def _oto_zamanli_planla(haber: Dict[str, Any], katman_raporu: List[str], dakika:
     if not urller:
         return False
 
-    utc_hedef = datetime.now(timezone.utc) + timedelta(minutes=dakika)
+    simdi = _simdi_utc()
+    acil = int(haber.get("onem_puani") or 0) >= 9
+    utc_hedef, kaydirildi = prime_time_hedef_hesapla(simdi, dakika=dakika, acil=acil)
     tr_hedef = utc_hedef.astimezone(TR)
     saat_str = f"{tr_hedef:%H:%M}"
     baslik_esc = html.escape(str(haber.get("manset") or haber.get("orijinal_baslik") or ""))
     rapor_metin = "\n".join(html.escape(r) for r in katman_raporu)
     etiket_satir = f" ({html.escape(etiket)})" if etiket else ""
+    sure_etiket = f"Prime-Time · TR {saat_str}" if kaydirildi else f"{dakika} dk sonra"
 
     hedef_simdi = (
         telegram_bot.hedefleri_filtrele("reels,story,th,fb,yt,tt,li,ses_muzikli", is_reels=True)
@@ -462,7 +523,7 @@ def _oto_zamanli_planla(haber: Dict[str, Any], katman_raporu: List[str], dakika:
         try:
             album_res = telegram_bot.medya_grubu_gonder(
                 slaytlar or urller,
-                caption=f"⏳ <b>OTOMATİK YAYIN PLANLANDI ({dakika} dk) · #{haber_id}</b>\n📌 {baslik_esc}",
+                caption=f"⏳ <b>OTOMATİK YAYIN PLANLANDI ({sure_etiket}) · #{haber_id}</b>\n📌 {baslik_esc}",
                 yedek_urller=urller,
             )
             if isinstance(album_res, list):
@@ -471,7 +532,7 @@ def _oto_zamanli_planla(haber: Dict[str, Any], katman_raporu: List[str], dakika:
             log.debug("Oto plan slayt önizlemesi gönderilemedi #%s: %s", haber_id, e)
 
     mesaj_id = telegram_bot.mesaj_gonder(
-        f"⏳ <b>OTOMATİK YAYIN PLANLANDI ({dakika} dk sonra) · #{haber_id}</b>\n\n"
+        f"⏳ <b>OTOMATİK YAYIN PLANLANDI ({sure_etiket}) · #{haber_id}</b>\n\n"
         f"📰 <b>{baslik_esc}</b>\n"
         f"📊 Puan: <b>{haber.get('onem_puani')}/10</b>{etiket_satir} · "
         f"🕒 <b>Yayın saati: TR {saat_str}</b>\n\n"
@@ -637,13 +698,17 @@ def _oto_yayin_uygula(
     hid = int(hazir["id"])
     puan = int(hazir.get("onem_puani") or 0)
     if puan >= 9:
-        if oto_sayac == 0:
+        if oto_sayac == 0 and _acil_aninda_saat_uygun_mu():
             if telegram_bot.haber_onayina_sun(hid, yeniden_ciz=True, oto_yayin=True):
                 guncel = db.haber_getir(hid)
                 if guncel and guncel.get("durum") == "yayinlandi":
                     db.haber_guncelle(hid, son_dakika=1)
                 aday_h["_oto_rozet"] = "⚡ OTO YAYIN (9+)"
                 return {"id": hid, "mod": "hemen", "puan": puan}
+        elif oto_sayac == 0:
+            if _oto_zamanli_planla(hazir, rapor, dakika=5, etiket="gece sessizliği · prime-time"):
+                aday_h["_oto_rozet"] = "⏳ PRIME-TIME PLANLI OTO"
+                return {"id": hid, "mod": "planli", "puan": puan}
         elif _oto_zamanli_planla(hazir, rapor, dakika=5, etiket="2. 9+ haber (5 dk)"):
             aday_h["_oto_rozet"] = "⏳ 5 DK PLANLI OTO"
             return {"id": hid, "mod": "planli", "puan": puan}
@@ -884,34 +949,16 @@ def onerileri_gonder(
         log.info("Günlük öneri sınırı (%d) doldu (oto-yayın değerlendirmesi çalıştı).", GUNLUK_AZAMI)
         return 0
 
-    adaylar = aday_havuzu[:istenen]
+    adaylar = [a for a in aday_havuzu if not a.get("_oto_rozet")][:istenen]
     if adaylar:
         if not config.test_modu():
             for a in adaylar:
                 _oneri_genis_ozet(a, kuru=False)
-        secilen_aday = next(
-            (a for a in adaylar if a.get("gorsel_url") and (str(a["gorsel_url"]).startswith("http") or Path(str(a["gorsel_url"])).exists())),
-            adaylar[0],
-        )
-        ilk_gorsel = secilen_aday.get("gorsel_url")
-        if ilk_gorsel and (str(ilk_gorsel).startswith("http") or Path(str(ilk_gorsel)).exists()):
-            try:
-                baslik_kisa = html.escape(secilen_aday.get("orijinal_baslik") or "")
-                puan_val = min(10, int(secilen_aday.get("onem_puani") or 8))
-                foto_caption = (
-                    f"📰 <b>GÜNÜN 1 NUMARALI HABER ADAYI [{puan_val}/10]</b>\n"
-                    f"<b>{baslik_kisa}</b>\n\n"
-                    f"<i>Günün öne çıkan {len(adaylar)} haber adayı ve seçim menüsü aşağıdadır 👇</i>"
-                )
-                telegram_bot.fotograf_gonder(ilk_gorsel, caption=foto_caption)
-            except Exception as e:
-                log.warning("Öneri kapak fotoğrafı gönderilemedi: %s", e)
 
         metin, klavye = oneri_listesi_mesaji(adaylar, offset=offset)
         if telegram_bot.mesaj_gonder(metin, reply_markup=klavye):
             for h in adaylar:
-                if not h.get("_oto_rozet"):
-                    db.haber_guncelle(h["id"], durum="onerildi", oneri_gonderildi=1)
+                db.haber_guncelle(h["id"], durum="onerildi", oneri_gonderildi=1)
             gonderilen = len(adaylar)
     if gonderilen and offset == 0:
         _sayaci_artir(simdi, gonderilen)

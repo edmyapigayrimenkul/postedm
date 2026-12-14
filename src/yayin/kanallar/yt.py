@@ -24,9 +24,14 @@ def yayinla(b: YayinBaglami, ilerleme: Ilerleme) -> KanalSonucu:
     atif = str((b.ses_sonucu or {}).get("fon_muzik_atif") or "").strip()
     if atif and atif not in yt_caption:
         yt_caption = f"{yt_caption}\n\n{atif}".strip()
+    yt_baslik = (
+        str(b.detay.get("youtube_baslik") or "").strip()
+        if isinstance(b.detay, dict)
+        else ""
+    ) or b.baslik
     if b.sesli_video_yolu and b.sesli_video_yolu.exists():
         try:
-            res = youtube.shorts_yukle(b.sesli_video_yolu, baslik=b.baslik, aciklama=yt_caption)
+            res = youtube.shorts_yukle(b.sesli_video_yolu, baslik=yt_baslik, aciklama=yt_caption)
             s.ham = res
             if res.get("durum"):
                 if res.get("publish_at_tsi"):

@@ -142,6 +142,60 @@ def access_token_al(proje_no: Optional[int] = None) -> Optional[str]:
     return None
 
 
+_YT_KISALTMALAR = {
+    "TOKİ", "TCMB", "BDDK", "TÜFE", "ÜFE", "KDV", "DASK", "EİDS", "YHT", "OSB",
+    "TAKS", "KAKS", "GYO", "TL", "TBK", "TMK", "KMK", "İİK", "EDM", "İBB",
+    "OVP", "GSYH", "AYM", "TÜİK", "TKGM", "GİB", "TBB", "SGK", "TSİ", "TC", "T.C.",
+    "ABD", "AB", "BM", "SHORTS",
+}
+
+
+def _tr_kucult_kelime(kelime: str) -> str:
+    return kelime.replace("İ", "i").replace("I", "ı").lower()
+
+
+def baslik_optimize_et(baslik: str) -> str:
+    """Kapak kartından gelen cümle içi BÜYÜK HARF vurgularını YouTube Shorts için doğal cümle düzenine çevirir.
+
+    Örn: 'Ruhsatsız yapıda BİR AY İÇİNDE bina yıktırılır'
+      -> 'Ruhsatsız yapıda bir ay içinde bina yıktırılır'
+    Kısaltmalar (TOKİ, TCMB, BDDK, EİDS...) ve zaten karma/Başlık Düzeni başlıklar korunur.
+    """
+    temiz = re.sub(r"\s+", " ", (baslik or "")).strip()
+    if not temiz:
+        return ""
+    kelimeler = temiz.split(" ")
+    if len(kelimeler) < 3:
+        return temiz
+    # Karma harfli başlıkta cümle ortasında 2+ ardışık BÜYÜK HARF vurgu kelimesi varsa sakinleştir
+    kucuk_var = any(any(ch.islower() for ch in k) for k in kelimeler)
+    if not kucuk_var:
+        return temiz
+
+    def _saf_buyuk_mu(k: str) -> bool:
+        harfler = re.sub(r"[^A-Za-zÇĞİÖŞÜçğıöşü]", "", k)
+        if len(harfler) < 2:
+            return False
+        if harfler.upper() in _YT_KISALTMALAR or k.strip(".,:;!?\"'()").upper() in _YT_KISALTMALAR:
+            return False
+        return harfler.isupper()
+
+    sonuc = list(kelimeler)
+    i = 1
+    while i < len(sonuc):
+        if _saf_buyuk_mu(sonuc[i]):
+            j = i
+            while j < len(sonuc) and _saf_buyuk_mu(sonuc[j]):
+                j += 1
+            if j - i >= 2:
+                for k in range(i, j):
+                    sonuc[k] = _tr_kucult_kelime(sonuc[k])
+            i = j
+        else:
+            i += 1
+    return " ".join(sonuc)
+
+
 def _metin_kelime_sinirinda_kirp(metin: str, maks_uzunluk: int) -> str:
     """Metni kelime ortasından bölmeden maks_uzunluk sınırında zarifçe kırpar."""
     temiz = re.sub(r"\s+", " ", (metin or "")).strip()
@@ -225,7 +279,7 @@ def shorts_yukle(
 
     # Shorts Başlık & Açıklama Optimizasyonu (Emlak Ofisi Kimliği)
     # Hukuk bürosu jargonu yerine gayrimenkul & tapu & emlak odaklı dil
-    temiz_baslik = baslik.strip()
+    temiz_baslik = baslik_optimize_et(baslik)
     hukuk_degisimleri = {
         "Hukuk Bürosu": "Emlak Ofisi",
         "hukuk bürosu": "emlak ofisi",
@@ -259,11 +313,16 @@ def shorts_yukle(
 
     sabit_etiketler = ["Shorts", "Emlak", "Gayrimenkul", "Silivri", "Arsa", "Konut", "Yatırım", "EDM Yapı", "Tapu", "İmar"]
     aciklama_etiketleri = re.findall(r"#([0-9A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ_]+)", aciklama or "")
-    # Hukuk bürosu algısı oluşturabilecek etiketleri filtrele; verilen + sabit etiketleri başa alıp 15 ile sınırla
+    try:
+        from . import generate_text
+        konu_etiketleri = [t.lstrip("#") for t in generate_text.konu_etiketleri(f"{temiz_baslik} {aciklama}", azami=5)]
+    except Exception:
+        konu_etiketleri = []
+    # Hukuk bürosu algısı oluşturabilecek etiketleri filtrele; konu ve açıklama etiketlerini öne alıp sabitlerle 15'e tamamla
     yasak_kokler = ("hukuk", "avukat", "dava", "adliye", "baro")
     tags: List[str] = []
     gorulen: set[str] = set()
-    for aday in list(etiketler or []) + sabit_etiketler + aciklama_etiketleri:
+    for aday in ["Shorts"] + list(etiketler or []) + konu_etiketleri + aciklama_etiketleri + sabit_etiketler:
         temiz_tag = str(aday or "").replace("#", "").strip()
         if not temiz_tag or any(y in filtre.kucult(temiz_tag) for y in yasak_kokler):
             continue

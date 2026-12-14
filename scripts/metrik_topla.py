@@ -78,6 +78,32 @@ def metrikleri_topla(haber_id_filtre: int | None = None) -> int:
             if impressions is None:
                 impressions = metrikler.get("views")
 
+            # Monotonik koruma: Meta Insights geçici API aksaklığında kümülatif reach/views değerini 0
+            # döndürebilir (örn. 14 Aralık olayı). Daha önce pozitif ölçülmüş bir medyanın kümülatif
+            # erişim/görüntülenmesi 0'a düşemeyeceği için önceki tepe değer korunur ve ham_veri işaretlenir.
+            oncekiler = [
+                k for k in (db.haber_metrikleri_getir(hid) or [])
+                if k.get("platform") == "instagram" and str(k.get("medya_id") or "") == str(post_id)
+            ]
+            if oncekiler:
+                eski_reach_vals = [int(k["reach"]) for k in oncekiler if k.get("reach") is not None and int(k["reach"]) > 0]
+                eski_imp_vals = [int(k["impressions"]) for k in oncekiler if k.get("impressions") is not None and int(k["impressions"]) > 0]
+                korunan: list[str] = []
+                if eski_reach_vals and (reach is None or int(reach) == 0):
+                    metrikler["ham_reach_sifir"] = reach
+                    reach = max(eski_reach_vals)
+                    korunan.append(f"reach={reach}")
+                if eski_imp_vals and (impressions is None or int(impressions) == 0):
+                    metrikler["ham_views_sifir"] = impressions
+                    impressions = max(eski_imp_vals)
+                    korunan.append(f"views={impressions}")
+                if korunan:
+                    metrikler["gecici_sifir_korundu"] = True
+                    log.warning(
+                        "İçerik #%d Meta Insights geçici 0 döndü; önceki kümülatif değer korundu (%s)",
+                        hid, ", ".join(korunan),
+                    )
+
             db.metrik_kaydet(
                 haber_id=hid,
                 platform="instagram",

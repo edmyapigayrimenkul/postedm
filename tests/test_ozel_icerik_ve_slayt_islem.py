@@ -137,6 +137,56 @@ class TestOzelIcerikVeSlaytIslem(unittest.TestCase):
         self.assertEqual(haber["kaynak"], "Resmigazete")
         self.assertIn("Yeni Tapu Tebliği", haber["manset"])
 
+    @patch("src.ozel_icerik._url_bilgisi_al", return_value=("Başlık", "Uzun haber metni " * 20, "", "AA"))
+    @patch("src.ozel_icerik.generate_text.konudan_uret", return_value={
+        "manset": "Yeni Tebliğ", "spot": "Özet.", "caption_instagram": "C", "caption_threads": "T",
+    })
+    @patch("src.ozel_icerik.telegram_bot.haber_onayina_sun", return_value=True)
+    @patch("src.ozel_icerik.telegram_bot.mesaji_sil")
+    @patch("src.ozel_icerik.telegram_bot.mesaji_guncelle", return_value=True)
+    @patch("src.ozel_icerik.telegram_bot.mesaj_gonder", return_value={"message_id": 888})
+    @patch("src.ozel_icerik.db_senkron.hemen_kaydet")
+    def test_07_linkten_uretimde_tek_durum_mesaji_guncellenir_ve_silinir(
+        self, _kaydet, mock_gonder, mock_guncelle, mock_sil, _onay, _uret, _url
+    ):
+        os.environ.pop("DURUM_MESAJ_ID", None)
+        ozel_icerik.linkten_icerik_uret("https://aa.com.tr/test")
+        mock_gonder.assert_called_once()
+        mock_guncelle.assert_called_once()
+        self.assertEqual(mock_guncelle.call_args[0][0], 888)
+        mock_sil.assert_called_once_with(888)
+
+    def test_08_taslagi_at_mesaj_id_varsa_gunceller_ve_geciken_plan_kaydedilir(self):
+        from scripts import hatirlat
+        from src.yayin.aksiyonlar import taslak
+
+        hid = db.haber_kaydet("Test", "Konu", "https://example.com/h", "2026-12-10T10:00:00+00:00", "EMLAK", 8)
+        with patch("src.yayin.aksiyonlar.taslak.telegram_bot.mesaji_guncelle", return_value=True) as mock_guncelle, \
+             patch("src.yayin.aksiyonlar.taslak.telegram_bot.mesaj_gonder") as mock_gonder:
+            taslak.taslagi_at("haber", str(hid), {"kaynak": "Test"}, "taslağı çöpe atıldı", "🗑️", mesaj_id=456)
+        mock_guncelle.assert_called_once()
+        self.assertEqual(mock_guncelle.call_args[0][0], 456)
+        mock_gonder.assert_not_called()
+
+        with patch("src.telegram_bot.mesaj_gonder", return_value={"message_id": 987}):
+            hatirlat._geciken_planlari_denetle([{
+                "id": hid,
+                "manset": "Geciken Başlık",
+                "planlanan_yayin": "2020-01-01T10:00:00+00:00",
+                "durum": "onay_bekliyor",
+            }])
+        # Planlanan gecikme uyarısı saati > 24 sa ise gönderilmez; taze gecikme (30 dk) gönderilir ve DB'ye yazılır
+        from datetime import datetime, timedelta, timezone
+        otuz_dk_once = (datetime.now(timezone.utc) - timedelta(minutes=30)).isoformat()
+        with patch("src.telegram_bot.mesaj_gonder", return_value={"message_id": 987}):
+            hatirlat._geciken_planlari_denetle([{
+                "id": hid,
+                "manset": "Geciken Başlık",
+                "planlanan_yayin": otuz_dk_once,
+                "durum": "onay_bekliyor",
+            }])
+        self.assertIn(987, db.onay_mesajlarini_getir("haber", str(hid)))
+
 
 if __name__ == "__main__":
     unittest.main()

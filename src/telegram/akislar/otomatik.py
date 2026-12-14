@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from .. import album
+from .. import istemci
 
 log = logging.getLogger(__name__)
 
@@ -62,14 +62,17 @@ def _oto_yayinla(haber_id: int, slayt_yollari: List[str], haber: Dict[str, Any],
     else:
         baslik_etiket = "🚀 <b>OTOMATİK YAYIN</b>"
 
+    oto_mid: Optional[int] = None
     try:
-        album.medya_grubu_gonder(
-            slayt_yollari,
-            caption=f"{baslik_etiket} (#{haber_id})\n📌 <b>{manset}</b>\n⏳ <i>Kanallara dağıtılıyor, canlı yayın durumu birazdan iletilecek...</i>",
-            yedek_urller=slayt_urlleri,
+        res = istemci.mesaj_gonder(
+            f"{baslik_etiket} (#{haber_id})\n📌 <b>{manset}</b>\n⏳ <i>Kanallara dağıtılıyor, canlı yayın durumu birazdan güncellenecek...</i>"
         )
+        if isinstance(res, dict) and res.get("message_id"):
+            oto_mid = int(res["message_id"])
+        elif isinstance(res, int) and not isinstance(res, bool) and res > 0:
+            oto_mid = res
     except Exception as e:  # noqa: BLE001 — görünürlük için; yayını durdurmaz
-        log.warning("Otomatik yayın görseli Telegram'a iletilemedi: %s", e)
+        log.warning("Otomatik yayın durum mesajı Telegram'a iletilemedi: %s", e)
 
     # Sözlük ve 10:00 otorite kartları IG 4:5 + FB 4:5 + YT Shorts olarak çıkar;
     # Haberler ve 19:00 Reels ise Instabot standardıyla IG Reels + FB Reels + YT Shorts + TT Video olarak çıkar:
@@ -86,13 +89,25 @@ def _oto_yayinla(haber_id: int, slayt_yollari: List[str], haber: Dict[str, Any],
         hedefler = OTO_YAYIN_HEDEFLERI
     hedefler = ayarlar.hedefleri_filtrele(hedefler, is_reels=(is_reels or is_haber))
     komut = [sys.executable, str(KOK / "scripts/yayinla.py"), "--tur", tur_arg, "--id", str(haber_id), "--hedef", hedefler]
+    if oto_mid:
+        komut.extend(["--mesaj-id", str(oto_mid)])
     log.info("İçerik #%s otomatik yayınlanıyor: %s", haber_id, komut)
     try:
         calisma = subprocess.run(komut, cwd=KOK, capture_output=True, text=True, timeout=15 * 60)
     except subprocess.TimeoutExpired:
         log.error("İçerik #%s otomatik yayını zaman aşımına uğradı", haber_id)
+        if oto_mid:
+            try:
+                istemci.mesaji_sil(oto_mid)
+            except Exception:
+                pass
         return False
     if calisma.returncode == 0 or "POSTEDM_SONUC=" in calisma.stdout:
         return True
     log.error("İçerik #%s otomatik yayınlanamadı: %s\n%s", haber_id, calisma.stdout[-600:], calisma.stderr[-600:])
+    if oto_mid:
+        try:
+            istemci.mesaji_sil(oto_mid)
+        except Exception:
+            pass
     return False

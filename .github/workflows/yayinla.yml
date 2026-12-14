@@ -125,7 +125,7 @@ jobs:
           elif [ "$EYLEM" = "devam_et" ]; then
             python -c "from src.telegram_bot import bot_devam_et; bot_devam_et()"
           elif [ "$EYLEM" = "tur_temizle" ]; then
-            python -c "from src import db, telegram_bot; adet = db.askidaki_onaylari_temizle(); telegram_bot.mesaj_gonder(f'🧹 <b>Askıdaki Onaylar Temizlendi:</b> {adet} adet bekleyen onay iptal edildi.')"
+            python -c "import os; from src import db, telegram_bot; adet = db.askidaki_onaylari_temizle(); d = os.environ.get('DURUM_MESAJ_ID', '').strip(); m = f'🧹 <b>Askıdaki Onaylar Temizlendi:</b> {adet} adet bekleyen onay iptal edildi.'; (telegram_bot.mesaji_guncelle(int(d), m) or telegram_bot.mesaj_gonder(m)) if d.isdigit() else telegram_bot.mesaj_gonder(m)"
           elif [ "$EYLEM" = "kota_raporu" ] || [ "$EYLEM" = "rapor" ]; then
             python scripts/gunluk_rapor.py
           elif [ "$EYLEM" = "ayar_degistir" ]; then

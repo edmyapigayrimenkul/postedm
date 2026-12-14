@@ -226,8 +226,9 @@ CAPTION KURALLARI (HER PLATFORM İÇİN ZORUNLU 4 BLOK):
    - Asla "DİKKAT!", "ŞOK!", "ÖNEMLİ DUYURU" gibi ucuz ve tıklama tuzağı ifadeler kullanma. Sakin otoriteyle doğrudan gerçeği söyle.
 2. GÖVDE:
    - Konuyu halk dilinde, akıcı, kısa ve net cümlelerle (6-10 kelime) 2-3 kısa paragrafta açıkla.
-3. KAPANIŞ — KAYDET / GÖNDER ÇAĞRISI (SORU YOK):
-   - Soru sorma. 22 gönderinin 22'si soruyla bitti ve hiçbirine yorum gelmedi.
+3. KAPANIŞ — KAYDET / GÖNDER ÇAĞRISI (GÖVDEDE KLİŞE SORU YOK):
+   - Caption gövdesinin içine klişe soru ("Siz bu konuda ne düşünüyorsunuz?", "Yorumlarda buluşalım") YAZMA.
+   - Etkileşim sorusunu YALNIZCA ayrı `etkilesim_sorusu` alanına yaz (aşağıdaki şemada): konu okuyucunun gerçek tercih/deneyimine açıksa en fazla 14 kelimelik somut, kutuplaştırmayan TEK soru; hassas/adli/afet/salt kanun zorunluluğu konusunda `""` bırak.
    - Son cümle içeriğin KİME ve NE ZAMAN yarayacağını söyleyip kaydetmeye ya da
      o kişiye göndermeye çağırır. Örn: "Hisseli tapusu olan birine gönderin."
      veya "Tapu randevusundan önce açıp bakmak için kaydedin."
@@ -310,6 +311,8 @@ JSON:
     "kaydet_metni": "Kaydetme çağrısı, tek cümle"
   },
   "onem_puani": 9,
+  "youtube_baslik": "≤80 karakter. Arama ve merak odaklı, doğal cümle düzeninde Shorts başlığı (tık tuzağı yok, uydurma rakam yok; yoksa '')",
+  "etkilesim_sorusu": "≤14 kelime. Konu okuyucunun tercih/deneyimine açıksa somut tek soru (klişe yok, hassas/zorunlu yasa konusunda '')",
   "gorsel_arama_ingilizce": "En fazla 5-7 kelimelik, konunun görsel atmosferini anlatan İNGİLİZCE fotoğraf arama terimi (örn: modern agricultural land boundary demarcation, notary document contract deed signing, residential architecture silivri villa)",
   "caption_instagram": "Hook ile başla, 2-3 kısa paragraf çözüm anlat, kaydet/gönder çağrısıyla bitir (soru sorma), konuya özel 2-3 hashtag ekle.",
   "caption_facebook": "Instagram metninin biraz daha detaylı hali. Hook + gövde + kaydet/gönder çağrısı + konuya özel 2-3 hashtag.",
@@ -352,6 +355,8 @@ JSON:
     "kaydet_metni": "Kaydetme çağrısı"
   },
   "onem_puani": 8,
+  "youtube_baslik": "≤80 karakter. Arama ve merak odaklı, doğal cümle düzeninde Shorts başlığı (yoksa '')",
+  "etkilesim_sorusu": "≤14 kelime. Karşılaştırmaya dair okuyucunun tercihini soran somut tek soru (klişe yok; uygun değilse '')",
   "caption_instagram": "Hook ile başla, 2-3 kısa paragraf karşılaştırmayı ve stratejiyi anlat, kaydet/gönder çağrısıyla bitir (soru sorma), konuya özel 2-3 hashtag ekle.",
   "caption_facebook": "Instagram metninin biraz daha detaylı hali. Hook + gövde + kaydet/gönder çağrısı + konuya özel 2-3 hashtag.",
   "caption_threads": "≤%(threads)d karakter. Hook + kısa karşılaştırma + kaydet/gönder çağrısı + 2-3 konu etiketi."
@@ -403,6 +408,8 @@ JSON:
     "kaydet_metni": "Kaydetme çağrısı, tek cümle"
   },
   "onem_puani": 7,
+  "youtube_baslik": "≤80 karakter. Arama ve merak odaklı, doğal cümle düzeninde Shorts başlığı (yoksa '')",
+  "etkilesim_sorusu": "≤14 kelime. Konu okuyucunun deneyimine açıksa somut tek soru (klişe yok, hassas/salt zorunluluk konusunda '')",
   "caption_instagram": "Hook ile başla, net cevabı ve yasal çerçeveyi 2-3 kısa paragrafta açıkla, kaydet/gönder çağrısıyla bitir (soru sorma), konuya özel 2-3 hashtag ekle.",
   "caption_facebook": "Instagram metninin biraz daha detaylı hali. Hook + net cevap ve çözüm + kaydet/gönder çağrısı + konuya özel 2-3 hashtag.",
   "caption_threads": "≤%(threads)d karakter. Hook + net cevap + kaydet/gönder çağrısı + 2-3 konu etiketi."
@@ -534,8 +541,15 @@ ALANLAR:
   yansıma yoksa "" bırak.
 - sirada_ne_var: TEK cümle. Haberde AÇIKÇA geçen sonraki resmi adım, duruşma, başvuru ya
   da yürürlük tarihi. Bilgi yoksa "".
-- etkilesim_sorusu: Haberin konusu okuyucunun deneyimine açıksa kutuplaştırmayan, kısa ve
-  somut TEK soru cümlesi (en fazla 14 kelime). Uygun değilse ya da hassas adli konuysa "".
+- etkilesim_sorusu: Haberin konusu okuyucunun gerçek tercih veya deneyimine açıksa (örn.
+  ev/arsa alım kriteri, kira ilişkisi, kredi/taksit tercihi, kentsel dönüşüm) kutuplaştırmayan,
+  kısa ve somut TEK soru cümlesi (en fazla 14 kelime). Afet, can kaybı, adli soruşturma,
+  dolandırıcılık/mağduriyet veya tartışmaya kapalı tek taraflı zorunluluklarda KESİNLİKLE "".
+  ASLA klişe ("Siz bu konuda ne düşünüyorsunuz?", "Yorumlarda buluşalım") yazma; kaynakta
+  olmayan rakam veya şehir adı ekleme.
+- youtube_baslik: (İsteğe bağlı) En fazla 80 karakter, YouTube aramasına uygun, cümle düzeninde
+  net ve merak uyandıran Shorts başlığı (tık tuzağı yok, uydurma rakam yok). Manşet zaten
+  arama dostuysa "" bırak.
 - ulke_kodu / ulke_adi: Haberin GEÇTİĞİ ülke (haberi yayınlayan kaynağın ülkesi değil).
   ISO 3166-1 alpha-2, küçük harf ("tr", "us") ve Türkçe ad ("Türkiye", "ABD"). Ülkesi
   olmayan haberde ikisi de "".
@@ -573,6 +587,7 @@ JSON:
   "sana_etkisi": "",
   "sirada_ne_var": "",
   "etkilesim_sorusu": "",
+  "youtube_baslik": "",
   "ulke_kodu": "",
   "ulke_adi": "",
   "kaynak_celiskisi": "",
@@ -954,16 +969,39 @@ KAPANIS_CAGRILARI: List[Tuple[Tuple[str, ...], str]] = [
     (("miras", "intikal", "veraset", "mirasçı"), "Miras işlemi bekleyen birine gönderin."),
     (("kiracı", "kira", "ev sahibi", "tahliye", "depozito"), "Kira sözleşmesini yenilemeden önce açıp bakmak için kaydedin."),
     (("arsa", "tarla", "imar", "ifraz", "parsel", "tiny house", "prefabrik", "ruhsat"), "Arsaya bakmaya gideceğiniz gün açmak için kaydedin."),
-    (("kredi", "faiz", "banka", "dask", "ekspertiz", "sigorta"), "Kredi başvurusundan önce açıp bakmak için kaydedin."),
+    (("konut kredisi", "mortgage", "kredi faiz", "kredi başvuru", "faiz", "banka", "dask", "ekspertiz", "deprem sigorta"), "Kredi başvurusundan önce açıp bakmak için kaydedin."),
     (("tapu", "harç", "kaparo", "kapora", "satış"), "Tapu randevusundan önce açıp bakmak için kaydedin."),
 ]
 VARSAYILAN_KAPANIS = "Lazım olacağı gün bulmak için kaydedin."
 ILAN_KAPANIS = "Yerinde görmek için arayın."
 _CAGRI_IZLERI = ("kaydedin", "kaydet", "gönderin", "paylaşın", "arayın")
 
+# Etkileşim sorusu güvenlik kapıları (mantık hatası, hassas konu ve uydurma veri koruması)
+_HASSAS_SORU_ENGEL = (
+    "deprem", "ölü", "öldü", "can kaybı", "hayatını kaybet", "yaşamını yitir",
+    "vefat", "şehit", "cenaze", "yangın", "yıkım", "enkaz", "göçük",
+    "tutukl", "gözaltı", "soruşturma", "iddia", "dolandır", "cinayet",
+    "saldırı", "patlama", "kaza", "haciz", "icra", "cezaevi",
+    "istismar", "taciz", "mağdur",
+)
+_KLISE_SORU_ENGEL = (
+    "yorumlarda buluşalım", "ne düşünüyorsunuz", "görüşlerinizi paylaşın",
+    "fikrinizi yazın", "yorumlara yazın", "sizce nasıl", "siz de yaşadınız mı",
+    "benzer bir durum yaşadınız mı", "bu konuda ne diyorsunuz", "siz ne dersiniz",
+    "yorumlarda belirtin", "düşüncelerinizi paylaşın",
+)
+_YEREL_SORU_ADLARI = (
+    "silivri", "trakya", "çatalca", "büyükçekmece", "beylikdüzü",
+    "çorlu", "çerkezköy", "tekirdağ", "edirne", "kırklareli",
+    "selimpaşa", "gümüşyaka", "istanbul", "ankara", "izmir",
+)
+
 # Konuya özel etiketler. Genel etiketler (#Gayrimenkul, #Yatırım) milyonlarca
 # gönderinin arasında kayboluyor; konunun kendi terimi aranan şey.
 KONU_ETIKETLERI: List[Tuple[Tuple[str, ...], str]] = [
+    (("toki", "ilk evim"), "#TOKİ"),
+    (("sosyal konut", "toki"), "#SosyalKonut"),
+    (("yarısı bizden",), "#YarısıBizden"),
     (("önalım", "şufa"), "#ÖnalımHakkı"),
     (("hisseli", "paydaş", "hissedar"), "#HisseliTapu"),
     (("miras", "intikal", "veraset"), "#Miras"),
@@ -975,17 +1013,68 @@ KONU_ETIKETLERI: List[Tuple[Tuple[str, ...], str]] = [
     (("depozito", "güvence bedeli"), "#Depozito"),
     (("kira artış", "tüfe", "kira zammı", "kira bedeli"), "#KiraArtışı"),
     (("kiracı", "ev sahibi", "kira sözleşme"), "#KiraSözleşmesi"),
+    (("kat mülkiyet", "ortak alan", "arsa payı"), "#KatMülkiyeti"),
+    (("aidat", "site yönetim", "apartman yönetim", "yönetim planı"), "#SiteAidatı"),
+    (("satış vaadi", "ön ödemeli konut", "noter sözleşme"), "#SatışVaadi"),
+    (("ecrimisil", "haksız işgal"), "#Ecrimisil"),
+    (("izale-i şuyu", "ortaklığın gideril"), "#OrtaklığınGiderilmesi"),
+    (("kamulaştırma",), "#Kamulaştırma"),
     (("tiny house", "prefabrik", "konteyner"), "#TinyHouse"),
     (("ifraz", "hisselendirme", "tarım arazisi", "tarla"), "#TarlaAlırken"),
     (("imar", "parselasyon", "düzenleme ortaklık"), "#İmarDurumu"),
     (("ruhsat",), "#YapıRuhsatı"),
-    (("konut kredisi", "kredi"), "#KonutKredisi"),
+    (("konut kredisi", "ev kredisi", "mortgage", "kredi faiz"), "#KonutKredisi"),
+    (("politika faiz", "faiz karar", "ppk"), "#FaizKararı"),
+    (("inşaat maliyet",), "#İnşaatMaliyeti"),
+    (("konut fiyat", "konut satış", "metrekare fiyat"), "#KonutFiyatları"),
+    (("eids", "elektronik ilan"), "#EİDS"),
     (("dask",), "#DASK"),
     (("ekspertiz", "eksper"), "#Ekspertiz"),
     (("zilyetlik", "tapusuz", "kazandırıcı zamanaşımı"), "#TapusuzArazi"),
     (("emlak vergi", "rayiç bedel", "değer artış"), "#EmlakVergisi"),
+    (("hızlı tren", "metro", "otoyol", "ulaşım proje", "marmaray"), "#AltyapıProjeleri"),
+    (("tapu",), "#Tapuİşlemleri"),
+    (("arsa",), "#ArsaYatırımı"),
+    (("konut", "daire"), "#KonutPiyasası"),
 ]
 GENEL_ETIKETLER = {"#gayrimenkul", "#yatırım", "#yatirim", "#emlak", "#keşfet", "#kesfet", "#fyp", "#arsa"}
+
+
+def etkilesim_sorusu_gecerli_mi(
+    soru: Optional[str],
+    baglam_metni: str = "",
+    kategori_kodu: Optional[str] = None,
+) -> bool:
+    """Etkileşim sorusunun hassas/klişe/uydurma risklerinden arınmış olduğunu deterministik doğrular."""
+    s = filtre.markdown_temizle(str(soru or "")).strip()
+    if not s or len(s) < 12 or len(s) > 130:
+        return False
+    if not s.endswith("?") or s.count("?") != 1 or "!" in s or "**" in s:
+        return False
+    kelimeler = s.split()
+    if not (3 <= len(kelimeler) <= 16):
+        return False
+
+    kat_ust = (kategori_kodu or "").upper()
+    if "ILAN" in kat_ust or "SOZLUK" in kat_ust:
+        return False
+
+    soru_k = filtre.kucult(s)
+    baglam_k = filtre.kucult(baglam_metni or "")
+    if any(k in soru_k for k in _KLISE_SORU_ENGEL):
+        return False
+    if any(h in soru_k or h in baglam_k for h in _HASSAS_SORU_ENGEL):
+        return False
+
+    # Soruda metinde geçmeyen sayı veya zorlama yerel ad uydurulmasına izin verme (dogrula.py uyumu)
+    baglam_sayilar = set(re.findall(r"\d+", baglam_k))
+    for sayi in re.findall(r"\d+", soru_k):
+        if sayi not in baglam_sayilar:
+            return False
+    for yer in _YEREL_SORU_ADLARI:
+        if yer in soru_k and yer not in baglam_k:
+            return False
+    return True
 
 
 def _kapanis_cagrisi(govde_kucuk: str, kategori_ust: str) -> str:
@@ -1021,17 +1110,19 @@ def caption_zenginlestir(
     konu_kodu: Optional[str] = None,
     platform: str = "instagram",
     manset: Optional[str] = None,
+    etkilesim_sorusu: Optional[str] = None,
 ) -> str:
     """
     Açıklama metnini EDM caption standardına getirir:
     1. Hook (ilk satır)
     2. Gövde
-    3. Kapanış çağrısı — konuya göre "kaydedin / gönderin" (SORU DEĞİL)
-    4. Site ve telefon satırı
-    5. Etiketler: marka + bölge + konunun kendi terimleri (genel etiket yok)
+    3. Güvenlik süzgecinden geçen tek satırlık etkileşim sorusu (uygunsa)
+    4. Kapanış çağrısı — konuya göre "kaydedin / gönderin"
+    5. Site ve telefon satırı
+    6. Etiketler: marka + bölge + konunun kendi terimleri (genel etiket yok)
 
-    İdempotenttir: yayın anında tekrar çağrılır; ikinci kez çağrı, etiket
-    veya iletişim satırı eklemez.
+    İdempotenttir: yayın anında tekrar çağrılır; ikinci kez çağrı, soru, çağrı,
+    etiket veya iletişim satırını tekrarlamaz.
     """
     ham = filtre.markdown_temizle(caption or "").strip()
     ham = _unlemleri_kaldir(ham).strip()
@@ -1057,7 +1148,8 @@ def caption_zenginlestir(
     if satirlar and len(satirlar[0]) < 25 and manset and manset.strip() not in satirlar[0]:
         govde = f"{manset.strip()}\n\n{govde}"
 
-    # 3. Kapanış: sondaki soru paragrafı atılır, yerine kaydet/gönder çağrısı gelir
+    # 3. Kapanış: metin sonuna sızmış klişe/ham soru paragrafı atılır; geçerli `etkilesim_sorusu`
+    #    varsa çağrının hemen üstüne (tek seferlik ve idempotent) eklenir.
     paragraflar = [p.strip() for p in re.split(r"\n\s*\n", govde) if p.strip()]
     # "…yaşadınız mı? Yorumlarda buluşalım." kalıbı soruyla bitmiyor ama soru paragrafı
     if len(paragraflar) > 1 and "?" in paragraflar[-1] and len(paragraflar[-1]) < 250:
@@ -1066,12 +1158,27 @@ def caption_zenginlestir(
     kategori_ust = (kategori_kodu or "").upper()
     govde_kucuk = filtre.kucult(govde)
     son_kisim = filtre.kucult(paragraflar[-1] if paragraflar else "")
-    cagri = ""
-    if not any(iz in son_kisim for iz in _CAGRI_IZLERI):
-        cagri = _kapanis_cagrisi(govde_kucuk, kategori_ust)
-        govde = f"{govde}\n\n{cagri}"
+    cagri_mevcut = any(iz in son_kisim for iz in _CAGRI_IZLERI)
+    cagri = paragraflar[-1] if cagri_mevcut else _kapanis_cagrisi(govde_kucuk, kategori_ust)
+
+    soru_ek = ""
+    if etkilesim_sorusu:
+        aday_soru = _unlemleri_kaldir(filtre.markdown_temizle(str(etkilesim_sorusu))).strip()
+        baglam_tam = f"{manset or ''} {govde}"
+        zaten_sorulu = any(p.endswith("?") for p in paragraflar[-2:])
+        if (
+            aday_soru
+            and aday_soru not in govde
+            and not zaten_sorulu
+            and etkilesim_sorusu_gecerli_mi(aday_soru, baglam_metni=baglam_tam, kategori_kodu=kategori_kodu)
+        ):
+            soru_ek = aday_soru
+
+    if cagri_mevcut:
+        if soru_ek:
+            govde = "\n\n".join(paragraflar[:-1] + [soru_ek, cagri])
     else:
-        cagri = paragraflar[-1]
+        govde = f"{govde}\n\n{soru_ek}\n\n{cagri}" if soru_ek else f"{govde}\n\n{cagri}"
 
     # 4. Etiketler: marka + bölge (config) + modelin özgül etiketleri + konu terimleri
     platform_key = platform.lower()
@@ -1121,13 +1228,21 @@ def caption_zenginlestir(
         tag_str = " ".join(nihai_etiketler[:3])
         # Threads'te site adresi tıklanabilir; telefon yer kaplıyor, yalnız adres
         ek = f"\n\n{web_kisa}" if web_kisa else ""
-        for etiketler, ek_satir in ((nihai_etiketler[:3], ek), (nihai_etiketler[:2], ek), (nihai_etiketler[:2], "")):
+        sorusuz_govde = govde.replace(f"\n\n{soru_ek}\n\n", "\n\n") if soru_ek else govde
+        denemeler = (
+            (govde, nihai_etiketler[:3], ek),
+            (govde, nihai_etiketler[:2], ek),
+            (sorusuz_govde, nihai_etiketler[:3], ek),
+            (sorusuz_govde, nihai_etiketler[:2], ek),
+            (sorusuz_govde, nihai_etiketler[:2], ""),
+        )
+        for metin_aday, etiketler, ek_satir in denemeler:
             tag_str = " ".join(etiketler)
-            aday = f"{govde}{ek_satir}\n\n{tag_str}".strip()
+            aday = f"{metin_aday}{ek_satir}\n\n{tag_str}".strip()
             if len(aday) <= azami:
                 return aday
         # Metin çok uzunsa: kapanış çağrısını ve etiketleri koruyarak gövdeyi kısalt
-        ana_metin = govde.rsplit(cagri, 1)[0].strip() if cagri and cagri in govde else govde
+        ana_metin = sorusuz_govde.rsplit(cagri, 1)[0].strip() if cagri and cagri in sorusuz_govde else sorusuz_govde
         kalan_yer = azami - len(cagri) - len(tag_str) - 10
         if kalan_yer > 40:
             kirpilmis = ana_metin[:kalan_yer]
@@ -1135,7 +1250,7 @@ def caption_zenginlestir(
             if son_bosluk > 30:
                 kirpilmis = kirpilmis[:son_bosluk]
             return f"{kirpilmis.strip()}…\n\n{cagri}\n\n{tag_str}".strip()
-        return f"{govde[:azami - 3].strip()}…"
+        return f"{sorusuz_govde[:azami - 3].strip()}…"
 
     if platform_key == "youtube":
         clean_tags = [t for t in nihai_etiketler if t.lower() != "#shorts"]
@@ -1150,42 +1265,44 @@ def caption_zenginlestir(
 
 
 def _captionlari_zenginlestir(veri: Dict[str, Any]) -> Dict[str, Any]:
-    """Sözlükteki caption alanlarını hook, soru ve hashtag ile zenginleştirir."""
+    """Sözlükteki caption alanlarını hook, güvenli etkileşim sorusu ve hashtag ile zenginleştirir."""
     if not isinstance(veri, dict):
         return veri
     kat = veri.get("kategori_kodu")
     man = manset_birlestir(veri)
+    fmt = str(veri.get("format_turu") or veri.get("format") or "").lower()
+    soru = None if fmt in ("sozluk", "sozluk_uret") else veri.get("etkilesim_sorusu")
 
     if veri.get("caption_instagram"):
         veri["caption_instagram"] = caption_zenginlestir(
-            veri["caption_instagram"], kategori_kodu=kat, platform="instagram", manset=man
+            veri["caption_instagram"], kategori_kodu=kat, platform="instagram", manset=man, etkilesim_sorusu=soru
         )
 
     if veri.get("caption_facebook"):
         veri["caption_facebook"] = caption_zenginlestir(
-            veri["caption_facebook"], kategori_kodu=kat, platform="facebook", manset=man
+            veri["caption_facebook"], kategori_kodu=kat, platform="facebook", manset=man, etkilesim_sorusu=soru
         )
     elif veri.get("caption_instagram"):
         veri["caption_facebook"] = caption_zenginlestir(
-            veri["caption_instagram"], kategori_kodu=kat, platform="facebook", manset=man
+            veri["caption_instagram"], kategori_kodu=kat, platform="facebook", manset=man, etkilesim_sorusu=soru
         )
 
     if veri.get("caption_threads"):
         veri["caption_threads"] = caption_zenginlestir(
-            veri["caption_threads"], kategori_kodu=kat, platform="threads", manset=man
+            veri["caption_threads"], kategori_kodu=kat, platform="threads", manset=man, etkilesim_sorusu=soru
         )
     elif veri.get("caption_instagram"):
         veri["caption_threads"] = caption_zenginlestir(
-            veri["caption_instagram"], kategori_kodu=kat, platform="threads", manset=man
+            veri["caption_instagram"], kategori_kodu=kat, platform="threads", manset=man, etkilesim_sorusu=soru
         )
 
     if veri.get("caption_youtube"):
         veri["caption_youtube"] = caption_zenginlestir(
-            veri["caption_youtube"], kategori_kodu=kat, platform="youtube", manset=man
+            veri["caption_youtube"], kategori_kodu=kat, platform="youtube", manset=man, etkilesim_sorusu=soru
         )
     elif veri.get("caption_instagram"):
         veri["caption_youtube"] = caption_zenginlestir(
-            veri["caption_instagram"], kategori_kodu=kat, platform="youtube", manset=man
+            veri["caption_instagram"], kategori_kodu=kat, platform="youtube", manset=man, etkilesim_sorusu=soru
         )
 
     if veri.get("caption_tiktok"):
@@ -1199,11 +1316,11 @@ def _captionlari_zenginlestir(veri: Dict[str, Any]) -> Dict[str, Any]:
 
     if veri.get("caption_linkedin"):
         veri["caption_linkedin"] = caption_zenginlestir(
-            veri["caption_linkedin"], kategori_kodu=kat, platform="linkedin", manset=man
+            veri["caption_linkedin"], kategori_kodu=kat, platform="linkedin", manset=man, etkilesim_sorusu=soru
         )
     elif veri.get("caption_instagram"):
         veri["caption_linkedin"] = caption_zenginlestir(
-            veri["caption_instagram"], kategori_kodu=kat, platform="linkedin", manset=man
+            veri["caption_instagram"], kategori_kodu=kat, platform="linkedin", manset=man, etkilesim_sorusu=soru
         )
     return veri
 
@@ -1800,11 +1917,11 @@ Aşağıda numaralı haber başlıkları var. Her birine 1-10 arası ÖNEM PUANI
 
 ⚠️ HER HABERİ KENDİ BAŞINA DEĞERLENDİR — listedeki diğerleriyle KIYASLAMA.
 
-1) puan (1-10) — Gayrimenkul, kiracı/ev sahibi, tapu/imar, konut kredisi, faiz, enflasyon, vergi, imar ve altyapı takipçisinin bilme gereksinimi:
-  9-10 — ÇOK NADİR (günde en fazla 1-2 haber hak eder) · YALNIZCA KESİNLEŞMİŞ / RESMİ / YÜRÜRLÜĞE GİRMİŞ büyük karar: Resmi Gazete'de yayımlanan tapu/kira/imar değişikliği · AÇIKLANMIŞ TCMB PPK faiz kararı (oran belli) · Yargıtay/AYM emsal kararı · Türkiye, İstanbul veya yerel düzeyde askıya çıkan/onaylanan somut imar veya TOKİ başvuru açılışı · RESMEN AÇIKLANMIŞ kesin vergi/harç/asgari ücret rakamı.
-  7-8  — Yüksek somut fayda: bankaların kesin konut kredisi faiz indirimi · askıya çıkan parsel/imar duyurusu · kesinleşen TOKİ/Emlak Konut ihalesi veya son başvuru günü yaklaşan resmi destek · TÜİK enflasyon/konut satış istatistiği.
-  5-6  — HENÜZ KARAR YOKSA 6'YI GEÇME: toplantı/görüşme başlangıcı ("görüşmeler yarın başlıyor", "ilk toplantı"), uzman/köşe yazarı tahmini, anket/beklenti/senaryo ("5 senaryo", "gözler kararda"), rutin belediye meclis gündemi veya bakım/yıkım/yapım ihale ilanı!
-  1-4  — Niş, rutin demeç/ziyaret, özel şirket proje reklamı.
+1) puan (1-10) — Gayrimenkul, kiracı/ev sahibi, tapu/imar, konut kredisi, TOKİ, kentsel dönüşüm ve kesinleşmiş PPK faiz/vergi kararlarının emlak takipçisi için önemi:
+  9-10 — ÇOK NADİR (günde en fazla 1-2 haber hak eder) · YALNIZCA KESİNLEŞMİŞ / RESMİ / YÜRÜRLÜĞE GİRMİŞ büyük karar: Resmi Gazete'de yayımlanan tapu/kira/imar değişikliği · AÇIKLANMIŞ TCMB PPK politika faizi kararı (oran belli) · Yargıtay/AYM emsal kararı · Türkiye, İstanbul veya yerel düzeyde askıya çıkan/onaylanan somut imar veya TOKİ başvuru açılışı · RESMEN AÇIKLANMIŞ kesin emlak vergisi/tapu harcı/kira artışı kararı.
+  7-8  — Yüksek somut gayrimenkul faydası: bankaların kesin konut kredisi faiz indirimi · askıya çıkan parsel/imar duyurusu · kesinleşen TOKİ/Emlak Konut projesi veya son başvuru günü yaklaşan resmi destek · TÜİK konut satış / inşaat maliyet istatistiği.
+  5-6  — HENÜZ KARAR YOKSA 6'YI GEÇME: toplantı/görüşme başlangıcı ("görüşmeler yarın başlıyor", "ilk toplantı"), uzman/ekonomist tahmini, anket/beklenti/senaryo ("5 senaryo", "gözler kararda"), rutin belediye meclis gündemi veya bakım/yıkım/yapım ihale ilanı!
+  1-4  — DOĞRUDAN GAYRİMENKULLE ALAKASIZ GENEL MAKRO/SEKTÖR HABERLERİ (cari denge, Fitch/Moody's büyüme tahmini, yabancı menkul kıymet/tahvil satışı, TCMB TL payı/zorunlu karşılık, mevduat reel getiri, pert araç/kasko/trafik sigortası, Rekabet Kurumu cezası, dış ticaret, genel bütçe sunumu) ile rutin demeç/özel proje reklamına DAİMA 1-4 VER!
 
 2) paylasim (1-10) — "Okuyan bunu KAYDEDER ya da bir yakınına DM'den GÖNDERİR mi?"
   8-10 — Son başvuru tarihli TOKİ/yarısı bizden/destek ödemesi, kira artış üst sınırı, tapu harcı/vergi düzenlemesi, kritik parsel/imar uyarısı, herkesin uygulayabileceği somut hak.
@@ -1894,7 +2011,15 @@ _BEKLENTI_TAHMIN_DESEN = re.compile(
     r"ilk\s+toplant[ıi]\s+(?:yarın|bugün|tarihi)|toplant[ıi]\s+saati\s+değişti|"
     r"(?:ücret|faiz)\s+tahmin(?:i|leri)|farkl[ıi]\s+(?:zam\s+)?senaryo(?:su|lar[ıi])|"
     r"beklentiler\s+ne\s+yönde|gözler\s+.*kararında|ortak\s+sinyal|"
+    r"ekonomistlerin\s+beklentisi|faiz\s+karar[ıi]\s+öncesi|beklenti\s+anketi|"
     r"meclis(?:i|inde)\s+.*gündemi|(?:yıkılması|yapım|bakım|onarım)\s+işi\b|ihale(?:si)?\s+ilan[ıi])",
+    re.IGNORECASE,
+)
+_ALAKASIZ_MAKRO_DESEN = re.compile(
+    r"(?:pert\s+araç|ağır\s+hasarlı\s+araç|sovtaj|kasko|trafik\s+sigorta|"
+    r"rekabet\s+(?:kurumu|cezalar[ıi]|cezas[ıi])|cari\s+(?:işlemler|denge|açık|fazla)|"
+    r"menkul\s+kıymet|devlet\s+iç\s+borçlanma|\bfitch\b|moody'?s|"
+    r"tl\s+payı\s+hedef|zorunlu\s+karşılık)",
     re.IGNORECASE,
 )
 _KESIN_KARAR_DESEN = re.compile(
@@ -1906,10 +2031,12 @@ _KESIN_KARAR_DESEN = re.compile(
 
 
 def _kalibre_onem_puani(baslik: str, ozet: str, puan: int) -> int:
-    """Henüz kesinleşmemiş tahmin/beklenti/meclis gündemi veya rutin ihale ilanını 9-10 tavanından düşürür."""
+    """Henüz kesinleşmemiş tahmin/beklenti/meclis gündemi, rutin ihale ilanı veya alakasız makro haberini düşürür."""
+    birlesik = f"{baslik} {ozet}".strip()
+    if _ALAKASIZ_MAKRO_DESEN.search(birlesik):
+        return min(puan, 4)
     if puan <= 6:
         return puan
-    birlesik = f"{baslik} {ozet}".strip()
     if _BEKLENTI_TAHMIN_DESEN.search(birlesik) and not _KESIN_KARAR_DESEN.search(baslik):
         return 6
     return puan

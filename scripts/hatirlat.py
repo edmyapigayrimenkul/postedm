@@ -160,8 +160,11 @@ def _geciken_planlari_denetle(tum_bekleyenler: list[dict]) -> None:
                 ]
             }
             try:
-                telegram_bot.mesaj_gonder(metin, reply_markup=butonlar)
+                res = telegram_bot.mesaj_gonder(metin, reply_markup=butonlar)
                 db.ayar_yaz(ayar_k, simdi.isoformat())
+                mid = res.get("message_id") if isinstance(res, dict) else (res if isinstance(res, int) and not isinstance(res, bool) else None)
+                if mid:
+                    db.onay_istegi_kaydet("haber", str(haber_id), int(mid))
                 log.info("Geciken plan hatırlatması gönderildi: #%d (%d dk gecikme)", haber_id, int(gecikme_dk))
             except Exception as e:
                 log.warning("Geciken plan hatırlatması gönderilemedi (#%d): %s", haber_id, e)

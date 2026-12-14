@@ -148,6 +148,42 @@ class TestYouTubeMeta(unittest.TestCase):
         self.assertTrue(res["durum"])
         self.assertEqual(res["video_id"], "vid_nolimit")
 
+    def test_youtube_baslik_optimizasyonu_ve_konu_oncelikli_etiketler(self):
+        """Kapak vurgusundaki orta-cümle BÜYÜK HARF sakinleştirilir; konu etiketleri sabitlerden önce gelir."""
+        self.assertEqual(
+            youtube.baslik_optimize_et("Ruhsatsız yapıda BİR AY İÇİNDE bina yıktırılır"),
+            "Ruhsatsız yapıda bir ay içinde bina yıktırılır",
+        )
+        self.assertEqual(
+            youtube.baslik_optimize_et("TOKİ ve TCMB kararları konut piyasasını nasıl etkiler"),
+            "TOKİ ve TCMB kararları konut piyasasını nasıl etkiler",
+        )
+
+        with patch("src.youtube.projeleri_getir", return_value=[{"proje_no": 1, "client_id": "c1", "client_secret": "s1", "refresh_token": "r1"}]), \
+             patch("src.youtube.access_token_al", return_value="tok"), \
+             patch("src.youtube.gunluk_yukleme_sayisi_al", return_value=0), \
+             patch("src.youtube.gunluk_yukleme_sayisi_artir"), \
+             patch("src.youtube.youtube_icin_sesli_video_hazirla", return_value=Path("x.mp4")), \
+             patch("src.youtube.db.ayar_oku", return_value="KAPALI"), \
+             patch("requests.post", return_value=MagicMock(status_code=200, headers={"Location": "https://upload.url"})) as mock_post, \
+             patch.object(Path, "exists", return_value=True), \
+             patch.object(Path, "stat", return_value=MagicMock(st_size=512)), \
+             patch.object(Path, "read_bytes", return_value=b"v" * 512), \
+             patch("requests.put", return_value=MagicMock(status_code=200, json=lambda: {"id": "vid_seo"})):
+            res = youtube.shorts_yukle(
+                "video.mp4",
+                baslik="Ev alırken NOTER SÖZLEŞMESİ yoksa ödeme yok",
+                aciklama="TOKİ sosyal konut ve satış vaadi sözleşmesi rehberi.",
+            )
+        self.assertTrue(res["durum"])
+        payload = json.loads(mock_post.call_args.kwargs["data"])
+        self.assertEqual(payload["snippet"]["title"], "Ev alırken noter sözleşmesi yoksa ödeme yok #Shorts")
+        tags = payload["snippet"]["tags"]
+        # Konu etiketleri (TOKİ, SosyalKonut, SatışVaadi) genel sabit etiketlerden önce gelmeli
+        self.assertEqual(tags[0], "Shorts")
+        self.assertIn("TOKİ", tags[:5])
+        self.assertLess(tags.index("TOKİ"), tags.index("Emlak"))
+
 
 if __name__ == "__main__":
     unittest.main()

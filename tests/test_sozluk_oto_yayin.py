@@ -54,7 +54,7 @@ class TestSozlukOtoYayin(unittest.TestCase):
             self.assertFalse(telegram_bot.sozluk_oto_yayin_acik_mi())
 
     def test_oto_yayinla_sozluk_gorsel_ve_hedef_filtresi(self):
-        """Sözlük için ElevenLabs sesli YouTube Shorts ve Facebook Reels aktif olmalı, görsel Telegram'a zengin başlıkla iletilmeli."""
+        """Sözlük için tek durum mesajı atılmalı, --mesaj-id geçirilmeli ve YouTube/Facebook hedefleri açık olmalı."""
         haber = {
             "id": 999,
             "manset": "ZİLYETLİK NEDİR?",
@@ -63,7 +63,8 @@ class TestSozlukOtoYayin(unittest.TestCase):
         }
         slaytlar = ["/tmp/sozluk_slayt_1.jpg"]
 
-        with patch("src.telegram.album.medya_grubu_gonder") as mock_medya, \
+        with patch("src.telegram.istemci.mesaj_gonder", return_value={"message_id": 4321}) as mock_mesaj, \
+             patch("src.telegram.album.medya_grubu_gonder") as mock_medya, \
              patch("subprocess.run") as mock_run:
             mock_proc = MagicMock()
             mock_proc.returncode = 0
@@ -73,16 +74,19 @@ class TestSozlukOtoYayin(unittest.TestCase):
             basarili = telegram_bot._oto_yayinla(haber_id=999, slayt_yollari=slaytlar, haber=haber)
             self.assertTrue(basarili)
 
-            # 1. Medya grubu gönderim kontrolü (görsel Telegram'a düşmeli)
-            mock_medya.assert_called_once()
-            caption = mock_medya.call_args[1].get("caption", "")
+            # 1. Tek durum mesajı açılmalı (ekstra albüm fotoğrafı düşmemeli)
+            mock_medya.assert_not_called()
+            mock_mesaj.assert_called_once()
+            caption = mock_mesaj.call_args[0][0]
             self.assertIn("EDM EMLAK SÖZLÜĞÜ // OTOMATİK YAYIN", caption)
             self.assertIn("#999", caption)
             self.assertIn("ZİLYETLİK NEDİR?", caption)
 
-            # 2. Komut ve hedef kontrolü (IG, Threads, Story, TikTok + ElevenLabs sesli YouTube Shorts & Facebook Reels olmalı)
+            # 2. Komut, --mesaj-id ve hedef kontrolü
             mock_run.assert_called_once()
             komut = mock_run.call_args[0][0]
+            self.assertIn("--mesaj-id", komut)
+            self.assertEqual(komut[komut.index("--mesaj-id") + 1], "4321")
             hedef_idx = komut.index("--hedef") + 1
             hedef_str = komut[hedef_idx]
 

@@ -651,7 +651,7 @@ class TestInstabotTamParite(unittest.TestCase):
         from src.yayin import sonuc as yayin_sonuc
 
         # 1) Otomatik yayın: dailybrief/haber -> reels + ses_muzikli; b1 otorite ve sözlük -> ig
-        with patch("src.telegram.album.medya_grubu_gonder", return_value=[1]), \
+        with patch("src.telegram.istemci.mesaj_gonder", return_value={"message_id": 777}), \
              patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0, stdout="", stderr="")) as m_run:
             haber_kayit = {
                 "manset": "İstanbul'dan Riyad ve Londra'ya yeni demir yolu projesi",
@@ -973,7 +973,9 @@ class TestInstabotTamParite(unittest.TestCase):
         db.haber_guncelle(h2_id, durum="onerildi", gorsel_url="https://cdn.test/2.jpg", gorsel_kaynagi="haber")
 
         planlananlar = []
+        gunduz_utc = datetime(2026, 12, 14, 11, 0, tzinfo=timezone.utc)  # 14:00 TSİ
         with patch("src.fetch_news.rss_tara", return_value=[]), \
+             patch.object(haber_oneri, "_simdi_utc", return_value=gunduz_utc), \
              patch.object(haber_oneri, "bekleyen_oto_planlari_yayinla", return_value=0), \
              patch.object(haber_oneri, "toplu_haberleri_puanla", return_value=0), \
              patch.object(haber_oneri, "bugunku_haber_oto_sayisi", return_value=5), \
@@ -1064,6 +1066,108 @@ class TestInstabotTamParite(unittest.TestCase):
         self.assertEqual(kalibre[103][0], 10)
         self.assertIn("beklenti", haber_puanlama.degerlendir(tahmin_h["orijinal_baslik"], "").bilesenler)
         self.assertIn("rutin_ihale", haber_puanlama.degerlendir("2026 YILI RUHSATSIZ KONUT İNŞAATLARININ YIKILMASI İŞİ", "").bilesenler)
+
+    def test_oto_secilen_bir_numarali_haber_oneri_listesine_dusmez_ve_ek_foto_atilmaz(self):
+        """Oto yayınlanan/planlanan 1 numaralı haber öneri listesinde tekrar sunulmaz ve ekstra aday fotoğrafı atılmaz."""
+        taze_iso = datetime.now(timezone.utc).isoformat()
+        bir_id = db.haber_kaydet(
+            kaynak="Ekonomim",
+            orijinal_baslik="TOKİ 81 ilde yeni sosyal konut başvurularını açtı",
+            orijinal_url="https://ekonomim.test/toki-81-il",
+            yayin_tarihi=taze_iso,
+            kategori="EMLAK",
+            onem_puani=9,
+            orijinal_ozet="Başvurular başladı.",
+            makale_metni="TOKİ 81 ilde başvuru takvimini duyurdu. " * 10,
+            agirlik=9,
+        )
+        db.haber_guncelle(bir_id, paylasim_puani=9, gorsel_url="https://cdn.test/toki.jpg", gorsel_kaynagi="haber")
+        iki_id = db.haber_kaydet(
+            kaynak="Dünya Gazetesi",
+            orijinal_baslik="Konut kredisi faiz oranlarında yeni adım",
+            orijinal_url="https://dunya.test/konut-kredi",
+            yayin_tarihi=taze_iso,
+            kategori="EMLAK",
+            onem_puani=7,
+            orijinal_ozet="Detaylar.",
+            makale_metni="Konut kredisi oranları güncellendi. " * 10,
+            agirlik=7,
+        )
+        db.haber_guncelle(iki_id, paylasim_puani=6, gorsel_url="https://cdn.test/kredi.jpg", gorsel_kaynagi="haber")
+
+        def sahte_oto(oto_adaylar):
+            for a in oto_adaylar:
+                if int(a["id"]) == bir_id:
+                    a["_oto_rozet"] = "⚡ OTO YAYIN (9+)"
+                    return {"id": bir_id, "mod": "hemen", "puan": 9}
+            return None
+
+        with patch("src.fetch_news.rss_tara", return_value=[]), \
+             patch.object(haber_oneri, "bekleyen_oto_planlari_yayinla", return_value=0), \
+             patch.object(haber_oneri, "toplu_haberleri_puanla", return_value=0), \
+             patch.object(haber_oneri, "bugunku_haber_oto_sayisi", return_value=0), \
+             patch.object(haber_oneri, "_bugun_onerilen", return_value=0), \
+             patch.object(haber_oneri, "_oto_yayin_degerlendir", side_effect=sahte_oto), \
+             patch("src.telegram_bot.fotograf_gonder") as m_foto, \
+             patch("src.telegram_bot.mesaj_gonder", return_value={"message_id": 555}) as m_mesaj, \
+             patch("src.telegram_bot.durum_mesajini_temizle"):
+            gonderilen = haber_oneri.onerileri_gonder(tara=False, oto_yayin=True)
+
+        m_foto.assert_not_called()
+        self.assertEqual(gonderilen, 1)
+        self.assertIn("Konut kredisi", m_mesaj.call_args.args[0])
+        self.assertNotIn("TOKİ 81 ilde", m_mesaj.call_args.args[0])
+
+    def test_s4_gayrimenkul_filtresi_ve_prime_time_saat_kilidi(self):
+        """Alakasız makro/pert/rekabet haberleri elenir veya <=4 kalır; prime-time dışı oto-plan 12:05/09:05 TSİ'ye kayar."""
+        # 1) Alakasız S4 ve pert araç / rekabet / Fitch / cari denge / TL payı elenmeli veya <=4 kalmalı
+        elenecekler = [
+            ("Araç hasarlarında tazminat ve pert satışına düzenleme", "Sigorta şirketleri ağır hasarlı araçları emsallerine göre satamayacak."),
+            ("Rekabet cezalarının alt sınırı yükseltildi", "Rekabetin Korunması Hakkında Kanun kapsamında yeniden değerleme oranı uygulandı."),
+            ("Fitch'ten dünya ekonomisi için yeni büyüme tahmini", "Türkiye ekonomisinin 2026 büyüme beklentisi aşağı çekildi."),
+            ("Cari işlemler hesabı ekimde 1 milyar 43 milyon dolar fazla verdi", "TCMB verilerine göre cari denge fazla verdi."),
+            ("TCMB açıkladı: Yabancı yatırımcıdan 1,1 milyar dolarlık satış", "Hisse senedi ve Devlet İç Borçlanma Senedi (DİBS) satışı yapıldı."),
+            ("TCMB'den bankalara TL payı hedefinde geçici esneklik", "Gerçek kişi TL mevduat payı hedeflerinde esneklik sağlandı."),
+            ("Reel getiride mevduat faizi öne çıktı", "TÜFE ile indirgendiğinde kasımda en yüksek reel getiri mevduatta oldu."),
+            ("Gözler Merkez Bankası'nın faiz kararında olacak", "Ekonomistlerin beklenti anketi açıklandı."),
+            ("2027 bütçesi TBMM Genel Kurulu'nda", "Enflasyon hedefi sunuldu."),
+        ]
+        for baslik, ozet in elenecekler:
+            d = haber_puanlama.degerlendir(baslik, ozet)
+            self.assertTrue((not d.gecti) or d.puan <= 4, f"Alakasız haber yüksek puan aldı ({d.puan}, {d.bilesenler}): {baslik}")
+
+        # 2) Gerçek gayrimenkul & kesin PPK kararı geçmeli
+        d_toki = haber_puanlama.degerlendir("TOKİ 81 ilde yeni sosyal konut başvurularını açtı", "Taksitler %10 peşinatla 240 ay vade ile başlıyor.")
+        self.assertTrue(d_toki.gecti and d_toki.puan >= 6, d_toki.ozet())
+        d_ppk = haber_puanlama.degerlendir("Merkez Bankası politika faizini %36'da sabit tuttu", "TCMB PPK faiz kararı resmen açıklandı.")
+        self.assertTrue(d_ppk.gecti and d_ppk.puan >= 6, d_ppk.ozet())
+
+        # 3) Toplu kalibrasyon alakasız makroyu 4'e kırpar
+        kal = generate_text._kalibre_onem_puani("Cari işlemler hesabı fazla verdi", "TCMB verisi", 9)
+        self.assertLessEqual(kal, 4)
+
+        # 4) Prime-time saat kilidi (12:00-22:00 TSİ normal, 09:00-22:00 TSİ acil)
+        tr = timezone(timedelta(hours=3))
+        sabah_08 = datetime(2026, 12, 14, 8, 15, tzinfo=tr).astimezone(timezone.utc)
+        hedef_s, kaydi_s = haber_oneri.prime_time_hedef_hesapla(sabah_08, dakika=30, acil=False)
+        self.assertTrue(kaydi_s)
+        self.assertEqual((hedef_s.astimezone(tr).hour, hedef_s.astimezone(tr).minute), (12, 5))
+
+        gece_23 = datetime(2026, 12, 14, 23, 10, tzinfo=tr).astimezone(timezone.utc)
+        hedef_g, kaydi_g = haber_oneri.prime_time_hedef_hesapla(gece_23, dakika=30, acil=False)
+        self.assertTrue(kaydi_g)
+        self.assertEqual((hedef_g.astimezone(tr).day, hedef_g.astimezone(tr).hour, hedef_g.astimezone(tr).minute), (15, 12, 5))
+
+        hedef_acil, kaydi_acil = haber_oneri.prime_time_hedef_hesapla(gece_23, dakika=5, acil=True)
+        self.assertTrue(kaydi_acil)
+        self.assertEqual((hedef_acil.astimezone(tr).day, hedef_acil.astimezone(tr).hour, hedef_acil.astimezone(tr).minute), (15, 9, 5))
+
+        ogle_14 = datetime(2026, 12, 14, 14, 20, tzinfo=tr).astimezone(timezone.utc)
+        hedef_o, kaydi_o = haber_oneri.prime_time_hedef_hesapla(ogle_14, dakika=30, acil=False)
+        self.assertFalse(kaydi_o)
+        self.assertEqual((hedef_o.astimezone(tr).hour, hedef_o.astimezone(tr).minute), (14, 50))
+        self.assertTrue(haber_oneri._acil_aninda_saat_uygun_mu(ogle_14))
+        self.assertFalse(haber_oneri._acil_aninda_saat_uygun_mu(gece_23))
 
 
 if __name__ == "__main__":

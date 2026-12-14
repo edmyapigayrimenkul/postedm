@@ -689,13 +689,18 @@ def medya_metrikleri_al(medya_id: str) -> Optional[Dict[str, Any]]:
             data = r_ins.json().get("data", [])
             for item in data:
                 m_name = item.get("name")
-                m_val = 0
-                values = item.get("values", [])
-                if values and isinstance(values, list):
-                    m_val = values[0].get("value", 0)
-                elif "value" in item:
-                    m_val = item.get("value", 0)
+                m_val = None
+                values = item.get("values")
+                total_val = item.get("total_value")
+                if isinstance(values, list) and values and isinstance(values[0], dict) and values[0].get("value") is not None:
+                    m_val = values[0].get("value")
+                elif isinstance(total_val, dict) and total_val.get("value") is not None:
+                    m_val = total_val.get("value")
+                elif item.get("value") is not None:
+                    m_val = item.get("value")
 
+                if m_val is None:
+                    continue
                 if m_name == "reach":
                     sonuc["reach"] = m_val
                 elif m_name == "saved":

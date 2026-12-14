@@ -148,6 +148,51 @@ class TestMetrikToplayici(unittest.TestCase):
         self.assertIsNone(sonuc["reach"])
         self.assertEqual(sonuc["insights_hata"], "izin_yok")
 
+    @patch("src.instagram.requests.get")
+    @patch("src.instagram._hesap_bilgileri", return_value=("17841400", "test_token"))
+    def test_total_value_destegi_ve_gecici_sifir_korumasi(self, mock_hesap, mock_get):
+        """Meta API total_value biçimini okur; daha önce pozitif ölçülen medyada geçici 0 önceki tepeyi ezmez."""
+        temel = MagicMock(status_code=200)
+        temel.json.return_value = {"like_count": 2, "comments_count": 0, "media_type": "VIDEO"}
+        ins = MagicMock(status_code=200)
+        ins.json.return_value = {
+            "data": [
+                {"name": "reach", "total_value": {"value": 42}},
+                {"name": "views", "total_value": {"value": 67}},
+                {"name": "saved", "values": [{"value": 3}]},
+            ]
+        }
+        mock_get.side_effect = [temel, ins]
+        sonuc = instagram.medya_metrikleri_al("180999")
+        self.assertEqual(sonuc["reach"], 42)
+        self.assertEqual(sonuc["views"], 67)
+        self.assertEqual(sonuc["saved"], 3)
+
+        # Monotonik koruma: önceki ölçüm reach=12, impressions=22 iken API geçici 0 dönerse 12 ve 22 korunmalı
+        import uuid
+        uid = uuid.uuid4().hex[:8]
+        post_id = f"ig_monotonik_{uid}"
+        with db._baglanti_al() as conn:
+            conn.execute(
+                """INSERT INTO haberler (kaynak, orijinal_baslik, orijinal_url, eklenme_tarihi,
+                                         durum, yayin_zamani, instagram_post_id)
+                   VALUES ('Test', 'Monotonik Test', ?, ?, 'yayinlandi', ?, ?)""",
+                (f"url://mono_{uid}", datetime.now(timezone.utc).isoformat(), datetime.now(timezone.utc).isoformat(), post_id),
+            )
+            hid = int(conn.execute("SELECT last_insert_rowid()").fetchone()[0])
+            conn.commit()
+        db.metrik_kaydet(haber_id=hid, platform="instagram", medya_id=post_id, reach=12, impressions=22, likes=2)
+        with patch("scripts.metrik_topla.instagram.medya_metrikleri_al", return_value={
+            "likes": 2, "comments": 0, "reach": 0, "saved": 0, "shares": 0,
+            "impressions": None, "views": 0, "media_type": "VIDEO", "insights_hata": None,
+        }):
+            toplanan = metrik_topla.metrikleri_topla(haber_id_filtre=hid)
+        self.assertEqual(toplanan, 1)
+        son_kayit = db.haber_metrikleri_getir(hid)[0]
+        self.assertEqual(son_kayit["reach"], 12)
+        self.assertEqual(son_kayit["impressions"], 22)
+        self.assertTrue(json.loads(son_kayit["ham_veri"]).get("gecici_sifir_korundu"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -179,7 +179,7 @@ def main() -> None:
 
     if args.haber_oneri:
         from src import haber_oneri
-        haber_oneri.onerileri_gonder(tara=True, offset=args.offset)
+        haber_oneri.onerileri_gonder(tara=True, offset=args.offset, oto_yayin=(args.offset == 0))
         return
 
     if args.konu:

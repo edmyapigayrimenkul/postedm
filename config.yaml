@@ -104,6 +104,10 @@ haberler:
   gunluk_toplam_oneri_azami: 50
   onem_puani_esigi: 7
   haber_yasi_saat: 36
+  prime_time_aktif: true
+  prime_time_baslangic_saat: 12       # Normal (7-8 puan) oto-yayın penceresi başlangıcı (TSİ)
+  prime_time_bitis_saat: 22           # Oto-yayın penceresi bitişi (TSİ)
+  prime_time_acil_baslangic_saat: 9   # 9-10 son dakika anında yayın başlangıcı (TSİ)
   anahtar_kelimeler:
     - "emlak"
     - "gayrimenkul"

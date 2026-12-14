@@ -1279,12 +1279,17 @@ export default {
         // O. YÖNETİM AKSİYONLARI (TEMİZLEME VE KOTA)
         if (data === "tur_temizle") {
           await cevapVer("Onaylar temizleniyor...");
-          await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ chat_id: chatId, text: "🧹 Askıda bekleyen onaylar taranıp temizleniyor...", parse_mode: "HTML" }),
-          });
-          await tetikle(env, chatId, "bot_yonetim", { eylem: "tur_temizle" });
+          let durumId = null;
+          try {
+            const dRes = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ chat_id: chatId, text: "🧹 Askıda bekleyen onaylar taranıp temizleniyor...", parse_mode: "HTML" }),
+            });
+            const dJson = await dRes.json();
+            durumId = dJson?.result?.message_id ?? null;
+          } catch (_) {}
+          await tetikle(env, chatId, "bot_yonetim", durumId ? { eylem: "tur_temizle", durum_mesaj_id: durumId } : { eylem: "tur_temizle" });
           return new Response("OK");
         }
 
@@ -1503,8 +1508,7 @@ export default {
 
         // /temizle — Askıda bekleyen onayları temizler
         if (text === "/temizle") {
-          await mesajGonder("🧹 Askıda bekleyen onaylar temizleniyor...");
-          await tetikle(env, chatId, "bot_yonetim", { eylem: "tur_temizle" });
+          await durumlaTetikle("bot_yonetim", "🧹 Askıda bekleyen onaylar taranıp temizleniyor...", { eylem: "tur_temizle" });
           return new Response("OK");
         }
 
