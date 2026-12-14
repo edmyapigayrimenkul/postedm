@@ -37,6 +37,7 @@ class TestLinkedIn(unittest.TestCase):
         self.assertIn("RESMİ GELİŞME: Çevre ve Şehircilik Bakanlığı", metin)
         self.assertIn("UZMAN DEĞERLENDİRMESİ", metin)
         self.assertIn("#GayrimenkulYatırımı", metin)
+        self.assertNotIn("Silivri, Çatalca ve Trakya", metin)
         self.assertIn("edmyapigayrimenkul.com", metin)
 
     def test_paylas_metin(self):

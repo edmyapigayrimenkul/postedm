@@ -98,7 +98,8 @@ class TestYama(unittest.TestCase):
 
     def test_satir_sonlu_baslik_cokmez(self):
         haber = dict(HABER, manset="İki\nsatırlı\n\nbaşlık", kaynak="Kaynak\nAdı")
-        self.assertGreaterEqual(len(_ciz(haber)), 2)   # kapak + en az bir detay sayfası
+        self.assertEqual(len(_ciz(haber)), 1)   # haberler tek sayfa kapak olarak üretilir
+        self.assertGreaterEqual(len(_ciz(haber, tek_sayfa=False)), 2)   # isteğe bağlı detay modu korunur
 
     def test_uzun_kaynak_adi_kisalir(self):
         ciz = ImageDraw.Draw(Image.new("RGB", (1080, 300)))

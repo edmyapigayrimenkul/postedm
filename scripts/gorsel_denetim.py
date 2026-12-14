@@ -340,9 +340,8 @@ ONEMLI_ALANLAR = {
     "B1": ["manset_parca_1", "manset_vurgu", "manset_parca_2", "spot", "slayt_2_detay.kartlar|slayt_2_detay.kart_1,slayt_2_detay.kart_2", "slayt_3_cozum.maddeler"],
     "B3": ["manset_parca_1", "manset_vurgu", "manset_parca_2", "spot", "slayt_2_detay.kartlar|slayt_2_detay.kart_1,slayt_2_detay.kart_2", "slayt_3_cozum.maddeler"],
     "B2": ["manset_parca_1", "manset_vurgu", "manset_parca_2", "spot", "slayt_3_cozum.sol_kolon_veriler", "slayt_3_cozum.sag_kolon_veriler", "slayt_3_cozum.stratejist_notu"],
-    # Haber tasarımı Instabot'la aynı (2026-10-07): madde etiketleri ("01 // …") çizilmez,
-    # yalnız madde metinleri paragraf olur.
-    "haber": ["manset", "spot", "detay_yazisi", "vurgu_etiket", "neden_onemli", "sana_etkisi", "sirada_ne_var"],
+    # Haberler tek sayfa kapak olarak çizilir; haber metninin ayrıntıları açıklamada yer alır.
+    "haber": ["manset", "spot"],
 }
 
 
@@ -463,19 +462,10 @@ def vakalar(format_turu: str) -> List[Tuple[str, Dict[str, Any], str]]:
     v.append(("cok_madde", cok, "ciz"))
 
     if format_turu == "haber":
-        # Detay sınırda: 8 paragraf dört sayfaya sığmalı ve hiçbiri düşmemeli
-        sinirda = copy.deepcopy(temel)
-        sinirda["detay_yazisi"] = "\n\n".join([" ".join(UZUN_CUMLE.split()[:26])] * 8)
-        v.append(("detay_sinirda", sinirda, "ciz"))
-        # Detay taşıyor: sayfa sınırını aşan metin kırpılmaz, üretim DURUR (Instabot sessizce düşürüyordu)
-        tasan = copy.deepcopy(temel)
-        tasan["detay_yazisi"] = "\n\n".join([UZUN_CUMLE + " " + UZUN_CUMLE] * 12)
-        v.append(("detay_tasiyor", tasan, "dur"))
-        # Dolu şema, kalın işareti bozuk: eşleşmeyen ** satırı bozmamalı
         bozuk = copy.deepcopy(temel)
         bozuk["detay_yazisi"] = "Başlangıç **kapanmayan vurgu ve devam eden cümle.\n\nİkinci **paragraf** tamam."
         v.append(("bozuk_kalin", bozuk, "ciz"))
-        # Eski şemalı kayıtlar (onay bekleyenler) çizilmeye devam eder
+        # Eski şemalı kayıtlar (onay bekleyenler) kapak olarak tek sayfa çizilmeye devam eder
         v.append(("eski_sema", fikstur("haber_eski"), "ciz"))
 
     if format_turu == "sozluk":

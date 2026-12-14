@@ -74,7 +74,7 @@ def _bilgileri_derle(veri: Dict[str, Any]) -> Dict[str, str]:
     s1 = _temizle_tipografi(str(cta.get("slogan_parca_1") or "Doğru adımlarla"))
     # Yedek konu bağımsız olmalı: "GÜVENLİ KİRALAMA" tapu ve arsa içeriğinde de basılıyordu
     s2 = _temizle_tipografi(str(cta.get("slogan_vurgu") or "YATIRIM ORTAĞINIZ"))
-    aciklama = _temizle_tipografi(str(cta.get("aciklama") or "Silivri ve Trakya genelinde tapudan imara, mülkünüzün her adımında yanınızdayız."))
+    aciklama = _temizle_tipografi(str(cta.get("aciklama") or "Tapudan imara, gayrimenkul kararlarınızın her adımında yanınızdayız."))
     kaydet = _temizle_tipografi(str(
         cta.get("kaydet_metni")
         or veri.get("kaydet_metni")
@@ -460,7 +460,7 @@ def ciz_05_kurucu_mektubu(veri: Dict[str, Any], sayfa: str = "04 / 04", cikti_yo
 
     f_mektup = _font_yukle(FONT_SANS_MEDIUM, 26)
     satirlar = [
-        "Silivri ve Trakya genelinde gayrimenkul kiralarken veya yatırım",
+        "Gayrimenkul kiralarken, alırken veya yatırım",
         "yaparken her adımın teknik ve hukuki bir karşılığı vardır.",
         "Kulaktan dolma bilgiler yerine bizzat yerinde incelediğimiz",
         "doğrulanmış verilerle yanınızdayız.",
@@ -532,7 +532,7 @@ def ciz_06_paspartu_fotograf(veri: Dict[str, Any], sayfa: str = "04 / 04", cikti
 
     draw.rectangle([(KENAR, foto_y), (KENAR + foto_w, foto_y + foto_h)], outline=RENK_CIZGI, width=1)
     draw.rectangle([(KENAR + 24, foto_y + foto_h - 48), (KENAR + 380, foto_y + foto_h - 18)], fill=(12, 14, 18))
-    draw.text((KENAR + 36, foto_y + foto_h - 42), "SİLİVRİ & TRAKYA SAHA OPERASYONU", font=_font_yukle(FONT_MONO_BOLD, 13), fill=(255, 255, 255))
+    draw.text((KENAR + 36, foto_y + foto_h - 42), "SAHA & YATIRIM DANIŞMANLIĞI", font=_font_yukle(FONT_MONO_BOLD, 13), fill=(255, 255, 255))
 
     y = foto_y + foto_h + 26
     draw.text((KENAR, y), b["kaydet"], font=_font_yukle(FONT_MONO_BOLD, 15), fill=RENK_KOYU); y += 46
@@ -666,7 +666,7 @@ def ciz_08_iletisim_terminali(veri: Dict[str, Any], sayfa: str = "04 / 04", cikt
     draw.text((GEN - KENAR - 150 + 26, terminal_y + 18 + 150 + 6), "KONUMU TARA", font=_font_yukle(FONT_MONO_BOLD, 12), fill=RENK_SILIK)
 
     draw.text((KENAR, terminal_y + 24), f"{b['isim']}  ·  {b['unvan']}", font=_font_yukle(FONT_SANS_BOLD, 24), fill=RENK_KOYU)
-    draw.text((KENAR, terminal_y + 58), "Silivri ve Trakya Gayrimenkul Yatırım Direktörlüğü", font=_font_yukle(FONT_SANS_MEDIUM, 19), fill=RENK_GRI_METIN)
+    draw.text((KENAR, terminal_y + 58), "Gayrimenkul ve Yatırım Danışmanlığı", font=_font_yukle(FONT_SANS_MEDIUM, 19), fill=RENK_GRI_METIN)
     draw.text((KENAR, terminal_y + 96), b["kaydet"], font=_font_yukle(FONT_MONO_BOLD, 14), fill=RENK_KIRMIZI)
 
     yol = _cikti_belirle(cikti_yolu, "08_iletisim_terminali")

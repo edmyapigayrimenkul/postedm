@@ -143,14 +143,13 @@ def linkedin_metni_hazirla(veri: Dict[str, Any], manset: Optional[str] = None) -
 
     # 5. İletişim & CTA
     parcalar.append(
-        "🤝 Silivri, Çatalca ve Trakya bölgesindeki arsa, tarla ve ticari gayrimenkul "
-        "yatırımlarınızda güncel mevzuat ve yerinde ekspertiz için EDM Yapı & Gayrimenkul "
-        "olarak yanınızdayız."
+        "🤝 Konut, arsa ve ticari gayrimenkul yatırımlarınızda güncel mevzuat ve doğru piyasa analizi için "
+        "EDM Yapı & Gayrimenkul olarak yanınızdayız."
     )
     parcalar.append("📞 0212 727 29 55 · edmyapigayrimenkul.com")
 
     # 6. Profesyonel Hashtag'ler
-    parcalar.append("\n#GayrimenkulYatırımı #Arsa #İmarMevzuatı #Silivri #Trakya #EDMYapıGayrimenkul #MilliEmlak")
+    parcalar.append("\n#GayrimenkulYatırımı #Arsa #İmarMevzuatı #Konut #Yatırım #EDMYapıGayrimenkul")
 
     metin = "\n".join(parcalar).strip()
     return filtre.markdown_temizle(metin)

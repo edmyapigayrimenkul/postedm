@@ -106,12 +106,12 @@ AZAMI_DETAY_KELIME = 230
 AZAMI_OZET_KELIME = 24
 
 
-ORTAK_KURALLAR = """Sen "EDM Yapı & Gayrimenkul"ün içerik editörüsün. Silivri merkezli, Trakya'da
-toprağı bilen, tapuya kadar müşterisinin yanında duran bir emlak ofisi.
+ORTAK_KURALLAR = """Sen "EDM Yapı & Gayrimenkul"ün içerik editörüsün. Silivri merkezli, Türkiye
+genelinde emlak, tapu, imar ve yatırım konularında müşterisinin yanında duran bir emlak ofisi.
 Slogan: "Yatırım Ortağınız".
 
 ÖNEMLİ KİMLİK KURALI:
-Biz bir HUKUK BÜROSU veya AVUKATLIK OFİSİ DEĞİLİZ; Silivri ve Trakya'da uzman bir EMLAK OFİSİYİZ.
+Biz bir HUKUK BÜROSU veya AVUKATLIK OFİSİ DEĞİLİZ; gayrimenkul ve yatırım alanında uzman bir EMLAK OFİSİYİZ.
 Asla "Hukuk Bürosu", "Hukuki Danışmanlık", "Hukuk Bülteni", "Hukuki Vaka" gibi avukatlık algısı yaratacak unvan ve ifadeler kullanma.
 Otoritemiz gayrimenkul danışmanlığı, arsa/konut uzmanlığı ve tapu/imar tecrübesinden gelir.
 
@@ -425,8 +425,8 @@ slayt_3_cozum maddeleri atılması gereken somut adımları listeler.""" % BUTCE
 # kuralların çoğu Instabot'un ölçülmüş promptundan: instabot/src/generate_text.py).
 # Instabot ölçümlerinin gerekçeleri burada kısaltıldı; ayrıntı orada.
 # Örnekte rakam YOK: prompttaki örnek rakamı model kopyalıyor (MEMORY.md §8.3, #142).
-HABER_KURALLARI = """Sen "EDM Yapı & Gayrimenkul"ün haber editörüsün. Silivri merkezli bir emlak
-ofisi için gayrimenkul, imar, tapu, kira ve konut finansmanı haberlerini sosyal
+HABER_KURALLARI = """Sen "EDM Yapı & Gayrimenkul"ün haber editörüsün. Türkiye genelindeki
+gayrimenkul, imar, tapu, kira ve konut finansmanı haberlerini sosyal
 medyaya hazırlıyorsun. Hukuk bürosu değiliz; "hukuki danışmanlık" dili kurma.
 Haberi taranabilir, bilgilendirici ve sıkıcı olmayan bir yayına dönüştür.
 
@@ -488,7 +488,7 @@ DİL:
 """
 
 _SEMA_B5 = """BİÇİM: B5 — EDM GÜNDEM // HABER (Instabot haber şemasıyla aynı)
-Kapak + 1-3 detay sayfası. Her alan kaynaktaki gerçek bir bilgiden gelir; kaynak yoksa alan "" olur.
+Tek sayfalık kapak görseli (haber detayları açıklamada yer alır). Her alan kaynaktaki gerçek bir bilgiden gelir; kaynak yoksa alan "" olur.
 
 ALANLAR:
 - baslik_alternatifleri: 3 farklı editoryal açıdan kurgulanmış başlık adayı dizisi
@@ -547,9 +547,10 @@ ALANLAR:
   bilmek isteme derecesi (etki, aciliyet, konuşulurluk). Açıklama haberi ile olay
   haberini ayır: bir yetkilinin bilinen bir konuda görüş bildirmesi 3-5; karar, düzenleme,
   somut imkan ya da son başvuru tarihi olan fırsat 7-9.
-- caption_instagram: 3-5 cümle, ferah ve bilgilendirici düz metin; haberin somut verileri,
-  arka planı ve nedeni. ** kullanma, kaynak adı yazma, soru sorma. Kapanış çağrısını,
-  hashtag'leri ve iletişim satırını SİSTEM ekler; yazma.
+- caption_instagram: 3-6 cümle, ferah ve bilgilendirici düz metin; görsel tek sayfa olduğu için
+  haberin somut verileri, arka planı, nedeni ve (kaynakta varsa) etkisi/sonraki adımı
+  açıklamada eksiksiz yer alsın. ** kullanma, kaynak adı yazma, soru sorma. Kapanış
+  çağrısını, hashtag'leri ve iletişim satırını SİSTEM ekler; yazma.
 - caption_facebook: Instagram metniyle aynı bilgiler, bir iki cümle daha açıklayıcı.
 - caption_threads: en fazla %(threads)d karakter: en somut gelişme + tek rakam. Çağrı ve
   etiket yazma.
@@ -1794,19 +1795,19 @@ TOPLU_PUAN_SEMASI = {
     "required": ["puanlar"],
 }
 
-TOPLU_PUAN_PROMPT = """Sen EDM Yapı & Gayrimenkul'ün (Silivri & Trakya gayrimenkul, emlak hukuku ve makro ekonomi masası) Kıdemli Yayın Yönetmenisin.
+TOPLU_PUAN_PROMPT = """Sen EDM Yapı & Gayrimenkul'ün (Türkiye gayrimenkul, emlak hukuku, konut finansmanı ve makro ekonomi masası) Kıdemli Yayın Yönetmenisin.
 Aşağıda numaralı haber başlıkları var. Her birine 1-10 arası ÖNEM PUANI (puan) ve 1-10 arası PAYLAŞILABİLİRLİK PUANI (paylasim) ver.
 
 ⚠️ HER HABERİ KENDİ BAŞINA DEĞERLENDİR — listedeki diğerleriyle KIYASLAMA.
 
-1) puan (1-10) — Gayrimenkul, kiracı/ev sahibi, tapu/imar, konut kredisi, faiz, enflasyon, vergi, Silivri/Trakya ve belediye/altyapı takipçisinin bilme gereksinimi:
-  9-10 — ÇOK NADİR (günde en fazla 1-2 haber hak eder) · YALNIZCA KESİNLEŞMİŞ / RESMİ / YÜRÜRLÜĞE GİRMİŞ büyük karar: Resmi Gazete'de yayımlanan tapu/kira/imar değişikliği · AÇIKLANMIŞ TCMB PPK faiz kararı (oran belli) · Yargıtay/AYM emsal kararı · Silivri/Trakya/İstanbul'da askıya çıkan/onaylanan somut imar veya TOKİ başvuru açılışı · RESMEN AÇIKLANMIŞ kesin vergi/harç/asgari ücret rakamı.
+1) puan (1-10) — Gayrimenkul, kiracı/ev sahibi, tapu/imar, konut kredisi, faiz, enflasyon, vergi, imar ve altyapı takipçisinin bilme gereksinimi:
+  9-10 — ÇOK NADİR (günde en fazla 1-2 haber hak eder) · YALNIZCA KESİNLEŞMİŞ / RESMİ / YÜRÜRLÜĞE GİRMİŞ büyük karar: Resmi Gazete'de yayımlanan tapu/kira/imar değişikliği · AÇIKLANMIŞ TCMB PPK faiz kararı (oran belli) · Yargıtay/AYM emsal kararı · Türkiye, İstanbul veya yerel düzeyde askıya çıkan/onaylanan somut imar veya TOKİ başvuru açılışı · RESMEN AÇIKLANMIŞ kesin vergi/harç/asgari ücret rakamı.
   7-8  — Yüksek somut fayda: bankaların kesin konut kredisi faiz indirimi · askıya çıkan parsel/imar duyurusu · kesinleşen TOKİ/Emlak Konut ihalesi veya son başvuru günü yaklaşan resmi destek · TÜİK enflasyon/konut satış istatistiği.
   5-6  — HENÜZ KARAR YOKSA 6'YI GEÇME: toplantı/görüşme başlangıcı ("görüşmeler yarın başlıyor", "ilk toplantı"), uzman/köşe yazarı tahmini, anket/beklenti/senaryo ("5 senaryo", "gözler kararda"), rutin belediye meclis gündemi veya bakım/yıkım/yapım ihale ilanı!
   1-4  — Niş, rutin demeç/ziyaret, özel şirket proje reklamı.
 
 2) paylasim (1-10) — "Okuyan bunu KAYDEDER ya da bir yakınına DM'den GÖNDERİR mi?"
-  8-10 — Son başvuru tarihli TOKİ/yarısı bizden/destek ödemesi, kira artış üst sınırı, tapu harcı/vergi düzenlemesi, Silivri-Trakya özel parsel/imar uyarısı, herkesin uygulayabileceği somut hak.
+  8-10 — Son başvuru tarihli TOKİ/yarısı bizden/destek ödemesi, kira artış üst sınırı, tapu harcı/vergi düzenlemesi, kritik parsel/imar uyarısı, herkesin uygulayabileceği somut hak.
   4-7  — İlgilisine yararlı sektörel/ekonomik gelişme.
   1-3  — Rutin demeç, genel yorum veya tekil proje reklamı (ÖZEL FİRMA SATIŞ/KAMPANYA REKLAMINA DAİMA 1 VER!).
 

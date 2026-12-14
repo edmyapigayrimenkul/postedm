@@ -174,7 +174,7 @@ class TestDailyBriefTasarim(unittest.TestCase):
         self.assertEqual(make_image.dailybrief_slayt_sayisi_belirle({"slayt_sayisi": 3, **h_kisa}), 3)
 
     def test_haber_dailybrief_slaytlari_uret_dinamik_3_ve_2(self):
-        """make_image.haber_dailybrief_slaytlari_uret dinamik 2 veya 3 slayt üretmeli."""
+        """make_image.haber_dailybrief_slaytlari_uret tek sayfa haber kapak slaytı üretmeli."""
         h_zengin = {
             "manset": "Silivri Selimpaşa ve Ortaköy'de Yeni İmar Planı Askıya Çıktı",
             "spot": "Çevre ve Şehircilik koordinasyonunda hazırlanan revizyon planı ilan edildi.",
@@ -186,17 +186,14 @@ class TestDailyBriefTasarim(unittest.TestCase):
             ],
             "uzman_notu": "Askı süresi dolmadan belediye askı panolarından parselinizi sorgulayın.",
         }
-        # Üç KISA madde tek detay slaytına sığar: 2 slayt (2026-09-25; eskiden
-        # "anahtar kelime" kuralı bunları üç slayta yayıp iki boş slayt bırakıyordu)
         slaytlar_kisa = make_image.haber_dailybrief_slaytlari_uret(
             haber=dict(h_zengin),
             cikti_dizini=self.tmp_path / "test_kisa",
             cikti_onek="kisa_haber",
             foto_yolu=self.test_foto,
         )
-        self.assertEqual(len(slaytlar_kisa), 2)
+        self.assertEqual(len(slaytlar_kisa), 1)
 
-        # Tek slayta SIĞMAYAN uzun maddeler ikinci detay slaytına geçer, hiçbiri kesilmez
         uzun = " ".join(["Plan notlarına göre bu bölgedeki parsellerde yapılaşma koşulları ayrıntılı biçimde yeniden düzenlendi."] * 2)
         h_zengin["detay_maddeleri"] = [dict(m, metin=f"{m['metin']} {uzun}") for m in h_zengin["detay_maddeleri"]]
         slaytlar_3 = make_image.haber_dailybrief_slaytlari_uret(
@@ -205,7 +202,7 @@ class TestDailyBriefTasarim(unittest.TestCase):
             cikti_onek="zengin_haber",
             foto_yolu=self.test_foto,
         )
-        self.assertEqual(len(slaytlar_3), 3)
+        self.assertEqual(len(slaytlar_3), 1)
         for s in slaytlar_3:
             self.assertTrue(s.exists())
             with Image.open(s) as im:
@@ -223,14 +220,14 @@ class TestDailyBriefTasarim(unittest.TestCase):
             cikti_onek="yalin_haber",
             foto_yolu=self.test_foto,
         )
-        self.assertEqual(len(slaytlar_2), 2)
+        self.assertEqual(len(slaytlar_2), 1)
         for s in slaytlar_2:
             self.assertTrue(s.exists())
             with Image.open(s) as im:
                 self.assertEqual(im.size, (1080, 1350))
 
     def test_yeni_formatlar_slaytlari_uret_dinamik_secenek_2(self):
-        """yeni_formatlar.slaytlari_uret format_turu='dailybrief' için dinamik 3 ve 2 slaytı entegre üretmeli."""
+        """yeni_formatlar.slaytlari_uret format_turu='dailybrief' için tek sayfa haber kapak üretmeli."""
         from src import yeni_formatlar
         zengin_veri = {
             "manset": "Silivri İmar Planı Revizyonu",
@@ -252,8 +249,7 @@ class TestDailyBriefTasarim(unittest.TestCase):
             cikti_onek="yf_zengin",
             format_turu="dailybrief",
         )
-        # Üç kısa madde + uzman notu tek detay slaytına sığar: boş slayt üretilmez
-        self.assertEqual(len(res), 2)
+        self.assertEqual(len(res), 1)
 
     def test_hook_motoru_stat_punch_ve_minimal_vurgu(self):
         """Hook motoru gayrimenkul verilerini ve editoryal kancaları doğru formatta üretmeli."""

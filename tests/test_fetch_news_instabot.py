@@ -106,7 +106,7 @@ class TestFetchNewsInstabot(unittest.TestCase):
             self.assertEqual(d.sutun, beklenen_sutun, f"{baslik} için beklenen sütun {beklenen_sutun} idi ancak {d.sutun} geldi.")
 
     def test_slaytlari_uret_dailybrief_formati(self):
-        """slaytlari_uret fonksiyonu format_turu='dailybrief' verildiğinde 2 slayt üretmeli."""
+        """slaytlari_uret fonksiyonu format_turu='dailybrief' verildiğinde tek sayfa kapak slaytı üretmeli."""
         with tempfile.TemporaryDirectory() as td:
             cikti_dir = Path(td)
             haber_verisi = {
@@ -123,11 +123,9 @@ class TestFetchNewsInstabot(unittest.TestCase):
                 cikti_onek="test_haber_db",
                 format_turu="dailybrief",
             )
-            self.assertEqual(len(slaytlar), 2)
+            self.assertEqual(len(slaytlar), 1)
             self.assertTrue(slaytlar[0].exists())
-            self.assertTrue(slaytlar[1].exists())
             self.assertGreater(slaytlar[0].stat().st_size, 50000)
-            self.assertGreater(slaytlar[1].stat().st_size, 50000)
 
 
 if __name__ == "__main__":

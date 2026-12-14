@@ -826,6 +826,7 @@ def yaziyi_bas(
     veri_karti: dict | None = None,
     son_dakika: bool = False,
     haber: dict | None = None,
+    tek_sayfa: bool = False,
 ) -> Image.Image:
     """
     Arka planın üstüne başlığı, varsa özeti ve alt bilgiyi yazar.
@@ -955,7 +956,7 @@ def yaziyi_bas(
         cta_metin = "★ Günün özetini kaçırmamak için kaydet & takip et"
         ciz.text((kenar, alt_bilgi_y - 36), cta_metin, font=cta_font, fill=VURGU)
         _kaynak_satiri_ciz(ciz, kenar, alt_bilgi_y, kaynak, arsiv_ibaresi=arsiv_ibaresi)
-    elif yukseklik >= 1800:
+    elif yukseklik >= 1800 and not tek_sayfa:
         # Kapak Slaytı (1080x1920): Carousel akışında detay slaytlarına geçiş oku
         # Metin olmadan yalnızca şık bir "→" oku kullanılır; hem Carousel'de kaydırma yönünü
         # gösterir hem de Reels/TikTok/Shorts video formatında gereksiz metin karmaşası yaratmaz.
@@ -2175,10 +2176,8 @@ def girdiyi_hazirla(haber: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def ana_kareleri_ciz(haber: Dict[str, Any], foto: Any = None, kanca: bool = True):
-    """1080x1920 ana kareler: kapak + detay sayfaları (Instabot düzeni). Üreteçtir: her kare
-    çizildiği anda verilir, çağıran kaydeder. Hepsini önce çizip sonra kaydetmek,
-    `scripts/gorsel_denetim.py`'nin çizim olaylarını yanlış karelere yazmasına yol açıyordu."""
+def ana_kareleri_ciz(haber: Dict[str, Any], foto: Any = None, kanca: bool = True, tek_sayfa: bool = True):
+    """1080x1920 ana kareler (varsayılan: tek sayfa kapak; tek_sayfa=False ise + detay sayfaları)."""
     g = girdiyi_hazirla(haber)
     ayarlar = AYARLAR
     arka = _foto_ac(foto)
@@ -2197,8 +2196,12 @@ def ana_kareleri_ciz(haber: Dict[str, Any], foto: Any = None, kanca: bool = True
         ozet=g["ozet"] or None,
         ulke_kodu=g["ulke_kodu"], ulke_adi=g["ulke_adi"],
         kategori=g["kategori"], haber=kapak_haber if kanca else None,
+        tek_sayfa=tek_sayfa,
     )
     yield kapak
+
+    if tek_sayfa:
+        return
 
     from .make_image import TasmaHatasi
     try:
@@ -2245,9 +2248,10 @@ def slaytlari_uret(
     olcu: str = "besleme",
     foto_yolu: Any = None,
     kanca: bool = True,
+    tek_sayfa: bool = True,
 ) -> List[Path]:
-    """Haber carousel'i: kapak + detay sayfaları. Dosya adları eski çizici ile aynı
-    (`<onek>_dailybrief_s<n>.jpg`); çağıranlar (Telegram, yayın, video) değişmez."""
+    """Haber görselleri (varsayılan: tek sayfa kapak; ayrıntılar açıklamada). Dosya adları
+    eski çizici ile aynı (`<onek>_dailybrief_s<n>.jpg`); çağıranlar değişmez."""
     cikti_dizini = Path(cikti_dizini)
     cikti_dizini.mkdir(parents=True, exist_ok=True)
     _kayittaki_alanlari_ac(haber)
@@ -2256,7 +2260,7 @@ def slaytlari_uret(
         raise EksikIcerik("Haber: manşet yok")
     foto = fotografi_sec(haber, foto_yolu, cikti_dizini)
     yollar: List[Path] = []
-    for i, kare in enumerate(ana_kareleri_ciz(haber, foto, kanca=kanca), start=1):
+    for i, kare in enumerate(ana_kareleri_ciz(haber, foto, kanca=kanca, tek_sayfa=tek_sayfa), start=1):
         cikti = beslemeye_kirp(kare) if olcu in ("besleme", "feed", "4_5") else kare
         yol = cikti_dizini / f"{cikti_onek}_dailybrief_s{i}.jpg"
         cikti.convert("RGB").save(yol, "JPEG", quality=95, subsampling=0, optimize=True)

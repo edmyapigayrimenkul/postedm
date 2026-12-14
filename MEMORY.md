@@ -813,6 +813,12 @@ Tüm maddelerin testi var (`tests/test_onay_kuyrugu_ve_iade.py`, `test_hata_gunl
          - `islemKlavyesi` + kanal-korumalı `kurtar_menu` tüm ara işlemlerde (`slayt_*`, `foto_*`, `metin_*`, `format_uygula`) ortak kullanıldı; `/haber <kelime>` (`--haber-ara` → `havuzda_ara_ve_oner`) havuz araması eklendi.
     * **Doğrulama:** `node --check worker/index.js`, `node --test tests/*.test.mjs`, `tests/altin/telegram.json` güncellenip doğrulandı, tam `unittest discover tests` çalıştırıldı. **Not:** `worker/index.js` ve `worker/wrangler.toml` değiştiği için `main`'e geçince Actions → **Worker Dağıt** (`worker-dagit.yml`) çalıştırılmalıdır.
 
+65. **Tek Sayfa Haber Formatı (Seslendirme Korundu, Detaylar Açıklamada) ve Genel Gayrimenkul Dili — 2026-12-11.**
+    * **Karar ve Gerekçeler:**
+      1. **Tek Sayfa Haber (`src/haber_tasarim.py`, `src/generate_text.py`, `scripts/gorsel_denetim.py`):** `ana_kareleri_ciz(..., tek_sayfa: bool = True)` ve `slaytlari_uret(..., tek_sayfa: bool = True)` artık varsayılan olarak yalnızca tek sayfa kapak (`kapak`) üretir; `yaziyi_bas(..., tek_sayfa=True)` 9:16 kapakta 2. slayta yönlendiren `"→"` kaydırma okunu çizmez (isteğe bağlı `tek_sayfa=False` yolu korunur). `src/ses.py` (`kapak_seslendirme_metni`, `kapanis_cagrisi`, tek slayt için `anlatimli_video_uret`) ve `src/video.py` değiştirilmedi. `_SEMA_B5` güncellenerek görsel tek sayfa olduğu için haberin tüm somut ayrıntılarının `caption_instagram` / `caption_facebook` içinde eksiksiz yer alması vurgulandı.
+      2. **Silivri/Trakya Odaklı Gündem İfadelerinin Genele Çevrilmesi (`config.yaml`, `src/threads.py`, `src/linkedin.py`, `src/cizim/otorite_kapanis.py`, `src/kapanis_stilleri.py`, `src/generate_text.py`):** Seslendirme kapanış çağrısı (`config.yaml › seslendirme.kapanis_cagrisi.haber`), Threads/LinkedIn kapanış CTA'ları, otorite kapanış kartı metinleri ve `ORTAK_KURALLAR` / `HABER_KURALLARI` / `TOPLU_PUAN_PROMPT` `"Silivri ve Trakya gündemi"` kalıbından genel Türkiye gayrimenkul, emlak ve ekonomi gündemine genişletildi (ofisin fiziksel Silivri adresi ve uydurma yerel bağ denetimi korundu).
+    * **Doğrulama:** `POSTEDM_TEST_MODU=1 .venv/bin/python scripts/gorsel_denetim.py` (222 vaka, 0 hata), `node --test tests/*.test.mjs` (84/84) ve `POSTEDM_TEST_MODU=1 .venv/bin/python -m unittest discover tests`.
+
 
 ## 11. İŞ BÖLÜMÜ VE DEVİR — CLAUDE İLE ÇALIŞMA 2026-10-13'TE BİTTİ, DEVAM GEMİNİ İLE
 

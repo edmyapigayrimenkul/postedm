@@ -84,6 +84,8 @@ class TestNeOkunur(unittest.TestCase):
         haber = ses.kapanis_cagrisi(HABER_170)
         rehber = ses.kapanis_cagrisi({"bicim": "B1"})
         self.assertIn("gündem", haber)
+        self.assertNotIn("silivri", haber.lower())
+        self.assertNotIn("trakya", haber.lower())
         self.assertIn("kaydedin", rehber)
         for cagri in (haber, rehber):
             self.assertIn("istemiyorsanız", cagri)

@@ -494,15 +494,15 @@ def metinleri_slaytlara_dagit(
     cta = (detay.get("slayt_4_cta") or {}).get("kaydet_metni") or (detay.get("slayt_4_cta") or {}).get("cagri_metni") or ""
     if not cta:
         cta = (
-            "Silivri ve Trakya gayrimenkul gündemini takip etmek için bu zinciri kaydedin."
+            "Gayrimenkul ve yatırım gündemini takip etmek için bu zinciri kaydedin."
             if haber_mi
             else "Mülk ve kira kararlarınızda yasal haklarınızı korumak için bu zinciri kaydedin."
         )
     kapanis_metin = (
         f"🤝 {cta}\n\n"
-        "Silivri ve Trakya gayrimenkul yatırımlarınızda yanınızdayız.\n\n"
+        "Gayrimenkul ve yatırım kararlarınızda yanınızdayız.\n\n"
         "EDM Yapı & Gayrimenkul · edmyapigayrimenkul.com\n"
-        "#EDMYapıGayrimenkul #Silivri #Gayrimenkul #Yatırım"
+        "#EDMYapıGayrimenkul #Gayrimenkul #Yatırım #EmlakGündemi"
     ).strip()
 
     sayfalar: List[Dict[str, str]] = []

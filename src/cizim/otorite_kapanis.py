@@ -86,7 +86,7 @@ def otorite_slayt_4_kapanis(veri: Dict[str, Any], cikti_yolu: Optional[Path] = N
 
     draw = ImageDraw.Draw(canvas)
     aciklama = cta_veri.get("aciklama") or (
-        "Silivri ve Trakya genelinde mülk alım, satım, tapu ve değerleme süreçlerinizde yanınızdayız."
+        "Mülk alım, satım, tapu ve değerleme süreçlerinizde güvenilir rehberlikle yanınızdayız."
     )
     ay = curr_sy + 14
     font_aciklama = _font_yukle(FONT_SANS_MEDIUM, 26)
@@ -169,7 +169,7 @@ def otorite_slayt_4_kapanis(veri: Dict[str, Any], cikti_yolu: Optional[Path] = N
     tx = 118
     card_draw.text((tx, inner_box_y + 24), "HUKUKİ MEVZUAT VE GAYRİMENKUL ARŞİVİ", font=_font_yukle(FONT_MONO_BOLD, 18), fill=RENK_KIRMIZI_CANLI)
     card_draw.text((tx, inner_box_y + 56), "İhtiyaç anında hızlıca başvurmak için bu rehberi kaydedebilirsiniz.", font=_font_yukle(FONT_SANS_MEDIUM, 23), fill=RENK_BEYAZ)
-    card_draw.text((tx, inner_box_y + 92), "Silivri ve Trakya genelinde 15 yılı aşkın saha uzmanlığı ve güvenli işlem garantisi.", font=_font_yukle(FONT_SANS_MEDIUM, 20), fill=RENK_KURSUN)
+    card_draw.text((tx, inner_box_y + 92), "15 yılı aşkın saha uzmanlığı, güncel mevzuat bilgisi ve güvenli işlem rehberliği.", font=_font_yukle(FONT_SANS_MEDIUM, 20), fill=RENK_KURSUN)
     card_draw.text((tx, inner_box_y + 128), "EDM YAPI & GAYRİMENKUL  //  YATIRIM ORTAĞINIZ", font=_font_yukle(FONT_MONO_BOLD, 16), fill=(*RENK_KIRMIZI_CANLI, 220))
 
     if (veri.get("kategori_kodu") or "") in ("TAPU_VE_HUKUK", "EV_SAHIBI_VE_KIRACI", "ARSA_IMAR_VE_TINY_HOUSE"):
