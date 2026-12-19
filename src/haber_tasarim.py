@@ -224,7 +224,48 @@ def _is_unvan_veya_on_ek(w: str) -> bool:
     return False
 
 
-def _satirlara_bol(metin: str, font, azami_genislik: int, ciz) -> list[str]:
+def _kelimeyi_parcala(kelime: str, font, azami_genislik: int, ciz, *, sert_bol: bool = True) -> list[str]:
+    """Satıra sığmayan tek kelimeyi önce tire/eğik çizgiden (`-`, `–`, `/`), gerekirse harften böler."""
+    if not kelime or ciz.textlength(kelime, font=font) <= azami_genislik or len(kelime) <= 1:
+        return [kelime] if kelime else []
+
+    parcalar: list[str] = []
+    kalan = kelime
+    while ciz.textlength(kalan, font=font) > azami_genislik and len(kalan) > 1:
+        en_sag_ayrac = -1
+        for idx, ch in enumerate(kalan[:-1]):
+            if idx > 0 and ch in "-–/":
+                if ciz.textlength(kalan[: idx + 1], font=font) <= azami_genislik:
+                    en_sag_ayrac = idx
+        if en_sag_ayrac > 0:
+            parcalar.append(kalan[: en_sag_ayrac + 1])
+            kalan = kalan[en_sag_ayrac + 1 :]
+            continue
+        if not sert_bol:
+            break
+        alt, ust = 1, len(kalan) - 1
+        while alt < ust:
+            orta = (alt + ust + 1) // 2
+            if ciz.textlength(kalan[:orta], font=font) <= azami_genislik:
+                alt = orta
+            else:
+                ust = orta - 1
+        parcalar.append(kalan[:alt])
+        kalan = kalan[alt:]
+    if kalan:
+        parcalar.append(kalan)
+    return parcalar
+
+
+def _satirlara_bol(
+    metin: str,
+    font,
+    azami_genislik: int,
+    ciz,
+    *,
+    kelime_bol: bool = True,
+    tire_bol: bool = True,
+) -> list[str]:
     """
     Kelime kelime ilerleyip satır genişliğini aşmadan böler.
     Satır bölünmelerinde **bold** etiketlerinin kopmasını önler.
@@ -258,22 +299,14 @@ def _satirlara_bol(metin: str, font, azami_genislik: int, ciz) -> list[str]:
     if not tokens:
         return []
 
-    # EDM YAMASI (2026-10-07): satıra sığmayan TEK kelime (uzun URL, birleşik kelime)
-    # tuvali taşırıyordu. Kelime, satıra sığan en uzun parçalara bölünür.
-    genisletilmis: list[tuple[str, bool]] = []
-    for w, b in tokens:
-        while ciz.textlength(w, font=font) > azami_genislik and len(w) > 1:
-            alt, ust = 1, len(w) - 1
-            while alt < ust:
-                orta = (alt + ust + 1) // 2
-                if ciz.textlength(w[:orta], font=font) <= azami_genislik:
-                    alt = orta
-                else:
-                    ust = orta - 1
-            genisletilmis.append((w[:alt], b))
-            w = w[alt:]
-        genisletilmis.append((w, b))
-    tokens = genisletilmis
+    # EDM YAMASI (2026-10-07 / 2026-12-18): satıra sığmayan uzun/tireli kelime önce tirelerden
+    # bölünür; punto düşürme aşamalarında kelime ortasından harf kesimi yapılmaz.
+    if kelime_bol or tire_bol:
+        genisletilmis: list[tuple[str, bool]] = []
+        for w, b in tokens:
+            for parca in _kelimeyi_parcala(w, font, azami_genislik, ciz, sert_bol=kelime_bol):
+                genisletilmis.append((parca, b))
+        tokens = genisletilmis
 
     # 2. Satırlara böl ve yapışkanlık kurallarını işlet
     satirlar = []
@@ -401,19 +434,32 @@ BASLIK_PUNTO_TAVAN = 72
 def _basligi_yerlestir(metin: str, ciz, alan_genislik: int, alan_yukseklik: int):
     """
     Başlığı alana sığdıran en büyük puntoyu bulur.
-    Büyükten küçüğe deniyoruz: başlık kısaysa iri, uzunsa küçük olsun.
+    Uzun veya tireli kelimeleri harf ortasından bölmek yerine önce puntoyu düşürür,
+    gerekirse tire/eğik çizgi sınırından böler; son çare en küçük puntoda harften böler.
     """
-    for punto in range(BASLIK_PUNTO_TAVAN, 39, -4):
+    # 1. Kelimeyi hiç bölmeden (56 pt'ye kadar) sığdır
+    for punto in range(BASLIK_PUNTO_TAVAN, 55, -4):
         font = _font(punto, EKSEN_BASLIK)
-        satirlar = _satirlara_bol(metin, font, alan_genislik, ciz)
+        satirlar = _satirlara_bol(metin, font, alan_genislik, ciz, kelime_bol=False, tire_bol=False)
         satir_yuksekligi = int(punto * 1.22)
         toplam = satir_yuksekligi * len(satirlar)
-        if toplam <= alan_yukseklik and len(satirlar) <= 6:
+        tuman_sigdi = all(ciz.textlength(s.replace("**", ""), font=font) <= alan_genislik for s in satirlar)
+        if tuman_sigdi and toplam <= alan_yukseklik and len(satirlar) <= 6:
             return font, satirlar, satir_yuksekligi
 
-    # Buraya düşerse başlık aşırı uzun — en küçük puntoyla kırpıyoruz
+    # 2. Hâlâ sığmıyorsa yalnız tire/eğik çizgi sınırından bölerek (40 pt'ye kadar) dene
+    for punto in range(BASLIK_PUNTO_TAVAN, 39, -4):
+        font = _font(punto, EKSEN_BASLIK)
+        satirlar = _satirlara_bol(metin, font, alan_genislik, ciz, kelime_bol=False, tire_bol=True)
+        satir_yuksekligi = int(punto * 1.22)
+        toplam = satir_yuksekligi * len(satirlar)
+        tuman_sigdi = all(ciz.textlength(s.replace("**", ""), font=font) <= alan_genislik for s in satirlar)
+        if tuman_sigdi and toplam <= alan_yukseklik and len(satirlar) <= 6:
+            return font, satirlar, satir_yuksekligi
+
+    # 3. Buraya düşerse başlık veya tek kelime aşırı uzun — en küçük puntoyla sar/kırp
     font = _font(40, EKSEN_BASLIK)
-    satirlar = _satirlara_bol(metin, font, alan_genislik, ciz)[:6]
+    satirlar = _satirlara_bol(metin, font, alan_genislik, ciz, kelime_bol=True, tire_bol=True)[:6]
     return font, satirlar, int(40 * 1.22)
 
 

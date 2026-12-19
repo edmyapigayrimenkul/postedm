@@ -1052,10 +1052,44 @@ def uret_sozluk_detay(
         satir_sayisi = len(callout_maddeleri)
         aralik = min(150, max(85, kalan_madde_h // max(1, satir_sayisi)))
 
+        text_w = kullanilabilir_w - 42
+        secili_olcu = None
+        for p_mt in (21, 19, 17, 16):
+            p_mb = p_mt + 2
+            lh_mt = int(p_mt * 1.43)
+            max_satir = max(3, (aralik - 14) // lh_mt)
+            f_mb_aday = make_image._font_yukle(FONT_SANS_BOLD, p_mb)
+            f_mt_aday = make_image._font_yukle(FONT_SANS_MEDIUM, p_mt)
+            sigdi = True
+            for m in callout_maddeleri:
+                b_txt = m.get("baslik", "").strip()
+                a_txt = m.get("aciklama", "").strip()
+                if b_txt and a_txt:
+                    bw = _satir_genisligi(b_txt + " ", f_mb_aday)
+                    sat = _girintili_sar(a_txt, f_mt_aday, text_w, girinti=bw)
+                elif a_txt:
+                    sat = _girintili_sar(a_txt, f_mt_aday, text_w)
+                else:
+                    sat = []
+                if len(sat) > max_satir:
+                    sigdi = False
+                    break
+            secili_olcu = (f_mb_aday, f_mt_aday, lh_mt, max_satir)
+            if sigdi:
+                break
+
+        f_mb, f_mt, lh_mt, max_satir = secili_olcu
         f_num = make_image._font_yukle(FONT_SANS_BOLD, 15)
-        f_mb = make_image._font_yukle(FONT_SANS_BOLD, 23)
-        f_mt = make_image._font_yukle(FONT_SANS_MEDIUM, 21)
-        lh_mt = 30
+
+        def _son_satiri_sonlandir(satirlar_l: List[str], limit_s: int, f_olcum, gen_olcum: int) -> List[str]:
+            if len(satirlar_l) <= limit_s:
+                return satirlar_l
+            kalan = list(satirlar_l[:limit_s])
+            son = kalan[-1].rstrip(" ,;:")
+            while " " in son and _satir_genisligi(son + "…", f_olcum) > gen_olcum:
+                son = son.rsplit(" ", 1)[0].rstrip(" ,;:")
+            kalan[-1] = son + "…"
+            return kalan
 
         for i, m in enumerate(callout_maddeleri):
             my = curr_y + (i * aralik)
@@ -1066,24 +1100,25 @@ def uret_sozluk_detay(
             b_txt = m.get("baslik", "").strip()
             a_txt = m.get("aciklama", "").strip()
             tx = kenar + 42
-            text_w = kullanilabilir_w - 42
 
             if b_txt and a_txt:
                 bw = _satir_genisligi(b_txt + " ", f_mb)
                 draw.text((tx, my + 2), b_txt, font=f_mb, fill=RENK_MUREKKEP)
                 satirlar = _girintili_sar(a_txt, f_mt, text_w, girinti=bw)
+                satirlar = _son_satiri_sonlandir(satirlar, max_satir, f_mt, text_w)
                 if satirlar:
                     draw.text((tx + bw, my + 3), satirlar[0], font=f_mt, fill=RENK_KURSUN)
                     sub_y = my + 3 + lh_mt
-                    for extra_s in satirlar[1:3]:
+                    for extra_s in satirlar[1:]:
                         draw.text((tx, sub_y), extra_s, font=f_mt, fill=RENK_KURSUN)
                         sub_y += lh_mt
             elif b_txt:
                 draw.text((tx, my + 2), b_txt, font=f_mb, fill=RENK_MUREKKEP)
             else:
                 satirlar = _girintili_sar(a_txt, f_mt, text_w)
+                satirlar = _son_satiri_sonlandir(satirlar, max_satir, f_mt, text_w)
                 sub_y = my + 2
-                for s in satirlar[:3]:
+                for s in satirlar:
                     draw.text((tx, sub_y), s, font=f_mt, fill=RENK_MUREKKEP)
                     sub_y += lh_mt
     else:

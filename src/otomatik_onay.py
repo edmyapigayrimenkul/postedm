@@ -79,8 +79,26 @@ SAYI_IHTIYATI = (
 _K0_GENEL_KALIP = {
     "hayatını", "kaybetti", "yaşamını", "yitirdi", "vefat", "yaşında",
     "gözaltına", "alındı", "tutuklandı", "soruşturma", "başlatıldı",
-    "türkiye", "turkiye", "türk", "haberleri",
+    "türkiye", "turkiye", "türk", "haberleri", "haber", "ekonomi", "son",
+    "dakika", "piyasa", "piyasası", "piyasasında", "sektör", "sektörü",
+    "sektöründe", "artış", "arttı", "düşüş", "düştü", "yükseldi", "geriledi",
+    "rekor", "zirve", "yılın", "yıllık", "aylık", "yüksek", "düşük", "yeni",
+    "genel", "genelinde", "açıklandı", "duyurdu", "bildirdi", "verileri",
+    "rakamları", "oranı", "oranları",
+    "ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz",
+    "ağustos", "eylül", "ekim", "kasım", "aralık",
+    "2024", "2025", "2026", "2027", "2028",
 }
+
+_K0_SEKTOR_GENEL = {
+    "konut", "emlak", "gayrimenkul", "daire", "kira", "kiracı",
+    "tapu", "arsa", "fiyat", "satış", "kredi", "faiz",
+}
+
+
+def _sektor_genel_mi(kelime: str) -> bool:
+    from . import secim
+    return any(secim._ayni_kok(kelime, g) for g in _K0_SEKTOR_GENEL)
 
 UC_NOKTA = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
@@ -132,12 +150,19 @@ def katman0_mukerrer_denetimi(con, haber: Any, ayarlar: dict) -> Tuple[bool, str
     baslik = _alan(haber, "manset", "ig_baslik", "orijinal_baslik", "baslik_orj")
     kelimeler, isimler = secim.konu_imzasi(baslik)
     ozgun_kelimeler = kelimeler - _K0_GENEL_KALIP
+    ozgun_isimler = isimler - _K0_GENEL_KALIP
 
     for onceki_k, onceki_i in gecmis:
         ortak_k = secim.ortak_kelime(ozgun_kelimeler, onceki_k - _K0_GENEL_KALIP)
-        ortak_i = secim.ortak_kelime(isimler, onceki_i)
-        if len(ortak_k) >= 2 or len(ortak_i) >= 2:
-            cakisan = ", ".join(ortak_i or list(ortak_k)[:2])
+        ortak_i = secim.ortak_kelime(ozgun_isimler, onceki_i - _K0_GENEL_KALIP)
+        k_ayirt_edici = any(not _sektor_genel_mi(w) for w in ortak_k)
+        i_ayirt_edici = any(not _sektor_genel_mi(w) for w in ortak_i)
+        if (
+            len(ortak_k) >= 3
+            or (len(ortak_k) >= 2 and len(ortak_i) >= 1 and k_ayirt_edici)
+            or (len(ortak_i) >= 2 and i_ayirt_edici)
+        ):
+            cakisan = ", ".join(sorted(ortak_i)[:2] or sorted(ortak_k)[:3])
             return False, f"son 48 saatte benzer haber yayınlanmış/onayda ({cakisan})"
     return True, "mükerrer değil, taze ve özgün konu"
 

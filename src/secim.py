@@ -594,7 +594,8 @@ def _instagram_gecmisi(ayarlar: dict) -> list[str]:
         return _IG_GECMIS_ONBELLEK
     try:
         from src import instagram
-        _IG_GECMIS_ONBELLEK = instagram.son_yayinlanan_basliklar(ayarlar)
+        gun = int(((ayarlar or {}).get("secim", {}) or {}).get("gecmis_konu_gun", 2) or 2)
+        _IG_GECMIS_ONBELLEK = instagram.son_yayinlanan_basliklar(adet=25, max_yas_saat=gun * 24)
         log.info("mükerrer denetimi: Instagram'dan %s manşet alındı",
                  len(_IG_GECMIS_ONBELLEK))
     except Exception as e:
@@ -1130,12 +1131,19 @@ def ortak_kelime(kume1: set, kume2: set) -> set:
     İki başlığın ortak kelimeleri — Türkçe eklerini tolere ederek.
 
     Kesişim yerine bunu kullan: `kume1 & kume2` "ceza"/"cezası"
-    çiftini kaçırıyor.
+    çiftini kaçırıyor. Aynı kökün adaydaki iki ayrı çekimi tek hedefe
+    çift sayılmaz ("satışları" + "satışlarda" vs "satışa" -> 1 eşleşme).
     """
-    ortak = set()
-    for a in kume1:
-        for b in kume2:
+    ortak: set[str] = set()
+    kullanilan_b: set[str] = set()
+    for a in sorted(kume1):
+        if any(_ayni_kok(a, mevcut) for mevcut in ortak):
+            continue
+        for b in sorted(kume2):
+            if b in kullanilan_b:
+                continue
             if _ayni_kok(a, b):
                 ortak.add(a)
+                kullanilan_b.add(b)
                 break
     return ortak

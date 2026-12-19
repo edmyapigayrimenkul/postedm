@@ -221,11 +221,14 @@ def yukle(istek: Istek) -> YayinBaglami:
 def gorselleri_hazirla(b: YayinBaglami) -> None:
     """Herkese açık görsel adreslerini hazırlar (yoksa yükler, süresi dolmuşsa onarır). Görsel yoksa RuntimeError."""
     if not b.public_urller:
-        if b.slayt_yollari and any(Path(p).exists() for p in b.slayt_yollari):
-            log.info("%d adet slayt görseli CDN'e yükleniyor...", len(b.slayt_yollari))
-            b.public_urller = upload_image.coklu_gorsel_yukle(b.slayt_yollari)
+        mevcut = [p for p in b.slayt_yollari if Path(p).exists()]
+        if not mevcut and b.haber_mi() and isinstance(b.detay, dict) and b.detay:
+            b.slayt_yollari = slaytlari_detaydan_ciz(b.detay, b.ref_id)
+            mevcut = [p for p in b.slayt_yollari if Path(p).exists()]
+        if mevcut:
+            log.info("%d adet slayt görseli CDN'e yükleniyor...", len(mevcut))
+            b.public_urller = upload_image.coklu_gorsel_yukle(mevcut) or []
     else:
-        # Mevcut CDN URL'lerini denetle; süresi dolmuş/erişilemeyen varsa yerel dosyalardan onar
         b.public_urller, b.slayt_yollari = urlleri_dogrula_ve_onar(b.public_urller, b.slayt_yollari, b.haber, b.ref_id, b.tur)
 
     if not b.public_urller and not b.slayt_yollari:

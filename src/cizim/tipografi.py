@@ -151,6 +151,11 @@ def _kelimeyi_bol(kelime: str, font: ImageFont.FreeTypeFont, azami_genislik: int
         if draw.textbbox((0, 0), kalan, font=font)[2] <= azami_genislik:
             parcalar.append(kalan)
             break
+        ayrac = max((i for i, ch in enumerate(kalan[:-1]) if i > 0 and ch in "-–/" and draw.textbbox((0, 0), kalan[: i + 1], font=font)[2] <= azami_genislik), default=-1)
+        if ayrac > 0:
+            parcalar.append(kalan[: ayrac + 1])
+            kalan = kalan[ayrac + 1 :]
+            continue
         dusuk, yuksek = 1, len(kalan)
         while dusuk < yuksek:
             orta = (dusuk + yuksek + 1) // 2
@@ -200,17 +205,11 @@ def _metin_sar(
 
         # Kural 1: Para / birim sembolü
         if _is_para_birimi(k) and mevcut:
-            if (
-                len(mevcut) >= 2
-                and mevcut[-1].lower().strip("*") in sabitler.BUYUKLUK_KELIMELERI
-                and _is_sayi(mevcut[-2])
-            ):
-                if len(mevcut) > 2:
-                    b, s = mevcut.pop(), mevcut.pop()
-                    tasinanlar = [s, b]
-            elif _is_sayi(mevcut[-1]):
-                if len(mevcut) > 1:
-                    tasinanlar = [mevcut.pop()]
+            if len(mevcut) > 2 and mevcut[-1].lower().strip("*") in sabitler.BUYUKLUK_KELIMELERI and _is_sayi(mevcut[-2]):
+                b, s = mevcut.pop(), mevcut.pop()
+                tasinanlar = [s, b]
+            elif len(mevcut) > 1 and _is_sayi(mevcut[-1]):
+                tasinanlar = [mevcut.pop()]
 
         # Kural 2: Büyüklük (bin, milyon)
         elif k.lower().strip("*") in sabitler.BUYUKLUK_KELIMELERI and mevcut:

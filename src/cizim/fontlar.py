@@ -43,12 +43,12 @@ def _sigdir_font(
     boyut = baslangic_boyut
     while boyut >= min_boyut:
         f = _font_yukle(font_yolu, boyut)
-        satirlar = tipografi._metin_sar(metin, f, azami_w, draw)
-        if len(satirlar) <= max_satir:
+        satirlar = tipografi._metin_sar(metin, f, azami_w, draw, kelime_bol=False)
+        if len(satirlar) <= max_satir and all(draw.textbbox((0, 0), s, font=f)[2] <= azami_w for s in satirlar):
             return f, satirlar
         boyut -= 2
     f = _font_yukle(font_yolu, min_boyut)
-    satirlar = tipografi._metin_sar(metin, f, azami_w, draw)
+    satirlar = tipografi._metin_sar(metin, f, azami_w, draw, kelime_bol=True)
     return f, satirlar[:max_satir]
 
 

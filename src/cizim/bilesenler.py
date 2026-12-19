@@ -165,8 +165,22 @@ def _rozet_ciz(
         w = bbox[2] - bbox[0]
 
     if w + (pad_x * 2) > max_w:
-        kesim = max(3, int(max_w / max(1, (cur_boyut * 0.7))))
-        metin = metin[:kesim].rstrip() + "…"
+        hedef_w = max(20, max_w - (pad_x * 2))
+        kelimeler = metin.split()
+        if len(kelimeler) > 1:
+            while len(kelimeler) > 1:
+                kelimeler.pop()
+                aday = " ".join(kelimeler).rstrip(" ·,;:-/") + "…"
+                if draw.textbbox((0, 0), aday, font=font)[2] <= hedef_w:
+                    metin = aday
+                    break
+            else:
+                metin = kelimeler[0].rstrip(" ·,;:-/") + "…"
+        while len(metin) > 2 and draw.textbbox((0, 0), metin, font=font)[2] > hedef_w:
+            govde = metin[:-1] if metin.endswith("…") else metin
+            if len(govde) <= 1:
+                break
+            metin = govde[:-1].rstrip(" ·,;:-/") + "…"
         bbox = draw.textbbox((0, 0), metin, font=font)
         w = bbox[2] - bbox[0]
 

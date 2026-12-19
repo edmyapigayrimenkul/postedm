@@ -22,6 +22,10 @@ def yayinla(b: YayinBaglami, ilerleme: Ilerleme) -> KanalSonucu:
         if hasattr(instagram, "_hata_notu_temizle"):
             instagram._hata_notu_temizle()
         gorseller_ig = b.public_urller
+        if not gorseller_ig:
+            s.ekle("📸 <b>Instagram:</b> Görsel CDN'e yüklenemedi (herkese açık URL yok) ✗", HATA)
+            ilerleme.bildir(KANAL, s.etiket, increment=True)
+            return s
         if b.tek_sayfa:
             p_id = instagram.tekil_gorsel_yayinla(gorseller_ig[0], b.caption)
             etiket = "Instagram (Tekil Resim)"

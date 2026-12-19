@@ -12,6 +12,7 @@ import os
 import re
 import threading
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -749,11 +750,43 @@ def yayin_kotasi() -> Dict[str, int]:
     return {"kullanilan": 0, "azami": 100}
 
 
-def son_yayinlanan_basliklar(adet: int = 25) -> List[str]:
+def _son_yayin_zamanini_coz(zaman_str: Any) -> Optional[datetime]:
+    """Instagram Graph API timestamp değerini (`+0000` / `Z` / ISO) UTC datetime'a çevirir."""
+    if not zaman_str or not isinstance(zaman_str, str):
+        return None
+    temiz = zaman_str.strip()
+    if temiz.endswith("Z"):
+        temiz = temiz[:-1] + "+00:00"
+    elif len(temiz) >= 5 and temiz[-5] in ("+", "-") and temiz[-4:].isdigit():
+        temiz = f"{temiz[:-2]}:{temiz[-2:]}"
+    try:
+        dt = datetime.fromisoformat(temiz)
+    except ValueError:
+        return None
+    return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
+
+
+def _kisa_manset_cikar(satir: str, azami: int = 140) -> str:
+    """Uzun caption paragrafından yalnızca ilk kısa manşet cümlesini alır."""
+    ilk_cumle = re.split(r"(?<=[.!?])\s+", satir, maxsplit=1)[0].strip()
+    if len(ilk_cumle) <= azami:
+        return ilk_cumle
+    kesik = ilk_cumle[:azami].rsplit(" ", 1)[0].strip()
+    return kesik if len(kesik) >= 25 else ilk_cumle[:azami].strip()
+
+
+def son_yayinlanan_basliklar(adet: Any = 25, max_yas_saat: Optional[int] = 48) -> List[str]:
     """
     Instagram'da GERÇEKTEN yayınlanmış postların manşetlerini/başlıklarını döndürür.
     Veritabanı desenkronizasyonlarına karşı canlı mükerrer post engelidir.
     """
+    if isinstance(adet, dict):
+        gun = int(((adet.get("secim") or {}).get("gecmis_konu_gun", 2)) or 2)
+        max_yas_saat = gun * 24
+        adet = 25
+    else:
+        adet = max(1, min(int(adet or 25), 50))
+
     hesap_id, token = _hesap_bilgileri()
     if not token or not hesap_id:
         return []
@@ -768,8 +801,13 @@ def son_yayinlanan_basliklar(adet: int = 25) -> List[str]:
         log.warning("Instagram geçmişi okunamadı (%s); mükerrer denetimi yalnızca veritabanına bakacak", e)
         return []
 
+    simdi = datetime.now(timezone.utc)
     basliklar: List[str] = []
     for post in cevap.get("data", []):
+        if max_yas_saat is not None:
+            dt = _son_yayin_zamanini_coz(post.get("timestamp"))
+            if dt is not None and (simdi - dt).total_seconds() > max_yas_saat * 3600:
+                continue
         post_basliklari: List[str] = []
         for satir in (post.get("caption") or "").splitlines():
             satir = satir.strip()
@@ -782,9 +820,10 @@ def son_yayinlanan_basliklar(adet: int = 25) -> List[str]:
                 continue
             if post_basliklari:
                 continue
-            sade = satir.lstrip("🔴🚨⚡️ ").strip()
+            sade = satir.lstrip("🔴🚨⚡️📌🏛️🏠📍 ").strip()
             if len(sade) > 25 and not sade.startswith("#") and sade.upper() != sade:
-                post_basliklari.append(sade)
+                post_basliklari.append(_kisa_manset_cikar(sade))
+                break
         basliklar += post_basliklari
     return basliklar
 

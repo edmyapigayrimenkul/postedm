@@ -234,6 +234,10 @@ DISLANAN = [
     "cari işlemler", "cari denge", "cari açık", "cari fazla", "menkul kıymet",
     "devlet iç borçlanma", "hazine bonosu", "fitch", "moody's", "tl payı hedef",
     "zorunlu karşılık", "dış ticaret", "otomobil satış", "akaryakıt zam",
+    "asliye hukuk mahkemesinden", "sulh hukuk mahkemesinden",
+    "asliye ticaret mahkemesinden", "aile mahkemesinden", "kadastro mahkemesinden",
+    "icra dairesinden", "icra müdürlüğünden", "gayrimenkul satış memurluğundan",
+    "tebligat yerine", "ilanen tebligat", "esas no :", "esas no:", "mahkemesinden ilan",
 ]
 
 # Türkiye dışı — okuyucumuz için eyleme dönüşmez
@@ -294,6 +298,10 @@ def degerlendir(baslik: str, ozet: str = "", yas_saat: float = 0.0) -> Degerlend
     # --- Kesin elemeler ---
     if any(t in metin_k for t in DISLANAN):
         d.red_sebebi = "konu dışı"
+        return d
+
+    if re.search(r"\bt\.?c\.?\s+.{1,60}mahkemesinden\b", baslik_k):
+        d.red_sebebi = "resmi mahkeme ilanı"
         return d
 
     kamu_kurumu_var = bool(_kacini_tutuyor(metin, KAMU_KURUMLARI))

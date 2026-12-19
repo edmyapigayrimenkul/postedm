@@ -119,6 +119,13 @@ SEO_VE_COP_DESENLERI = [
     r"hisse senedi",
     r"kripto",
     r"bitcoin",
+    r"asliye\s+hukuk\s+mahkemesinden",
+    r"sulh\s+hukuk\s+mahkemesinden",
+    r"kadastro\s+mahkemesinden",
+    r"icra\s+(?:dairesinden|müdürlüğünden)",
+    r"gayrimenkul\s+satış\s+memurluğundan",
+    r"ilanen\s+tebligat",
+    r"\bt\.?c\.?\s+.{1,60}mahkemesinden\b",
 ]
 
 

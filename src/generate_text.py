@@ -18,6 +18,7 @@ Tasarımın iki kuralı:
 
 from __future__ import annotations
 
+import functools
 import json
 import logging
 import re
@@ -1077,11 +1078,21 @@ def etkilesim_sorusu_gecerli_mi(
     return True
 
 
+@functools.lru_cache(maxsize=256)
+def _terim_deseni(terim: str) -> re.Pattern:
+    return re.compile(r"(?:^|[^a-zçğıöşü])" + re.escape(terim))
+
+
+def _terim_gecer_mi(metin_kucuk: str, terim: str) -> bool:
+    """Kelime başlangıcı sınırıyla alt-dize yanlışı olmadan ('varsa' -> 'arsa' gibi) terim arar."""
+    return bool(metin_kucuk and terim and _terim_deseni(terim).search(metin_kucuk))
+
+
 def _kapanis_cagrisi(govde_kucuk: str, kategori_ust: str) -> str:
     if "ILAN" in kategori_ust:
         return ILAN_KAPANIS
     for kelimeler, cagri in KAPANIS_CAGRILARI:
-        if any(k in govde_kucuk for k in kelimeler):
+        if any(_terim_gecer_mi(govde_kucuk, k) for k in kelimeler):
             return cagri
     return VARSAYILAN_KAPANIS
 
@@ -1090,7 +1101,7 @@ def konu_etiketleri(metin: str, azami: int = 3) -> List[str]:
     kucuk = filtre.kucult(metin or "")
     etiketler: List[str] = []
     for kelimeler, etiket in KONU_ETIKETLERI:
-        if etiket not in etiketler and any(k in kucuk for k in kelimeler):
+        if etiket not in etiketler and any(_terim_gecer_mi(kucuk, k) for k in kelimeler):
             etiketler.append(etiket)
         if len(etiketler) >= azami:
             break
