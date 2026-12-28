@@ -152,6 +152,32 @@ _KATEGORI_BONUS = {
 }
 
 
+_KURU_BULTEN_DESEN = re.compile(
+    r"(?:elektrik\s+dağıtım\s+tarife|mutabakat\s+zapt[ıi]|finansman\s+mekanizmas[ıi]|"
+    r"protokol\s+imzaland[ıi]|çalıştay|sempozyum|faaliyet\s+raporu|yatırım\s+harcamalar[ıi]|"
+    r"çevre\s+cezalar[ıi]|meclis\s+gündemi|rutin\s+bakım)",
+    re.IGNORECASE,
+)
+
+_CUZDAN_SOKU_DESEN = re.compile(
+    r"(?:kira|kiracı|tahliye|tapu|2/?b\b|toki|yarısı\s+bizden|konut\s+kredisi|"
+    r"emlak\s+vergisi|imar|kentsel\s+dönüşüm|yargıtay|resm[iî]\s+gazete|milli\s+emlak|eids)",
+    re.IGNORECASE,
+)
+
+
+def kuru_bulten_mi(haber: Any) -> bool:
+    """Düşük etkileşimli kuru kurum bülteni / protokol / tarife sinyali."""
+    metin = f"{_ig_baslik(haber)} {_baslik_orj(haber)}"
+    return bool(_KURU_BULTEN_DESEN.search(metin))
+
+
+def cuzdan_soku_var_mi(haber: Any) -> bool:
+    """EDM takipçisinin doğrudan cebini veya mülkiyet hakkını etkileyen yüksek çekim sinyali."""
+    metin = f"{_ig_baslik(haber)} {_baslik_orj(haber)}"
+    return bool(_CUZDAN_SOKU_DESEN.search(metin))
+
+
 def gizli_oncelik(haber: Any, ayarlar: dict | None = None, mutabakat: int = 1) -> float:
     """Aynı tam sayı önem bandındaki haberleri ince hassasiyetle ayıran öncelik skoru."""
     onem = float(_alan(haber, "onem_puani", varsayilan=0) or 0)
@@ -163,6 +189,12 @@ def gizli_oncelik(haber: Any, ayarlar: dict | None = None, mutabakat: int = 1) -
     puan += max(0.0, paylasim - 5.0) * 0.28
     puan += min(3, max(0, (mutabakat or 1) - 1)) * 0.22
     puan += _KATEGORI_BONUS.get(kategori, 0.05)
+    if cuzdan_soku_var_mi(haber):
+        puan += 0.45
+    if onem < 9 and kuru_bulten_mi(haber):
+        puan -= 0.45
+    if onem < 9 and ":" in baslik:
+        puan -= 0.12
     if re.search(r"\d", baslik):
         puan += 0.18
     if _ETKILESIM_BONUS_DESEN.search(baslik):

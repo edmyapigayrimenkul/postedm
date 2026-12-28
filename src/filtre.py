@@ -72,6 +72,9 @@ def tipografi_temizle(metin: str) -> str:
     # 5. Öksüz tek yıldızları temizle (sansür yıldızlarına dokunmadan)
     metin = re.sub(r"(?<!\*)(?<!\w)\*(?!\*)", "", metin)
 
+    # 6. İki nokta sonrası yapışık boşluk düzeltmesi (URL ve saat değerlerini korur: https://, 14:30)
+    metin = re.sub(r"(?<!\d)(?<!https)(?<!http):(?=[^\s/\d])", ": ", metin)
+
     return metin
 
 

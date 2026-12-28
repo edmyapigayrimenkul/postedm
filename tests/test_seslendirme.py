@@ -81,8 +81,17 @@ class TestNeOkunur(unittest.TestCase):
             self.assertIsNone(ses.kapak_seslendirme_metni(veri))  # type: ignore[arg-type]
 
     def test_kapanis_cagrisi_biçime_gore_ve_begenin_yok(self):
-        haber = ses.kapanis_cagrisi(HABER_170)
-        rehber = ses.kapanis_cagrisi({"bicim": "B1"})
+        # 28 Ara 2026: tamamlama/döngü oranı için varsayılan sesli kapanış kapalı (None)
+        self.assertIsNone(ses.kapanis_cagrisi(HABER_170))
+        self.assertIsNone(ses.kapanis_cagrisi({"bicim": "B1"}))
+        # Açıkça ayarlanırsa biçime göre döner ve "beğen" içermez
+        ozel = {
+            "seslendirme.kapanis_cagrisi.haber": "Gayrimenkul gündemini kaçırmak istemiyorsanız takipte kalın.",
+            "seslendirme.kapanis_cagrisi.rehber": "Lazım olduğu gün aramak istemiyorsanız kaydedin, takipte kalın.",
+        }
+        with patch("src.ses._ses_ayari", side_effect=lambda k: ozel.get(f"seslendirme.{k}", "")):
+            haber = ses.kapanis_cagrisi(HABER_170)
+            rehber = ses.kapanis_cagrisi({"bicim": "B1"})
         self.assertIn("gündem", haber)
         self.assertNotIn("silivri", haber.lower())
         self.assertNotIn("trakya", haber.lower())
@@ -195,6 +204,7 @@ class TestAnlatimliVideo(unittest.TestCase):
             return cikti
 
         with patch.object(ses, "metin_seslendir", side_effect=lambda m, **kw: kapak if kapak_var else None) as tts, \
+             patch.object(ses, "kapanis_cagrisi", return_value="Örnek kapanış çağrısı."), \
              patch.object(ses, "_onbellekli_seslendir", return_value=cagri), \
              patch.object(ses, "ses_suresi_ogren", side_effect=lambda y: 9.0 if y == kapak else 3.0), \
              patch.object(video, "slaytlardan_reels_uret", side_effect=reels), \

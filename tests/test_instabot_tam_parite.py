@@ -447,9 +447,10 @@ class TestInstabotTamParite(unittest.TestCase):
             mock_k3.assert_not_called()
             mock_k5.assert_not_called()
 
-            # 8) Günlük oto-yayın kotası dolunca onerileri_gonder toplu_haberleri_puanla çağırmamalı
+            # 8) Günlük oto-yayın üst tavanı (rutin + acil) dolunca onerileri_gonder toplu_haberleri_puanla çağırmamalı
+            ust_tavan = haber_oneri.OTO_GUNLUK_AZAMI + int(config.ayar_al("haberler.oto_acil_ek_pay", 1) or 0)
             with patch.object(haber_oneri, "bekleyen_oto_planlari_yayinla", return_value=0), \
-                 patch.object(haber_oneri, "bugunku_haber_oto_sayisi", return_value=haber_oneri.OTO_GUNLUK_AZAMI), \
+                 patch.object(haber_oneri, "bugunku_haber_oto_sayisi", return_value=ust_tavan), \
                  patch.object(haber_oneri, "toplu_haberleri_puanla") as mock_toplu, \
                  patch.object(haber_oneri, "_bugun_onerilen", return_value=haber_oneri.GUNLUK_AZAMI):
                 oto_sonuc = haber_oneri.onerileri_gonder(tara=False, oto_yayin=True)
@@ -939,9 +940,11 @@ class TestInstabotTamParite(unittest.TestCase):
         self.assertEqual(m_post.call_args_list[1].kwargs["headers"]["offset"], "0")
         self.assertEqual(m_post.call_args_list[1].kwargs["headers"]["file_size"], str(vid.stat().st_size))
 
-        # 2) Kota 18 olmalı + 'onerildi' havuzu 12 saat içinden kurtarılmalı + 2. 9+ haber 5 dk planlanmalı
-        self.assertEqual(haber_oneri.OTO_GUNLUK_AZAMI, 18)
-        self.assertEqual(int(config.ayar_al("haberler.gunluk_azami_oto", 0)), 18)
+        # 2) Rutin oto kota 3 (+1 acil = 4), manuel 18 + 'onerildi' havuzu 12 saat içinden kurtarılmalı + 2. 9+ haber 5 dk planlanmalı
+        self.assertEqual(haber_oneri.OTO_GUNLUK_AZAMI, 3)
+        self.assertEqual(int(config.ayar_al("haberler.gunluk_azami_oto", 0)), 3)
+        self.assertEqual(int(config.ayar_al("haberler.oto_acil_ek_pay", 0)), 1)
+        self.assertEqual(int(config.ayar_al("genel.son_dakika_gunluk_azami", 0)), 18)
         with db._baglanti_al() as conn:
             conn.execute("DELETE FROM haberler")
             conn.commit()
@@ -978,7 +981,7 @@ class TestInstabotTamParite(unittest.TestCase):
              patch.object(haber_oneri, "_simdi_utc", return_value=gunduz_utc), \
              patch.object(haber_oneri, "bekleyen_oto_planlari_yayinla", return_value=0), \
              patch.object(haber_oneri, "toplu_haberleri_puanla", return_value=0), \
-             patch.object(haber_oneri, "bugunku_haber_oto_sayisi", return_value=5), \
+             patch.object(haber_oneri, "bugunku_haber_oto_sayisi", return_value=1), \
              patch.object(haber_oneri, "_bugun_onerilen", return_value=haber_oneri.GUNLUK_AZAMI), \
              patch("src.config.test_modu", return_value=False), \
              patch("src.telegram_bot.oto_yayin_modu_acik_mi", return_value=True), \
@@ -1028,7 +1031,7 @@ class TestInstabotTamParite(unittest.TestCase):
         plan7 = []
         with patch("src.telegram_bot.oto_yayin_modu_acik_mi", return_value=True), \
              patch("src.telegram_bot.bot_duraklatildi_mi", return_value=(False, "")), \
-             patch.object(haber_oneri, "bugunku_haber_oto_sayisi", return_value=5), \
+             patch.object(haber_oneri, "bugunku_haber_oto_sayisi", return_value=1), \
              patch("src.otomatik_onay.bos_tur_sayaci_oku", return_value=1), \
              patch.object(haber_oneri, "_bekleyen_oto_plan_var_mi", return_value=False), \
              patch.object(haber_oneri, "_adayi_oto_sinavdan_gecir", return_value=(yedi_aday, ["✓ temiz"], True)), \
@@ -1052,9 +1055,9 @@ class TestInstabotTamParite(unittest.TestCase):
         self.assertTrue(ok_k0, neden_k0)
 
         # 6) Beklenti/tahmin/toplantı başlangıcı/rutin ihale başlıkları 9-10 puana şişmemeli
-        tahmin_h = {"id": 101, "orijinal_baslik": "Asgari ücret için kritik gün: Zam görüşmeleri yarın başlıyor", "orijinal_ozet": "İlk toplantı öncesi 5 senaryo"}
+        tahmin_h = {"id": 101, "orijinal_baslik": "Konut kredisi için kritik gün: Faiz görüşmeleri yarın başlıyor", "orijinal_ozet": "İlk toplantı öncesi 5 senaryo"}
         ihale_h = {"id": 102, "orijinal_baslik": "2026 YILI KAÇAK İNŞAATLARIN YIKILMASI İŞİ", "orijinal_ozet": "Belediye ihalesi"}
-        karar_h = {"id": 103, "orijinal_baslik": "Asgari ücret 2027 belli oldu: %30 artışla resmen açıklandı", "orijinal_ozet": "Resmi Gazete"}
+        karar_h = {"id": 103, "orijinal_baslik": "Konut kredisi faiz oranı 2027 belli oldu: %2,49 ile resmen açıklandı", "orijinal_ozet": "Resmi Gazete"}
         with patch("src.generate_text._toplu_gemini_puan_cagir", return_value={"puanlar": [
             {"no": 1, "puan": 10, "paylasim": 8},
             {"no": 2, "puan": 9, "paylasim": 7},
@@ -1146,14 +1149,14 @@ class TestInstabotTamParite(unittest.TestCase):
         kal = generate_text._kalibre_onem_puani("Cari işlemler hesabı fazla verdi", "TCMB verisi", 9)
         self.assertLessEqual(kal, 4)
 
-        # 4) Prime-time saat kilidi (12:00-22:00 TSİ normal, 09:00-22:00 TSİ acil)
+        # 4) Prime-time saat kilidi (12:00-23:30 TSİ normal, 09:00-23:30 TSİ acil)
         tr = timezone(timedelta(hours=3))
         sabah_08 = datetime(2026, 12, 14, 8, 15, tzinfo=tr).astimezone(timezone.utc)
         hedef_s, kaydi_s = haber_oneri.prime_time_hedef_hesapla(sabah_08, dakika=30, acil=False)
         self.assertTrue(kaydi_s)
         self.assertEqual((hedef_s.astimezone(tr).hour, hedef_s.astimezone(tr).minute), (12, 5))
 
-        gece_23 = datetime(2026, 12, 14, 23, 10, tzinfo=tr).astimezone(timezone.utc)
+        gece_23 = datetime(2026, 12, 14, 23, 40, tzinfo=tr).astimezone(timezone.utc)
         hedef_g, kaydi_g = haber_oneri.prime_time_hedef_hesapla(gece_23, dakika=30, acil=False)
         self.assertTrue(kaydi_g)
         self.assertEqual((hedef_g.astimezone(tr).day, hedef_g.astimezone(tr).hour, hedef_g.astimezone(tr).minute), (15, 12, 5))
@@ -1167,6 +1170,7 @@ class TestInstabotTamParite(unittest.TestCase):
         self.assertFalse(kaydi_o)
         self.assertEqual((hedef_o.astimezone(tr).hour, hedef_o.astimezone(tr).minute), (14, 50))
         self.assertTrue(haber_oneri._acil_aninda_saat_uygun_mu(ogle_14))
+        self.assertTrue(haber_oneri._acil_aninda_saat_uygun_mu(datetime(2026, 12, 14, 23, 10, tzinfo=tr).astimezone(timezone.utc)))
         self.assertFalse(haber_oneri._acil_aninda_saat_uygun_mu(gece_23))
 
 

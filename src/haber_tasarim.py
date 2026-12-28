@@ -513,17 +513,17 @@ def _perde_taban_alfa(arkaplan: Image.Image, kutu: tuple) -> int:
 # 1150 seçildi. Gerekçe: başlık fotoğrafın üstüne oturuyor (ayrıklık
 # bitiyor) ama fotoğrafın ANLATTIĞI ŞEY bozulmuyor. 1450 ve 1920'de zoom
 # arttıkça kadraj dağılıyor — Fed örneğinde madalyon iki yandan kesiliyordu.
-FOTO_HEDEF_ALT = 1150
+FOTO_HEDEF_ALT = 1340
 
 
 # ⚠️ BÜYÜTME TAVANI. Yatay fotoğrafı dikey tuvale yaymak onu BÜYÜTMEK
 # demek ve büyütme bulanıklaştırır. Zoom oranı basitçe
 # `hedef_yukseklik / kaynak_yukseklik`. 1200x709'luk tipik bir OG
-# fotoğrafı 1150'ye çıkarken 1.62x büyüyor ve temiz kalıyor; küçük bir
+# fotoğrafı 1340'a çıkarken 1.89x büyüyor ve temiz kalıyor; küçük bir
 # kaynakta aynı hedef yumuşama yaratır. O yüzden hedef sabit değil:
 # fotoğraf yeterince büyük değilse daha AZ iniyor. Bulanık basmaktansa
 # biraz daha kısa dursun.
-FOTO_AZAMI_BUYUTME = 1.9
+FOTO_AZAMI_BUYUTME = 2.05
 
 
 # Fotoğrafın en az ineceği yer — eski davranışın tabanı.
@@ -693,8 +693,8 @@ def fotograftan_arkaplan(
     #    Perde fotoğrafın bittiği yerin ÜSTÜNDE başlıyor ki fotoğrafın
     #    alt kenarı düz bir çizgi olarak görünmesin — başlık zaten oraya
     #    oturuyor ve okunması için karartma gerekiyor.
-    perde_bas = int(700 * yukseklik / 1920)
-    perde_son = int(1350 * yukseklik / 1920)
+    perde_bas = int(780 * yukseklik / 1920)
+    perde_son = int(1400 * yukseklik / 1920)
     mask = _perde_maskesi(genislik, yukseklik, perde_bas, perde_son)
 
     koyu_zemin = Image.new("RGB", (genislik, yukseklik), ZEMIN)

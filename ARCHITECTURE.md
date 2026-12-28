@@ -127,6 +127,7 @@ Seçenekler:
 **Taşıma kararını tetikleyecek eşikler:** (1) gizlilik talebi kesinleşirse → B ya da C; (2) `.git` 200 MB'ı geçerse → B; (3) Worker'ın butonda içerik durumunu anında bilmesi gerekirse → D. Hiçbiri bugün yok. Önce Faz 2–4 (kod düzeni), sonra bu karar yeniden bakılır.
 
 ## 6. Bu belge nasıl güncel kalır
+- **Ek içerik formatı tasarımı (28 Ara 2026 notu):** Erişim, önem puanlaması, zoompan video ve görsel çekicilik güncellemelerinden sonra EDM için yüksek kaydetme/etkileşim odaklı ek bir içerik formatı tasarlanacak.
 - Faz bitince tabloda durum güncellenir ve MEMORY.md §10'a bulgu notu düşülür.
 - Yeni modül açılırken önce §2'deki katman kuralı sorulur: "bu kod hangi katmanda, aşağıya mı bağımlı?"
 - Telegram butonu eklerken/adını değiştirirken `tests/test_buton_sozlesmesi.py` yeşil olmalı: Python'ın ya da Worker'ın ürettiği her `callback_data` Worker'ın callback bloğunda işlenmeli (Worker bilinmeyen adı SESSİZCE yok sayar).

@@ -146,16 +146,25 @@ def _sigar_mi(metin: str, font: ImageFont.FreeTypeFont, azami_px: int) -> bool:
     return (bb[2] - bb[0]) <= azami_px
 
 
+_HOOK_STOP_KELIMELER = {
+    "ve", "ile", "icin", "bir", "bu", "da", "de", "mi", "mu",
+    "cok", "daha", "yeni", "ilk", "son", "olan", "gibi", "gore",
+    "kadar", "sonra", "once", "olarak", "uzere", "yuzde",
+}
+
+
 def _basliktan_farkli_mi(t1: str, t2: str, baslik: str, azami_ortusme: float = 0.40) -> bool:
     """Kanca metninin başlıktan farklı bir şey söyleyip söylemediğini denetler.
-    Kancanın manşetteki kelimeleri aynen veya kök olarak tekrar etmesini engeller.
-    Kelime veya kök örtüşmesi %40'ı geçiyorsa kanca ÇİZİLMEZ (A kuralı)."""
+    Kancanın manşetteki kelimeleri veya rakamları kök olarak tekrar etmesini engeller."""
     import re as _re
     from . import dogrula
 
     def _kelimeler(metin: str) -> set[str]:
         sadelesmis = dogrula._sadelestir(metin or "")
-        return {k for k in _re.findall(r"\w+", sadelesmis) if len(k) > 2}
+        return {
+            k for k in _re.findall(r"\w+", sadelesmis)
+            if (len(k) > 2 or k.isdigit()) and k not in _HOOK_STOP_KELIMELER
+        }
 
     kanca = _kelimeler(f"{t1} {t2}")
     if not kanca:
@@ -171,6 +180,28 @@ def _basliktan_farkli_mi(t1: str, t2: str, baslik: str, azami_ortusme: float = 0
 
     ortusme = ortak / len(kanca)
     return ortusme <= azami_ortusme
+
+
+def _ozetten_farkli_mi(t1: str, t2: str, ozet: str) -> bool:
+    """Kanca spot/özet bilgisini birebir tekrar ediyorsa (%55+ örtüşme veya aynı sayı + sözcük) eler."""
+    if not (ozet or "").strip():
+        return True
+    if not _basliktan_farkli_mi(t1, t2, ozet, azami_ortusme=0.55):
+        return False
+    import re as _re
+    from . import dogrula
+
+    def _parcala(metin: str):
+        norm = dogrula._sadelestir(metin or "")
+        sayilar = {s for s in _re.findall(r"\d+", norm) if not _re.fullmatch(r"(19|20)\d{2}", s)}
+        sozcukler = {w for w in _re.findall(r"\w+", norm) if len(w) >= 4 and not w.isdigit() and w not in _HOOK_STOP_KELIMELER}
+        return sayilar, sozcukler
+
+    ks, kw = _parcala(f"{t1} {t2}")
+    os_, ow = _parcala(ozet)
+    if ks and (ks & os_) and (kw & ow):
+        return False
+    return True
 
 
 def _baslikta_sayi_var_mi(baslik: str) -> bool:
@@ -346,18 +377,23 @@ def ciz_minimal_vurgu(
 
     ust = 46 if kicker else 0
     satir_y = int(f_title.size * 1.12)
-    ekstra_plaka_bosluk = 10 if (stil == "plaka" and len(satirlar) > 1) else 0
+    cap_bb = f_title.getbbox("H")
+    ekstra_plaka_bosluk = 0
+    if stil == "plaka" and len(satirlar) > 1:
+        bb_onceki = f_title.getbbox(satirlar[-2])
+        bb_plaka = f_title.getbbox(satirlar[-1])
+        onceki_alt = bb_onceki[3]
+        plaka_ust_ofset = min(bb_plaka[1] - 9, cap_bb[1] - 13)
+        ekstra_plaka_bosluk = max(10, int((onceki_alt + 10) - (satir_y + plaka_ust_ofset)))
     govde_h = ust + (len(satirlar) - 1) * satir_y + ekstra_plaka_bosluk + int(f_title.size * 1.25)
     vurgu_idx = len(satirlar) - 1          # plaka/amber son satıra uygulanır
 
     if stil == "cubuk":
         out = _okuma_bandi(out, y - 30, y + govde_h + 30)
 
-    # Difüzyon Gölgesi (plakalı satırın gölgesi yok: plaka zaten zemin)
+    # Difüzyon Gölgesi (kicker hapı ve plakalı satırın gölgesi yok: kendi koyu/kırmızı zeminleri var)
     shadow = Image.new("RGBA", (minimal_alan + 80, govde_h + 80), (0, 0, 0, 0))
     sdraw = ImageDraw.Draw(shadow)
-    if kicker:
-        sdraw.text((35 + kicker_x - x, 25), kicker, font=f_kicker, fill=(0, 0, 0, 230))
     for i, s in enumerate(satirlar):
         if stil == "plaka" and i == vurgu_idx:
             continue
@@ -368,10 +404,26 @@ def ciz_minimal_vurgu(
     draw = ImageDraw.Draw(out)
     nokta_renk = AMBER if stil == "amber" else PLAKA_KIRMIZI
     if kicker:
-        orta = y + (f_kicker.getbbox("ÇĞ")[1] + f_kicker.getbbox("ÇĞ")[3]) // 2
-        draw.ellipse([x, orta - nokta // 2, x + nokta, orta + nokta // 2], fill=nokta_renk)
-        draw.text((kicker_x, y), kicker, font=f_kicker, fill=WHITE)
-    cap_bb = f_title.getbbox("H")
+        bb_k = f_kicker.getbbox(kicker)
+        pad_x, pad_y = 16, 7
+        px1 = max(0, x - 12)
+        py1 = max(0, y + bb_k[1] - pad_y)
+        px2 = min(out.width - 1, kicker_x + bb_k[2] + pad_x)
+        py2 = min(out.height - 1, y + bb_k[3] + pad_y)
+        hap = Image.new("RGBA", out.size, (0, 0, 0, 0))
+        hdraw = ImageDraw.Draw(hap)
+        hdraw.rounded_rectangle(
+            [px1, py1, px2, py2],
+            radius=max(10, (py2 - py1) // 2),
+            fill=(10, 12, 18, 200),
+            outline=(255, 255, 255, 45),
+            width=1,
+        )
+        out = Image.alpha_composite(out.convert("RGBA"), hap).convert(out.mode)
+        draw = ImageDraw.Draw(out)
+        orta = (py1 + py2) // 2
+        draw.ellipse([x + 2, orta - nokta // 2, x + 2 + nokta, orta + nokta // 2], fill=nokta_renk)
+        draw.text((kicker_x + 2, y), kicker, font=f_kicker, fill=WHITE)
     for i, s in enumerate(satirlar):
         sy = y + ust + i * satir_y + (ekstra_plaka_bosluk if i == vurgu_idx else 0)
         if i == vurgu_idx and stil == "plaka":
@@ -443,7 +495,7 @@ def hook_olustur(haber: Dict[str, Any], fallback: bool = False) -> Optional[Dict
                 t1, t2 = "", " ".join(kelimeler)
             else:
                 t1, t2 = _dengeli_bol(kelimeler)
-        if (t1 or t2) and _basliktan_farkli_mi(t1, t2, baslik):
+        if (t1 or t2) and _basliktan_farkli_mi(t1, t2, baslik) and _ozetten_farkli_mi(t1, t2, spot):
             return {
                 "format": "minimal_vurgu",
                 "kicker": "",
@@ -452,7 +504,7 @@ def hook_olustur(haber: Dict[str, Any], fallback: bool = False) -> Optional[Dict
                 "renk": VURGU,
             }
         else:
-            log.info("Açık kanca başlığı tekrar ediyor/örtüşüyor (%s // %s vs '%s'), alternatif aranıyor", t1, t2, baslik)
+            log.info("Açık kanca başlığı/özeti tekrar ediyor (%s // %s vs '%s'), alternatif aranıyor", t1, t2, baslik)
 
     # 2. Sayısal / Gayrimenkul Veri Tespiti (stat_punch)
     # Başlıkta rakam yoksa veya rakam başlıkla örtüşmüyorsa
@@ -719,7 +771,7 @@ def hook_uygula(
                 hedef,
                 x=x_pos,
                 y=cizim_y,
-                kicker=hook_veri.get("kicker", ""),
+                kicker=("" if (haber.get("son_dakika") and "SON DAKİKA" in tr_upper(hook_veri.get("kicker", ""))) else hook_veri.get("kicker", "")),
                 t1=hook_veri.get("t1", ""),
                 t2=hook_veri.get("t2", ""),
                 renk=renk,

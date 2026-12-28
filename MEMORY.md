@@ -901,4 +901,5 @@ kullanıcı PR'ları kendisi birleştirir (Claude/ajan "birleştir" denmedikçe 
 
 ### 12.4 Açık işler
 ARCHITECTURE.md §4 "Açık işler ve devir" tablosu. En önemlileri: yedek GitHub cron'larını silmek (20 Ekim'den sonra, sorunsuzsa), `worker/index.js`'i bölmek, sözlükte sonraki dalgalar (hedef 365 kart; Dalga 5 tamamlandı, 139 kart var; 260 gün stok).
+- **Ek içerik formatı tasarımı (28 Ara 2026 notu):** Erişim, puanlama ve görsel güncellemelerinden sonra EDM için yüksek kaydetme/etkileşim odaklı ek bir içerik formatı belirlenecek (manuel haber seçimi + yeni oto kalibrasyonu sonrasında birlikte konuşulacak).
 

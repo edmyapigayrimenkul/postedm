@@ -175,6 +175,9 @@ DOGRUDAN_GAYRIMENKUL_TERIMLERI: List[str] = [
     "şufa", "önalım", "izale-i şuyu", "ecrimisil", "satış vaadi", "eids",
     "tiny house", "kamulaştırma", "milli emlak", "hazine arazi", "dask",
     "ekspertiz", "ipotek", "metrekare", "m2",
+    "2b", "2/b", "orman arazisi", "kadastro", "mülk", "kiralık",
+    "konut satış", "kira artış", "acele kamulaştırma", "enerji kimlik",
+    "bina tadilat", "yapı kullanım",
 ]
 
 # Kamu kurumları ve resmi veri kaynakları: özel proje reklamı ("kampanya", "taksitle",
@@ -186,6 +189,7 @@ KAMU_KURUMLARI = [
     "büyükşehir belediye", "silivri belediye", "belediye meclis",
     "gelir idaresi", "gib", "tbb", "bankalar birliği",
     "ibb", "tekirdağ büyükşehir", "ulaştırma ve altyapı",
+    "yarısı bizden", "kentsel dönüşüm",
 ]
 
 VERI_KURUMLARI = [
@@ -238,6 +242,9 @@ DISLANAN = [
     "asliye ticaret mahkemesinden", "aile mahkemesinden", "kadastro mahkemesinden",
     "icra dairesinden", "icra müdürlüğünden", "gayrimenkul satış memurluğundan",
     "tebligat yerine", "ilanen tebligat", "esas no :", "esas no:", "mahkemesinden ilan",
+    "kredi kartı", "aidatsız kart", "aidsiz", "evlilik kredisi", "ticari taksi",
+    "taksi kdv", "makine ve teçhizat", "kalkınma yolu", "izinsiz fotoğraf",
+    "elektrik dağıtım tarife", "çevre cezaları", "çevre kanunu uyarınca",
 ]
 
 # Türkiye dışı — okuyucumuz için eyleme dönüşmez
@@ -277,6 +284,32 @@ class Degerlendirme:
             return f"RED ({self.red_sebebi})"
         dokum = " ".join(f"{k}{v:+d}" for k, v in self.bilesenler.items() if v)
         return f"{self.puan:2} [{self.sutun}] {dokum}"
+
+
+def dogrudan_gayrimenkul_mu(baslik: str, ozet: str = "") -> bool:
+    """Metinde doğrudan gayrimenkul/konut/kira/tapu/imar/TOKİ/2B çıpası var mı?"""
+    metin = f"{baslik} {ozet}".strip()
+    return bool(metin and _kacini_tutuyor(metin, DOGRUDAN_GAYRIMENKUL_TERIMLERI))
+
+
+def kesin_ppk_karari_mi(baslik: str, ozet: str = "") -> bool:
+    """Beklenti/tahmin değil, kesinleşmiş TCMB/PPK politika faizi kararı mı?"""
+    metin = f"{baslik} {ozet}".strip()
+    if not metin:
+        return False
+    metin_k = filtre.kucult(metin)
+    beklenti_var = bool(re.search(
+        r"(?:görüşme(?:si|leri)\s+(?:yarın\s+|bugün\s+)?başl[ıi]yor|ilk\s+toplant[ıi]|tahmin(?:i|leri)|senaryo(?:su|lar[ıi])|"
+        r"beklentiler\s+ne\s+yönde|gözler\s+.*kararında|ekonomistlerin\s+beklentisi|"
+        r"faiz\s+karar[ıi]\s+öncesi|beklenti\s+anketi)",
+        metin_k,
+    )) and not bool(re.search(r"(?:belli\s+oldu|resmen\s+açıklandı|yürürlüğe\s+girdi|yayımlandı)", filtre.kucult(baslik)))
+    return (
+        bool(_kacini_tutuyor(metin, ["tcmb", "merkez bankası", "ppk"]))
+        and bool(_kacini_tutuyor(metin, ["politika faiz", "faiz karar"]))
+        and not beklenti_var
+        and bool(re.search(r"(?:sabit\s+(?:tuttu|bıraktı)|indirdi|artırdı|yükseltti|çekti|açıkladı|belli\s+oldu)", metin_k))
+    )
 
 
 def degerlendir(baslik: str, ozet: str = "", yas_saat: float = 0.0) -> Degerlendirme:
@@ -417,13 +450,8 @@ def degerlendir(baslik: str, ozet: str = "", yas_saat: float = 0.0) -> Degerlend
         d.isaretler.append(f"yüksek paylaşım potansiyeli: {', '.join(fayda_tutan[:2])}")
 
     # --- S4 Gayrimenkul Çıpası: Genel makro haberleri emlak bağlantısı yoksa oto-yayına çıkamaz ---
-    dogrudan_emlak = bool(_kacini_tutuyor(metin, DOGRUDAN_GAYRIMENKUL_TERIMLERI))
-    kesin_ppk_karari = (
-        bool(_kacini_tutuyor(metin, ["tcmb", "merkez bankası", "ppk"]))
-        and bool(_kacini_tutuyor(metin, ["politika faiz", "faiz karar"]))
-        and "beklenti" not in d.bilesenler
-        and bool(re.search(r"(?:sabit\s+(?:tuttu|bıraktı)|indirdi|artırdı|yükseltti|çekti|açıkladı|belli\s+oldu)", metin_k))
-    )
+    dogrudan_emlak = dogrudan_gayrimenkul_mu(baslik, ozet)
+    kesin_ppk_karari = kesin_ppk_karari_mi(baslik, ozet) and "beklenti" not in d.bilesenler
     if kesin_ppk_karari:
         d.bilesenler["ppk_karari"] = 2
         d.isaretler.append("kesinleşmiş TCMB/PPK faiz kararı")

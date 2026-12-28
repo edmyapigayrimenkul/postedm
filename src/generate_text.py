@@ -504,6 +504,9 @@ ALANLAR:
   3: Resmi karar/yürürlük adımı odaklı). Her biri cümle düzeninde, en fazla 75 karakter.
 - manset: `baslik_alternatifleri` içinden en çarpıcı, en net olanı. CÜMLE DÜZENİNDE
   (yalnızca ilk harf ve özel adlar büyük), sonunda nokta yok, en fazla 75 karakter.
+  DÜZ BAŞLIK ÖNCELİĞİ: İki nokta üst üste (`:`) kalıbını ("Kurum açıkladı: ...",
+  "Yargıtay'dan karar: ...") varsayılan olarak KULLANMA; özneyi, eylemi ve çarpıcı
+  sonucu tek akıcı düz cümlede ver.
   Olayın SONUCUNU ve en çarpıcı rakamı ilk kelimelerde ver, aktif fiille. Okuyan ilk
   yarım saniyede NE OLDUĞUNU öğrenmiş olmalı; ama gerçeği manipüle etme.
     KÖTÜ: "[Kurum]'dan [Konu] Beklentisi"   (rakam yok, sonuç yok, Başlık Düzeni)
@@ -542,10 +545,12 @@ ALANLAR:
   yansıma yoksa "" bırak.
 - sirada_ne_var: TEK cümle. Haberde AÇIKÇA geçen sonraki resmi adım, duruşma, başvuru ya
   da yürürlük tarihi. Bilgi yoksa "".
-- etkilesim_sorusu: Haberin konusu okuyucunun gerçek tercih veya deneyimine açıksa (örn.
-  ev/arsa alım kriteri, kira ilişkisi, kredi/taksit tercihi, kentsel dönüşüm) kutuplaştırmayan,
-  kısa ve somut TEK soru cümlesi (en fazla 14 kelime). Afet, can kaybı, adli soruşturma,
-  dolandırıcılık/mağduriyet veya tartışmaya kapalı tek taraflı zorunluluklarda KESİNLİKLE "".
+- etkilesim_sorusu: Haberin konusu okuyucunun gerçek tercih veya deneyimine açıksa
+  (ev/arsa alım kriteri, kira ilişkisi, kredi/taksit tercihi, kentsel dönüşüm) 2 saniyede
+  cevaplanabilecek, kutuplaştırmayan KISA ve ikili/rakamlı TEK soru cümlesi (en fazla 10-12
+  kelime; örn. "Şu an konut almak mı, beklemek mi mantıklı?" veya "Kira artışında anlaşma mı,
+  taşınmak mı?"). Saf takvim/duyuru, afet, can kaybı, adli soruşturma, dolandırıcılık/mağduriyet
+  veya tartışmaya kapalı tek taraflı zorunluluklarda KESİNLİKLE "".
   ASLA klişe ("Siz bu konuda ne düşünüyorsunuz?", "Yorumlarda buluşalım") yazma; kaynakta
   olmayan rakam veya şehir adı ekleme.
 - youtube_baslik: (İsteğe bağlı) En fazla 80 karakter, YouTube aramasına uygun, cümle düzeninde
@@ -1176,7 +1181,7 @@ def caption_zenginlestir(
     if etkilesim_sorusu:
         aday_soru = _unlemleri_kaldir(filtre.markdown_temizle(str(etkilesim_sorusu))).strip()
         baglam_tam = f"{manset or ''} {govde}"
-        zaten_sorulu = any(p.endswith("?") for p in paragraflar[-2:])
+        zaten_sorulu = any(p.endswith("?") for p in paragraflar[:3]) or any(p.endswith("?") for p in paragraflar[-2:])
         if (
             aday_soru
             and aday_soru not in govde
@@ -1185,11 +1190,14 @@ def caption_zenginlestir(
         ):
             soru_ek = aday_soru
 
+    # Soruyu "Daha fazlası" altında kaybolmasın diye ilk paragrafın hemen altına yerleştir.
     if cagri_mevcut:
         if soru_ek:
-            govde = "\n\n".join(paragraflar[:-1] + [soru_ek, cagri])
+            govde = "\n\n".join([paragraflar[0], soru_ek] + paragraflar[1:]) if paragraflar else f"{soru_ek}\n\n{cagri}"
+    elif soru_ek:
+        govde = "\n\n".join([paragraflar[0], soru_ek] + paragraflar[1:] + [cagri]) if paragraflar else f"{soru_ek}\n\n{cagri}"
     else:
-        govde = f"{govde}\n\n{soru_ek}\n\n{cagri}" if soru_ek else f"{govde}\n\n{cagri}"
+        govde = f"{govde}\n\n{cagri}"
 
     # 4. Etiketler: marka + bölge (config) + modelin özgül etiketleri + konu terimleri
     platform_key = platform.lower()
@@ -1197,9 +1205,16 @@ def caption_zenginlestir(
     sabit_liste = sabitler_ayar if (sabitler_ayar and isinstance(sabitler_ayar, list)) else ["#EDMYapıGayrimenkul", "#Silivri"]
     ozgul = [t for t in mevcut_etiketler if filtre.kucult(t) not in GENEL_ETIKETLER]
     konu = konu_etiketleri(f"{manset or ''} {govde}")
+    tam_kucuk = filtre.kucult(f"{manset or ''} {govde}")
+    yerel_var = any(y in tam_kucuk for y in ("silivri", "trakya", "çatalca", "tekirdağ", "edirne", "kırklareli", "selimpaşa", "gümüşyaka"))
     if platform_key == "threads":
         # Threads bir gönderide tek konu etiketini bağlar; o da konunun kendisi olsun
         tum_adaylar = konu + ozgul + sabit_liste
+    elif not yerel_var and konu:
+        # Ulusal haberlerde aranan konu etiketleri öne geçer; #Silivri sonda yer alır
+        marka = [sabit_liste[0]] if sabit_liste else ["#EDMYapıGayrimenkul"]
+        bolge_ve_kalan = sabit_liste[1:]
+        tum_adaylar = marka + konu + ozgul + bolge_ve_kalan
     else:
         tum_adaylar = sabit_liste[:2] + ozgul + konu + sabit_liste[2:]
 
@@ -1934,10 +1949,11 @@ Aşağıda numaralı haber başlıkları var. Her birine 1-10 arası ÖNEM PUANI
   5-6  — HENÜZ KARAR YOKSA 6'YI GEÇME: toplantı/görüşme başlangıcı ("görüşmeler yarın başlıyor", "ilk toplantı"), uzman/ekonomist tahmini, anket/beklenti/senaryo ("5 senaryo", "gözler kararda"), rutin belediye meclis gündemi veya bakım/yıkım/yapım ihale ilanı!
   1-4  — DOĞRUDAN GAYRİMENKULLE ALAKASIZ GENEL MAKRO/SEKTÖR HABERLERİ (cari denge, Fitch/Moody's büyüme tahmini, yabancı menkul kıymet/tahvil satışı, TCMB TL payı/zorunlu karşılık, mevduat reel getiri, pert araç/kasko/trafik sigortası, Rekabet Kurumu cezası, dış ticaret, genel bütçe sunumu) ile rutin demeç/özel proje reklamına DAİMA 1-4 VER!
 
-2) paylasim (1-10) — "Okuyan bunu KAYDEDER ya da bir yakınına DM'den GÖNDERİR mi?"
-  8-10 — Son başvuru tarihli TOKİ/yarısı bizden/destek ödemesi, kira artış üst sınırı, tapu harcı/vergi düzenlemesi, kritik parsel/imar uyarısı, herkesin uygulayabileceği somut hak.
-  4-7  — İlgilisine yararlı sektörel/ekonomik gelişme.
-  1-3  — Rutin demeç, genel yorum veya tekil proje reklamı (ÖZEL FİRMA SATIŞ/KAMPANYA REKLAMINA DAİMA 1 VER!).
+2) paylasim (1-10) — "CÜZDAN & HAK KAYBI ŞOKU: Okuyan bunu KAYDEDER ya da bir yakınına DM'den GÖNDERİR mi?"
+  9-10 — Kesinleşmiş kira, tahliye, tapu, 2B, TOKİ, Yarısı Bizden, konut kredisi, imar veya emlak vergisi kararı; son başvuru tarihli destek.
+  7-8  — TÜİK/TCMB konut satış ve fiyat verisi, EİDS/aidat/kat mülkiyeti kuralı, geniş kitleye dokunan mülkiyet/Yargıtay emsal kararı.
+  4-6  — Tek uzak ilçe istatistiği, OSB elektrik tarifesi, mutabakat zaptı, rutin belediye gündemi veya ihale duyurusu.
+  1-3  — Gayrimenkul dışı genel ekonomi/kredi kartı/ticari taksi/evlilik kredisi/makine yatırımı/genel çevre cezası, demeç veya özel proje reklamı (ÖZEL FİRMA SATIŞ/KAMPANYA REKLAMINA DAİMA 1 VER!).
 
 HABERLER
 {liste}
@@ -2030,7 +2046,15 @@ _ALAKASIZ_MAKRO_DESEN = re.compile(
     r"(?:pert\s+araç|ağır\s+hasarlı\s+araç|sovtaj|kasko|trafik\s+sigorta|"
     r"rekabet\s+(?:kurumu|cezalar[ıi]|cezas[ıi])|cari\s+(?:işlemler|denge|açık|fazla)|"
     r"menkul\s+kıymet|devlet\s+iç\s+borçlanma|\bfitch\b|moody'?s|"
-    r"tl\s+payı\s+hedef|zorunlu\s+karşılık)",
+    r"tl\s+payı\s+hedef|zorunlu\s+karşılık|"
+    r"kredi\s+kart[ıi]|aidsiz|aidats[ıi]z\s+kart|evlilik\s+kredisi|"
+    r"ticari\s+taksi|taksi\s+kdv|makine\s+ve\s+teçhizat|kalkınma\s+yolu|izinsiz\s+fotoğraf)",
+    re.IGNORECASE,
+)
+_KURU_BULTEN_DESEN = re.compile(
+    r"(?:elektrik\s+dağıtım\s+tarife|mutabakat\s+zapt[ıi]|finansman\s+mekanizmas[ıi]|"
+    r"protokol\s+imzaland[ıi]|çalıştay|sempozyum|faaliyet\s+raporu|yatırım\s+harcamalar[ıi]|"
+    r"çevre\s+cezalar[ıi]|çevre\s+kanunu\s+uyarınca)",
     re.IGNORECASE,
 )
 _KESIN_KARAR_DESEN = re.compile(
@@ -2042,12 +2066,21 @@ _KESIN_KARAR_DESEN = re.compile(
 
 
 def _kalibre_onem_puani(baslik: str, ozet: str, puan: int) -> int:
-    """Henüz kesinleşmemiş tahmin/beklenti/meclis gündemi, rutin ihale ilanı veya alakasız makro haberini düşürür."""
+    """Sert gayrimenkul çıpası + alakasız makro / kuru bülten / beklenti-ihale tavanı."""
+    from . import haber_puanlama
+
     birlesik = f"{baslik} {ozet}".strip()
     if _ALAKASIZ_MAKRO_DESEN.search(birlesik):
         return min(puan, 4)
+    degerlendirme = haber_puanlama.degerlendir(baslik, ozet)
+    if not degerlendirme.gecti:
+        return min(puan, 3)
+    if not haber_puanlama.dogrudan_gayrimenkul_mu(baslik, ozet) and not haber_puanlama.kesin_ppk_karari_mi(baslik, ozet):
+        return min(puan, 5)
     if puan <= 6:
         return puan
+    if _KURU_BULTEN_DESEN.search(birlesik) and not _KESIN_KARAR_DESEN.search(baslik):
+        return 6
     if _BEKLENTI_TAHMIN_DESEN.search(birlesik) and not _KESIN_KARAR_DESEN.search(baslik):
         return 6
     return puan

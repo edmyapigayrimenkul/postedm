@@ -99,14 +99,19 @@ gorsel:
 haberler:
   aktif: true
   gunluk_asgari_oto: 1
-  gunluk_azami_oto: 18
+  gunluk_azami_oto: 3                 # Rutin oto-yayın tavanı (manuel /haber 18 altında serbest)
+  oto_acil_ek_pay: 1                  # Gerçek 9+ acil haber için +1 ek slot (maks 4/gün)
+  oto_min_aralik_saat: 2.5            # Rutin oto-haberler arası asgari süre (saat)
+  oto_jitter_min_dk: 14               # Robotik :14/:15/:16 dakika imzasını kırmak için alt sınır
+  oto_jitter_max_dk: 42               # Robotik dakika imzasını kırmak için üst sınır
   gunluk_azami_oneri: 5
   gunluk_toplam_oneri_azami: 50
   onem_puani_esigi: 7
   haber_yasi_saat: 36
   prime_time_aktif: true
   prime_time_baslangic_saat: 12       # Normal (7-8 puan) oto-yayın penceresi başlangıcı (TSİ)
-  prime_time_bitis_saat: 22           # Oto-yayın penceresi bitişi (TSİ)
+  prime_time_bitis_saat: 23           # Oto-yayın penceresi bitiş saati (TSİ)
+  prime_time_bitis_dakika: 30         # Oto-yayın penceresi bitiş dakikası (23:30 TSİ)
   prime_time_acil_baslangic_saat: 9   # 9-10 son dakika anında yayın başlangıcı (TSİ)
   anahtar_kelimeler:
     - "emlak"
@@ -334,8 +339,8 @@ seslendirme:
   # öneri gibi duyulsun. "Beğenin" bilerek yok: yalvarır gibi duruyor ve Reels'te
   # beğeniden çok kaydetme/paylaşma öne çıkarıyor.
   kapanis_cagrisi:
-    haber: "Gayrimenkul ve ekonomi gündemini kaçırmak istemiyorsanız takipte kalın."
-    rehber: "Bu bilgiyi lazım olduğu gün aramak istemiyorsanız kaydedin, takipte kalın."
+    haber: ""
+    rehber: ""
 
 youtube:
   # "OTOMATIK": 75-105 dk private + publishAt HD/indeksleme ısınması; "KAPALI" veya 0: anında public

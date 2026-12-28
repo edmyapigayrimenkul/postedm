@@ -243,12 +243,12 @@ class TestSesElevenLabs(unittest.TestCase):
 
 
     def test_ken_burns_yavas_oran_ve_kare_olcekleri(self):
-        """Ken Burns yavaşlatma testi (%1.6 oran ve çerçeve boyut koruma)."""
+        """Ken Burns oran testi (%3.2 oran ve çerçeve boyut koruma)."""
         from PIL import Image
         import numpy as np
 
-        # 1. Oran %1.6 olmalı
-        self.assertEqual(video.KEN_BURNS_ORAN, 0.016)
+        # 1. Oran %3.2 olmalı (hafif dinamik hareket)
+        self.assertEqual(video.KEN_BURNS_ORAN, 0.032)
 
         img = Image.new("RGB", (100, 200), color=(10, 20, 30))
 

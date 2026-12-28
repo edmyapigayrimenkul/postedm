@@ -25,6 +25,8 @@ from __future__ import annotations
 import html
 import json
 import logging
+import os
+import random
 import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -40,7 +42,7 @@ TAZELIK_SAAT = config.ayar_al("haberler.yayin_yasi_siniri_saat", 36)
 TUR_BASI_AZAMI = config.ayar_al("haberler.gunluk_azami_oneri", 5)      # Tek mesajda en fazla 5 haber (1️⃣–5️⃣)
 GUNLUK_AZAMI = int(config.ayar_al("haberler.gunluk_toplam_oneri_azami", 50) or 50)  # Saatlik akış için esnek üst öneri tavanı
 OTO_GUNLUK_ASGARİ = 1
-OTO_GUNLUK_AZAMI = 18
+OTO_GUNLUK_AZAMI = 3
 OTO_AZAMI_HAZIRLIK = 6
 _RAKAMLAR = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"]
 _OTO_ELENDI_ANAHTAR = "oto_elendi_idler"
@@ -439,12 +441,48 @@ def _simdi_utc() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def _oto_jitter_dakika(taban_dk: int, acil: bool = False) -> int:
+    """Canlıda :14/:15/:16 robotik dakika imzasını kırmak için rastgele kaydırma üretir."""
+    if os.environ.get("POSTEDM_TEST_MODU") == "1":
+        return int(taban_dk)
+    if acil:
+        return random.randint(6, 17)
+    j_min = int(config.ayar_al("haberler.oto_jitter_min_dk", 14) or 14)
+    j_max = int(config.ayar_al("haberler.oto_jitter_max_dk", 42) or 42)
+    return max(int(taban_dk), random.randint(min(j_min, j_max), max(j_min, j_max)))
+
+
+def son_oto_yayin_saat_farki(conn, simdi_utc: Optional[datetime] = None) -> Optional[float]:
+    """Son yayınlanan haberden (`EDM %` slotları hariç) bu yana geçen süreyi saat cinsinden döner."""
+    simdi = simdi_utc or _simdi_utc()
+    if simdi.tzinfo is None:
+        simdi = simdi.replace(tzinfo=timezone.utc)
+    satir = conn.execute(
+        """SELECT COALESCE(yayin_zamani, yayin_tarihi, gonderim_zamani) AS son_zaman
+           FROM haberler
+           WHERE durum = 'yayinlandi'
+             AND COALESCE(kaynak, '') NOT LIKE 'EDM %'
+             AND COALESCE(yayin_zamani, yayin_tarihi, gonderim_zamani) IS NOT NULL
+           ORDER BY COALESCE(yayin_zamani, yayin_tarihi, gonderim_zamani) DESC
+           LIMIT 1"""
+    ).fetchone()
+    if not satir or not satir[0]:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(satir[0]).replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return max(0.0, (simdi - dt).total_seconds() / 3600.0)
+    except (TypeError, ValueError):
+        return None
+
+
 def prime_time_hedef_hesapla(
     simdi_utc: Optional[datetime] = None,
     dakika: int = 30,
     acil: bool = False,
 ) -> Tuple[datetime, bool]:
-    """Oto-yayın zamanını aktif prime-time (varsayılan 12:00-22:00 TSİ; 9+ acil 09:00-22:00 TSİ) penceresine hizalar.
+    """Oto-yayın zamanını aktif prime-time (varsayılan 12:00-23:30 TSİ; 9+ acil 09:00-23:30 TSİ) penceresine hizalar.
 
     Döner: `(hedef_utc, prime_time_kaydirildi_mi)`.
     """
@@ -463,28 +501,32 @@ def prime_time_hedef_hesapla(
         )
         or bas_varsayilan
     )
-    bit_saat = int(config.ayar_al("haberler.prime_time_bitis_saat", 22) or 22)
+    bit_saat = int(config.ayar_al("haberler.prime_time_bitis_saat", 23) or 23)
+    bit_dk = int(config.ayar_al("haberler.prime_time_bitis_dakika", 30) or 0)
     tr_ham = ham.astimezone(TR)
-    if bas_saat <= tr_ham.hour < bit_saat:
+    if (bas_saat, 0) <= (tr_ham.hour, tr_ham.minute) < (bit_saat, bit_dk):
         return ham, False
-    if tr_ham.hour < bas_saat:
-        tr_hedef = tr_ham.replace(hour=bas_saat, minute=5, second=0, microsecond=0)
+    kaydirma_dk = 5 if os.environ.get("POSTEDM_TEST_MODU") == "1" else random.randint(7, 34)
+    if (tr_ham.hour, tr_ham.minute) < (bas_saat, 0):
+        tr_hedef = tr_ham.replace(hour=bas_saat, minute=kaydirma_dk, second=0, microsecond=0)
     else:
         yarin = tr_ham + timedelta(days=1)
-        tr_hedef = yarin.replace(hour=bas_saat, minute=5, second=0, microsecond=0)
+        tr_hedef = yarin.replace(hour=bas_saat, minute=kaydirma_dk, second=0, microsecond=0)
     return tr_hedef.astimezone(timezone.utc), True
 
 
 def _acil_aninda_saat_uygun_mu(simdi_utc: Optional[datetime] = None) -> bool:
-    """9+ son dakika haberinin beklemeden anında yayınlanabileceği saat aralığında mıyız (09:00-22:00 TSİ)?"""
+    """9+ son dakika haberinin beklemeden anında yayınlanabileceği saat aralığında mıyız (09:00-23:30 TSİ)?"""
     if not config.ayar_al("haberler.prime_time_aktif", True):
         return True
     simdi = simdi_utc or _simdi_utc()
     if simdi.tzinfo is None:
         simdi = simdi.replace(tzinfo=timezone.utc)
     bas_saat = int(config.ayar_al("haberler.prime_time_acil_baslangic_saat", 9) or 9)
-    bit_saat = int(config.ayar_al("haberler.prime_time_bitis_saat", 22) or 22)
-    return bas_saat <= simdi.astimezone(TR).hour < bit_saat
+    bit_saat = int(config.ayar_al("haberler.prime_time_bitis_saat", 23) or 23)
+    bit_dk = int(config.ayar_al("haberler.prime_time_bitis_dakika", 30) or 0)
+    tr_simdi = simdi.astimezone(TR)
+    return (bas_saat, 0) <= (tr_simdi.hour, tr_simdi.minute) < (bit_saat, bit_dk)
 
 
 def _oto_zamanli_planla(
@@ -692,41 +734,54 @@ def _oto_yayin_uygula(
     oto_sayac: int,
     bugunku: int,
     asgari: int,
+    son_fark_saat: Optional[float] = None,
 ) -> Optional[Dict[str, Any]]:
-    """Geçen oto adayı puana göre anında yayınlar (ilk 9+) veya 5/30 dk planlar."""
+    """Geçen oto adayı puana ve asgari aralığa göre anında yayınlar (ilk 9+) veya jitter ile planlar."""
     from . import telegram_bot
     hid = int(hazir["id"])
     puan = int(hazir.get("onem_puani") or 0)
+    rutin_aralik = float(config.ayar_al("haberler.oto_min_aralik_saat", 2.5) or 2.5)
+    gerekli_aralik = 1.0 if puan >= 9 else rutin_aralik
+    kalan_dk = 0
+    if son_fark_saat is not None and son_fark_saat < gerekli_aralik:
+        kalan_dk = max(5, int((gerekli_aralik - son_fark_saat) * 60) + 5)
+
     if puan >= 9:
-        if oto_sayac == 0 and _acil_aninda_saat_uygun_mu():
+        if oto_sayac == 0 and _acil_aninda_saat_uygun_mu() and kalan_dk == 0:
             if telegram_bot.haber_onayina_sun(hid, yeniden_ciz=True, oto_yayin=True):
                 guncel = db.haber_getir(hid)
                 if guncel and guncel.get("durum") == "yayinlandi":
                     db.haber_guncelle(hid, son_dakika=1)
                 aday_h["_oto_rozet"] = "⚡ OTO YAYIN (9+)"
                 return {"id": hid, "mod": "hemen", "puan": puan}
+        elif oto_sayac == 0 and kalan_dk > 0:
+            plan_dk = max(kalan_dk, _oto_jitter_dakika(kalan_dk, acil=True))
+            if _oto_zamanli_planla(hazir, rapor, dakika=plan_dk, etiket="aralık koruması · 9+"):
+                aday_h["_oto_rozet"] = "⏳ ARALIK PLANLI OTO"
+                return {"id": hid, "mod": "planli", "puan": puan}
         elif oto_sayac == 0:
-            if _oto_zamanli_planla(hazir, rapor, dakika=5, etiket="gece sessizliği · prime-time"):
+            if _oto_zamanli_planla(hazir, rapor, dakika=_oto_jitter_dakika(5, acil=True), etiket="gece sessizliği · prime-time"):
                 aday_h["_oto_rozet"] = "⏳ PRIME-TIME PLANLI OTO"
                 return {"id": hid, "mod": "planli", "puan": puan}
-        elif _oto_zamanli_planla(hazir, rapor, dakika=5, etiket="2. 9+ haber (5 dk)"):
+        elif _oto_zamanli_planla(hazir, rapor, dakika=max(kalan_dk, _oto_jitter_dakika(5, acil=True)), etiket="2. 9+ haber (5 dk)"):
             aday_h["_oto_rozet"] = "⏳ 5 DK PLANLI OTO"
             return {"id": hid, "mod": "planli", "puan": puan}
         return None
 
     if puan >= 7:
         etiket = "gündem tabanı" if puan == 7 and bugunku < asgari else ""
-        if _oto_zamanli_planla(hazir, rapor, dakika=30, etiket=etiket):
-            aday_h["_oto_rozet"] = "⏳ 30 DK PLANLI OTO"
+        plan_dk = max(kalan_dk, _oto_jitter_dakika(30, acil=False))
+        if _oto_zamanli_planla(hazir, rapor, dakika=plan_dk, etiket=etiket):
+            aday_h["_oto_rozet"] = f"⏳ {plan_dk} DK PLANLI OTO"
             return {"id": hid, "mod": "planli", "puan": puan}
     return None
 
 
 def _oto_yayin_degerlendir(adaylar: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
-    """7/24 Akıllı Haber Oto-Yayın Yöneticisi (Instabot Paritesi — azami 18/gün, 2/tur):
-    - 1. Aşama (9+): ilk haber anında, varsa 2. haber 5 dk planlı oto-yayın.
-    - 2. Aşama (8): bekleyen plan yoksa en iyi 1 adet 8 puanlı 30 dk planlı.
-    - 3. Aşama (7): boş tur >= 1 veya (gün içi 0 yayın ve TR >= 18) iken 30 dk taban telafisi.
+    """7/24 Akıllı Haber Oto-Yayın Yöneticisi (rutin 3/gün + 1 acil 9+, asgari 2.5 sa aralık + jitter):
+    - 1. Aşama (9+): ilk haber anında (aralık uygunsa), değilse veya 2. 9+ haberde planlı oto-yayın.
+    - 2. Aşama (8): rutin kota ve bekleyen plan uygunsa 1 adet jitter'lı planlı.
+    - 3. Aşama (7): boş tur >= 1 veya (gün içi 0 yayın ve TR >= 18) iken taban telafisi.
     - 4. Aşama: güncel önerilerde yoksa `adaylar` içindeki 12 saatlik DB yedeklerinden tamamlanır."""
     from . import telegram_bot
     if not telegram_bot.oto_yayin_modu_acik_mi():
@@ -736,17 +791,20 @@ def _oto_yayin_degerlendir(adaylar: List[Dict[str, Any]]) -> Optional[Dict[str, 
         return None
 
     azami = int(config.ayar_al("haberler.gunluk_azami_oto", OTO_GUNLUK_AZAMI) or OTO_GUNLUK_AZAMI)
+    acil_ek_pay = max(0, int(config.ayar_al("haberler.oto_acil_ek_pay", 1) or 0))
+    ust_tavan = azami + acil_ek_pay
     asgari = int(config.ayar_al("haberler.gunluk_asgari_oto", OTO_GUNLUK_ASGARİ) or OTO_GUNLUK_ASGARİ)
     bugunku = bugunku_haber_oto_sayisi()
-    if bugunku >= azami:
-        log.info("Günlük haber oto-yayın sınırı dolu (%d/%d).", bugunku, azami)
+    if bugunku >= ust_tavan:
+        log.info("Günlük haber oto-yayın tavanı (acil dahil) dolu (%d/%d).", bugunku, ust_tavan)
         return None
+    yalniz_acil = bugunku >= azami
 
     elendi = _oto_elendi_oku()
     bos_tur = otomatik_onay.bos_tur_sayaci_oku()
-    yedi_acik = (bos_tur >= 1) or (bugunku == 0 and datetime.now(TR).hour >= 18)
-    asgari_puan = 7 if yedi_acik else int(config.ayar_al("genel.oneri_otomatik_uretim_esigi", 8) or 8)
-    tur_limiti = min(2, max(1, azami - bugunku))
+    yedi_acik = (not yalniz_acil) and ((bos_tur >= 1) or (bugunku == 0 and datetime.now(TR).hour >= 18))
+    asgari_puan = 9 if yalniz_acil else (7 if yedi_acik else int(config.ayar_al("genel.oneri_otomatik_uretim_esigi", 8) or 8))
+    tur_limiti = min(2, max(1, ust_tavan - bugunku))
     azami_hazirlik = int(config.ayar_al("haberler.oto_azami_hazirlik", OTO_AZAMI_HAZIRLIK) or OTO_AZAMI_HAZIRLIK)
 
     sirali = sorted(
@@ -765,6 +823,7 @@ def _oto_yayin_degerlendir(adaylar: List[Dict[str, Any]]) -> Optional[Dict[str, 
 
     with db._baglanti_al() as conn:
         bekleyen_plan = _bekleyen_oto_plan_var_mi(conn)
+        son_fark = son_oto_yayin_saat_farki(conn)
         denenen: Set[int] = set()
         llm_deneme = 0
         oto_sayac = 0
@@ -772,7 +831,7 @@ def _oto_yayin_degerlendir(adaylar: List[Dict[str, Any]]) -> Optional[Dict[str, 
         ilk_sonuc: Optional[Dict[str, Any]] = None
         bekleyen_8ler: List[Tuple[Dict[str, Any], Dict[str, Any], List[str]]] = []
 
-        # 1. Aşama: 9+ puanlılar (tur başına azami 2 — ilki anında, ikincisi 5 dk)
+        # 1. Aşama: 9+ puanlılar (tur başına azami 2 — ilki aralık uygunsa anında, değilse planlı)
         for aday_h in sirali:
             if oto_sayac >= tur_limiti or llm_deneme >= azami_hazirlik:
                 break
@@ -785,22 +844,22 @@ def _oto_yayin_degerlendir(adaylar: List[Dict[str, Any]]) -> Optional[Dict[str, 
                 continue
             final_puan = int(hazir.get("onem_puani") or 0)
             if final_puan >= 9:
-                sonuc = _oto_yayin_uygula(aday_h, hazir, rapor, oto_sayac, bugunku, asgari)
+                sonuc = _oto_yayin_uygula(aday_h, hazir, rapor, oto_sayac, bugunku, asgari, son_fark_saat=son_fark)
                 if sonuc:
                     oto_sayac += 1
                     ilk_sonuc = ilk_sonuc or sonuc
                     if sonuc.get("mod") == "planli":
                         secili_8_7 = True
-            elif final_puan == 8:
+            elif final_puan == 8 and not yalniz_acil:
                 bekleyen_8ler.append((aday_h, hazir, rapor))
 
-        # 2. Aşama: 8 puanlılar (bekleyen plan yoksa 1 adet 30 dk planlı)
-        if oto_sayac < tur_limiti and not secili_8_7 and not bekleyen_plan:
+        # 2. Aşama: 8 puanlılar (rutin kota açıksa ve bekleyen plan yoksa 1 adet jitter'lı planlı)
+        if not yalniz_acil and oto_sayac < tur_limiti and not secili_8_7 and not bekleyen_plan:
             for aday_8, hazir_8, rapor_8 in bekleyen_8ler:
                 ok_ek, _ = otomatik_onay.katman0_mukerrer_denetimi(conn, hazir_8, config.AYARLAR)
                 if not ok_ek:
                     continue
-                sonuc = _oto_yayin_uygula(aday_8, hazir_8, rapor_8, oto_sayac, bugunku, asgari)
+                sonuc = _oto_yayin_uygula(aday_8, hazir_8, rapor_8, oto_sayac, bugunku, asgari, son_fark_saat=son_fark)
                 if sonuc:
                     oto_sayac += 1
                     secili_8_7 = True
@@ -821,7 +880,7 @@ def _oto_yayin_degerlendir(adaylar: List[Dict[str, Any]]) -> Optional[Dict[str, 
                         continue
                     final_puan = int(hazir.get("onem_puani") or 0)
                     if final_puan >= 9 or final_puan == 8 or (final_puan == 7 and yedi_acik and oto_sayac == 0):
-                        sonuc = _oto_yayin_uygula(aday_h, hazir, rapor, oto_sayac, bugunku, asgari)
+                        sonuc = _oto_yayin_uygula(aday_h, hazir, rapor, oto_sayac, bugunku, asgari, son_fark_saat=son_fark)
                         if sonuc:
                             oto_sayac += 1
                             ilk_sonuc = ilk_sonuc or sonuc
@@ -829,7 +888,7 @@ def _oto_yayin_degerlendir(adaylar: List[Dict[str, Any]]) -> Optional[Dict[str, 
                                 secili_8_7 = True
                                 break
 
-        # 3. Aşama: boş tur telafisi (bos_tur >= 1) veya akşam 0-yayın tabanı için 7 puanlı aday (30 dk)
+        # 3. Aşama: boş tur telafisi (bos_tur >= 1) veya akşam 0-yayın tabanı için 7 puanlı aday
         if oto_sayac == 0 and yedi_acik and not bekleyen_plan:
             for aday_h in sirali:
                 if llm_deneme >= azami_hazirlik:
@@ -842,7 +901,7 @@ def _oto_yayin_degerlendir(adaylar: List[Dict[str, Any]]) -> Optional[Dict[str, 
                 if not hazir:
                     continue
                 if int(hazir.get("onem_puani") or 0) >= 7:
-                    sonuc = _oto_yayin_uygula(aday_h, hazir, rapor, oto_sayac, bugunku, asgari)
+                    sonuc = _oto_yayin_uygula(aday_h, hazir, rapor, oto_sayac, bugunku, asgari, son_fark_saat=son_fark)
                     if sonuc:
                         oto_sayac += 1
                         ilk_sonuc = ilk_sonuc or sonuc
@@ -911,13 +970,14 @@ def onerileri_gonder(
         log.info("RSS taraması: %d yeni kayıt", len(yeni))
 
     oto_tavan = int(config.ayar_al("haberler.gunluk_azami_oto", OTO_GUNLUK_AZAMI) or OTO_GUNLUK_AZAMI)
+    oto_ust = oto_tavan + max(0, int(config.ayar_al("haberler.oto_acil_ek_pay", 1) or 0))
     oto_acik = bool(oto_yayin and offset == 0)
     if oto_yayin:
         bekleyen_oto_planlari_yayinla()
-        if bugunku_haber_oto_sayisi() < oto_tavan:
+        if bugunku_haber_oto_sayisi() < oto_ust:
             toplu_haberleri_puanla()
         else:
-            log.info("Günlük oto-yayın tavanı (%d) dolu; toplu Gemini puanlama atlanıyor.", oto_tavan)
+            log.info("Günlük oto-yayın tavanı (%d) dolu; toplu Gemini puanlama atlanıyor.", oto_ust)
 
     simdi = datetime.now(timezone.utc)
     if offset == 0:
