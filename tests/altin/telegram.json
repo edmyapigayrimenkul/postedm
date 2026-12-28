@@ -1636,7 +1636,7 @@
        ]
       ]
      },
-     "text": "📊 <b>EDM SİSTEM & YAYIN DURUMU</b>\n\n• <b>Otomasyon:</b> 🟢 Aktif (Zamanlanmış Akış)\n• <b>Yayın Kanalları:</b> ✅ IG · ⬜ REELS · ✅ STORY · ✅ THREADS · ✅ FACEBOOK · ✅ YOUTUBE · ⬜ TIKTOK · ✅ LINKEDIN\n• <b>Konu Bankası:</b> 80/120 bakir konu (~11 hafta)\n• <b>Sütun Dağılımı:</b> S1:20 · S2:25 · S3:20 · S4:15\n• <b>Son Yayın:</b> Henüz kayıt yok\n\n<i>Otomatik akış: 10:00 Günün Gönderisi · 12:30 Sözlük (6 günde bir) · 19:00 Reels · Saatlik Akıllı Haber (günde 1-5 oto-yayın).</i>"
+     "text": "📊 <b>EDM SİSTEM & YAYIN DURUMU</b>\n\n• <b>Otomasyon:</b> 🟢 Aktif (Zamanlanmış Akış)\n• <b>Yayın Kanalları:</b> ✅ IG · ⬜ REELS · ✅ STORY · ✅ THREADS · ✅ FACEBOOK · ✅ YOUTUBE · ⬜ TIKTOK · ✅ LINKEDIN\n• <b>Konu Bankası:</b> 80/120 bakir konu (~11 hafta)\n• <b>Sütun Dağılımı:</b> S1:20 · S2:25 · S3:20 · S4:15\n• <b>Son Yayın:</b> Henüz kayıt yok\n\n<i>Otomatik akış: 10:00 Günün Gönderisi · 19:00 Reels (3 günde bir) · 20:30 Sözlük (6 günde bir) · Saatlik Akıllı Haber (günde 1-4 oto-yayın).</i>"
     },
     "metot": "editMessageText",
     "zaman_asimi": 25
@@ -1691,7 +1691,7 @@
        ]
       ]
      },
-     "text": "📊 <b>EDM SİSTEM & YAYIN DURUMU</b>\n\n• <b>Otomasyon:</b> 🟢 Aktif (Zamanlanmış Akış)\n• <b>Yayın Kanalları:</b> ✅ IG · ⬜ REELS · ✅ STORY · ✅ THREADS · ✅ FACEBOOK · ✅ YOUTUBE · ⬜ TIKTOK · ✅ LINKEDIN\n• <b>Konu Bankası:</b> 80/120 bakir konu (~11 hafta)\n• <b>Sütun Dağılımı:</b> S1:20 · S2:25 · S3:20 · S4:15\n• <b>Son Yayın:</b> #98 — Manşet 98\n\n<i>Otomatik akış: 10:00 Günün Gönderisi · 12:30 Sözlük (6 günde bir) · 19:00 Reels · Saatlik Akıllı Haber (günde 1-5 oto-yayın).</i>"
+     "text": "📊 <b>EDM SİSTEM & YAYIN DURUMU</b>\n\n• <b>Otomasyon:</b> 🟢 Aktif (Zamanlanmış Akış)\n• <b>Yayın Kanalları:</b> ✅ IG · ⬜ REELS · ✅ STORY · ✅ THREADS · ✅ FACEBOOK · ✅ YOUTUBE · ⬜ TIKTOK · ✅ LINKEDIN\n• <b>Konu Bankası:</b> 80/120 bakir konu (~11 hafta)\n• <b>Sütun Dağılımı:</b> S1:20 · S2:25 · S3:20 · S4:15\n• <b>Son Yayın:</b> #98 — Manşet 98\n\n<i>Otomatik akış: 10:00 Günün Gönderisi · 19:00 Reels (3 günde bir) · 20:30 Sözlük (6 günde bir) · Saatlik Akıllı Haber (günde 1-4 oto-yayın).</i>"
     },
     "metot": "sendMessage",
     "zaman_asimi": 25

@@ -118,7 +118,7 @@ def ayar_kaydet(anahtar: str, deger: Any, bildir: bool = True) -> bool:
             if acik:
                 istemci.mesaj_gonder(
                     "🤖 <b>Çalışma Modu: TAM OTOMATİK</b>\n\n"
-                    "Zamanlanmış içerikler (<b>10:00 Gönderi</b> · <b>12:30 Sözlük</b> · <b>19:00 Reels</b>) "
+                    "Zamanlanmış içerikler (<b>10:00 Gönderi</b> · <b>19:00 Reels (3 günde bir)</b> · <b>20:30 Sözlük</b>) "
                     "denetim kapısından temiz geçerse doğrudan tüm kanallarda yayınlanır; görseller, "
                     "açıklama metni ve üretilen MP4 video her yayında gruba düşmeye devam eder.\n\n"
                     "<i>Yarı otomatik (onaylı) moda geçmek için <code>/onayli</code> yazabilir veya Panel/Ayarlar düğmesini kullanabilirsiniz.</i>"

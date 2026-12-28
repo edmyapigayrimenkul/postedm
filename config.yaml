@@ -27,6 +27,7 @@ genel:
   zaman_dilimi: "Europe/Istanbul"
   kayit_saklama_gun: 30
   sozluk_aralik_gun: 6
+  reels_aralik_gun: 3
   otomatik_yayin_aktif: true
   golge_mod: true
   golge_llm: false
@@ -109,7 +110,7 @@ haberler:
   onem_puani_esigi: 7
   haber_yasi_saat: 36
   prime_time_aktif: true
-  prime_time_baslangic_saat: 12       # Normal (7-8 puan) oto-yayın penceresi başlangıcı (TSİ)
+  prime_time_baslangic_saat: 16       # Normal (7-8 puan) oto-yayın penceresi başlangıcı (TSİ)
   prime_time_bitis_saat: 23           # Oto-yayın penceresi bitiş saati (TSİ)
   prime_time_bitis_dakika: 30         # Oto-yayın penceresi bitiş dakikası (23:30 TSİ)
   prime_time_acil_baslangic_saat: 9   # 9-10 son dakika anında yayın başlangıcı (TSİ)
@@ -161,19 +162,26 @@ haberler:
     #   Hürriyet      100 haber → 0 alakalı  ← ÇIKARILDI
     # Hürriyet'in "Emlak Haberleri" beslemesi aslında emlak taşımıyor:
     # "İTO Firma Sorgulama", "Proforma Fatura Nedir", "Şirket Nasıl Kapatılır".
-    - ad: "Emlakkulisi"
-      url: "https://www.emlakkulisi.com/rss"
-      agirlik: 10
-      kategori: "emlak"
-      waf_tolerans: true
+    #
+    # 2026-12-28 ölçümü: Emlakkulisi (eski ana kaynak) Ekim 2026'dan beri timeout
+    # veriyordu; kaldırılıp Google News TOKİ & Tapu & İmar ve NTV Ekonomi eklendi,
+    # yerel Silivri & Trakya sorgusu Trakya ilçelerini kapsayacak şekilde genişletildi.
     - ad: "Google News Emlak & Konut"
       url: "https://news.google.com/rss/search?q=(konut+OR+emlak+OR+kira+OR+arsa+OR+tapu+OR+imar)+T%C3%BCrkiye&hl=tr&gl=TR&ceid=TR:tr"
       agirlik: 9
       kategori: "emlak"
+    - ad: "Google News TOKİ & Tapu & İmar"
+      url: "https://news.google.com/rss/search?q=(TOK%C4%B0+OR+tapu+OR+%22kentsel+d%C3%B6n%C3%BC%C5%9F%C3%BCm%22+OR+%22konut+kredisi%22+OR+%22kira+art%C4%B1%C5%9F%22+OR+imar)+T%C3%BCrkiye+when:3d&hl=tr&gl=TR&ceid=TR:tr"
+      agirlik: 9
+      kategori: "emlak"
     - ad: "Google News Silivri & Trakya"
-      url: "https://news.google.com/rss/search?q=Silivri+(imar+OR+arsa+OR+tapu+OR+tarla+OR+kentsel+d%C3%B6n%C3%BC%C5%9F%C3%BCm)&hl=tr&gl=TR&ceid=TR:tr"
+      url: "https://news.google.com/rss/search?q=(Silivri+OR+%C3%87orlu+OR+%C3%87erkezk%C3%B6y+OR+Tekirda%C4%9F+OR+Edirne+OR+Trakya)+(imar+OR+arsa+OR+tapu+OR+konut+OR+kira+OR+TOK%C4%B0+OR+%22kentsel+d%C3%B6n%C3%BC%C5%9F%C3%BCm%22)+when:7d&hl=tr&gl=TR&ceid=TR:tr"
       agirlik: 9
       kategori: "yerel_emlak"
+    - ad: "NTV Ekonomi"
+      url: "https://www.ntv.com.tr/ekonomi.rss"
+      agirlik: 8
+      kategori: "ekonomi"
     - ad: "Anadolu Ajansı Ekonomi"
       url: "https://www.aa.com.tr/tr/rss/default?cat=ekonomi"
       agirlik: 8

@@ -374,3 +374,97 @@ def video_yukle(dosya_yolu: Path | str, zaman_asimi: int = 90) -> Optional[str]:
     log.error("Video hiçbir barındırıcıya yüklenemedi (%s)", p.name)
     return None
 
+
+def _imgbb_yukle_tek(dosya_yolu: Path, son_kullanma_saniye: int = 172800) -> Optional[str]:
+    """Tanımlı ImgBB anahtarlarını dener ve ilk başarılı URL'yi döner."""
+    for api_key in _imgbb_anahtarlari():
+        try:
+            with open(dosya_yolu, "rb") as f_img:
+                resp = requests.post(
+                    IMGBB_URL,
+                    data={"key": api_key, "expiration": son_kullanma_saniye},
+                    files={"image": (dosya_yolu.name, f_img, "image/jpeg")},
+                    timeout=20,
+                )
+            if resp.status_code == 200:
+                data = resp.json().get("data", {})
+                url = data.get("image", {}).get("url") or data.get("url")
+                if url:
+                    _YUKLENEN_YEREL[url] = str(dosya_yolu.resolve())
+                    return url
+        except Exception as e:
+            log.warning("Yedek ImgBB yükleme hatası: %s", e)
+    return None
+
+
+def yedek_cdn_yukle(dosya_yolu: Path | str, haric_url: str = "") -> Optional[str]:
+    """Meta'nın 2207052 ile indiremediği bir görseli alternatif CDN'e yükler."""
+    p = Path(dosya_yolu)
+    if not p.exists() or not p.is_file():
+        return None
+    haric = (haric_url or "").lower()
+
+    if _r2_bilgileri() and "media.edmyapigayrimenkul.com" not in haric:
+        try:
+            r2_sonuc = r2ye_yukle(p, alt_klasor="sosyal", zaman_asimi=30)
+            url = r2_sonuc["url"]
+            _YUKLENEN_YEREL[url] = str(p.resolve())
+            log.info("Görsel yedek CDN (R2) üzerine yüklendi: %s", url)
+            return url
+        except Exception as e:
+            log.warning("Yedek R2 yüklemesi başarısız: %s", e)
+
+    if "ibb.co" in haric:
+        for fn in (_catbox_yukle, _litterboxa_yukle):
+            url = fn(p)
+            if url:
+                return url
+        return None
+
+    if "catbox.moe" in haric:
+        return _imgbb_yukle_tek(p)
+
+    for fn in (_imgbb_yukle_tek, _catbox_yukle, _litterboxa_yukle):
+        url = fn(p)
+        if url:
+            return url
+    return None
+
+
+def url_yedek_cdnye_tasi(url: str) -> Optional[str]:
+    """Mevcut URL'nin yerel karşılığını bulup (yoksa geçici indirip) alternatif CDN'e yükler."""
+    if not url or not str(url).startswith("http"):
+        return None
+    yerel = yerel_karsiligi(url)
+    if yerel is not None:
+        return yedek_cdn_yukle(yerel, haric_url=url)
+
+    temiz_ad = str(url).split("?")[0].split("/")[-1]
+    if temiz_ad:
+        aday = Path(__file__).resolve().parent.parent / "cikti" / "gorseller" / temiz_ad
+        if aday.exists() and aday.is_file():
+            return yedek_cdn_yukle(aday, haric_url=url)
+
+    import tempfile
+    try:
+        r = requests.get(
+            url,
+            headers={"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"},
+            timeout=20,
+        )
+        if r.status_code == 200 and r.content:
+            ek = Path(temiz_ad).suffix or ".jpg"
+            with tempfile.NamedTemporaryFile(suffix=ek, delete=False) as tmp:
+                tmp.write(r.content)
+                tmp_yol = Path(tmp.name)
+            try:
+                return yedek_cdn_yukle(tmp_yol, haric_url=url)
+            finally:
+                try:
+                    tmp_yol.unlink(missing_ok=True)
+                except Exception:
+                    pass
+    except Exception as e:
+        log.warning("Görsel alternatif CDN için indirilemedi (%s): %s", url, e)
+    return None
+

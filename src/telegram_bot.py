@@ -55,8 +55,11 @@ _EV = {
     "otorite_postu_hazirla_ve_sor": "akislar.otorite",
     # akislar.reels
     "_reels_hazirla_ve_sun": "akislar.reels",
+    "reels_aralik_gun": "akislar.reels",
     "reels_hazirla_ve_sun": "akislar.reels",
     "reels_slotu_hazirla_ve_sun": "akislar.reels",
+    "reels_zamanli_gunu_mu": "akislar.reels",
+    "reels_zamanli_isaretle": "akislar.reels",
     # akislar.havuz
     "havuzdan_sun": "akislar.havuz",
     # akislar.makale_teyit

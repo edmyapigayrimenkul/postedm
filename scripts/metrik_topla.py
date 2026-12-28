@@ -23,7 +23,7 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK))
 
-from src import db, instagram
+from src import db, instagram, youtube
 
 logging.basicConfig(
     level=logging.INFO,
@@ -34,11 +34,11 @@ log = logging.getLogger("metrik_topla")
 
 
 def metrikleri_topla(haber_id_filtre: int | None = None) -> int:
-    """Yayınlanmış içeriklerin metriklerini çekip veritabanına yazar."""
+    """Yayınlanmış içeriklerin Instagram ve YouTube Shorts metriklerini çekip veritabanına yazar."""
     if haber_id_filtre:
         haber = db.haber_getir(haber_id_filtre)
-        if not haber or not haber.get("instagram_post_id"):
-            log.warning("Haber #%s bulunamadı veya Instagram post ID'si yok.", haber_id_filtre)
+        if not haber or not (haber.get("instagram_post_id") or haber.get("youtube_video_id")):
+            log.warning("Haber #%s bulunamadı veya Instagram/YouTube ID'si yok.", haber_id_filtre)
             return 0
         adaylar = [haber]
     else:
@@ -124,6 +124,54 @@ def metrikleri_topla(haber_id_filtre: int | None = None) -> int:
             )
         except Exception as e:
             log.warning("İçerik #%d için metrik toplama hatası: %s", hid, e)
+
+    # YouTube Shorts toplu istatistikleri (50 video = 1 kota birimi)
+    yt_adaylar = [h for h in adaylar if h.get("youtube_video_id")]
+    if yt_adaylar:
+        try:
+            yt_harita = youtube.video_metrikleri_al([str(h["youtube_video_id"]) for h in yt_adaylar])
+        except Exception as e:
+            log.warning("YouTube metrik toplama hatası: %s", e)
+            yt_harita = {}
+        for h in yt_adaylar:
+            hid = h.get("id")
+            yt_id = str(h["youtube_video_id"])
+            yt_m = yt_harita.get(yt_id)
+            if not yt_m:
+                continue
+            try:
+                views = yt_m.get("views")
+                likes = yt_m.get("likes")
+                comments = yt_m.get("comments")
+                onceki_yt = [
+                    k for k in (db.haber_metrikleri_getir(hid) or [])
+                    if k.get("platform") == "youtube" and str(k.get("medya_id") or "") == yt_id
+                ]
+                if onceki_yt:
+                    eski_views = [int(k["reach"]) for k in onceki_yt if k.get("reach") is not None and int(k["reach"]) > 0]
+                    if eski_views and (views is None or int(views) == 0):
+                        yt_m = dict(yt_m, ham_views_sifir=views, gecici_sifir_korundu=True)
+                        views = max(eski_views)
+                db.metrik_kaydet(
+                    haber_id=hid,
+                    platform="youtube",
+                    medya_id=yt_id,
+                    reach=views,
+                    impressions=views,
+                    saved=None,
+                    shares=None,
+                    comments=comments,
+                    likes=likes,
+                    ham_veri=yt_m,
+                )
+                toplanan_adet += 1
+                g = lambda v: "?" if v is None else v  # noqa: E731
+                log.info(
+                    "İçerik #%d YouTube metrikleri kaydedildi: İzlenme=%s, Beğeni=%s, Yorum=%s",
+                    hid, g(views), g(likes), g(comments),
+                )
+            except Exception as e:
+                log.warning("İçerik #%d için YouTube metrik kayıt hatası: %s", hid, e)
 
     db.wal_bosalt()
     if "izin_yok" in insights_hatalari:

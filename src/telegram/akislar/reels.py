@@ -9,30 +9,63 @@ from __future__ import annotations
 import json
 import logging
 import time
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Optional
 
-from ... import db, generate_text, konu_bankasi
+from ... import config, db, generate_text, konu_bankasi
 from .. import ayarlar, istemci
-from . import havuz, kapi, onay
+from . import havuz, kapi, onay, zamanli
 
 log = logging.getLogger(__name__)
 
 
+def reels_aralik_gun() -> int:
+    """Zamanlanmış akşam Reels turunun asgari aralığı (varsayılan 3 gün)."""
+    try:
+        return max(1, int(config.ayar_al("genel.reels_aralik_gun", 3) or 3))
+    except (TypeError, ValueError):
+        return 3
+
+
+def reels_zamanli_gunu_mu() -> bool:
+    """Zamanlanmış 19:00 Reels turu bugün çalışmalı mı? Elle `/reels` bu kurala takılmaz."""
+    son = db.ayar_oku("reels_zamanli_son_gun")
+    if not son:
+        return True
+    try:
+        gecen = (date.fromisoformat(zamanli._tr_bugun()) - date.fromisoformat(str(son))).days
+    except ValueError:
+        return True
+    return gecen < 0 or gecen >= reels_aralik_gun()
+
+
+def reels_zamanli_isaretle() -> None:
+    """Zamanlanmış akşam Reels turunun bugün teslim edildiğini kaydeder."""
+    db.ayar_yaz("reels_zamanli_son_gun", zamanli._tr_bugun())
+
+
 def reels_slotu_hazirla_ve_sun(oto_yayin: Optional[bool] = None) -> bool:
     """Seçenek A akşam Reels slotu: nedir_dogrusu ⇄ vaka döngüsünden 9:16 dikey Reels üretir."""
+    zamanli_tur = oto_yayin is True
+    if zamanli_tur and not reels_zamanli_gunu_mu():
+        log.info("Zamanlanmış Reels bugün atlanıyor: %d günde bir çıkar.", reels_aralik_gun())
+        return True
     aktif_oto = bool(oto_yayin)
     if aktif_oto and not ayarlar.oto_yayin_modu_acik_mi():
         istemci.mesaj_gonder("ℹ️ Yarı otomatik (onaylı) mod aktif: akşam Reels içeriği onayınıza sunuluyor.")
         aktif_oto = False
     havuzdan = havuz.havuzdan_sun("reels", oto_yayin=True) if aktif_oto else havuz.havuzdan_sun("reels")
     if havuzdan is not None:
+        if zamanli_tur and havuzdan:
+            reels_zamanli_isaretle()
         return havuzdan
     secilen = konu_bankasi.siradaki_reels_format()
     log.info("Akşam Reels slotu — döngüdeki format: %s (Otomatik yayın: %s)", secilen, aktif_oto)
     basarili = reels_hazirla_ve_sun(format_turu=secilen, oto_yayin=aktif_oto if oto_yayin is not None else None)
     if basarili:
         konu_bankasi.reels_format_kaydet(secilen)
+        if zamanli_tur:
+            reels_zamanli_isaretle()
     return basarili
 
 

@@ -62,7 +62,7 @@ class TestElleTetikSozluk(unittest.TestCase):
         self.assertEqual(_calistir(SLOT="sozluk", ZAMANLANMIS="true"), "python scripts/hazirla.py --slot sozluk --oto-yayin")
 
     def test_github_yedek_cron_12_30_sozlugu_onaysiz_yayinlar(self):
-        self.assertEqual(_calistir(ZAMANLAMA="30 9 * * *", ZAMANLANMIS="true"), "python scripts/hazirla.py --slot sozluk --oto-yayin")
+        self.assertEqual(_calistir(ZAMANLAMA="30 17 * * *", ZAMANLANMIS="true"), "python scripts/hazirla.py --slot sozluk --oto-yayin")
 
 
 class TestDigerFormatlarDegismedi(unittest.TestCase):

@@ -860,14 +860,16 @@ def haber_metrikleri_getir(haber_id: int) -> List[Dict[str, Any]]:
 
 
 def yayinlanmis_ve_metrik_bekleyenler(min_yas_saat: float = 24.0, max_yas_saat: float = 168.0) -> List[Dict[str, Any]]:
-    """Son 24 saat ile 7 gün arasında yayınlanmış ve Instagram post ID'si olan haberleri döner."""
+    """Son 24 saat ile 7 gün arasında yayınlanmış ve Instagram veya YouTube kimliği olan haberleri döner."""
     simdi = datetime.now(timezone.utc)
     sonuclar = []
     with _baglanti_al() as conn:
         rows = conn.execute(
-            """SELECT id, durum, yayin_zamani, instagram_post_id, threads_post_id, kategori, manset
+            """SELECT id, durum, yayin_zamani, instagram_post_id, youtube_video_id, threads_post_id, kategori, manset
                FROM haberler
-               WHERE durum IN ('yayinda', 'yayinlandi', 'tamamlandi') AND instagram_post_id IS NOT NULL AND yayin_zamani IS NOT NULL
+               WHERE durum IN ('yayinda', 'yayinlandi', 'tamamlandi')
+                 AND (instagram_post_id IS NOT NULL OR youtube_video_id IS NOT NULL)
+                 AND yayin_zamani IS NOT NULL
                ORDER BY yayin_zamani DESC"""
         ).fetchall()
         for r in rows:

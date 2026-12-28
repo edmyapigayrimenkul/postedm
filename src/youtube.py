@@ -452,3 +452,47 @@ def shorts_yukle(
             return {"durum": False, "hata": son_hata}
 
     return {"durum": False, "hata": son_hata or "Hiçbir YouTube projesi ile video yüklenemedi."}
+
+
+def video_metrikleri_al(video_idler: List[str]) -> Dict[str, Dict[str, Any]]:
+    """YouTube Data API v3 `videos.list?part=statistics` ile toplu istatistik çeker (50 video = 1 kota birimi)."""
+    temiz_idler = list(dict.fromkeys(str(v).strip() for v in (video_idler or []) if str(v or "").strip()))
+    if not temiz_idler:
+        return {}
+    token = access_token_al()
+    if not token:
+        return {}
+
+    sonuc: Dict[str, Dict[str, Any]] = {}
+    headers = {"Authorization": f"Bearer {token}"}
+    for i in range(0, len(temiz_idler), 50):
+        parca = temiz_idler[i:i + 50]
+        try:
+            resp = requests.get(
+                "https://www.googleapis.com/youtube/v3/videos",
+                params={"part": "statistics", "id": ",".join(parca)},
+                headers=headers,
+                timeout=15,
+            )
+            if resp.status_code != 200:
+                log.warning("YouTube metrik okuma hatası [%d]: %s", resp.status_code, resp.text[:160])
+                continue
+            for item in (resp.json().get("items") or []):
+                vid = str(item.get("id") or "").strip()
+                stat = item.get("statistics") or {}
+                if not vid:
+                    continue
+                def _int_al(k: str) -> Optional[int]:
+                    try:
+                        return int(stat[k]) if k in stat and stat[k] is not None else None
+                    except (TypeError, ValueError):
+                        return None
+                sonuc[vid] = {
+                    "views": _int_al("viewCount"),
+                    "likes": _int_al("likeCount"),
+                    "comments": _int_al("commentCount"),
+                    "ham": stat,
+                }
+        except Exception as e:
+            log.warning("YouTube metrik isteği hatası: %s", e)
+    return sonuc

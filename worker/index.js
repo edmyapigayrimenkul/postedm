@@ -496,7 +496,7 @@ export default {
           await ayariYaz(env, "oto_yayin", yeniOto);
           await cevapVer(yeniOto ? "🤖 Tam Otomatik moda geçildi" : "👤 Yarı Otomatik (Onaylı) moda geçildi");
           const modAciklama = yeniOto
-            ? "🤖 <b>Çalışma Modu: TAM OTOMATİK</b>\nZamanlanmış içerikler (10:00 Gönderi · 12:30 Sözlük · 19:00 Reels) denetimden temiz geçerse doğrudan yayınlanır; görseller, açıklama ve MP4 video gruba da düşer."
+            ? "🤖 <b>Çalışma Modu: TAM OTOMATİK</b>\nZamanlanmış içerikler (10:00 Gönderi · 19:00 Reels [3 günde bir] · 20:30 Sözlük [6 günde bir]) denetimden temiz geçerse doğrudan yayınlanır; görseller, açıklama ve MP4 video gruba da düşer."
             : "👤 <b>Çalışma Modu: YARI OTOMATİK (ONAYLI)</b>\nZamanlanmış içerikler doğrudan yayınlanmaz; albüm ve butonlu onay kartı olarak gruba düşer, sizin onayınızla yayınlanır.";
           await mesajiGuncelle(
             `🏢 <b>EDM YAPI & GAYRİMENKUL // KONTROL MERKEZİ</b>\n\n${modAciklama}`,
@@ -2424,8 +2424,8 @@ async function sohbeteGonder(env, sohbetId, metin, replyMarkup = null) {
 // Üç tablo birbirine bağlıdır ve tests/test_zamanli_isler.py karşılaştırır: bu tablo ↔ wrangler.toml crons ↔ workflow cron'ları.
 const ZAMANLI_ISLER = {
   "0 7 * * *":   { olay: "slot_hazirla", slot: "bilgilendirici",    ad: "Günlük içerik" },       // 10:00 TR (B1 ⇄ Net Cevap)
-  "30 9 * * *":  { olay: "slot_hazirla", slot: "sozluk",            ad: "Günlük içerik" },       // 12:30 TR (2 günde 1 sözlük)
-  "0 16 * * *":  { olay: "slot_hazirla", slot: "reels",             ad: "Akşam Reels" },         // 19:00 TR (Nedir Doğrusu ⇄ Vaka)
+  "30 17 * * *": { olay: "slot_hazirla", slot: "sozluk",            ad: "Günlük içerik" },       // 20:30 TR (6 günde 1 sözlük)
+  "0 16 * * *":  { olay: "slot_hazirla", slot: "reels",             ad: "Akşam Reels" },         // 19:00 TR (3 günde 1 Nedir Doğrusu ⇄ Vaka)
   "40 5 * * *":  { olay: "rapor",        slot: "rapor",             ad: "Günlük rapor" },        // 08:40 TR
   "17 6 * * *":  { olay: "haber_oneri",  slot: "haber_oneri_sabah", ad: "Haber önerisi" },       // 09:17 TR
   "30 10 * * *": { olay: "hatirlat",     slot: "hatirlat_ogle",     ad: "Onay hatırlatıcı" },    // 13:30 TR
@@ -2799,9 +2799,9 @@ function durumMetni() {
     "• <b>08:40</b> — Günlük rapor (kota, jetonlar, son çalışmalar)\n" +
     "• <b>09:17</b> ve <b>18:17</b> — Haber önerileri; hangisinin içeriğe çevrileceğine siz karar verirsiniz\n" +
     "• <b>10:00</b> — Otorite Gönderisi (rotasyon: B1 ⇄ Net Cevap) — Tam Otomatik modda denetimden temiz geçerse doğrudan yayınlanır; görseller, açıklama ve MP4 video gruba da düşer\n" +
-    "• <b>12:30</b> — Emlak Sözlüğü kartı, <b>6 günde bir</b> — IG 4:5 + ElevenLabs sesli YouTube Shorts & Facebook Reels olarak yayınlanır\n" +
-    "• <b>19:00</b> — Akşam Otorite Reels (rotasyon: Nedir Doğrusu ⇄ Vaka) — 9:16 seslendirmeli dikey video olarak yayınlanır\n" +
-    "• <b>Saatlik Akıllı Haber</b> — Günde 1–5 haber (9+ anında, 8+ 30 dk planlı, 7+ taban telafisi) · ayrıca 09:17 ve 18:17 manuel öneriler\n" +
+    "• <b>19:00</b> — Akşam Otorite Reels (rotasyon: Nedir Doğrusu ⇄ Vaka), <b>3 günde bir</b> — 9:16 seslendirmeli dikey video olarak yayınlanır\n" +
+    "• <b>20:30</b> — Emlak Sözlüğü kartı, <b>6 günde bir</b> — IG 4:5 + ElevenLabs sesli YouTube Shorts & Facebook Reels olarak yayınlanır\n" +
+    "• <b>Saatlik Akıllı Haber</b> — Günde 1–4 haber (3 rutin + 1 acil 9+) · ayrıca 09:17 ve 18:17 manuel öneriler\n" +
     "• <b>13:30</b> ve <b>21:30</b> — Sessiz kuyruk bakımı (hatırlatma YOK): 1 gün içinde yayınlanmayan içerik havuza döner, başka bir gün aynen yeniden önerilir\n\n" +
     "🤖 <i>Mod geçişi: <code>/onayli</code> ile yarı otomatik (onaylı) moda, <code>/otomatik</code> ile tam otomatik moda dilediğiniz an geçebilirsiniz.</i>\n\n" +
     "<i>Bu mesaj takvimi gösterir, sistemin sağlığını değil. Gerçek durum için " +

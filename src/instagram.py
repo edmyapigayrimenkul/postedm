@@ -215,6 +215,18 @@ def gorselleri_4_5_yap(gorsel_urlleri: List[str]) -> List[str]:
     return yeni_urller
 
 
+def _cdn_yedek_dene(mevcut_url: str) -> Optional[str]:
+    """Meta 2207052 döndüğünde görseli alternatif bir CDN'e taşıyıp yeni URL'yi döner."""
+    try:
+        yeni = upload_image.url_yedek_cdnye_tasi(mevcut_url)
+        if yeni and yeni != mevcut_url:
+            log.warning("Instagram 2207052 sonrası görsel alternatif CDN'e taşındı: %s -> %s", mevcut_url, yeni)
+            return yeni
+    except Exception as e:
+        log.warning("Alternatif CDN taşıma hatası (%s): %s", mevcut_url, e)
+    return None
+
+
 def tekil_gorsel_yayinla(gorsel_url: str, caption: str) -> Optional[str]:
     """Tek bir görseli Instagram'da paylaşır (4:5 format güvencesiyle)."""
     _hata_notu_temizle()
@@ -224,10 +236,14 @@ def tekil_gorsel_yayinla(gorsel_url: str, caption: str) -> Optional[str]:
         _hata_notu_kaydet("Instagram hesap ID veya erişim jetonu eksik")
         return None
 
-    # 4:5 format güvencesi
-    gorsel_url = gorselleri_4_5_yap([gorsel_url])[0]
+    # 4:5 format güvencesi (boş liste koruması)
+    donusen = gorselleri_4_5_yap([gorsel_url]) if gorsel_url else []
+    if not donusen:
+        _hata_notu_kaydet("Geçerli görsel URL'si bulunamadı")
+        return None
+    gorsel_url = donusen[0]
 
-    # 1. Konteyner oluştur (Geçici alt kod ve ağ hatası korumalı)
+    # 1. Konteyner oluştur (Geçici alt kod, 2207052 CDN yedeği ve ağ hatası korumalı)
     url = f"{GRAPH_TABAN}/{hesap_id}/media"
     payload = {
         "image_url": gorsel_url,
@@ -237,6 +253,7 @@ def tekil_gorsel_yayinla(gorsel_url: str, caption: str) -> Optional[str]:
 
     creation_id = None
     son_hata = ""
+    yedek_denendi = False
     for deneme in range(1, MEDYA_AZAMI_DENEME + 1):
         try:
             resp = requests.post(url, data=payload, timeout=30)
@@ -246,10 +263,16 @@ def tekil_gorsel_yayinla(gorsel_url: str, caption: str) -> Optional[str]:
 
             son_hata = _cevap_hata_ozeti(resp)
             subcode = _alt_kod(resp)
+            if subcode == 2207052 and not yedek_denendi:
+                yedek_denendi = True
+                yeni_url = _cdn_yedek_dene(payload["image_url"])
+                if yeni_url:
+                    payload["image_url"] = yeni_url
+                    continue
             if subcode in GECICI_ALT_KODLAR:
                 log.warning(
                     "Instagram medya indirme gecikmesi (subcode %s, %s sn bekleniyor, deneme %d/%d): %s",
-                    subcode, MEDYA_BEKLEME_SANIYE, deneme, MEDYA_AZAMI_DENEME, gorsel_url,
+                    subcode, MEDYA_BEKLEME_SANIYE, deneme, MEDYA_AZAMI_DENEME, payload["image_url"],
                 )
                 time.sleep(MEDYA_BEKLEME_SANIYE)
                 continue
@@ -288,12 +311,15 @@ def carousel_yayinla(gorsel_urlleri: List[str], caption: str) -> Optional[str]:
         return None
 
     # 4:5 format güvencesi
-    gorsel_urlleri = gorselleri_4_5_yap(gorsel_urlleri)
+    gorsel_urlleri = gorselleri_4_5_yap(gorsel_urlleri or [])
+    if not gorsel_urlleri:
+        _hata_notu_kaydet("Carousel için geçerli görsel URL'si bulunamadı")
+        return None
 
     if len(gorsel_urlleri) < 2:
         return tekil_gorsel_yayinla(gorsel_urlleri[0], caption)
 
-    # 1. Her görsel için alt öğe oluştur (is_carousel_item=true, geçici medya gecikmesi korumalı)
+    # 1. Her görsel için alt öğe oluştur (is_carousel_item=true, geçici medya gecikmesi + 2207052 CDN yedeği korumalı)
     cocuk_idler = []
     son_hata = ""
     for g_url in gorsel_urlleri[:10]:  # Instagram Carousel azami 10
@@ -303,6 +329,7 @@ def carousel_yayinla(gorsel_urlleri: List[str], caption: str) -> Optional[str]:
             "access_token": token,
         }
         child_id = None
+        yedek_denendi = False
         for deneme in range(1, MEDYA_AZAMI_DENEME + 1):
             try:
                 resp = requests.post(f"{GRAPH_TABAN}/{hesap_id}/media", data=payload, timeout=25)
@@ -312,10 +339,16 @@ def carousel_yayinla(gorsel_urlleri: List[str], caption: str) -> Optional[str]:
 
                 son_hata = _cevap_hata_ozeti(resp)
                 subcode = _alt_kod(resp)
+                if subcode == 2207052 and not yedek_denendi:
+                    yedek_denendi = True
+                    yeni_url = _cdn_yedek_dene(payload["image_url"])
+                    if yeni_url:
+                        payload["image_url"] = yeni_url
+                        continue
                 if subcode in GECICI_ALT_KODLAR:
                     log.warning(
                         "Instagram medya indirme gecikmesi (subcode %s, %s sn bekleniyor, deneme %d/%d): %s",
-                        subcode, MEDYA_BEKLEME_SANIYE, deneme, MEDYA_AZAMI_DENEME, g_url,
+                        subcode, MEDYA_BEKLEME_SANIYE, deneme, MEDYA_AZAMI_DENEME, payload["image_url"],
                     )
                     time.sleep(MEDYA_BEKLEME_SANIYE)
                     continue
@@ -589,6 +622,7 @@ def story_yayinla(gorsel_url: str) -> Optional[str]:
 
     creation_id = None
     son_hata = ""
+    yedek_denendi = False
     for deneme in range(1, MEDYA_AZAMI_DENEME + 1):
         try:
             resp = requests.post(url, data=payload, timeout=30)
@@ -598,10 +632,16 @@ def story_yayinla(gorsel_url: str) -> Optional[str]:
 
             son_hata = _cevap_hata_ozeti(resp)
             subcode = _alt_kod(resp)
+            if subcode == 2207052 and not yedek_denendi:
+                yedek_denendi = True
+                yeni_url = _cdn_yedek_dene(payload["image_url"])
+                if yeni_url:
+                    payload["image_url"] = yeni_url
+                    continue
             if subcode in GECICI_ALT_KODLAR:
                 log.warning(
                     "Instagram Story indirme gecikmesi (subcode %s, %s sn bekleniyor): %s",
-                    subcode, MEDYA_BEKLEME_SANIYE, gorsel_url,
+                    subcode, MEDYA_BEKLEME_SANIYE, payload["image_url"],
                 )
                 time.sleep(MEDYA_BEKLEME_SANIYE)
                 continue

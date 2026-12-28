@@ -46,11 +46,11 @@ class TestSiklikAralikVePrimeTime(unittest.TestCase):
         self.assertFalse(kaydirildi)
         self.assertEqual(hedef, simdi_utc + timedelta(minutes=30))
 
-        # 23:15 TSİ + 30 dk = 23:45 TSİ -> ertesi gün 12:05 TSİ'ye kaydırılmalı
+        # 23:15 TSİ + 30 dk = 23:45 TSİ -> ertesi gün 16:05 TSİ'ye kaydırılmalı
         gece_utc = datetime(2026, 12, 28, 20, 15, tzinfo=timezone.utc)
         hedef_g, kaydirildi_g = haber_oneri.prime_time_hedef_hesapla(gece_utc, dakika=30, acil=False)
         self.assertTrue(kaydirildi_g)
-        self.assertEqual(hedef_g.astimezone(haber_oneri.TR).hour, 12)
+        self.assertEqual(hedef_g.astimezone(haber_oneri.TR).hour, 16)
 
     def test_son_oto_yayin_saat_farki_edm_slotlarini_saymaz(self):
         con = sqlite3.connect(":memory:")

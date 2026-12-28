@@ -384,9 +384,17 @@ def _haber_hazirla_ve_dogrula(haber_id: int) -> Optional[Dict[str, Any]]:
     if not haber.get("detay_metni") or not haber.get("manset"):
         govde = str(haber.get("makale_metni") or "").strip()
         if len(govde) < 200:
-            log.info("Haber #%s tam makale metni alınamadığı için oto-üretim atlanıyor (%d krk).", haber_id, len(govde))
-            db.haber_guncelle(haber_id, golge_karar=f"oto_atla | bos_govde:{len(govde)}")
-            return None
+            ozet = str(haber.get("orijinal_ozet") or "").strip()
+            if len(ozet) >= 240:
+                log.info(
+                    "Haber #%s tam metin kısa (%d krk), zengin RSS özeti kullanılıyor (%d krk).",
+                    haber_id, len(govde), len(ozet),
+                )
+                haber["makale_metni"] = ozet
+            else:
+                log.info("Haber #%s tam makale metni alınamadığı için oto-üretim atlanıyor (%d krk).", haber_id, len(govde))
+                db.haber_guncelle(haber_id, golge_karar=f"oto_atla | bos_govde:{len(govde)}")
+                return None
     if not haber.get("gorsel_url") and not config.test_modu() and url.startswith("http"):
         try:
             gorsel_adaylar = fetch_article.haber_gorsel_adaylari_cek(

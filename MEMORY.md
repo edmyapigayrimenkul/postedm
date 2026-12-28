@@ -888,10 +888,10 @@ Madde 1–8 `main`'de ve canlıda (PR #1–#5 birleşti; #4'ü kullanıcının "
 | 08:40 | Günlük rapor | Cloudflare → `rapor` → `gunluk-rapor.yml` |
 | 09:17 ve 18:17 | Haber önerisi (en çok 5 başlık/mesaj; seçim insanda) | Cloudflare → `haber_oneri` → `hazirla.py --haber-oneri` |
 | 10:00 | Günün Gönderisi (döngü: `b1` ⇄ `net_cevap`); temiz çıkarsa **otomatik yayın**, uyarıda onaya düşer; albüm + metin + video Telegram'a teslim edilir | Cloudflare → `slot_hazirla` {bilgilendirici} |
-| 12:30 | Sözlük kartı, **6 günde bir**, temiz geçerse **otomatik yayın**; ElevenLabs Alex sesli 9:16 video ile YouTube Shorts & FB Reels'e de gider | Cloudflare → `slot_hazirla` {sozluk} |
 | 13:30 ve 21:30 | Sessiz kuyruk bakımı (**hatırlatma YOK**): 1 günü dolduran içerik havuza/arşive | Cloudflare → `hatirlat` |
-| 19:00 | Günün Reels'i (döngü: `nedir_dogrusu` ⇄ `vaka`); seslendirmeli 9:16 video; temizse **otomatik yayın**, uyarıda onaya düşer | Cloudflare → `slot_hazirla` {slot_reels} |
-| `12 2,5-21,23 * * *` | Saatlik Akıllı Haber (Instabot mimarisi; **günde 1–5 haber**): 9+ anında oto-yayın, 8+ 30 dk planlı oto, 7+ gün sonu taban telafisi | Cloudflare → `haber_saatlik` → `scripts/haber_saatlik.py` |
+| 19:00 | Günün Reels'i (döngü: `nedir_dogrusu` ⇄ `vaka`), **3 günde bir**; seslendirmeli 9:16 video; temizse **otomatik yayın**, uyarıda onaya düşer | Cloudflare → `slot_hazirla` {slot_reels} |
+| 20:30 | Sözlük kartı, **6 günde bir**, temiz geçerse **otomatik yayın**; ElevenLabs Alex sesli 9:16 video ile YouTube Shorts & FB Reels'e de gider | Cloudflare → `slot_hazirla` {sozluk} |
+| `12 2,5-21,23 * * *` | Saatlik Akıllı Haber (Instabot mimarisi; **günde 3 rutin + 1 acil 9+**; rutin **16:00–23:30 TSİ**, acil **09:00–23:30 TSİ**, jitter **14–42 dk**): haberler her zaman Reels | Cloudflare → `haber_saatlik` → `scripts/haber_saatlik.py` |
 | 10 dk'da bir | "30 dk / 1-4 saat sonra yayınla" çalar saati | Worker `PLANLAR` KV |
 Elle: `/sozluk` `/dogrusu` `/vaka` `/soru` `/reels` `/haber` `/sondakika` `/populer` `/guncelle` `/bulten` `/altmenu` `/rapor` `/hatirlat` `/panel` `/otomatik` `/onayli`, ham link / foto+açıklama yapıştırma ve paneldeki düğmeler; hepsi Telegram'a tam teslim edilir. Günlük slotların günde bir kez koruması `scripts/zamanli_koruma.py` (saatlik `haber_saatlik` 15 dk soğumalı) ile sağlanır.
 
@@ -902,4 +902,9 @@ kullanıcı PR'ları kendisi birleştirir (Claude/ajan "birleştir" denmedikçe 
 ### 12.4 Açık işler
 ARCHITECTURE.md §4 "Açık işler ve devir" tablosu. En önemlileri: yedek GitHub cron'larını silmek (20 Ekim'den sonra, sorunsuzsa), `worker/index.js`'i bölmek, sözlükte sonraki dalgalar (hedef 365 kart; Dalga 5 tamamlandı, 139 kart var; 260 gün stok).
 - **Ek içerik formatı tasarımı (28 Ara 2026 notu):** Erişim, puanlama ve görsel güncellemelerinden sonra EDM için yüksek kaydetme/etkileşim odaklı ek bir içerik formatı belirlenecek (manuel haber seçimi + yeni oto kalibrasyonu sonrasında birlikte konuşulacak).
+- **2. analiz turu düzeltmeleri (28 Ara 2026):**
+  - **RSS & özet kurtarma:** Timeout veren `Emlakkulisi` çıkarıldı; `Google News TOKİ & Tapu & İmar` ve `NTV Ekonomi` eklendi; `Google News Silivri & Trakya` sorgusu Trakya ilçelerine genişletildi. `fetch_news.rss_tara` için `curl_cffi` yedeği eklendi; `haber_oneri._haber_hazirla_ve_dogrula` kısa gövdelerde `>= 240` krk zengin RSS özetini kullanıyor (`< 240` krk yine atlanıyor).
+  - **Saat & sıklık (haberler her zaman Reels):** Rutin `prime_time_baslangic_saat = 16` (`16:00–23:30 TSİ`), zamanlı `19:00` `EDM Reels` **3 günde bir** (`genel.reels_aralik_gun: 3`; elle `/reels` etkilenmez), sözlük cron'u `12:30` → **`20:30 TSİ`** (`30 17 * * *`; Worker + `wrangler.toml` + `worker-dagit.yml` + `hazirla.yml` senkron).
+  - **Ölçüm:** `youtube.video_metrikleri_al` ve `scripts/metrik_topla.py` ile YouTube Shorts istatistikleri (`videos.list`, 50 video = 1 kota) kaydediliyor; `haber_tasarim.fotografi_sec` seçilen `gorsel_kaynagi` bilgisini DB'ye yazıyor.
+  - **Instagram dayanıklılık:** `tekil_gorsel_yayinla` / `carousel_yayinla` boş liste (`list index out of range`) koruması + `2207052` hatasında öğe başına 1 kez alternatif CDN (`upload_image.url_yedek_cdnye_tasi`) yeniden denemesi eklendi.
 

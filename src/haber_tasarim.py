@@ -2057,6 +2057,7 @@ def _stok_fotografi_sec(haber: Dict[str, Any], sira: int = 0) -> Optional[Image.
             aday = ImageOps.exif_transpose(Image.open(stok)).convert("RGB")
             bant_var, _ = gorsel_kalite.haber_banti_var_mi(aday)
             if not bant_var and _foto_uygun_mu(aday, haber, "stok", bagla=False):
+                haber["gorsel_kaynagi"] = "pexels"
                 return aday
         if stok_denendi:
             # Pexels fotoğrafları bulundu ama Vision/uygunluk filtresi tarafından reddedildi;
@@ -2069,11 +2070,14 @@ def _stok_fotografi_sec(haber: Dict[str, Any], sira: int = 0) -> Optional[Image.
     try:
         from .cizim import stok as cizim_stok
         baslik_tam = _bos_degil(haber.get("orijinal_baslik"), haber.get("manset"))
-        return cizim_stok._temiz_arkaplan_al(
+        secilen_stok = cizim_stok._temiz_arkaplan_al(
             kategori_kodu=haber.get("kategori_kodu") or haber.get("kategori"),
             tohum=f"{haber.get('id') or 'h'}_{sira}",
             konu_metni=baslik_tam,
         )
+        if secilen_stok is not None:
+            haber["gorsel_kaynagi"] = "yerel_havuz"
+        return secilen_stok
     except Exception as e:
         log.debug("Yerel stok havuzu okunamadı: %s", e)
     return None
@@ -2090,6 +2094,8 @@ def fotografi_sec(haber: Dict[str, Any], foto_yolu: Any, cikti_dizini: Path) -> 
     # 1. Saf Editoryal Zemin istendiyse fotoğraf kullanılmaz (düz kurumsal mürekkep gradyan)
     if haber.get("saf_editoryal"):
         haber.pop("foto_atif", None)
+        haber["gorsel_kaynagi"] = "saf_editoryal"
+        _gorsel_kaynagi_kaydet(haber)
         return None
 
     foto_kaynak = str(haber.get("foto_kaynak") or "").lower().strip()
@@ -2102,6 +2108,7 @@ def fotografi_sec(haber: Dict[str, Any], foto_yolu: Any, cikti_dizini: Path) -> 
         foto = _ai_haber_fotografi_uret(haber)
         if foto is not None:
             haber.pop("foto_atif", None)
+            haber["gorsel_kaynagi"] = "ai"
 
     # 3. Kullanıcı açıkça Stok fotoğraf istediyse
     elif foto_kaynak == "stok":
@@ -2114,12 +2121,15 @@ def fotografi_sec(haber: Dict[str, Any], foto_yolu: Any, cikti_dizini: Path) -> 
             alt, atif = make_image._haber_gorseli_alternatifi(haber, sira=sira)
             if alt is not None and _foto_uygun_mu(alt, haber, "kardeş haber", bagla=True):
                 foto = alt
+                haber["gorsel_kaynagi"] = "kardes_haber"
                 if atif:
                     haber["foto_atif"] = atif
         except Exception as e:
             log.debug("Gerçek/kardeş haber görseli bulunamadı: %s", e)
         if foto is None and not foto_degistir:
             foto = _foto_ac(haber.get("gorsel_url"))
+            if foto is not None and not haber.get("gorsel_kaynagi"):
+                haber["gorsel_kaynagi"] = "haber"
 
     # 5. Genel "Başka Fotoğraf Bul" (foto_degistir=True, kaynak belirtilmemiş)
     elif foto_degistir:
@@ -2128,6 +2138,7 @@ def fotografi_sec(haber: Dict[str, Any], foto_yolu: Any, cikti_dizini: Path) -> 
             alt, atif = make_image._haber_gorseli_alternatifi(haber, sira=sira)
             if alt is not None and _foto_uygun_mu(alt, haber, "kardeş haber", bagla=True):
                 foto = alt
+                haber["gorsel_kaynagi"] = "kardes_haber"
                 if atif:
                     haber["foto_atif"] = atif
         except Exception as e:
@@ -2138,6 +2149,8 @@ def fotografi_sec(haber: Dict[str, Any], foto_yolu: Any, cikti_dizini: Path) -> 
     # 6. Standart ilk üretim veya yukarıdaki özel modlar sonuçsuz kaldıysa normal zincir
     if foto is None and not foto_degistir and not foto_kaynak:
         foto = _foto_ac(foto_yolu or (str(sabit) if sabit.exists() else None) or haber.get("foto_yolu") or haber.get("gorsel_yolu") or haber.get("gorsel_url"))
+        if foto is not None and not haber.get("gorsel_kaynagi"):
+            haber["gorsel_kaynagi"] = "haber"
 
     if foto is None and foto_kaynak != "stok":
         link = haber.get("orijinal_url") or haber.get("link") or haber.get("url")
@@ -2151,6 +2164,7 @@ def fotografi_sec(haber: Dict[str, Any], foto_yolu: Any, cikti_dizini: Path) -> 
                 foto = _foto_ac(og)
                 if foto is not None:
                     haber["gorsel_url"] = og
+                    haber["gorsel_kaynagi"] = "haber"
             except Exception as e:
                 log.debug("Haber sayfasından görsel çekilemedi: %s", e)
 
@@ -2159,6 +2173,7 @@ def fotografi_sec(haber: Dict[str, Any], foto_yolu: Any, cikti_dizini: Path) -> 
             alt, atif = make_image._haber_gorseli_alternatifi(haber, sira=sira)
             if alt is not None and _foto_uygun_mu(alt, haber, "kardeş haber", bagla=True):
                 foto = alt
+                haber["gorsel_kaynagi"] = "kardes_haber"
                 if atif:
                     haber["foto_atif"] = atif
         except Exception as e:
@@ -2174,7 +2189,24 @@ def fotografi_sec(haber: Dict[str, Any], foto_yolu: Any, cikti_dizini: Path) -> 
             haber["foto_yolu"] = haber["gorsel_yolu"] = str(sabit)
         except Exception as e:
             log.debug("Haber fotoğrafı diske sabitlenemedi: %s", e)
+    _gorsel_kaynagi_kaydet(haber)
     return foto
+
+
+def _gorsel_kaynagi_kaydet(haber: Dict[str, Any]) -> None:
+    """Seçilen kapak fotoğrafının kaynağını (`haber`, `pexels`, `yerel_havuz`, `kardes_haber`, `ai`, `saf_editoryal`) DB'ye işler."""
+    hid = haber.get("id")
+    kaynak = str(haber.get("gorsel_kaynagi") or "").strip()
+    if not hid or not kaynak:
+        return
+    try:
+        hid_int = int(hid)
+        if hid_int <= 0:
+            return
+        from . import db
+        db.haber_guncelle(hid_int, gorsel_kaynagi=kaynak)
+    except Exception as e:
+        log.debug("gorsel_kaynagi DB'ye yazılamadı (#%s): %s", hid, e)
 
 
 def _bos_degil(*degerler: Any, paragraf: bool = False) -> str:

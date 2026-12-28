@@ -148,7 +148,7 @@ class TestWorkflowVeWorkerSozlesmesi(unittest.TestCase):
     def test_worker_slot_hazirla_zamanli_yuk_gonderiyor(self):
         kaynak = (KOK / "worker/index.js").read_text(encoding="utf-8")
         self.assertIn("slot: is.slot, zamanli: true", kaynak)
-        for cron, slot in (("0 7 * * *", "bilgilendirici"), ("30 9 * * *", "sozluk"), ("0 16 * * *", "reels")):
+        for cron, slot in (("0 7 * * *", "bilgilendirici"), ("30 17 * * *", "sozluk"), ("0 16 * * *", "reels")):
             self.assertRegex(kaynak, rf'"{re.escape(cron)}":\s*\{{ olay: "slot_hazirla", slot: "{slot}"')
 
     def test_gunluk_slotlar_workflow_cronlariyla_ayni_saatte(self):
@@ -157,9 +157,9 @@ class TestWorkflowVeWorkerSozlesmesi(unittest.TestCase):
         cf = set(tomllib.loads((KOK / "worker/wrangler.toml").read_text(encoding="utf-8"))["triggers"]["crons"])
         w = yaml.safe_load((KOK / ".github/workflows/hazirla.yml").read_text(encoding="utf-8"))
         gh = {c["cron"] for c in w[True]["schedule"]}
-        self.assertTrue({"0 7 * * *", "30 9 * * *", "0 16 * * *"} <= cf)
+        self.assertTrue({"0 7 * * *", "30 17 * * *", "0 16 * * *"} <= cf)
         self.assertNotIn("0 7 * * *", gh)
-        self.assertNotIn("30 9 * * *", gh)
+        self.assertNotIn("30 17 * * *", gh)
         self.assertNotIn("0 16 * * *", gh)
 
 

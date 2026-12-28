@@ -283,9 +283,19 @@ def rss_tara() -> List[Dict[str, Any]]:
             continue
 
         try:
-            resp = requests.get(url, headers=fetch_article.BASLIKLAR, timeout=10)
-            if resp.status_code != 200:
-                log.warning("RSS okunamadı [%d]: %s", resp.status_code, url)
+            resp = None
+            try:
+                resp = requests.get(url, headers=fetch_article.BASLIKLAR, timeout=10)
+            except requests.RequestException as req_err:
+                log.warning("RSS isteği başarısız (%s), curl_cffi deneniyor: %s", url, req_err)
+                resp = fetch_article._curl_cffi_getir(url, zaman_asimi=10)
+            if resp is not None and resp.status_code in (403, 429):
+                yedek = fetch_article._curl_cffi_getir(url, zaman_asimi=10)
+                if yedek is not None:
+                    resp = yedek
+            if resp is None or resp.status_code != 200:
+                kod = resp.status_code if resp is not None else "bağlantı yok"
+                log.warning("RSS okunamadı [%s]: %s", kod, url)
                 continue
 
             ogeler = feed_ayristir(resp.content)

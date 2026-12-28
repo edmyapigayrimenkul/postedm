@@ -163,11 +163,11 @@ class TestSozlukOtoYayin(unittest.TestCase):
             mock_onay.assert_called_once_with(123, oto_yayin=True)
 
     def test_workflow_hazirla_yml_sozluk_zamanlama_ve_adim(self):
-        """.github/workflows/hazirla.yml dosyasında --oto-yayin bayrağı ve Worker'da 12:30 TR cron'u olmalı."""
+        """.github/workflows/hazirla.yml dosyasında --oto-yayin bayrağı ve Worker'da 20:30 TR cron'u olmalı."""
         kok = Path(__file__).resolve().parent.parent
         import tomllib
         cf_crons = tomllib.loads((kok / "worker/wrangler.toml").read_text(encoding="utf-8"))["triggers"]["crons"]
-        self.assertIn("30 9 * * *", cf_crons, "wrangler.toml içinde 30 9 * * * (12:30 TR) cron'u eksik!")
+        self.assertIn("30 17 * * *", cf_crons, "wrangler.toml içinde 30 17 * * * (20:30 TR) cron'u eksik!")
 
         yml_yolu = kok / ".github/workflows/hazirla.yml"
         self.assertTrue(yml_yolu.exists(), "hazirla.yml bulunamadı")
@@ -176,7 +176,7 @@ class TestSozlukOtoYayin(unittest.TestCase):
         parsed = yaml.safe_load(metin)
 
         # 2. Çalıştırma adımı kontrolü
-        self.assertIn("30 9 * * *", metin)
+        self.assertIn("30 17 * * *", metin)
         # --oto-yayin yalnız zamanlanmış koşuda eklenir (elle tetiklenen sözlük onay kartıyla düşer): davranış tests/test_hazirla_yml_elle_tetik.py'de gerçek kabukla sınanır
         self.assertIn('OTO="--oto-yayin"', metin)
         self.assertIn('[ "$ZAMANLANMIS" = "true" ]', metin)

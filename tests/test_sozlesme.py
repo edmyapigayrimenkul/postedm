@@ -412,7 +412,7 @@ class TestIcerikSozlesmesi(unittest.TestCase):
             )
 
     def test_cron_takvimle_uyumlu(self) -> None:
-        """Günde iki zamanlama: 10:00 TR (07:00 UTC) bilgilendirici döngü, 12:30 TR (09:30 UTC) sözlük kartı otomatik yayın.
+        """Günde iki zamanlama: 10:00 TR (07:00 UTC) bilgilendirici döngü, 20:30 TR (17:30 UTC) sözlük kartı otomatik yayın.
 
         20 Ekim sonrası: Günlük tetikleyiciler Cloudflare Worker üzerinde (worker/wrangler.toml ve index.js ZAMANLI_ISLER).
         Workflow'lar repository_dispatch ile tetiklenir; hazirla.yml içinde yedek günlük cron'lar kaldırılmıştır.
@@ -422,8 +422,8 @@ class TestIcerikSozlesmesi(unittest.TestCase):
 
         cf = set(tomllib.loads((KOK / "worker/wrangler.toml").read_text(encoding="utf-8"))["triggers"]["crons"])
         self.assertTrue(
-            {"0 7 * * *", "30 9 * * *"} <= cf,
-            f"Cloudflare cron'ları 10:00 TR ve 12:30 TR içermeli: {cf}",
+            {"0 7 * * *", "30 17 * * *"} <= cf,
+            f"Cloudflare cron'ları 10:00 TR ve 20:30 TR içermeli: {cf}",
         )
 
         w = _yaml.safe_load((KOK / ".github/workflows/hazirla.yml").read_text(encoding="utf-8"))
@@ -533,7 +533,7 @@ class TestIcerikSozlesmesi(unittest.TestCase):
         kaynak = (KOK / "worker/index.js").read_text(encoding="utf-8")
         govde = kaynak[kaynak.index("async scheduled("):]
         govde = govde[:govde.index("\n  },")]
-        cf_gunluk_tur = {"0 7 * * *", "30 9 * * *"} <= set(cronlar) and "zamanliIsiTetikle" in govde
+        cf_gunluk_tur = {"0 7 * * *", "30 17 * * *"} <= set(cronlar) and "zamanliIsiTetikle" in govde
 
         w = _yaml.safe_load((KOK / ".github/workflows/hazirla.yml").read_text(encoding="utf-8"))
         gh_cron_acik = bool((w.get(True) or {}).get("schedule"))

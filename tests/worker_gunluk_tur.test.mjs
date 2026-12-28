@@ -70,8 +70,8 @@ test("10:00 TR (07:00 UTC) bilgilendirici turu zamanlı yükle tetiklenir", asyn
   assert.equal(telegramlar.length, 0, "başarılı tetikte gruba mesaj düşmemeli");
 });
 
-test("12:30 TR (09:30 UTC) sözlük turu tetiklenir", async () => {
-  await cron("30 9 * * *");
+test("20:30 TR (17:30 UTC) sözlük turu tetiklenir", async () => {
+  await cron("30 17 * * *");
   assert.equal(dispatchler.length, 1);
   assert.equal(dispatchler[0].client_payload.slot, "sozluk");
   assert.equal(dispatchler[0].client_payload.zamanli, true);
@@ -124,7 +124,7 @@ for (const [ifade, , slot, ad] of ZAMANLI) {
 
 test("sekiz zamanlı işin her cron'u wrangler.toml'da ve her biri yalnız KENDİ olayını yollar", async () => {
   const toml = await import("node:fs").then((fs) => fs.readFileSync(join(kok, "worker/wrangler.toml"), "utf8"));
-  for (const ifade of ["40 5 * * *", "17 6 * * *", "0 7 * * *", "30 9 * * *", "30 10 * * *", "17 15 * * *", "0 16 * * *", "30 18 * * *"]) {
+  for (const ifade of ["40 5 * * *", "17 6 * * *", "0 7 * * *", "30 17 * * *", "30 10 * * *", "17 15 * * *", "0 16 * * *", "30 18 * * *"]) {
     assert.ok(toml.includes(`"${ifade}"`), `${ifade} wrangler.toml'da yok`);
     dispatchler = [];
     await cron(ifade);
@@ -160,7 +160,7 @@ test("GitHub geçici hata verirse yeniden dener, düzelince gruba haber vermez",
 
 test("üç denemede de tetiklenemezse gruba nedeniyle haber verir (gün sessizce kaybolmaz)", async () => {
   githubDurumlari = [401, 401, 401];
-  await cron("30 9 * * *");
+  await cron("30 17 * * *");
   assert.equal(dispatchler.length, 3);
   const mesajlar = telegramlar.filter((t) => t.yontem === "sendMessage");
   assert.equal(mesajlar.length, 1);
@@ -186,7 +186,7 @@ test("durum menüsü güncel takvimi gösterir (eski 13:30/18:30 İÇERİK slotl
   assert.ok(!kaynak.includes("<b>18:30</b>"));
   assert.ok(!/<b>13:30<\/b>\s*—\s*(Bilgilendirici|Emlak|Haber)/.test(kaynak), "13:30 içerik slotu olarak geri gelmemeli");
   assert.match(kaynak, /<b>13:30<\/b> ve <b>21:30<\/b> — Sessiz kuyruk bakımı \(hatırlatma YOK\)/);
-  assert.ok(kaynak.includes("<b>12:30</b>"));
+  assert.ok(kaynak.includes("<b>20:30</b>"));
   assert.ok(kaynak.includes("<b>19:00</b>"));
   assert.ok(kaynak.includes("<b>08:40</b>"));
 });
