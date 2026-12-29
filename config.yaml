@@ -289,15 +289,46 @@ sosyal:
       - "#emlak"
 
 # ---------------------------------------------------------
-# SESLENDİRME (ElevenLabs) — kullanıcı kararları 2026-09-26
+# SESLENDİRME — Gemini 3.8 Flash TTS (ElevenLabs pasif)
 # ---------------------------------------------------------
 # Yalnızca KAPAK okunur (manşet + spot; sözlükte terim + tanım). Madde ve bölüm
 # başlıkları hiçbir modda okunmaz. Ses onay anında üretilir, onay mesajında
 # video olarak görülür; yayına çıkan video odur.
-# Tek kaynak burası: ELEVENLABS_VOICE_ID ortam değişkeni artık okunmuyor
-# (yereldeki eski değer seçilen sesi sessizce geri çeviriyordu).
+# ElevenLabs'a tek satırla dönmek için `motor: "elevenlabs"` ve
+# `elevenlabs_aktif: true` yapmak yeterli (kod ve ayarlar korundu).
+# Tek kaynak burası: ELEVENLABS_VOICE_ID ortam değişkeni artık okunmuyor.
 seslendirme:
-  ses_id: "KAGDtM2gzDrjWlUp2KNe"        # Ana haber spikeri (eleven_v4 doğal Türkçe spiker tonu)
+  motor: "gemini"                       # "gemini" (Gemini 3.8 Flash TTS) veya "elevenlabs"
+  elevenlabs_aktif: false               # true yapılınca ElevenLabs'a tek satırda dönülür
+  gemini_tts:
+    model: "gemini-3.8-flash-tts"
+    yedek_model: "gemini-3.8-flash-lite-tts"
+    varsayilan_ses: "Orus"
+    varsayilan_stil: "serious, authoritative Turkish real estate and news anchor, crisp articulation, steady broadcast cadence"
+    hiz: 1.10
+    ses_haritasi:
+      kriz:
+        ses: "Orus"
+        stil: "urgent, serious Turkish breaking news anchor, heightened tension, crisp articulation, punchy emphasis"
+      haber:
+        ses: "Orus"
+        stil: "serious, authoritative Turkish news anchor, heightened clarity, crisp articulation, punchy emphasis"
+      ekonomi:
+        ses: "Orus"
+        stil: "measured, sharp, analytical Turkish financial and real estate market anchor, clear steady broadcast pace"
+      mevzuat:
+        ses: "Orus"
+        stil: "measured, authoritative Turkish property law and real estate specialist, clear steady broadcast cadence"
+      rehber:
+        ses: "Kore"
+        stil: "confident, warm, crystal-clear Turkish female real estate advisor and presenter, steady pace"
+      sozluk:
+        ses: "Kore"
+        stil: "confident, warm, crystal-clear Turkish female educator explaining real estate concepts, clear diction"
+      varsayilan:
+        ses: "Orus"
+        stil: "serious, authoritative Turkish real estate and news anchor, crisp articulation, steady broadcast cadence"
+  ses_id: "KAGDtM2gzDrjWlUp2KNe"        # Ana haber spikeri (eleven_v4 doğal Türkçe spiker tonu — pasif)
   yedek_ses_id: "KediIz7pebzt5TaDHiiZ"  # Alex — derin bariton anlatıcı (1. yedek ses)
   fish_voice_id: "a6d624c6b8de45d2b89eb0da9a691872"  # Mazlum Kiper — tok Türkçe spiker (Fish Audio S2.1 yedek motoru)
   model: "eleven_v4"

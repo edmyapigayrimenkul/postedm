@@ -122,7 +122,7 @@ class TestSesSecimi(unittest.TestCase):
     def test_config_sesi_ayarlari_ve_okunus(self, post, _):
         post.return_value = self._yanit(200)
         with patch("src.ses.config.env_al", side_effect=self._env):
-            self.assertEqual(ses.metin_seslendir("Hz. Ali 1/5000 ölçekli planı açıkladı.", cikti_yolu=self.cikti), self.cikti)
+            self.assertEqual(ses.metin_seslendir("Hz. Ali 1/5000 ölçekli planı açıkladı.", cikti_yolu=self.cikti, elevenlabs_aktif=True), self.cikti)
         url = post.call_args[0][0]
         govde = post.call_args[1]["json"]
         self.assertIn(config.ayar_al("seslendirme.ses_id"), url)
@@ -137,14 +137,14 @@ class TestSesSecimi(unittest.TestCase):
     def test_ses_kutuphaneden_kalkinca_yedege_duser(self, post, _, __):
         post.side_effect = [self._yanit(404, b"", '{"detail":{"status":"voice_not_found"}}'), self._yanit(200)]
         with patch("src.ses.config.env_al", side_effect=self._env):
-            self.assertEqual(ses.metin_seslendir("Deneme metni.", cikti_yolu=self.cikti), self.cikti)
+            self.assertEqual(ses.metin_seslendir("Deneme metni.", cikti_yolu=self.cikti, elevenlabs_aktif=True), self.cikti)
         self.assertIn(config.ayar_al("seslendirme.yedek_ses_id"), post.call_args_list[1][0][0])
 
     @patch("src.ses.requests.post")
     def test_kota_hatasinda_baska_ses_denenmez(self, post):
         post.return_value = self._yanit(402, b"", "quota_exceeded")
         with patch("src.ses.config.env_al", side_effect=self._env):
-            self.assertIsNone(ses.metin_seslendir("Deneme metni.", cikti_yolu=self.cikti))
+            self.assertIsNone(ses.metin_seslendir("Deneme metni.", cikti_yolu=self.cikti, elevenlabs_aktif=True))
         self.assertEqual(post.call_count, 1)
 
     @patch("src.ses.requests.post")
@@ -160,7 +160,7 @@ class TestSesSecimi(unittest.TestCase):
             return self._env(k, v)
 
         with patch("src.ses.config.env_al", side_effect=env_with_fish):
-            sonuc = ses.metin_seslendir("Deneme metni.", cikti_yolu=self.cikti)
+            sonuc = ses.metin_seslendir("Deneme metni.", cikti_yolu=self.cikti, elevenlabs_aktif=True)
         self.assertEqual(sonuc, self.cikti)
         self.assertEqual(ses.son_kullanilan_motor(), "Fish Audio")
         self.assertIn("api.fish.audio", post.call_args_list[1][0][0])

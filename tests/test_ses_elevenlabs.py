@@ -36,7 +36,7 @@ class TestSesElevenLabs(unittest.TestCase):
 
         cikti = self.tmp_path / "test_adam.mp3"
         with patch("src.ses.ses_suresi_ogren", return_value=14.5):
-            res = ses.metin_seslendir("Hisseli tapuda feragatname yoksa payınız gider.", cikti_yolu=cikti)
+            res = ses.metin_seslendir("Hisseli tapuda feragatname yoksa payınız gider.", cikti_yolu=cikti, elevenlabs_aktif=True)
 
         self.assertIsNotNone(res)
         self.assertTrue(cikti.exists())
@@ -47,7 +47,7 @@ class TestSesElevenLabs(unittest.TestCase):
     @patch("src.ses.config.env_al", return_value=None)
     def test_metin_seslendir_api_key_yok(self, mock_env):
         """ELEVENLABS_API_KEY tanımlı değilse None döner ve çökmez."""
-        res = ses.metin_seslendir("Herhangi bir metin")
+        res = ses.metin_seslendir("Herhangi bir metin", elevenlabs_aktif=True)
         self.assertIsNone(res)
 
     @patch("src.ses.requests.post")
@@ -62,7 +62,7 @@ class TestSesElevenLabs(unittest.TestCase):
         mock_post.return_value = fake_resp
 
         cikti = self.tmp_path / "test_fail.mp3"
-        res = ses.metin_seslendir("Hisseli tapu", cikti_yolu=cikti)
+        res = ses.metin_seslendir("Hisseli tapu", cikti_yolu=cikti, elevenlabs_aktif=True)
         self.assertIsNone(res)
         # 402 durumunda break yaptığı için yalnızca 1 kere çağrılmalı
         self.assertEqual(mock_post.call_count, 1)
@@ -84,7 +84,7 @@ class TestSesElevenLabs(unittest.TestCase):
         mock_post.side_effect = [resp_el, resp_fish]
 
         cikti = self.tmp_path / "test_fallback.mp3"
-        res = ses.metin_seslendir("Hisseli tapu devri hakkında bilgi.", cikti_yolu=cikti)
+        res = ses.metin_seslendir("Hisseli tapu devri hakkında bilgi.", cikti_yolu=cikti, elevenlabs_aktif=True)
 
         self.assertIsNotNone(res)
         self.assertEqual(res, cikti)
@@ -104,7 +104,7 @@ class TestSesElevenLabs(unittest.TestCase):
         mock_post.return_value = resp_fish
 
         cikti = self.tmp_path / "test_fish_only.mp3"
-        res = ses.metin_seslendir("Silivri arsa rayiç bedeli.", cikti_yolu=cikti)
+        res = ses.metin_seslendir("Silivri arsa rayiç bedeli.", cikti_yolu=cikti, elevenlabs_aktif=True)
 
         self.assertIsNotNone(res)
         self.assertEqual(res, cikti)
@@ -122,7 +122,7 @@ class TestSesElevenLabs(unittest.TestCase):
 
         cikti = self.tmp_path / "test_kesme.mp3"
         with patch("src.ses.ses_suresi_ogren", return_value=5.0):
-            ses.metin_seslendir("Ahmet Aksoy'un kararı Silivri'de açıklandı.", cikti_yolu=cikti)
+            ses.metin_seslendir("Ahmet Aksoy'un kararı Silivri'de açıklandı.", cikti_yolu=cikti, elevenlabs_aktif=True)
 
         self.assertEqual(mock_post.call_count, 1)
         gonderilen_metin = mock_post.call_args[1]["json"]["text"]

@@ -10,6 +10,7 @@ değil; "telifsiz" olduğu doğrulanamadı.
 
 from __future__ import annotations
 
+import base64
 import logging
 import os
 import random
@@ -208,17 +209,265 @@ def ses_sec(tercih: Optional[str] = None) -> Optional[Path]:
 
 DEFAULT_ELEVENLABS_VOICE_ID = "KAGDtM2gzDrjWlUp2KNe"  # Ana haber spikeri — eleven_v4 doğal Türkçe spiker tonu
 DEFAULT_FISH_VOICE_ID = "a6d624c6b8de45d2b89eb0da9a691872"  # Mazlum Kiper sesi (tok, vakur Türkçe haber/anlatıcı)
+DEFAULT_GEMINI_TTS_MODEL = "gemini-3.8-flash-tts"
+DEFAULT_GEMINI_TTS_YEDEK_MODEL = "gemini-3.8-flash-lite-tts"
+DEFAULT_GEMINI_TTS_SES = "Orus"
+DEFAULT_GEMINI_TTS_STIL = (
+    "serious, authoritative Turkish real estate and news anchor, crisp articulation, steady broadcast cadence"
+)
+DEFAULT_GEMINI_TTS_HIZ = 1.10
 
-SON_KULLANILAN_MOTOR: str = "ElevenLabs"
+_VARSAYILAN_GEMINI_SES_HARITASI: Dict[str, Dict[str, str]] = {
+    "kriz": {
+        "ses": "Orus",
+        "stil": "urgent, serious Turkish breaking news anchor, heightened tension, crisp articulation, punchy emphasis",
+    },
+    "haber": {
+        "ses": "Orus",
+        "stil": "serious, authoritative Turkish news anchor, heightened clarity, crisp articulation, punchy emphasis",
+    },
+    "ekonomi": {
+        "ses": "Orus",
+        "stil": "measured, sharp, analytical Turkish financial and real estate market anchor, clear steady broadcast pace",
+    },
+    "mevzuat": {
+        "ses": "Orus",
+        "stil": "measured, authoritative Turkish property law and real estate specialist, clear steady broadcast cadence",
+    },
+    "rehber": {
+        "ses": "Kore",
+        "stil": "confident, warm, crystal-clear Turkish female real estate advisor and presenter, steady pace",
+    },
+    "sozluk": {
+        "ses": "Kore",
+        "stil": "confident, warm, crystal-clear Turkish female educator explaining real estate concepts, clear diction",
+    },
+    "varsayilan": {
+        "ses": DEFAULT_GEMINI_TTS_SES,
+        "stil": DEFAULT_GEMINI_TTS_STIL,
+    },
+}
+
+SON_KULLANILAN_MOTOR: str = "Gemini TTS"
 
 
 def son_kullanilan_motor() -> str:
-    """Son başarılı seslendirmede kullanılan TTS motorunu döner ('ElevenLabs' veya 'Fish Audio')."""
+    """Son başarılı seslendirmede kullanılan TTS motorunu döner ('Gemini TTS', 'ElevenLabs' veya 'Fish Audio')."""
     return SON_KULLANILAN_MOTOR
 
 
 def _ses_ayari(anahtar: str, varsayilan: Any = None) -> Any:
     return config.ayar_al(f"seslendirme.{anahtar}", varsayilan)
+
+
+def _elevenlabs_aktif_mi(elevenlabs_aktif: Optional[bool] = None) -> bool:
+    """Aktif TTS motoru ElevenLabs mı? Açık parametre verilmişse onu döner."""
+    if elevenlabs_aktif is not None:
+        return bool(elevenlabs_aktif)
+    el_flag = _ses_ayari("elevenlabs_aktif", None)
+    if el_flag is not None:
+        return bool(el_flag)
+    motor = str(_ses_ayari("motor", "") or "").strip().lower()
+    if motor == "gemini":
+        return False
+    return True
+
+
+def gemini_ses_sec(veri: Optional[Dict[str, Any]] = None) -> tuple[str, str]:
+    """İçerik türü/kategorisine göre (gemini_ses_adi, speech_metadata_style) döner."""
+    tur = ""
+    kategori = ""
+    baslik = ""
+    ozet = ""
+    onem = 0
+    if isinstance(veri, dict) and veri:
+        tur = str(veri.get("format_turu") or veri.get("format") or veri.get("bicim") or "").strip().lower()
+        kategori = str(veri.get("kategori") or veri.get("kategori_kodu") or "").strip().lower()
+        baslik = str(
+            veri.get("manset") or veri.get("ig_baslik") or veri.get("orijinal_baslik")
+            or veri.get("terim") or veri.get("soru") or ""
+        )
+        ozet = str(
+            veri.get("spot") or veri.get("slayt_ozet") or veri.get("tanim_metni")
+            or veri.get("tanim") or veri.get("orijinal_ozet") or ""
+        )
+        try:
+            onem = int(veri.get("onem_puani") or 0)
+        except (TypeError, ValueError):
+            onem = 0
+
+    metin = f"{baslik} {ozet}"
+    anahtar = "varsayilan"
+    if isinstance(veri, dict) and veri:
+        if _kalip_var_mi(metin, _KRIZ_KELIMELERI) or onem >= 9:
+            anahtar = "kriz"
+        elif tur in ("sozluk", "sozluk_uret") or ("terim" in veri and ("tanim_metni" in veri or "tanim" in veri)):
+            anahtar = "sozluk"
+        elif tur in ("nedir_dogrusu", "dogrusu", "yaygin_yanlis", "net_cevap", "soru", "kim_hakli", "b1", "rehber"):
+            anahtar = "rehber"
+        elif _kalip_var_mi(metin, _PIYASA_KELIMELERI) or any(x in kategori for x in ("ekonomi", "finans", "kredi", "yatirim")):
+            anahtar = "ekonomi"
+        elif tur in ("vaka", "emsal_karar") or _kalip_var_mi(metin, _ARASTIRMA_KELIMELERI) or any(x in kategori for x in ("tapu", "imar", "hukuk", "s1", "s2", "s3")):
+            anahtar = "mevzuat"
+        elif _haber_mi(veri):
+            anahtar = "haber"
+
+    g_cfg = _ses_ayari("gemini_tts", {}) or {}
+    if not isinstance(g_cfg, dict):
+        g_cfg = {}
+    harita = g_cfg.get("ses_haritasi") if isinstance(g_cfg.get("ses_haritasi"), dict) else {}
+    secim = harita.get(anahtar) if isinstance(harita.get(anahtar), dict) else None
+    if not secim:
+        secim = _VARSAYILAN_GEMINI_SES_HARITASI.get(anahtar, _VARSAYILAN_GEMINI_SES_HARITASI["varsayilan"])
+    vars_ses = str(g_cfg.get("varsayilan_ses") or DEFAULT_GEMINI_TTS_SES)
+    vars_stil = str(g_cfg.get("varsayilan_stil") or DEFAULT_GEMINI_TTS_STIL)
+    return str(secim.get("ses") or vars_ses), str(secim.get("stil") or vars_stil)
+
+
+def _wav_mp3_yap(wav_yolu: Path, mp3_yolu: Path, hiz: float = 1.0) -> bool:
+    """Gemini WAV çıktısını FFmpeg ile opsiyonel atempo hızlandırarak 128k MP3'e çevirir."""
+    komut = [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-i", str(wav_yolu)]
+    if abs(hiz - 1.0) > 0.01:
+        komut += ["-filter:a", f"atempo={hiz:.2f}"]
+    komut += ["-c:a", "libmp3lame", "-b:a", "128k", str(mp3_yolu)]
+    try:
+        r = subprocess.run(komut, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return r.returncode == 0 and mp3_yolu.exists() and mp3_yolu.stat().st_size > 500
+    except Exception as e:
+        log.warning("WAV->MP3 dönüşümü başarısız: %s", e)
+        return False
+
+
+def _gemini_tts_anahtarlari() -> List[str]:
+    """Tanımlı Gemini API anahtarlarını sırayla döner (tekrarsız)."""
+    anahtarlar: List[str] = []
+    for ad in ("GEMINI_API_KEY", "GEMINI_API_KEY_YEDEK", "GEMINI_API_KEY_YEDEK2"):
+        val = str(config.env_al(ad) or "").strip()
+        if val and val not in anahtarlar:
+            anahtarlar.append(val)
+    return anahtarlar
+
+
+def gemini_tts_seslendir(
+    metin: str,
+    cikti_yolu: Optional[Path] = None,
+    veri: Optional[Dict[str, Any]] = None,
+    baslik: Optional[str] = None,
+    ozet: Optional[str] = None,
+    ses_adi: Optional[str] = None,
+    stil: Optional[str] = None,
+    hiz: Optional[float] = None,
+) -> Optional[Path]:
+    """Metni Gemini 3.8 Flash TTS (`POST /v1beta/interactions`) ile seslendirir.
+
+    `baslik` ve `ozet` ayrı verilirse 2 `content` bloğu ve `speech_metadata.style` +
+    `<short pause>` ile vurucu açılış ve dengeli devam tonu uygulanır.
+    `429` veya geçici hatada yedek modele (`gemini-3.8-flash-lite-tts`) düşer;
+    `401/403` hatasında hemen durur.
+    """
+    anahtarlar = _gemini_tts_anahtarlari()
+    if not anahtarlar:
+        log.info("GEMINI_API_KEY yok, Gemini TTS atlanıyor.")
+        return None
+
+    g_cfg = _ses_ayari("gemini_tts", {}) or {}
+    if not isinstance(g_cfg, dict):
+        g_cfg = {}
+
+    secilen_ses, secilen_stil = gemini_ses_sec(veri)
+    aktif_ses = str(ses_adi or secilen_ses or DEFAULT_GEMINI_TTS_SES)
+    aktif_stil = str(stil or secilen_stil or DEFAULT_GEMINI_TTS_STIL)
+    ana_model = str(g_cfg.get("model") or DEFAULT_GEMINI_TTS_MODEL)
+    yedek_model = str(g_cfg.get("yedek_model") or DEFAULT_GEMINI_TTS_YEDEK_MODEL)
+    modeller = list(dict.fromkeys([m for m in (ana_model, yedek_model) if m]))
+    aktif_hiz = float(hiz) if hiz is not None else float(g_cfg.get("hiz") or DEFAULT_GEMINI_TTS_HIZ)
+
+    def _hazir(s: str, es_ekle: bool = False) -> str:
+        temiz_s = (s or "").strip()
+        if not temiz_s:
+            return ""
+        if es_ekle and ": " in temiz_s:
+            temiz_s = temiz_s.replace(": ", "... <short pause> ", 1)
+        return temiz_s
+
+    icerik: List[Dict[str, Any]] = []
+    if baslik and ozet and baslik.strip() and ozet.strip():
+        icerik.append({
+            "type": "text",
+            "text": _hazir(baslik, es_ekle=True),
+            "annotations": [{
+                "type": "speech_metadata",
+                "style": f"{aktif_stil}, heightened tension, punchy opening lead",
+            }],
+        })
+        icerik.append({
+            "type": "text",
+            "text": f"<short pause> {_hazir(ozet)}",
+            "annotations": [{
+                "type": "speech_metadata",
+                "style": "measured, authoritative Turkish news and real estate anchor, clear steady broadcast cadence",
+            }],
+        })
+    else:
+        icerik.append({
+            "type": "text",
+            "text": _hazir(metin, es_ekle=True),
+            "annotations": [{"type": "speech_metadata", "style": aktif_stil}],
+        })
+
+    if not any(p["text"] for p in icerik):
+        return None
+
+    if cikti_yolu is None:
+        cikti_yolu = config.yol_al(f"data/output/ses_gemini_{os.getpid()}_{int(time.time() * 1000)}.mp3")
+    hedef = Path(cikti_yolu)
+    hedef.parent.mkdir(parents=True, exist_ok=True)
+    wav_gecici = hedef.with_suffix(".wav")
+    url = "https://generativelanguage.googleapis.com/v1beta/interactions"
+    api_key = anahtarlar[0]
+    headers = {"x-goog-api-key": api_key, "Content-Type": "application/json"}
+
+    try:
+        for model_id in modeller:
+            payload = {
+                "model": model_id,
+                "input": [{"type": "user_input", "content": icerik}],
+                "response_format": {"type": "audio"},
+                "generation_config": {"speech_config": [{"voice": aktif_ses}]},
+            }
+            for deneme in range(1, 3):
+                try:
+                    log.info("🎙️ Gemini TTS (model=%s, ses=%s, deneme %d/2): %s...", model_id, aktif_ses, deneme, icerik[0]["text"][:45])
+                    r = requests.post(url, headers=headers, json=payload, timeout=60)
+                    if r.status_code == 200:
+                        b64 = None
+                        for st in (r.json() or {}).get("steps", []):
+                            if st.get("type") == "model_output":
+                                for c in st.get("content", []):
+                                    if c.get("type") == "audio" and c.get("data"):
+                                        b64 = c["data"]
+                        if b64:
+                            wav_gecici.write_bytes(base64.b64decode(b64))
+                            ok = _wav_mp3_yap(wav_gecici, hedef, hiz=aktif_hiz)
+                            wav_gecici.unlink(missing_ok=True)
+                            if ok:
+                                log.info(
+                                    "Gemini TTS başarılı: %s (model=%s, ses=%s, hiz=%.2f, %.1f sn, %d B)",
+                                    hedef.name, model_id, aktif_ses, aktif_hiz, ses_suresi_ogren(hedef), hedef.stat().st_size,
+                                )
+                                return hedef
+                    log.warning("Gemini TTS hatası (%s deneme %d/2) [%s]: %s", model_id, deneme, r.status_code, r.text[:160])
+                    if r.status_code in (401, 403):
+                        return None
+                    if r.status_code == 429:
+                        break  # kota: hemen yedek modele düş
+                except Exception as e:
+                    log.warning("Gemini TTS isteği başarısız (%s deneme %d/2): %s", model_id, deneme, e)
+                if deneme < 2:
+                    time.sleep(1.5)
+    finally:
+        wav_gecici.unlink(missing_ok=True)
+    return None
 
 
 def _hizlandir_atempo(ses_yolu: Path, hiz: float) -> None:
@@ -359,14 +608,20 @@ def metin_seslendir(
     cikti_yolu: Optional[Path] = None,
     hiz: Optional[float] = None,
     ton_etiketi: Optional[str] = None,
+    veri: Optional[Dict[str, Any]] = None,
+    baslik: Optional[str] = None,
+    ozet: Optional[str] = None,
+    elevenlabs_aktif: Optional[bool] = None,
 ) -> Optional[Path]:
-    """Metni ElevenLabs veya Fish Audio ile seslendirir (ses ve ayarlar config.yaml › seslendirme).
+    """Metni aktif TTS motoru ile seslendirir (ses ve ayarlar config.yaml › seslendirme).
+
+    Varsayılan (`motor: "gemini"` / `elevenlabs_aktif: false`): Gemini 3.8 Flash TTS
+    (→ Flash-Lite TTS → Fish Audio son yedeği).
+    `elevenlabs_aktif: true` ise ElevenLabs → Fish Audio yolu çalışır.
 
     Metin önce okunus.okunusa_cevir'den geçer: "Hz." hazreti, "1/5000" beş binde
     bir, "KDV" ka de ve okunur; okunus.ses_icin_kesme_kaynat ile özel isim kesme
     işaretleri birleştirilir ("Aksoy'un" -> "Aksoyun").
-    Öncelikle ElevenLabs denenir; yetki/kota hatasında (401/402/invalid_api_key) veya
-    ElevenLabs anahtarı yoksa Fish Audio S2.1 fallback motoruna geçilir.
     """
     global SON_KULLANILAN_MOTOR
     ham_metin = (metin or "").strip()
@@ -380,9 +635,12 @@ def metin_seslendir(
         bas_etiket = bas_etiket or m_etiket.group(1).strip()
         ham_metin = m_etiket.group(2).strip()
 
+    def _okunus_hazirla(s: str) -> str:
+        t = okunus.tek_harfleri_belirginlestir(okunus.okunusa_cevir(s))
+        return okunus.ses_icin_kesme_kaynat(t)
+
     # Okunuş, sonra tek harfin tırnağı ve özel isim kesme kaynaştırması
-    temiz_metin = okunus.tek_harfleri_belirginlestir(okunus.okunusa_cevir(ham_metin))
-    temiz_metin = okunus.ses_icin_kesme_kaynat(temiz_metin)
+    temiz_metin = _okunus_hazirla(ham_metin)
     if not temiz_metin:
         return None
 
@@ -390,6 +648,28 @@ def metin_seslendir(
         cikti_yolu = config.yol_al(f"data/output/ses_{os.getpid()}_{int(time.time() * 1000)}.mp3")
     cikti_yolu = Path(cikti_yolu)
     cikti_yolu.parent.mkdir(parents=True, exist_ok=True)
+
+    # --- 1) Gemini 3.8 Flash TTS (varsayılan motor; ElevenLabs pasif) ---
+    if not _elevenlabs_aktif_mi(elevenlabs_aktif):
+        t_baslik = _okunus_hazirla(baslik) if baslik else None
+        t_ozet = _okunus_hazirla(ozet) if ozet else None
+        g_yol = gemini_tts_seslendir(
+            temiz_metin,
+            cikti_yolu=cikti_yolu,
+            veri=veri,
+            baslik=t_baslik,
+            ozet=t_ozet,
+            ses_adi=ses_id,
+            hiz=hiz,
+        )
+        if g_yol:
+            SON_KULLANILAN_MOTOR = "Gemini TTS"
+            return g_yol
+        fish_yol = fish_audio_seslendir(temiz_metin, cikti_yolu=cikti_yolu, hiz=hiz)
+        if fish_yol:
+            SON_KULLANILAN_MOTOR = "Fish Audio"
+            return fish_yol
+        return None
 
     api_key = config.env_al("ELEVENLABS_API_KEY")
     if api_key:
@@ -476,14 +756,10 @@ def _haber_mi(veri: Dict[str, Any]) -> bool:
     return str(veri.get("format_turu") or "").lower() in _HABER_TURLERI or veri.get("bicim") in ("haber", "B5")
 
 
-def kapak_seslendirme_metni(veri: Optional[Dict[str, Any]]) -> Optional[str]:
-    """Kapakta YAZAN metin: çoğu biçimde manşet + spot.
-
-    Başlık/etiket okunmaz. Nedir Doğrusu'nda yalnızca doğrusu okunur: yanlış
-    inanış etiketsiz okununca doğru bilgi gibi duyulur (sıfır tolerans).
-    """
+def _kapak_seslendirme_listesi(veri: Optional[Dict[str, Any]]) -> List[str]:
+    """Kapakta okunacak tekrarsız cümle listesi (ortak çekirdek)."""
     if not isinstance(veri, dict):
-        return None
+        return []
     tur = str(veri.get("format_turu") or veri.get("format") or "").lower()
     manset = _ilk(veri.get("manset"), " ".join(
         x for x in (veri.get("manset_parca_1"), veri.get("manset_vurgu"), veri.get("manset_parca_2"))
@@ -514,7 +790,24 @@ def kapak_seslendirme_metni(veri: Optional[Dict[str, Any]]) -> Optional[str]:
         if any(p.lower().rstrip(".") in c.lower() for c in cumleler):
             continue  # manşet spotun içinde aynen geçiyorsa iki kez okunmaz
         cumleler.append(p)
-    return " ".join(cumleler) or None
+    return cumleler
+
+
+def kapak_seslendirme_metni(veri: Optional[Dict[str, Any]]) -> Optional[str]:
+    """Kapakta YAZAN metin: çoğu biçimde manşet + spot.
+
+    Başlık/etiket okunmaz. Nedir Doğrusu'nda yalnızca doğrusu okunur: yanlış
+    inanış etiketsiz okununca doğru bilgi gibi duyulur (sıfır tolerans).
+    """
+    return " ".join(_kapak_seslendirme_listesi(veri)) or None
+
+
+def kapak_seslendirme_parcalari(veri: Optional[Dict[str, Any]]) -> tuple[Optional[str], Optional[str]]:
+    """Gemini çok turlu `speech_metadata` için (açılış, devam) ikilisi; tek parçaysa (None, None)."""
+    cumleler = _kapak_seslendirme_listesi(veri)
+    if len(cumleler) < 2:
+        return None, None
+    return cumleler[0], " ".join(cumleler[1:])
 
 
 def kapanis_cagrisi(veri: Optional[Dict[str, Any]]) -> Optional[str]:
@@ -524,8 +817,10 @@ def kapanis_cagrisi(veri: Optional[Dict[str, Any]]) -> Optional[str]:
 
 
 def _onbellekli_seslendir(metin: str) -> Optional[Path]:
-    """Kapanış çağrısı her videoda aynı: ses + ayar + metin aynıysa yeniden üretilmez."""
-    anahtar = hashlib.md5(repr((_ses_ayari("ses_id"), _ses_ayari("ayarlar"), metin)).encode()).hexdigest()[:16]
+    """Kapanış çağrısı her videoda aynı: motor + ses + ayar + metin aynıysa yeniden üretilmez."""
+    aktif_el = _elevenlabs_aktif_mi()
+    motor_anahtar = ("elevenlabs", _ses_ayari("ses_id"), _ses_ayari("ayarlar")) if aktif_el else ("gemini", _ses_ayari("gemini_tts", {}))
+    anahtar = hashlib.md5(repr((motor_anahtar, metin)).encode()).hexdigest()[:16]
     yol = config.yol_al(f"data/output/ses_onbellek/{anahtar}.mp3")
     if yol.exists() and yol.stat().st_size > 500:
         return yol
@@ -577,8 +872,12 @@ def anlatimli_video_uret(
     kapak_sesi = cagri_sesi = None
     try:
         metin = kapak_seslendirme_metni(veri)
+        baslik_p, ozet_p = kapak_seslendirme_parcalari(veri)
         etiket = ses_etiketi_sec(veri)
-        kapak_sesi = metin_seslendir(metin, ton_etiketi=etiket) if metin else None
+        kapak_sesi = (
+            metin_seslendir(metin, ton_etiketi=etiket, veri=veri, baslik=baslik_p, ozet=ozet_p)
+            if metin else None
+        )
         cagri = kapanis_cagrisi(veri) if kapak_sesi else None
         cagri_sesi = _onbellekli_seslendir(cagri) if cagri else None
     except Exception as e:
