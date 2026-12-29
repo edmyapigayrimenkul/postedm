@@ -138,15 +138,13 @@ class TestTipografiVeSatirBolme(unittest.TestCase):
         alan_w = 520
         manset = "İstanbul-Ümraniye-Ataşehir-Göztepe-Kadıköy hattında yeni dönem"
         font, satirlar, _ = haber_tasarim._basligi_yerlestir(manset, self.draw, alan_w, 520)
-        # Hiçbir satır kelimenin harf ortasında bitmemeli
-        for s in satirlar[:-1]:
-            if "-" in s and not s.endswith("-"):
-                continue
-            self.assertTrue(
-                s.endswith("-") or (" " in manset and all(k in manset.split() for k in s.split())),
-                f"Beklenmeyen bölünme: {satirlar}",
-            )
+        # Hiçbir satır kelimenin harf ortasında bitmemeli (tire sınırlarından bölünebilir)
+        izinli_parcalar = {alt for kelime in manset.split() for alt in kelime.split("-") if alt}
         for s in satirlar:
+            self.assertTrue(
+                all(alt in izinli_parcalar for k in s.split() for alt in k.rstrip("-").split("-") if alt),
+                f"Kelime ortasından bölünme: {satirlar}",
+            )
             self.assertLessEqual(self.draw.textlength(s, font=font), alan_w)
 
     def test_cizim_kelimeyi_bol_ve_dinamik_font_boyutu(self):

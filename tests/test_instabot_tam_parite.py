@@ -493,6 +493,7 @@ class TestInstabotTamParite(unittest.TestCase):
                 agirlik=8,
             )
             with patch("src.config.test_modu", return_value=False), \
+                 patch("src.haber_oneri._acil_aninda_saat_uygun_mu", return_value=True), \
                  patch("src.telegram_bot.oto_yayin_modu_acik_mi", return_value=True), \
                  patch("src.telegram_bot.bot_duraklatildi_mi", return_value=(False, "")), \
                  patch("src.fetch_article.makale_metni_cek", return_value=""), \
