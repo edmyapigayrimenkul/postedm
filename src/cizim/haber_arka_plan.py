@@ -138,7 +138,7 @@ def _ai_editor_en_iyi_gorsel(haber: Dict[str, Any], link: str) -> Optional[Image
     secim_havuzu = (temiz or birlesik)[:6]
     karar2 = gorsel_denetim.en_iyi_gorseli_sec(secim_havuzu, **v_kw)
     if karar2 is None:
-        return _haber_sonuc_uygula(haber, max(secim_havuzu, key=skor), birincil_kaynak)
+        return _haber_sonuc_uygula(haber, yedek[0], birincil_kaynak, yedek[1]) if yedek else None
     sid2, sp2 = karar2.get("en_iyi_id", -1), int(karar2.get("en_iyi_puan") or 0)
     if isinstance(sid2, int) and 0 <= sid2 < len(secim_havuzu) and sp2 >= 5:
         return _haber_sonuc_uygula(haber, secim_havuzu[sid2], birincil_kaynak, karar2.get("odak_x_yuzde"))

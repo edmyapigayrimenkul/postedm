@@ -1956,14 +1956,14 @@ _FOTO_KONUSU = ("Habere uygun bir basın ya da temsili fotoğraf: gayrimenkul, k
                 "kent, ekonomi, finans, tapu ya da hukuk")
 
 
-def _foto_uygun_mu(foto: Image.Image, haber: Dict[str, Any], katman: str, bagla: bool) -> bool:
-    """Vision: fotoğraf açıkça konu dışıysa False. Soramazsa (kota, ağ, anahtar yok) True.
+_GUZERSIZ_KATMANLAR = {"web_haber", "kardeş haber", "kardes_haber"}
 
-    Yalnız kaynağı belirsiz katmanlar sorulur: kardeş haberin fotoğrafı başka bir olayı, stok araması
-    alakasız bir kareyi getirebiliyor. Haberin kendi sayfasındaki fotoğraf (og:image) yayıncının o haber
-    için seçtiği karedir; sorulmaz. `bagla`: haberin özetiyle çelişme de aranır (kardeş haber için).
-    Yanlış reddin bedeli düşük (kapak düz zeminde de iyi görünür), yanlış kabulün bedeli yüksek;
-    ama denetim akışı tıkamaz: model cevap vermezse fotoğraf kabul edilir.
+
+def _foto_uygun_mu(foto: Image.Image, haber: Dict[str, Any], katman: str, bagla: bool) -> bool:
+    """Vision: fotoğraf açıkça konu dışıysa False.
+
+    Ödünç alınan katmanlar (`_GUZERSIZ_KATMANLAR`: kardeş haber, web haber) Vision cevap veremezse
+    fail-closed (False) döner; stok/kendi haber katmanı akışı tıkamamak için fail-open (True) kalır.
     """
     try:
         from . import gorsel_denetim
@@ -1977,9 +1977,9 @@ def _foto_uygun_mu(foto: Image.Image, haber: Dict[str, Any], katman: str, bagla:
         sonuc = gorsel_denetim.gorseli_denetle(foto, baslik, konu=_FOTO_KONUSU, baglam=baglam)
     except Exception as e:  # noqa: BLE001 — denetim yüzünden kapak çizimi kırılmaz
         log.debug("Fotoğraf denetimi çalışmadı (%s): %s", katman, e)
-        return katman != "web_haber"
-    if not isinstance(sonuc, dict):
-        return katman != "web_haber"
+        return katman not in _GUZERSIZ_KATMANLAR
+    if not isinstance(sonuc, dict) or "konuyu_gosteriyor_mu" not in sonuc:
+        return katman not in _GUZERSIZ_KATMANLAR
     if sonuc.get("konuyu_gosteriyor_mu") is False or sonuc.get("baglam_uyuyor_mu") is False:
         log.warning("Vision %s fotoğrafını reddetti: %s", katman, str(sonuc.get("sebep") or "")[:140])
         return False

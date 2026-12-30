@@ -18,8 +18,8 @@ from unittest.mock import MagicMock, patch
 from PIL import Image, ImageDraw, ImageFilter
 
 from src import (db, fetch_article, fetch_photo, fetch_stock, fetch_web_image,
-                 gorsel_kalite, haber_tasarim as ht)
-from src.cizim import haber_arka_plan
+                 gorsel_denetim, gorsel_kalite, haber_tasarim as ht)
+from src.cizim import haber_arka_plan, kardes
 from src.telegram.akislar import onay_slayt
 
 
@@ -194,6 +194,72 @@ class TestGorselSecimInstabotParitesi(unittest.TestCase):
             onay_slayt.slaytlari_ciz(404, haber, json.loads(haber["detay_metni"]), "dailybrief")
         self.assertEqual(yakalanan.get("id"), 404)
         self.assertEqual(yakalanan.get("orijinal_url"), "https://ntv.com.tr/konut")
+
+    def test_kardes_eslestirme_genel_terim_ve_kaynak_kuyrugunu_eler(self):
+        # Vaka #6260: "Yapay zeka" veya yayıncı adı ("New Turk Post") üzerinden alakasız eşleşme olmamalı
+        baslik = "Yapay zeka riskli binaları tespit edecek: Türkiye'nin kentsel dönüşüm haritasında değişim — New Turk Post - نيو ترك بوست"
+        kelimeler, isimler = kardes.konu_imzasi(baslik)
+        self.assertNotIn("yapay", isimler)
+        self.assertNotIn("zeka", isimler)
+        self.assertNotIn("post", isimler)
+        self.assertNotIn("post", kelimeler)
+        self.assertIn("kentsel", kelimeler)
+        self.assertIn("dönüşüm", kelimeler)
+
+        with db._baglanti_al() as conn:
+            conn.executemany(
+                "INSERT INTO haberler (id, kaynak, orijinal_baslik, orijinal_url, eklenme_tarihi, durum) VALUES (?, ?, ?, ?, datetime('now'), 'yeni')",
+                [
+                    (701, "AA", 'TCMB\'den "Yapay Zeka Yatırımları Türkiye\'nin Küresel İhracattaki Payını Nasıl Etkiliyor?" analizi', "https://aa.com.tr/yz-ihracat"),
+                    (702, "Milliyet", "Yapay Zeka devleri Kongre karşısına çıkıyor: Musk, Zuckerberg, Altman", "https://milliyet.com.tr/yz-kongre"),
+                    (703, "New Turk Post", "4 Ocak karar günü: Türkiye'de kira artışını belirleyecek tek rakam — New Turk Post", "https://newturkpost.com/kira"),
+                    (704, "TRT Haber", "Kentsel dönüşüm kapsamında riskli binaların tespiti hızlanıyor", "https://trthaber.com/kentsel-donusum"),
+                ],
+            )
+            conn.commit()
+            bulunan = kardes.kardes_linkler(conn, {"id": 6260, "orijinal_baslik": baslik, "orijinal_url": "https://newturkpost.com/kd"})
+        self.assertIn("https://trthaber.com/kentsel-donusum", bulunan)
+        self.assertNotIn("https://aa.com.tr/yz-ihracat", bulunan)
+        self.assertNotIn("https://milliyet.com.tr/yz-kongre", bulunan)
+        self.assertNotIn("https://newturkpost.com/kira", bulunan)
+
+    def test_ai_editor_karar2_none_olursa_kardes_fotoyu_reddeder(self):
+        kardes_foto = _keskin_foto((1600, 900), (30, 130, 60))
+        haber = {
+            "id": 605,
+            "kaynak": "Yerel Site",
+            "orijinal_baslik": "Kentsel dönüşüm haritası değişiyor",
+            "orijinal_url": "https://yerel.example/kd",
+        }
+        with patch.object(haber_arka_plan, "_aday_havuzu_indir", side_effect=[
+            [],  # birincil sitede geçerli aday yok
+            [{"foto": kardes_foto, "kaynak": "AA", "url": "https://aa.com.tr/x.jpg", "alan": 1600 * 900}],
+        ]), \
+             patch("src.cizim.haber_arka_plan.kardes_linkler", return_value=["https://aa.com.tr/x"]), \
+             patch("src.cizim.kardes_foto.canli_kardes_linkler", return_value=[]), \
+             patch("src.gorsel_denetim.en_iyi_gorseli_sec", return_value=None):
+            secilen = haber_arka_plan._ai_editor_en_iyi_gorsel(haber, haber["orijinal_url"])
+        self.assertIsNone(secilen)
+        self.assertNotEqual(haber.get("gorsel_kaynagi"), "kardes_haber")
+
+    def test_vision_503_modeli_atlar_ve_timeout_siniri_14(self):
+        r503 = MagicMock(status_code=503, text="overloaded")
+        r200 = MagicMock(status_code=200, text="ok")
+        r200.json.return_value = {"candidates": [{"content": {"parts": [{"text": '{"konuyu_gosteriyor_mu": true, "baglam_uyuyor_mu": true, "filigran_veya_logo_var_mi": false, "fotografta_ne_var": "bina", "sebep": "ok"}'}]}}]}
+        with patch.object(gorsel_denetim, "_anahtarlar", return_value=["k1", "k2"]), \
+             patch("src.generate_text._anahtarlari_al", return_value=[("ANA", "k1"), ("YEDEK", "k2")]), \
+             patch.object(gorsel_denetim.requests, "post", side_effect=[r503, r200]) as m_post:
+            sonuc = gorsel_denetim.gorseli_denetle(
+                _keskin_foto((400, 300)),
+                "Kentsel dönüşüm",
+                ayarlar={"gemini": {"zaman_asimi": 90}},
+            )
+        self.assertIsNotNone(sonuc)
+        # 503 sonrası ikinci anahtarla aynı modeli denemeden doğrudan 2. modele geçmeli
+        self.assertEqual(m_post.call_count, 2)
+        self.assertIn(gorsel_denetim.MODELLER[0], m_post.call_args_list[0].args[0])
+        self.assertIn(gorsel_denetim.MODELLER[1], m_post.call_args_list[1].args[0])
+        self.assertLessEqual(m_post.call_args_list[0].kwargs["timeout"], 14)
 
 
 if __name__ == "__main__":

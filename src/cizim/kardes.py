@@ -5,6 +5,7 @@ src/cizim/kardes.py — Kardeş haber eşleştirme ve alternatif basın fotoğra
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from .. import db, secim
@@ -32,12 +33,26 @@ _GENEL_OZEL_HARIC = {
     "yili", "yılı", "yilinda", "yılında", "turkiye", "türkiye", "turk", "türk",
     "ocak", "subat", "şubat", "mart", "nisan", "mayis", "mayıs", "haziran",
     "temmuz", "agustos", "ağustos", "eylul", "eylül", "ekim", "kasim", "kasım", "aralik", "aralık",
+    "yapay", "zeka", "zekâ", "dijital", "kuresel", "küresel", "dunya", "dünya",
+    "son", "dakika", "flas", "flaş", "acil", "ozel", "özel", "buyuk", "büyük",
+    "kritik", "onemli", "önemli", "haber", "haberi", "post", "gazete", "gazetesi",
+    "tv", "analiz", "analizi", "rapor", "raporu", "ekonomisi", "sektorel", "sektörel",
 }
+
+
+def _baslik_kaynak_temizle(baslik: str) -> str:
+    """Başlık sonundaki yayıncı/kaynak kuyruğunu ('— Kaynak', '| Kaynak', '- Kaynak') temizler."""
+    metin = (baslik or "").strip()
+    if not metin:
+        return ""
+    metin = re.sub(r"\s+(?:—|–|\|)\s+.+$", "", metin).strip()
+    metin = re.sub(r"\s+-\s+[^-]{2,60}$", "", metin).strip()
+    return metin
 
 
 def konu_imzasi(baslik: str) -> Tuple[set[str], set[str]]:
     """Tekrar denetimi ve kardeş haber eşleştirmesi için anahtar kelimeler ve isimler."""
-    kelimeler, isimler = secim.konu_imzasi(baslik)
+    kelimeler, isimler = secim.konu_imzasi(_baslik_kaynak_temizle(baslik))
     temiz_kelimeler = {k for k in kelimeler if k not in ETKISIZ_KELIMELER and k not in _GENEL_OZEL_HARIC and not k.isdigit()}
     temiz_isimler = {i for i in isimler if i not in ETKISIZ_KELIMELER and i not in _GENEL_OZEL_HARIC}
     return temiz_kelimeler, temiz_isimler

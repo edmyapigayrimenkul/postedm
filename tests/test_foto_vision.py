@@ -199,12 +199,18 @@ class TestFotoZinciri(unittest.TestCase):
         self.assertEqual(stok.call_count, 2)  # sonsuz döngü yok
         self.assertNotIn("foto_yolu", haber)  # reddedilen kare diske sabitlenmez
 
-    def test_vision_soramazsa_fotograf_kabul_edilir(self):
+    def test_vision_soramazsa_kardes_reddedilir_stok_kabul_edilir(self):
         for vision in (None, {}, "metin", RuntimeError("kota")):
             with self.subTest(vision=vision):
                 kardes = _foto("yellow")
-                foto, _, _, _ = self._sec(kardes=(kardes, "x"), vision=[vision] if not isinstance(vision, Exception) else vision)
-                self.assertIs(foto, kardes)
+                foto, haber, _, stok = self._sec(
+                    kardes=(kardes, "x"),
+                    vision=[vision] if not isinstance(vision, Exception) else vision,
+                )
+                self.assertIsNot(foto, kardes)
+                self.assertNotIn("foto_atif", haber)
+                self.assertEqual(stok.call_count, 1)
+                self.assertIsNotNone(foto)  # stok katmanı fail-open kalır
 
     def test_istemde_baslik_ve_kardes_icin_baglam_vardir_stok_icin_yok(self):
         _, _, vision, _ = self._sec(kardes=(_foto("yellow"), "x"))

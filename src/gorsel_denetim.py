@@ -32,7 +32,7 @@ MODELLER = [
     "gemini-3.5-flash-lite",
     "gemini-3.8-flash",
 ]
-ZAMAN_ASIMI = 25
+ZAMAN_ASIMI = 14
 AZAMI_TOPLAM_SURE = 45
 
 UC_NOKTA = (
@@ -256,6 +256,10 @@ def _gemini_json_cagir(
                     log.warning("%s cevabı çözülemedi (%s): %s", etiket, model, e)
                     son_hata = f"cevap çözülemedi: {e}"
                     continue
+            if cevap.status_code == 503:
+                son_hata = "HTTP 503"
+                log.info("%s %s HTTP 503 (model yoğun), sonraki modele geçiliyor", etiket, model)
+                break
             if cevap.status_code == 429:
                 try:
                     if generate_text._gunluk_kota_hatasi(cevap.json()):
@@ -288,7 +292,7 @@ def gorseli_denetle(
 
     g = (ayarlar or {}).get("gemini", {}) or {}
     modeller = [m for m in dict.fromkeys([g.get("model"), *MODELLER]) if m]
-    zaman_asimi = g.get("zaman_asimi", ZAMAN_ASIMI)
+    zaman_asimi = min(ZAMAN_ASIMI, int(g.get("zaman_asimi", ZAMAN_ASIMI) or ZAMAN_ASIMI))
 
     try:
         veri = base64.b64encode(_kucult(foto)).decode("ascii")
@@ -338,7 +342,7 @@ def en_iyi_gorseli_sec(
 
     g = (ayarlar or {}).get("gemini", {}) or {}
     modeller = [m for m in dict.fromkeys([g.get("foto_editor_model") or g.get("model"), *MODELLER]) if m]
-    zaman_asimi = min(25, int(g.get("zaman_asimi", ZAMAN_ASIMI) or ZAMAN_ASIMI))
+    zaman_asimi = min(ZAMAN_ASIMI, int(g.get("zaman_asimi", ZAMAN_ASIMI) or ZAMAN_ASIMI))
 
     parts: List[Dict[str, Any]] = []
     gecerli_idler: List[int] = []
@@ -456,7 +460,7 @@ def gorsel_guvenligi_denetle(
     ]
     sonuc, son_hata = _gemini_json_cagir(
         parts, CEVAP_SEMASI_GUVENLIK, modeller, anahtarlar,
-        zaman_asimi=min(25, int(g.get("zaman_asimi", ZAMAN_ASIMI) or ZAMAN_ASIMI)),
+        zaman_asimi=min(ZAMAN_ASIMI, int(g.get("zaman_asimi", ZAMAN_ASIMI) or ZAMAN_ASIMI)),
         temperature=0.0, etiket="görsel güvenlik",
     )
     if not isinstance(sonuc, dict):
