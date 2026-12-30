@@ -68,6 +68,14 @@ def veritabanini_guncelle(b: YayinBaglami, sonuc: DagitimSonucu) -> None:
         if b.v_yolu and b.v_yolu.exists():
             guncelleme["video_yolu"] = str(b.v_yolu)
         db.haber_guncelle(int(b.ref_id), **guncelleme)
+        if basarili:
+            try:
+                from .. import gorsel_kalite
+                gorsel_kalite.son_kapak_hash_onayla(
+                    int(b.ref_id), b.slayt_yollari[0] if b.slayt_yollari else None
+                )
+            except Exception as de:  # noqa: BLE001
+                log.debug("Kapak dHash onaylanamadı (#%s): %s", b.ref_id, de)
         if basarili and b.tur == "haber":
             site_notu = site_taslagi_aktar(haber)
             if site_notu:

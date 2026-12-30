@@ -68,12 +68,17 @@ def _kaynak_adi_linkten(link: str) -> str:
 
 
 def _kaliteli_indir(url: str) -> Optional[Image.Image]:
-    from .. import gorsel_kalite
-    foto = stok._foto_indir_veya_ac(url)
-    if not foto:
-        return None
-    kaliteli, _ = gorsel_kalite.gorsel_kalite_denetle(foto)
-    return gorsel_kalite.kristal_netlestir(foto) if kaliteli else None
+    from .. import fetch_article, gorsel_kalite
+    adaylar = fetch_article.hd_gorsel_url_coz_listesi(url) if str(url or "").startswith("http") else [url]
+    for u in (adaylar or [url]):
+        foto = stok._foto_indir_veya_ac(u)
+        if not foto:
+            continue
+        kaliteli, _ = gorsel_kalite.gorsel_kalite_denetle(foto, dosya_boyutu_kb=float(foto.info.get("dosya_boyutu_kb") or 0.0))
+        if kaliteli:
+            # Ham RGB döner; tek geçişli netleştirme yalnız fotograftan_arkaplan içinde yapılır.
+            return foto
+    return None
 
 
 def _haber_gorseli_alternatifi(

@@ -62,10 +62,20 @@ def slaytlari_ciz(haber_id: int, haber: Dict[str, Any], otorite_verisi: Optional
             otorite_verisi["manset"] = haber.get("manset") or haber.get("orijinal_baslik")
         if not otorite_verisi.get("spot"):
             otorite_verisi["spot"] = haber.get("orijinal_ozet")
+        for _k in ("id", "orijinal_url", "odak_x_yuzde", "odak_kilitli", "gorsel_konu", "gorsel_baglam", "gorsel_ozne_tipi"):
+            if otorite_verisi.get(_k) in (None, "") and haber.get(_k) not in (None, ""):
+                otorite_verisi[_k] = haber.get(_k)
 
     dm_raw = str(haber.get("detay_metni") or "").strip()
     spot_val = haber.get("orijinal_ozet") or (dm_raw if not dm_raw.startswith("{") else "")
     veri_icin = {
+        "id": haber.get("id") or haber_id,
+        "orijinal_url": haber.get("orijinal_url"),
+        "odak_x_yuzde": haber.get("odak_x_yuzde"),
+        "odak_kilitli": haber.get("odak_kilitli"),
+        "gorsel_konu": haber.get("gorsel_konu"),
+        "gorsel_baglam": haber.get("gorsel_baglam"),
+        "gorsel_ozne_tipi": haber.get("gorsel_ozne_tipi"),
         "manset": haber.get("manset") or haber.get("orijinal_baslik", ""),
         "spot": spot_val,
         "kategori": haber.get("kategori") or "TAPU_VE_HUKUK",

@@ -83,6 +83,10 @@ def haberden_icerik_hazirla(haber: Dict[str, Any], brief: Dict[str, Any]) -> boo
         ig_caption=veri.get("caption_instagram"),
         threads_metin=veri.get("caption_threads"),
     )
+    if str(veri.get("gorsel_konu") or "").strip():
+        guncelle_kw["gorsel_konu"] = str(veri["gorsel_konu"]).strip()
+    if str(veri.get("gorsel_ozne_tipi") or "").strip().lower() in ("kisi", "kurum", "proje", "olay"):
+        guncelle_kw["gorsel_ozne_tipi"] = str(veri["gorsel_ozne_tipi"]).strip().lower()
     if isinstance(zengin_makale, str) and zengin_makale != (haber.get("makale_metni") or ""):
         if "[ÇOKLU AJANS" in zengin_makale or "[GÜNCEL BASIN TEYİT" in zengin_makale:
             guncelle_kw["makale_metni"] = zengin_makale

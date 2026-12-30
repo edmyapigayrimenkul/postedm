@@ -689,14 +689,60 @@ def haber_gorsel_adaylari_cek(link: str, zaman_asimi: int = 12, azami: int = 8) 
     return _corbadan_gorsel_adaylari(soup, link, azami=azami)
 
 
+def hd_gorsel_url_coz_listesi(u: str) -> list[str]:
+    """CDN küçük thumbnail URL'lerinden 1080p/4K ham basın fotoğrafı adaylarını üretir."""
+    if not u or not isinstance(u, str):
+        return []
+    u = u.strip()
+    if u.startswith("//"):
+        u = "https:" + u
+    if not u.startswith("http"):
+        return []
+
+    adaylar: list[str] = []
+
+    def _ekle(aday: str) -> None:
+        if aday and aday not in adaylar:
+            adaylar.append(aday)
+
+    # 1. Anadolu Ajansı thumbs_ öneklerini temizle
+    if "aa.com.tr" in u and "thumbs_" in u:
+        _ekle(re.sub(r"thumbs_[a-z0-9_]+_", "", u))
+
+    # 2. Büyük Türk haber sitelerinde kırpma sorgu parametrelerini kaldır
+    if any(d in u for d in ("ntv.com.tr", "hurriyet.com.tr", "milliyet.com.tr", "sozcu.com.tr",
+                            "haberturk.com", "cnnturk.com", "ekonomim.com", "dunya.com")) and "?" in u:
+        _ekle(u.split("?", 1)[0])
+
+    # 3. TRT Haber boyut kalıpları
+    if "trt.com.tr" in u or "trthaber" in u:
+        for kucuk in ("_640x360", "_800x450", "_1280x720"):
+            if kucuk in u:
+                _ekle(u.replace(kucuk, "_1920x1080"))
+                _ekle(u.replace(kucuk, ""))
+
+    # 4. WordPress boyut kırpıntıları (resim-300x200.jpg -> resim.jpg)
+    wp_ham = re.sub(r"-\d{3,4}x\d{3,4}(\.[a-zA-Z]{3,4})$", r"\1", u)
+    if wp_ham != u:
+        _ekle(wp_ham)
+
+    _ekle(u)
+    return adaylar
+
+
 def hd_gorsel_url_coz(url_veya_link: str) -> Optional[str]:
     """Herhangi bir görsel veya makale URL'sinden doğrudan en yüksek çözünürlüklü temiz görseli döner."""
     if not url_veya_link:
         return None
     u = url_veya_link.strip()
-    if any(u.lower().endswith(uz) for uz in (".jpg", ".jpeg", ".png", ".webp")):
-        return _temiz_url(u)
-    return og_gorseli_cek(u)
+    if any(uz in u.lower().split("?", 1)[0] for uz in (".jpg", ".jpeg", ".png", ".webp")):
+        liste = hd_gorsel_url_coz_listesi(_temiz_url(u))
+        return liste[0] if liste else _temiz_url(u)
+    og = og_gorseli_cek(u)
+    if not og:
+        return None
+    liste = hd_gorsel_url_coz_listesi(og)
+    return liste[0] if liste else og
 
 
 def olay_baglami_cek(baslik: str, zaman_asimi: int = 10) -> Optional[str]:

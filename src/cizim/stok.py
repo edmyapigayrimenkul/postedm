@@ -91,27 +91,36 @@ def _foto_indir_veya_ac(foto_url_veya_yol: str, deneme_adedi: int = 2) -> Option
             log.warning("Önbellekteki görsel açılamadı (%s): %s", yerel, e)
 
     if s.startswith(("http://", "https://")):
+        from .. import fetch_article
+        aday_urller = fetch_article.hd_gorsel_url_coz_listesi(s) or [s]
         headers = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"}
-        for deneme in range(1, deneme_adedi + 1):
-            try:
-                resp = requests.get(s, headers=headers, timeout=8)
-                if resp.status_code == 200:
-                    ct = (getattr(resp, "headers", None) or {}).get("Content-Type", "")
-                    if isinstance(ct, str) and "text/html" in ct.lower():
-                        _basarisiz_gorsel_urlleri.add(s)
-                        return None
-                    if len(resp.content) > 25 * 1024 * 1024:
-                        _basarisiz_gorsel_urlleri.add(s)
-                        return None
-                    with Image.open(io.BytesIO(resp.content)) as img:
-                        return ImageOps.exif_transpose(img).convert("RGB")
-                if resp.status_code in (404, 410, 403):
-                    _basarisiz_gorsel_urlleri.add(s)
-                    break
-            except Exception as e:
-                log.warning("Görsel indirme hatası (%s, deneme %d/%d): %s", s, deneme, deneme_adedi, e)
-            if deneme < deneme_adedi:
-                time.sleep(1)
+        en_iyi, en_buyuk_alan = None, 0
+        for u in aday_urller:
+            if u in _basarisiz_gorsel_urlleri:
+                continue
+            for deneme in range(1, deneme_adedi + 1):
+                try:
+                    resp = requests.get(u, headers=headers, timeout=8)
+                    if resp.status_code == 200:
+                        ct = (getattr(resp, "headers", None) or {}).get("Content-Type", "")
+                        if (isinstance(ct, str) and "text/html" in ct.lower()) or len(resp.content) > 25 * 1024 * 1024:
+                            _basarisiz_gorsel_urlleri.add(u); break
+                        with Image.open(io.BytesIO(resp.content)) as img:
+                            rgb = ImageOps.exif_transpose(img).convert("RGB")
+                            rgb.info["dosya_boyutu_kb"] = len(resp.content) / 1024.0
+                            if rgb.width * rgb.height > en_buyuk_alan:
+                                en_iyi, en_buyuk_alan = rgb, rgb.width * rgb.height
+                            if rgb.width >= 1920:
+                                return rgb
+                        break
+                    if resp.status_code in (400, 401, 403, 404, 410):
+                        _basarisiz_gorsel_urlleri.add(u); break
+                except Exception as e:
+                    log.warning("Görsel indirme hatası (%s, %d/%d): %s", u, deneme, deneme_adedi, e)
+                if deneme < deneme_adedi:
+                    time.sleep(1)
+        if en_iyi is not None:
+            return en_iyi
         _basarisiz_gorsel_urlleri.add(s)
         return None
 
@@ -196,26 +205,19 @@ def _temiz_arkaplan_al(
     son_kullanilan = []
     try:
         raw = db.ayar_oku("son_arkaplanlar")
-        if raw:
-            son_kullanilan = json.loads(raw)
-            if not isinstance(son_kullanilan, list):
-                son_kullanilan = []
+        veri = json.loads(raw) if raw else []
+        son_kullanilan = veri if isinstance(veri, list) else []
     except Exception:
         son_kullanilan = []
-
     if haric_tut:
         son_kullanilan.extend(haric_tut)
-
     mevcut_havuz = [b_ad for b_ad in havuz if config.yol_al(f"assets/backgrounds/{b_ad}").exists()] or havuz
     adaylar = [ad for ad in mevcut_havuz if ad not in son_kullanilan] or [ad for ad in mevcut_havuz if ad not in son_kullanilan[-2:]] or mevcut_havuz
-
     import hashlib
     idx = (int(hashlib.md5(str(tohum).encode("utf-8")).hexdigest(), 16) if tohum is not None else int(time.time() * 1000)) % len(adaylar)
     secilen_ad = adaylar[idx]
-
     try:
-        yeni_liste = [ad for ad in son_kullanilan if ad != secilen_ad] + [secilen_ad]
-        db.ayar_yaz("son_arkaplanlar", json.dumps(yeni_liste[-10:]))
+        db.ayar_yaz("son_arkaplanlar", json.dumps(([ad for ad in son_kullanilan if ad != secilen_ad] + [secilen_ad])[-10:]))
     except Exception:
         pass
 
@@ -232,17 +234,8 @@ def _temiz_arkaplan_al(
 
 def _perde_maskesi_smoothstep(genislik: int, yukseklik: int, bas: int, son: int) -> Image.Image:
     """Fotoğraftan koyu zemine pürüzsüz geçiş maskesi."""
-    seritler = []
     fark = max(1, son - bas)
-    for y in range(yukseklik):
-        if y <= bas:
-            v = 0
-        elif y >= son:
-            v = 255
-        else:
-            t = (y - bas) / fark
-            v = int(255 * (t * t * (3 - 2 * t)))
-        seritler.append(v)
+    seritler = [0 if y <= bas else 255 if y >= son else int(255 * ((y - bas) / fark) ** 2 * (3 - 2 * (y - bas) / fark)) for y in range(yukseklik)]
     serit = Image.new("L", (1, yukseklik))
     serit.putdata(seritler)
     return serit.resize((genislik, yukseklik), Image.BILINEAR)

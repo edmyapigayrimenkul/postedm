@@ -1,13 +1,18 @@
 """
 src/fetch_stock.py — Pexels API ile Telifsiz Emlak & Mimari Stok Görsel Motoru
 
-Haberler ve editoryal içerikler için yüksek çözünürlüklü, dikey (portrait)
-gayrimenkul, arsa, tapu, konut ve mimari fotoğrafları temin eder.
+Instabot mimarisiyle hizalandı:
+- Önce dikey (portrait) ara; <3 sonuç varsa genel yüksek çözünürlüklü havuzu da tara
+- 4:5 orana yakınlık + çözünürlük puanlaması (`_aday_puani`)
+- `original` -> `large2x` -> `portrait` -> `large` master URL önceliği
+- Her adayda `gorsel_kalite_denetle`, dHash tekrar koruması ve haber bandı denetimi
 """
 
 from __future__ import annotations
 
+import hashlib
 import io
+import json as _json
 import logging
 from pathlib import Path
 from typing import Optional
@@ -37,73 +42,91 @@ VARSAYILAN_TERIMLER = {
 }
 
 
+def _aday_puani(foto: dict) -> int:
+    """4:5 dikey orana yakın ve yüksek çözünürlüklü fotoğrafları ödüllendirir."""
+    genislik, yukseklik = int(foto.get("width") or 0), int(foto.get("height") or 0)
+    if genislik == 0 and yukseklik == 0:
+        return 0
+    if (genislik < 1000 and yukseklik < 1000) or min(genislik, yukseklik) < 550:
+        return -1
+    oran = genislik / yukseklik
+    sapma = abs(oran - 0.8)
+    puan = max(0, int(40 - sapma * 50))
+    puan += min(30, (genislik * yukseklik) // 1_000_000)
+    return puan
+
+
+def _pexels_sorgula(headers: dict, sorgu: str, dikey: bool, per_page: int = 15) -> list[dict]:
+    params = {"query": sorgu, "per_page": per_page, "locale": "en-US"}
+    if dikey:
+        params["orientation"] = "portrait"
+    try:
+        resp = requests.get(API_URL, headers=headers, params=params, timeout=TIMEOUT)
+        if resp.status_code == 200:
+            return resp.json().get("photos", []) or []
+        log.warning("Pexels API yanıt vermedi [%d]: %s", resp.status_code, resp.text[:120])
+    except Exception as e:
+        log.warning("Pexels arama hatası (%s, dikey=%s): %s", sorgu, dikey, e)
+    return []
+
+
 def stok_fotografi_ara(
     sorgu: str,
     kategori_kodu: Optional[str] = None,
     cikti_yolu: Optional[Path] = None,
     tohum: Optional[str] = None,
 ) -> Optional[Path]:
-    """
-    Pexels API'den dikey (portrait) telifsiz fotoğraf arar ve diske kaydeder.
-    """
+    """Pexels API'den puanlanmış ve kalite denetimli telifsiz fotoğraf arar ve diske kaydeder."""
     api_key = config.env_al("PEXELS_API_KEY")
     if not api_key:
         log.warning("PEXELS_API_KEY bulunamadı, stok görsel arama atlanıyor.")
         return None
 
-    # Sorguyu zenginleştir
-    arama_metni = sorgu.strip()
+    arama_metni = (sorgu or "").strip()
     if not arama_metni:
-        if kategori_kodu and kategori_kodu in VARSAYILAN_TERIMLER:
-            arama_metni = VARSAYILAN_TERIMLER[kategori_kodu]
-        else:
-            arama_metni = "real estate architecture land property"
+        arama_metni = VARSAYILAN_TERIMLER.get(kategori_kodu or "", "real estate architecture land property")
     elif len(arama_metni.split()) < 3 and kategori_kodu in VARSAYILAN_TERIMLER:
         arama_metni = f"{arama_metni} {VARSAYILAN_TERIMLER[kategori_kodu]}"
 
     headers = {"Authorization": api_key}
-    params = {
-        "query": arama_metni,
-        "orientation": "portrait",
-        # Geniş aday havuzu: ilk sonucu almak aynı konuya her gün aynı fotoğrafı getiriyordu
-        "per_page": 15,
-        "locale": "en-US",
-    }
-
     try:
-        resp = requests.get(API_URL, headers=headers, params=params, timeout=TIMEOUT)
-        if resp.status_code != 200:
-            log.warning("Pexels API yanıt vermedi [%d]: %s", resp.status_code, resp.text[:120])
-            return None
-
-        veri = resp.json()
-        photos = veri.get("photos", [])
+        photos = _pexels_sorgula(headers, arama_metni, dikey=True, per_page=15)
+        if len(photos) < 3:
+            gorulen_ids = {p.get("id") for p in photos}
+            for f in _pexels_sorgula(headers, arama_metni, dikey=False, per_page=15):
+                if f.get("id") not in gorulen_ids:
+                    photos.append(f)
+                    gorulen_ids.add(f.get("id"))
         if not photos:
-            # Fallback genel arama
-            params["query"] = "residential building exterior architecture"
-            resp2 = requests.get(API_URL, headers=headers, params=params, timeout=TIMEOUT)
-            if resp2.status_code == 200:
-                photos = resp2.json().get("photos", [])
-
+            photos = _pexels_sorgula(headers, "residential building exterior architecture", dikey=True, per_page=15)
         if not photos:
             log.info("Pexels'te uygun fotoğraf bulunamadı.")
             return None
 
-        # Son kullanılanları atla, kalanlardan tohumla kararlı seç
         from . import db, gorsel_kalite
-        import hashlib
-        import json as _json
         try:
             son = _json.loads(db.ayar_oku("son_pexels") or "[]")
         except (TypeError, ValueError):
             son = []
-        adaylar = [p for p in photos if p.get("id") not in son] or photos
-        baslangic_idx = int(hashlib.md5(str(tohum or arama_metni).encode("utf-8")).hexdigest(), 16) % len(adaylar) if tohum else 0
-        sirali_adaylar = adaylar[baslangic_idx:] + adaylar[:baslangic_idx]
+
+        puanli: list[tuple[int, dict]] = []
+        for p in photos:
+            sk = _aday_puani(p)
+            if sk >= 0:
+                puanli.append((sk, p))
+        if not puanli:
+            log.info("Pexels adayları boyut eşiğini geçemedi: %s", arama_metni)
+            return None
+
+        puanli.sort(key=lambda x: (x[1].get("id") in son, -x[0]))
+        en_iyi_adaylar = [p for _, p in puanli]
+        ust_havuz = en_iyi_adaylar[: min(len(en_iyi_adaylar), 6)]
+        bas_idx = int(hashlib.md5(str(tohum or arama_metni).encode("utf-8")).hexdigest(), 16) % len(ust_havuz) if tohum else 0
+        sirali_adaylar = ust_havuz[bas_idx:] + ust_havuz[:bas_idx] + en_iyi_adaylar[len(ust_havuz):]
 
         for secilen in sirali_adaylar:
-            src_dict = secilen.get("src", {})
-            foto_url = src_dict.get("large2x") or src_dict.get("portrait") or src_dict.get("large")
+            src_dict = secilen.get("src", {}) or {}
+            foto_url = src_dict.get("original") or src_dict.get("large2x") or src_dict.get("portrait") or src_dict.get("large")
             if not foto_url:
                 continue
 
@@ -111,31 +134,24 @@ def stok_fotografi_ara(
             if f_resp.status_code != 200 or len(f_resp.content) <= 5000:
                 continue
 
+            boyut_kb = len(f_resp.content) / 1024.0
             img = Image.open(io.BytesIO(f_resp.content))
             img = ImageOps.exif_transpose(img).convert("RGB")
 
-            # dHash ile mükerrer kontrolü
+            kaliteli, sebep = gorsel_kalite.gorsel_kalite_denetle(img, dosya_boyutu_kb=boyut_kb)
+            if not kaliteli:
+                log.info("Pexels adayı #%s kalite filtresine takıldı: %s", secilen.get("id"), sebep)
+                continue
+
             h = gorsel_kalite.dhash_hesapla(img)
             if h and db.gorsel_hash_benzer_mi(h, esik=6, gun_siniri=45):
-                log.info("Pexels fotoğrafı #%s son 45 günde kullanılmış benzer görselle eşleşti (dHash: %s), sıradaki deneniyor.", secilen.get("id"), h)
+                log.info("Pexels fotoğrafı #%s son 45 günde kullanılmış benzer görselle eşleşti, sıradaki deneniyor.", secilen.get("id"))
                 continue
 
-            # Haber bandı / ticker denetimi
-            bant_var, _ = gorsel_kalite.haber_banti_var_mi(img)
-            if bant_var:
-                log.info("Pexels fotoğrafında #%s şerit/bant tespit edildi, sıradaki deneniyor.", secilen.get("id"))
-                continue
-
-            if cikti_yolu is None:
-                foto_id = secilen.get("id", "stock")
-                hedef_p = config.yol_al(f"data/output/pexels_{foto_id}.jpg")
-            else:
-                hedef_p = Path(cikti_yolu)
-
+            hedef_p = Path(cikti_yolu) if cikti_yolu is not None else config.yol_al(f"data/output/pexels_{secilen.get('id', 'stock')}.jpg")
             hedef_p.parent.mkdir(parents=True, exist_ok=True)
             img.save(hedef_p, "JPEG", quality=92)
 
-            # dHash ve ID kaydı
             if h:
                 db.gorsel_hash_ekle(h, kaynak="pexels", ref_id=str(secilen.get("id")))
             try:

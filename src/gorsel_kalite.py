@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import logging
 from typing import Any, Tuple
-from PIL import Image, ImageFilter, ImageStat
+from PIL import Image, ImageChops, ImageFilter, ImageStat
 
 log = logging.getLogger(__name__)
 
@@ -76,7 +76,21 @@ def netlik_puani(img: Image.Image) -> float:
         gray = test_img.convert("L")
         edges = gray.filter(ImageFilter.FIND_EDGES)
         stat = ImageStat.Stat(edges)
-        varyans = stat.var[0] if stat.var else 0.0
+        varyans = float(stat.var[0]) if stat.var else 0.0
+
+        tw, th = edges.size
+        if tw >= 90 and th >= 90:
+            gw, gh = tw // 3, th // 3
+            odak_puanlari = []
+            for r in (0, 1):
+                for c in (0, 1, 2):
+                    hucre = edges.crop((c * gw, r * gh, (c + 1) * gw, (r + 1) * gh))
+                    h_stat = ImageStat.Stat(hucre)
+                    h_var = float(h_stat.var[0]) if h_stat.var else 0.0
+                    odak_puanlari.append(h_var * (0.68 if c == 1 else 0.55))
+            if odak_puanlari:
+                varyans = max(varyans, max(odak_puanlari))
+
         return float(varyans)
     except Exception as e:
         log.debug("Netlik puanı hesaplanamadı: %s", e)
@@ -88,7 +102,7 @@ def gorsel_kalite_denetle(
     dosya_boyutu_kb: float = 0.0,
     hedef_g: int = HEDEF_GENISLIK,
     hedef_y: int = HEDEF_YUKSEKLIK_FEED,
-    asgari_olcek: float = 0.45,
+    asgari_olcek: float = 0.39,
     asgari_netlik: float = ASGARI_NETLIK_PUANI,
 ) -> Tuple[bool, str]:
     """
@@ -223,8 +237,174 @@ def haber_banti_var_mi(img: Image.Image) -> Tuple[bool, str]:
 
 
 def kristal_netlestir(img: Image.Image) -> Image.Image:
-    """Fotoğrafa ince, profesyonel editoryal keskinlik kazandırır."""
-    return img.filter(ImageFilter.UnsharpMask(radius=1.2, percent=110, threshold=2))
+    """Tek geçişli, haloesuz ve doğal editoryal keskinleştirme (Instabot 3dbd4d2d)."""
+    return img.filter(ImageFilter.UnsharpMask(radius=0.8, percent=45, threshold=4))
+
+
+def yapay_buyutme_suphesi(img: Image.Image) -> bool:
+    """Yüksek boyutlu görünen ama küçük thumbnail'den büyütülmüş bloklu görselleri yakalar."""
+    try:
+        w, h = img.size
+        if w < 1200 or h < 600:
+            return False
+        g = img.convert("L")
+        merkez = g.crop((w // 4, h // 6, 3 * w // 4, 2 * h // 3))
+        mw, mh = merkez.size
+        if mw < 30 or mh < 30:
+            return False
+        e_full = ImageStat.Stat(merkez.filter(ImageFilter.FIND_EDGES)).mean[0]
+        if e_full <= 0.2:
+            return False
+        up = merkez.resize((max(1, mw // 3), max(1, mh // 3)), Image.BILINEAR).resize((mw, mh), Image.BILINEAR)
+        d_mean = ImageStat.Stat(ImageChops.difference(merkez, up)).mean[0]
+        if d_mean <= 0.3:
+            return False
+        detay_orani = d_mean / e_full
+        d1 = ImageChops.difference(merkez.crop((1, 0, mw, mh)), merkez.crop((0, 0, mw - 1, mh)))
+        ikiz = d1.point(lambda v: 255 if v <= 1 else 0)
+        sicrama = d1.point(lambda v: 255 if v >= 5 else 0)
+        basamak_img = ImageChops.darker(ikiz.crop((0, 0, mw - 2, mh)), sicrama.crop((1, 0, mw - 1, mh)))
+        basamak = (ImageStat.Stat(basamak_img).mean[0] / 255.0) if basamak_img else 0.0
+        return basamak >= 0.025 or detay_orani < 0.34
+    except Exception as e:
+        log.debug("Yapay büyütme denetimi başarısız: %s", e)
+        return False
+
+
+# ----------------------------------------------------------------------
+# 7 Günlük Algısal Hash (dHash) Ham Fotoğraf Tekrar Koruması
+# ----------------------------------------------------------------------
+DHASH_BENZERLIK_ESIGI = 8
+DHASH_AYAR_ANAHTARI = "son_kapak_dhash"
+DHASH_BEKLEYEN_ANAHTARI = "dhash_bekleyen"
+
+
+def son_kapak_hashleri_al(gun: int = 7, azami: int = 40) -> list[dict]:
+    """Son `gun` günde yayınlanan kapak görsellerinin dHash listesini okur."""
+    import json
+    from datetime import datetime, timedelta, timezone
+    from . import db
+
+    try:
+        ham = db.ayar_oku(DHASH_AYAR_ANAHTARI)
+        if not ham:
+            return []
+        kayitlar = json.loads(ham)
+        if not isinstance(kayitlar, list):
+            return []
+        esik_zaman = datetime.now(timezone.utc) - timedelta(days=gun)
+        taze = []
+        for k in kayitlar:
+            if not isinstance(k, dict) or not k.get("h"):
+                continue
+            ts_str = k.get("t") or ""
+            try:
+                ts = datetime.fromisoformat(ts_str.replace("Z", "+00:00"))
+                if ts.tzinfo is None:
+                    ts = ts.replace(tzinfo=timezone.utc)
+                if ts < esik_zaman:
+                    continue
+            except Exception:
+                pass
+            taze.append(k)
+        return taze[-azami:]
+    except Exception as e:
+        log.debug("son kapak dHash listesi okunamadı: %s", e)
+        return []
+
+
+def _son_kapak_hash_kaydet(haber_id: Any, h: str, gun: int = 7, azami: int = 40) -> None:
+    import json
+    from datetime import datetime, timezone
+    from . import db
+
+    if not h or haber_id is None:
+        return
+    try:
+        mevcut = [k for k in son_kapak_hashleri_al(gun=gun, azami=azami) if str(k.get("id")) != str(haber_id)]
+        mevcut.append({
+            "id": int(haber_id) if str(haber_id).isdigit() else str(haber_id),
+            "h": str(h),
+            "t": datetime.now(timezone.utc).isoformat(),
+        })
+        db.ayar_yaz(DHASH_AYAR_ANAHTARI, json.dumps(mevcut[-azami:], ensure_ascii=False))
+    except Exception as e:
+        log.debug("son kapak dHash kaydedilemedi: %s", e)
+
+
+def son_kapak_aday_hash_kaydet(haber_id: Any, img: Image.Image, azami: int = 30) -> None:
+    """Ham fotoğrafın (yazı/perde öncesi) dHash'ini bekleyen sözlüğe kaydeder."""
+    import json
+    from . import db
+
+    if img is None or haber_id is None:
+        return
+    try:
+        ham = db.ayar_oku(DHASH_BEKLEYEN_ANAHTARI)
+        mevcut = json.loads(ham) if ham else {}
+        if not isinstance(mevcut, dict):
+            mevcut = {}
+        mevcut.pop(str(haber_id), None)
+        mevcut[str(haber_id)] = dhash_hesapla(img)
+        while len(mevcut) > azami:
+            mevcut.pop(next(iter(mevcut)))
+        db.ayar_yaz(DHASH_BEKLEYEN_ANAHTARI, json.dumps(mevcut, ensure_ascii=False))
+    except Exception as e:
+        log.debug("bekleyen ham dHash kaydedilemedi: %s", e)
+
+
+def son_kapak_hash_onayla(haber_id: Any, yol: Any = None) -> None:
+    """Yayınlanan haberin bekleyen ham dHash'ini 7 günlük listeye taşır; yoksa dosyadan üretir."""
+    import json
+    from pathlib import Path
+    from . import db
+
+    if haber_id is None:
+        return
+    try:
+        ham = db.ayar_oku(DHASH_BEKLEYEN_ANAHTARI)
+        mevcut = json.loads(ham) if ham else {}
+        if isinstance(mevcut, dict) and str(haber_id) in mevcut:
+            h = mevcut.pop(str(haber_id))
+            db.ayar_yaz(DHASH_BEKLEYEN_ANAHTARI, json.dumps(mevcut, ensure_ascii=False))
+            _son_kapak_hash_kaydet(haber_id, h)
+            return
+    except Exception as e:
+        log.debug("bekleyen dHash onaylanamadı: %s", e)
+    if yol and Path(yol).exists():
+        try:
+            with Image.open(Path(yol)) as im:
+                im_rgb = im.convert("RGB")
+                w, h = im_rgb.size
+                bolge = im_rgb.crop((0, int(h * 0.24), w, int(h * 0.56))) if h >= 1200 else im_rgb
+                _son_kapak_hash_kaydet(haber_id, dhash_hesapla(bolge))
+        except Exception as e:
+            log.debug("kapak dosyasından dHash kaydedilemedi: %s", e)
+
+
+def gorsel_tekrar_mi(
+    img: Image.Image,
+    haber_id: Any = None,
+    esik: int = DHASH_BENZERLIK_ESIGI,
+    gun: int = 7,
+) -> Tuple[bool, str]:
+    """Aday ham fotoğrafın son `gun` günde yayınlanan kapaklarla aynı olup olmadığını kontrol eder."""
+    if img is None:
+        return False, ""
+    kayitlar = son_kapak_hashleri_al(gun=gun)
+    if not kayitlar:
+        return False, ""
+    try:
+        aday_hash = dhash_hesapla(img)
+        for k in reversed(kayitlar):
+            if haber_id is not None and str(k.get("id")) == str(haber_id):
+                continue
+            mesafe = dhash_mesafesi(aday_hash, k.get("h", ""))
+            if mesafe <= esik:
+                return True, f"#{k.get('id')} ile görsel benzerlik (dHash mesafe {mesafe}/{esik})"
+    except Exception as e:
+        log.debug("dHash tekrar kontrolü hatası: %s", e)
+    return False, ""
 
 
 def akilli_odak_x(img: Image.Image) -> float:

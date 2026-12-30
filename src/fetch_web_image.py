@@ -34,17 +34,36 @@ HEADERS = {
 # Görsel aramalarında filtrelenecek istenmeyen anahtar kelimeler
 ISTENMEYEN_TERIMLER = (
     "logo", "icon", "cartoon", "vector", "drawing", "caricature",
-    "chart", "graph", "diagram", "symbol", "avatar",
+    "chart", "graph", "diagram", "map", "flag", "symbol", "avatar",
     "thumbnail", "poster", "banner", "sticker", "form", "tablo",
-    "belge", "ilan", "dilekce", "resmigazete", "document"
+    "belge", "ilan", "dilekce", "resmigazete", "document",
+    "recipe", "tripe", "tarif", "yemek tarifi", "how to cook",
 )
 
-# Filigran basan ücretli stok siteleri ve taranmış ilan formları
+STOPWORDS = {
+    "ve", "ile", "icin", "için", "bu", "su", "şu", "o", "bir", "de", "da", "te", "ta",
+    "den", "dan", "ten", "tan", "ye", "ya", "e", "a", "ne", "mi", "mu", "mü", "mı",
+    "gibi", "kadar", "sonra", "once", "önce", "yeni", "son", "dakika", "flas", "flaş",
+    "haber", "haberi", "haberleri", "gorusme", "aciklama", "duyuru", "belli", "oldu",
+    "gelisme", "gelişme", "var", "yok", "iste", "işte", "cok", "çok", "en", "daha",
+    "gore", "göre", "karsi", "karşı", "iddiasi", "iddiası", "mesaji", "mesajı",
+    "aciklamasi", "açıklaması", "karari", "kararı", "fotograf", "fotoğraf", "resim",
+    "video", "goruntu", "görüntü", "fotograflari",
+}
+
+CLEAN_PREFIX_RE = re.compile(
+    r"^(?:son dakika|flaş gelişme|flaş|canlı|sıcak gelişme|resmen açıklandı|duyuruldu|dikkat|şok|özel haber)\s*[:!,-]?\s*",
+    re.IGNORECASE,
+)
+
+# Filigran basan ücretli stok siteleri, taranmış ilan formları ve alakasız yemek blogları
 YASAKLI_STOK_SITELERI = (
     "vecteezy", "shutterstock", "gettyimages", "alamy", "dreamstime",
     "istockphoto", "depositphotos", "123rf", "stockphoto", "freepik",
     "watermark", "pond5", "canva", "ilan.memurlar.net", "kamuilan",
-    "ilan.gov.tr", "advert/documents"
+    "ilan.gov.tr", "advert/documents",
+    "recipes.net", "thespruceeats.com", "chowhound.com", "allrecipes.com",
+    "foodnetwork.com", "yemek.com", "nefisyemektarifleri.com", "lezzet.com.tr",
 )
 
 
@@ -139,6 +158,12 @@ def fotograf_ara(
     tum_adaylar = []
     gorulen_urller = set()
 
+    sorgu_kelimeleri = set()
+    for s in sorgular:
+        for k in re.sub(r"['\"«»“”‘’:,!?()\[\]\-_/\\.]", " ", s.lower()).split():
+            if len(k) >= 3 and k not in STOPWORDS:
+                sorgu_kelimeleri.add(k)
+
     for sorgu in sorgular:
         if not sorgu or not str(sorgu).strip():
             continue
@@ -166,6 +191,9 @@ def fotograf_ara(
 
             baslik = (item.get("title") or "").lower()
             if any(yasak in baslik for yasak in ISTENMEYEN_TERIMLER):
+                continue
+
+            if sorgu_kelimeleri and not any(sk in baslik for sk in sorgu_kelimeleri):
                 continue
 
             gorulen_urller.add(img_url)
@@ -200,8 +228,8 @@ def fotograf_ara(
                     log.info("Web görsel adayı elendi (%s): %s", url, sebep)
                     continue
 
-                net_foto = gorsel_kalite.kristal_netlestir(foto.convert("RGB"))
-                gecerli_adaylar.append((net_foto, aday))
+                # Ham RGB saklanır; tek geçişli netleştirme yalnız fotograftan_arkaplan içinde yapılır.
+                gecerli_adaylar.append((foto.convert("RGB"), aday))
                 log.info("Webden temiz HD basın fotoğrafı onaylandı (%sx%s, %.1f KB): %s",
                          foto.width, foto.height, ham_boyut_kb, url)
                 break
@@ -233,3 +261,42 @@ def atif_metni(kayit: Optional[Dict[str, Any]]) -> str:
     if not alan or "." not in alan:
         return ""
     return f"Fotoğraf: {alan}"
+
+
+def akilli_haber_sorgulari(haber: Any) -> List[str]:
+    """Haber başlığı ve somut özneden (`gorsel_konu`) yüksek alakalı web basın arama kalıpları üretir."""
+    h_dict = dict(haber) if hasattr(haber, "keys") else (haber or {})
+    baslik = h_dict.get("orijinal_baslik") or h_dict.get("ig_baslik") or h_dict.get("manset") or h_dict.get("baslik") or ""
+    konu = str(h_dict.get("gorsel_konu") or "").strip()
+
+    sorgular: List[str] = []
+    if konu and len(konu) >= 3:
+        sorgular.append(konu)
+        sorgular.append(f"{konu} haber")
+
+    b_temiz = CLEAN_PREFIX_RE.sub("", str(baslik)).strip()
+    parcalar = list(b_temiz.partition(":")[::2]) if ":" in b_temiz else [b_temiz]
+    for p in parcalar:
+        kelimeler = re.sub(r"['\"«»“”‘’:,!?()\[\]\-_/\\.]", " ", p).split()
+        temiz = [k.strip() for k in kelimeler if len(k.strip()) > 1 and k.strip().lower() not in STOPWORDS]
+        if temiz:
+            if len(temiz) >= 3:
+                sorgular.append(" ".join(temiz[:4]))
+            sorgular.append(" ".join(temiz[:6]))
+
+    tekil: List[str] = []
+    gorulen = set()
+    for sq in sorgular:
+        st = sq.strip()
+        if st and st.lower() not in gorulen:
+            gorulen.add(st.lower())
+            tekil.append(st)
+    return tekil
+
+
+def haber_icin_fotograf(haber: Any, atlanacak: int = 0) -> Optional[Tuple[Image.Image, Dict[str, Any]]]:
+    """Haber için en alakalı web basın fotoğrafını indirip döner."""
+    sorgular = akilli_haber_sorgulari(haber)
+    if not sorgular:
+        return None
+    return fotograf_ara(sorgular, asgari_genislik=800, asgari_yukseklik=450, atlanacak=atlanacak)

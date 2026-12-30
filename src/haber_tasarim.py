@@ -634,6 +634,13 @@ def fotograftan_arkaplan(
       yerine, geniş kadrajıyla üst alana yerleştirir, arka plana yumuşak ambiyans ışıltısı verir
       ve alt metin alanına kesintisiz editoryal degrade ile eritir.
     """
+    # PIL .copy() özel attribute'ları siler ama .info sözlüğünü korur (Instabot 3dbd4d2d).
+    if (getattr(foto, "_arkaplan_islendi", False) or foto.info.get("arkaplan_islendi", False)) and foto.size == (genislik, yukseklik):
+        kopya = foto.copy()
+        kopya._arkaplan_islendi = True
+        kopya.info["arkaplan_islendi"] = True
+        return kopya
+
     foto = ImageOps.exif_transpose(foto).convert("RGB")
     f_genislik, f_yukseklik = foto.size
     foto_oran = f_genislik / f_yukseklik
@@ -700,8 +707,11 @@ def fotograftan_arkaplan(
     koyu_zemin = Image.new("RGB", (genislik, yukseklik), ZEMIN)
     canvas.paste(koyu_zemin, (0, 0), mask)
 
-    # 4. Kristal netleştirme
-    res = canvas.filter(ImageFilter.UnsharpMask(radius=1.2, percent=105, threshold=2))
+    # 4. Tek geçişli nazik kristal netleştirme (.info['arkaplan_islendi'] .copy() sonrası da korunur)
+    from . import gorsel_kalite
+    res = gorsel_kalite.kristal_netlestir(canvas)
+    res._arkaplan_islendi = True
+    res.info["arkaplan_islendi"] = True
     return res
 
 
@@ -1967,9 +1977,9 @@ def _foto_uygun_mu(foto: Image.Image, haber: Dict[str, Any], katman: str, bagla:
         sonuc = gorsel_denetim.gorseli_denetle(foto, baslik, konu=_FOTO_KONUSU, baglam=baglam)
     except Exception as e:  # noqa: BLE001 — denetim yüzünden kapak çizimi kırılmaz
         log.debug("Fotoğraf denetimi çalışmadı (%s): %s", katman, e)
-        return True
+        return katman != "web_haber"
     if not isinstance(sonuc, dict):
-        return True
+        return katman != "web_haber"
     if sonuc.get("konuyu_gosteriyor_mu") is False or sonuc.get("baglam_uyuyor_mu") is False:
         log.warning("Vision %s fotoğrafını reddetti: %s", katman, str(sonuc.get("sebep") or "")[:140])
         return False
@@ -2084,14 +2094,15 @@ def _stok_fotografi_sec(haber: Dict[str, Any], sira: int = 0) -> Optional[Image.
 
 
 def fotografi_sec(haber: Dict[str, Any], foto_yolu: Any, cikti_dizini: Path) -> Optional[Image.Image]:
-    """Kapak fotoğrafı zinciri: Telegram görsel tercihleri (`saf_editoryal`, `foto_kaynak`, `foto_degistir`)
-    + onaylanan fotoğraf → haberin kendi sayfası → kardeş haber → stok.
+    """Kapak fotoğrafı zinciri: Telegram görsel tercihleri + onaylı fotoğraf -> AI Foto Editörü
+    (HD URL + 5 aday + kardeş kaynak) -> 7 günlük ham dHash tekrar koruması -> kardeş haber ->
+    Wikimedia Commons (kişi/kurum) -> web basın (gercek mod, fail-closed) -> Pexels stok.
     """
-    from . import make_image
+    from . import gorsel_kalite, make_image
     cikti_dizini.mkdir(parents=True, exist_ok=True)
     sabit = cikti_dizini / f"haber_foto_{haber.get('id') or 'x'}.jpg"
 
-    # 1. Saf Editoryal Zemin istendiyse fotoğraf kullanılmaz (düz kurumsal mürekkep gradyan)
+    # 1. Saf Editoryal Zemin istendiyse fotoğraf kullanılmaz
     if haber.get("saf_editoryal"):
         haber.pop("foto_atif", None)
         haber["gorsel_kaynagi"] = "saf_editoryal"
@@ -2126,6 +2137,19 @@ def fotografi_sec(haber: Dict[str, Any], foto_yolu: Any, cikti_dizini: Path) -> 
                     haber["foto_atif"] = atif
         except Exception as e:
             log.debug("Gerçek/kardeş haber görseli bulunamadı: %s", e)
+        if foto is None and not config.test_modu():
+            try:
+                from . import fetch_web_image
+                web_sonuc = fetch_web_image.haber_icin_fotograf(haber, atlanacak=sira)
+                if web_sonuc:
+                    w_foto, w_kayit = web_sonuc
+                    w_atif = fetch_web_image.atif_metni(w_kayit)
+                    if w_atif and _foto_uygun_mu(w_foto, haber, "web_haber", bagla=True):
+                        foto = w_foto
+                        haber["gorsel_kaynagi"] = "web_haber"
+                        haber["foto_atif"] = w_atif
+            except Exception as e:
+                log.debug("Web basın fotoğrafı araması hatası: %s", e)
         if foto is None and not foto_degistir:
             foto = _foto_ac(haber.get("gorsel_url"))
             if foto is not None and not haber.get("gorsel_kaynagi"):
@@ -2146,27 +2170,76 @@ def fotografi_sec(haber: Dict[str, Any], foto_yolu: Any, cikti_dizini: Path) -> 
         if foto is None:
             foto = _stok_fotografi_sec(haber, sira=sira)
 
-    # 6. Standart ilk üretim veya yukarıdaki özel modlar sonuçsuz kaldıysa normal zincir
+    # 6. Standart ilk üretim: açık/onaylı yerel fotoğraf varsa onu koru;
+    # yoksa RSS gorsel_url'yi kör kabul etmek yerine AI Foto Editörü çalıştır.
     if foto is None and not foto_degistir and not foto_kaynak:
-        foto = _foto_ac(foto_yolu or (str(sabit) if sabit.exists() else None) or haber.get("foto_yolu") or haber.get("gorsel_yolu") or haber.get("gorsel_url"))
-        if foto is not None and not haber.get("gorsel_kaynagi"):
-            haber["gorsel_kaynagi"] = "haber"
+        yerel_kaynak = foto_yolu or (str(sabit) if sabit.exists() else None) or haber.get("foto_yolu") or haber.get("gorsel_yolu")
+        if yerel_kaynak:
+            foto = _foto_ac(yerel_kaynak)
+            if foto is not None and not haber.get("gorsel_kaynagi"):
+                haber["gorsel_kaynagi"] = "haber"
 
-    if foto is None and foto_kaynak != "stok":
-        link = haber.get("orijinal_url") or haber.get("link") or haber.get("url")
-        if link and str(link).startswith("http") and not foto_degistir:
-            try:
-                from . import fetch_article
-                og = fetch_article.og_gorseli_cek(link)
-                if not og:
-                    tum = fetch_article.tum_gorselleri_cek(link)
-                    og = tum[0] if tum else None
-                foto = _foto_ac(og)
-                if foto is not None:
+    link = haber.get("orijinal_url") or haber.get("link") or haber.get("url")
+    if foto is None and not foto_degistir and not foto_kaynak and link and str(link).startswith("http"):
+        try:
+            from .cizim import haber_arka_plan
+            foto = haber_arka_plan._ai_editor_en_iyi_gorsel(haber, str(link))
+        except Exception as e:
+            log.debug("AI Foto Editörü çalışmadı, yedek yola geçiliyor: %s", e)
+
+    if foto is None and not foto_degistir and not foto_kaynak and haber.get("gorsel_url"):
+        aday_rss = _foto_ac(haber.get("gorsel_url"))
+        if aday_rss is not None:
+            uygun_rss = True
+            if not config.test_modu():
+                kaliteli_rss, sebep_rss = gorsel_kalite.gorsel_kalite_denetle(
+                    aday_rss, dosya_boyutu_kb=float(aday_rss.info.get("dosya_boyutu_kb") or 0.0)
+                )
+                uygun_rss = kaliteli_rss and _foto_uygun_mu(aday_rss, haber, "haber", bagla=False)
+                if not kaliteli_rss:
+                    log.info("RSS gorsel_url kalite filtresine takıldı (#%s): %s", haber.get("id"), sebep_rss)
+            if uygun_rss:
+                foto = aday_rss
+                haber["gorsel_kaynagi"] = "haber"
+
+    if foto is None and foto_kaynak != "stok" and link and str(link).startswith("http") and not foto_degistir:
+        try:
+            from . import fetch_article
+            og = fetch_article.og_gorseli_cek(link)
+            if not og:
+                tum = fetch_article.tum_gorselleri_cek(link)
+                og = tum[0] if tum else None
+            aday_og = _foto_ac(og)
+            if aday_og is not None:
+                uygun_og = True
+                if not config.test_modu():
+                    kaliteli_og, _ = gorsel_kalite.gorsel_kalite_denetle(
+                        aday_og, dosya_boyutu_kb=float(aday_og.info.get("dosya_boyutu_kb") or 0.0)
+                    )
+                    uygun_og = kaliteli_og and _foto_uygun_mu(aday_og, haber, "haber", bagla=False)
+                if uygun_og:
+                    foto = aday_og
                     haber["gorsel_url"] = og
                     haber["gorsel_kaynagi"] = "haber"
+        except Exception as e:
+            log.debug("Haber sayfasından görsel çekilemedi: %s", e)
+
+    # 7 günlük ham fotoğraf dHash tekrar koruması (aynı kare yakın zamanda basıldıysa kardeş dene)
+    if foto is not None and not foto_degistir and not foto_kaynak and haber.get("id"):
+        tekrar, tekrar_sebep = gorsel_kalite.gorsel_tekrar_mi(foto, haber.get("id"))
+        if tekrar:
+            log.info("Kapak tekrar görsel tespit edildi (%s), alternatif aranıyor (#%s)", tekrar_sebep, haber.get("id"))
+            try:
+                alt_t, atif_t = make_image._haber_gorseli_alternatifi(haber, sira=1)
+                if alt_t is not None and _foto_uygun_mu(alt_t, haber, "kardeş haber", bagla=True):
+                    alt_tekrar, _ = gorsel_kalite.gorsel_tekrar_mi(alt_t, haber.get("id"))
+                    if not alt_tekrar:
+                        foto = alt_t
+                        haber["gorsel_kaynagi"] = "kardes_haber"
+                        if atif_t:
+                            haber["foto_atif"] = atif_t
             except Exception as e:
-                log.debug("Haber sayfasından görsel çekilemedi: %s", e)
+                log.debug("Tekrar görsel alternatifi aranamadı: %s", e)
 
     if foto is None and foto_kaynak != "stok":
         try:
@@ -2179,10 +2252,36 @@ def fotografi_sec(haber: Dict[str, Any], foto_yolu: Any, cikti_dizini: Path) -> 
         except Exception as e:
             log.debug("Kardeş haber görseli bulunamadı: %s", e)
 
-    if foto is None:
+    # Kişi / kurum haberlerinde Pexels stoğuna düşmeden önce Wikimedia Commons portre ara
+    if (
+        foto is None
+        and foto_kaynak != "stok"
+        and not config.test_modu()
+        and str(haber.get("gorsel_ozne_tipi") or "").lower() != "olay"
+        and str(haber.get("gorsel_konu") or "").strip()
+    ):
+        try:
+            from . import fetch_photo
+            c_sonuc = fetch_photo.konu_icin_fotograf(
+                str(haber["gorsel_konu"]).strip(),
+                atlanacak=sira,
+                baglam=str(haber.get("gorsel_baglam") or ""),
+            )
+            if c_sonuc:
+                c_foto, c_kayit = c_sonuc
+                if _foto_uygun_mu(c_foto, haber, "commons", bagla=True):
+                    foto = c_foto
+                    haber["gorsel_kaynagi"] = "commons"
+                    haber["foto_atif"] = fetch_photo.atif_metni(c_kayit)
+        except Exception as e:
+            log.debug("Commons portre araması başarısız: %s", e)
+
+    if foto is None and foto_kaynak != "gercek":
         foto = _stok_fotografi_sec(haber, sira=sira)
 
     if foto is not None:
+        if haber.get("id"):
+            gorsel_kalite.son_kapak_aday_hash_kaydet(haber.get("id"), foto)
         try:
             if foto_degistir or bool(foto_kaynak) or not sabit.exists():
                 foto.convert("RGB").save(sabit, "JPEG", quality=95)

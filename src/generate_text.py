@@ -598,6 +598,8 @@ JSON:
   "ulke_adi": "",
   "kaynak_celiskisi": "",
   "onem_puani": 7,
+  "gorsel_konu": "Varsa fotoğrafı aranacak somut kişi/kurum/yer adı (Türkçe, örn: Murat Kurum, TCMB, Silivri Belediyesi); yoksa ''",
+  "gorsel_ozne_tipi": "kisi | kurum | proje | olay",
   "gorsel_arama_ingilizce": "En fazla 5-7 kelimelik, konunun görsel atmosferini anlatan İNGİLİZCE fotoğraf arama terimi (örn: modern residential buildings construction architecture, turkish land parcel aerial view, modern courthouse real estate law)",
   "caption_instagram": "",
   "caption_facebook": "",
