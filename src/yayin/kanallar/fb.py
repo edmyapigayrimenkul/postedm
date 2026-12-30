@@ -14,7 +14,7 @@ log = logging.getLogger(__name__)
 
 def yayinla(b: YayinBaglami, ilerleme: Ilerleme) -> KanalSonucu:
     # Kullanıcı kuralı: "facebook da da instaya nasıl atıyosam öyle gitsin"
-    fb_reels_mi = b.paylas_reels or (b.reels_modu and not b.paylas_ig) or bool({"facebook_reels", "fb_reels"} & b.hedefler)
+    fb_reels_mi = b.fb_reels_mi()
     kanal = "facebook_reels" if fb_reels_mi else "facebook"
     ilerleme.bildir(kanal, "⏳ Yükleniyor...")
     s = KanalSonucu(kanal, etiket="❌ Hata")

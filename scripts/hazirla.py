@@ -88,7 +88,7 @@ def main() -> None:
                         help="Rehber haberleri konu bankası adaylarına çevirir")
     parser.add_argument("--slot", choices=["bilgilendirici", "sozluk", "haber", "reels"],
                         help="bilgilendirici = günün içeriği; sozluk = sözlük; reels = akşam dikey Reels; haber = haber önerileri")
-    parser.add_argument("--format", dest="format_turu", choices=["sozluk", "nedir_dogrusu", "vaka", "net_cevap", "b1", "reels"],
+    parser.add_argument("--format", dest="format_turu", choices=["dailybrief", "sozluk", "nedir_dogrusu", "vaka", "net_cevap", "b1", "reels"],
                         help="Belirli bir formatta otorite içeriği üretir")
     parser.add_argument("--reels", action="store_true", help="Günün konusundan dikey Reels videosu üretir")
     parser.add_argument("--finans", action="store_true", help="Finans, bankacılık, faiz ve konut kredisi konulu bülten üretir")
@@ -204,6 +204,12 @@ def main() -> None:
         telegram_bot.finans_icerigi_hazirla_ve_yayinla(oto_yayin=args.oto_yayin)
         return
 
+    # Mevcut haberin formatı değiştirilecekse (args.format_turu == "reels" kontrolünden ÖNCE gelmeli!)
+    if args.format_degistir_id and args.format_turu:
+        log.info("Haber #%d '%s' formatına dönüştürülüyor...", args.format_degistir_id, args.format_turu)
+        telegram_bot.format_degistir_ve_sun(haber_id=args.format_degistir_id, hedef_format=args.format_turu)
+        return
+
     if args.reels or args.format_turu == "reels":
         log.info("Akşam Reels videosu hazırlanıyor...")
         telegram_bot.reels_hazirla_ve_sun()
@@ -219,12 +225,6 @@ def main() -> None:
         log.info("Portföy senkronize ediliyor ve ilan menüsü gönderiliyor...")
         fetch_listings.portfoyu_senkronize_et()
         telegram_bot.tek_tikla_ilan_menusu_gonder()
-        return
-
-    # Mevcut haberin formatı değiştirilecekse
-    if args.format_degistir_id and args.format_turu:
-        log.info("Haber #%d '%s' formatına dönüştürülüyor...", args.format_degistir_id, args.format_turu)
-        telegram_bot.format_degistir_ve_sun(haber_id=args.format_degistir_id, hedef_format=args.format_turu)
         return
 
     # Belirli bir format istendiyse doğrudan o formatı üret

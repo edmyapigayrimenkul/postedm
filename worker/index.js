@@ -548,9 +548,9 @@ export default {
 
         if (data.startsWith("kurtar:")) {
           const refId = data.split(":")[1];
-          await cevapVer("Tüm kanallar için kurtarılıyor...");
-          await mesajiGuncelle(`🚀 <b>İçerik #${refId}</b> tüm kanallar için kurtarılıyor ve yayınlanıyor...`);
-          await tetikle(env, chatId, "yayinla", { hedef: "hepsi", id: refId, mesaj_id: messageId });
+          await cevapVer("Aktif kanallar için kurtarılıyor...");
+          await mesajiGuncelle(`🚀 <b>İçerik #${refId}</b> aktif kanallar için kurtarılıyor ve yayınlanıyor...`);
+          await tetikle(env, chatId, "yayinla", { hedef: "kurtar", id: refId, mesaj_id: messageId });
           return new Response("OK");
         }
 
@@ -754,9 +754,22 @@ export default {
         ) {
           const parts = data.split(":");
           const kok = parts[0];
-          const adet = parseInt(parts[parts.length - 1] || "2", 10) || 2;
           const klavye = cb.message?.reply_markup?.inline_keyboard || [];
-          const seciliKanallar = seciliKanallariCikar(klavye);
+          let adet = 2;
+          let kStr = "";
+          if (kok === "ses_zaman") {
+            adet = parseInt(parts[2] || "2", 10) || 2;
+            kStr = parts[3] || "";
+          } else if (kok === "slayt") {
+            adet = parseInt(parts[2] || "2", 10) || 2;
+            kStr = parts[3] || "";
+          } else {
+            const rawAdet = parseInt(parts[1] || "2", 10) || 2;
+            // Eski mesajlarda onay_menu_don:<ref_id> geliyordu; >10 ise içerik ID'sidir, güvenli 2'ye düşür
+            adet = (kok === "onay_menu_don" && rawAdet > 10) ? 2 : Math.min(Math.max(rawAdet, 1), 10);
+            kStr = parts[2] || "";
+          }
+          const seciliKanallar = kStr ? kanallariCoz(kStr) : seciliKanallariCikar(klavye);
 
           let yeniMenu;
           if (kok === "slayt") {
@@ -809,8 +822,8 @@ export default {
 
           const msgMetin = cb.message?.text || cb.message?.caption || "";
           const isIlan = /PORTFÖY|İLAN/i.test(msgMetin);
-          let isReels = secili.includes("reels");
-          let tur = isIlan ? "ilan" : (isReels ? "reels" : "haber");
+          const isStandaloneReels = /GÜNCEL REELS/i.test(msgMetin) || (/REELS/i.test(msgMetin) && !/HABER/i.test(msgMetin));
+          let tur = isIlan ? "ilan" : (isStandaloneReels ? "reels" : "haber");
           let hedef = secili.join(",") + (sesli ? `,ses_${sesModu}` : "");
           let icerikId = "";
 
@@ -961,14 +974,18 @@ export default {
           return new Response("OK");
         }
 
-        // F. MANUEL PAYLAŞIM PAKETİ
+        // F. MANUEL PAYLAŞIM PAKETİ (orijinal onay kartını bozmadan yeni mesajla teslim)
         if (data === "manuel_paket" || data.startsWith("manuel_paket:")) {
           const mId = (data.includes(":") ? data.split(":")[1] : "") || icerikIdBul();
           const msgMetin = cb.message?.text || cb.message?.caption || "";
           const isIlan = /PORTFÖY|İLAN/i.test(msgMetin);
           const tur = isIlan ? "ilan" : "haber";
-          await cevapVer("Manuel paket hazırlanıyor...");
-          await mesajiGuncelle(`📲 <b>Manuel Paylaşım Paketi Hazırlanıyor...</b>\n\nAçıklama metni, etiketler ve yönlendirme paneli birazdan gruba sunulacak.`);
+          await cevapVer("📲 Manuel paket (müzikli video + açıklama) hazırlanıyor...");
+          await sohbeteGonder(
+            env,
+            chatId,
+            "📲 <b>Manuel Paylaşım Paketi Hazırlanıyor...</b>\n<i>Fon müzikli 9:16 Reels videosu ve kopyalanabilir açıklama birazdan gruba iletilecek.</i>",
+          );
           await tetikle(env, chatId, "yayinla", { tur: tur, id: mId, hedef: "manuel_paket", mesaj_id: messageId });
           return new Response("OK");
         }
@@ -1263,13 +1280,15 @@ export default {
 
         if (data.startsWith("slayt_elle:")) {
           const sira = data.split(":")[1];
+          const refId = icerikIdBul();
+          const idEk = refId ? ` (#${refId})` : "";
           await cevapVer();
           await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               chat_id: chatId,
-              text: `✍️ <b>${sira}. slaytın başlığını düzenlemek için</b> bu mesaja yanıt (reply) vererek yeni başlığı yazın:\n\n<code>${sira}: Yeni Başlık Metni</code>\n\n<i>Başlık ve açıklamayı birlikte girmek için:</i>\n<code>${sira}: Yeni Başlık | Yeni Açıklama</code>`,
+              text: `✍️ <b>${sira}. slaytın başlığını düzenlemek için${idEk}</b> bu mesaja yanıt (reply) vererek yeni başlığı yazın:\n\n<code>${sira}: Yeni Başlık Metni</code>\n\n<i>Başlık ve açıklamayı birlikte girmek için:</i>\n<code>${sira}: Yeni Başlık | Yeni Açıklama</code>`,
               parse_mode: "HTML",
             }),
           });
@@ -1431,9 +1450,13 @@ export default {
           if (update.message.reply_to_message?.from?.is_bot && duzenlemeSozdizimiMi(rawText)) {
             const replyMetin = rawText;
             const gonderen = update.message.from ? `${update.message.from.first_name || ""} ${update.message.from.username ? "@" + update.message.from.username : ""}`.trim() : "";
+            const replyKaynak = update.message.reply_to_message.text || update.message.reply_to_message.caption || "";
+            const idEslesme = replyKaynak.match(/#(\d+)/);
+            const replyRefId = idEslesme ? idEslesme[1] : "";
 
             await durumlaTetikle("metin_duzenle", "✍️ Yeni metin işleniyor, slaytlar yeniden çiziliyor...", {
               mesaj_id: replyId,
+              ...(replyRefId ? { id: replyRefId } : {}),
               metin: replyMetin,
               gonderen: gonderen,
             });
@@ -1709,8 +1732,8 @@ export default {
         if (komut === "/kurtar") {
           const parcalar = text.split(/\s+/);
           if (parcalar.length > 1 && /^\d+$/.test(parcalar[1])) {
-            await mesajGonder(`🚀 <b>İçerik #${parcalar[1]}</b> tüm kanallar için kurtarılıyor ve yayınlanıyor...`);
-            await tetikle(env, chatId, "yayinla", { hedef: "hepsi", id: parcalar[1] });
+            await mesajGonder(`🚀 <b>İçerik #${parcalar[1]}</b> aktif kanallar için kurtarılıyor ve yayınlanıyor...`);
+            await tetikle(env, chatId, "yayinla", { hedef: "kurtar", id: parcalar[1] });
             return new Response("OK");
           }
           await mesajGonder("⚠️ Lütfen kurtarılacak ID'yi belirtin: <code>/kurtar 104</code>");
@@ -1791,7 +1814,7 @@ export default {
             "• <b>/ozel &lt;metin&gt;</b> veya fotoğraf+açıklama gönderme — Serbest içerik üretir.\n\n" +
             "<b>📢 DAĞITIM KANALLARI & MEDYA:</b>\n" +
             "• <b>Kanallar:</b> Instagram (Post/Carousel/Story/Reels), Threads, Facebook, LinkedIn, YouTube Shorts, TikTok.\n" +
-            "• <b>🎙️ Sesli Yayın:</b> ElevenLabs & Fish Audio (Türkçe doğal TTS) ile Reels/Shorts/TikTok seslendirmesi.\n" +
+            "• <b>🎙️ Sesli Yayın:</b> Gemini 3.8 Flash TTS & Fish Audio (Türkçe doğal TTS) ile Reels/Shorts/TikTok/FB Reels seslendirmesi.\n" +
             "• <b>✍️ Reply Düzenleme:</b> Onay kartını <code>1: Başlık | Açıklama</code> veya <code>başlık: ...</code> şeklinde yanıtlayarak düzenleyebilirsiniz.\n\n" +
             "<b>📊 AKIŞ, İNCELEME & RAPOR:</b>\n" +
             "• <b>/sonpostlar</b> — Son 5 içeriği listeler.\n" +
@@ -2800,7 +2823,7 @@ function durumMetni() {
     "• <b>09:17</b> ve <b>18:17</b> — Haber önerileri; hangisinin içeriğe çevrileceğine siz karar verirsiniz\n" +
     "• <b>10:00</b> — Otorite Gönderisi (rotasyon: B1 ⇄ Net Cevap) — Tam Otomatik modda denetimden temiz geçerse doğrudan yayınlanır; görseller, açıklama ve MP4 video gruba da düşer\n" +
     "• <b>19:00</b> — Akşam Otorite Reels (rotasyon: Nedir Doğrusu ⇄ Vaka), <b>3 günde bir</b> — 9:16 seslendirmeli dikey video olarak yayınlanır\n" +
-    "• <b>20:30</b> — Emlak Sözlüğü kartı, <b>6 günde bir</b> — IG 4:5 + ElevenLabs sesli YouTube Shorts & Facebook Reels olarak yayınlanır\n" +
+    "• <b>20:30</b> — Emlak Sözlüğü kartı, <b>6 günde bir</b> — IG 4:5 + Gemini 3.8 Flash TTS sesli YouTube Shorts & Facebook Reels olarak yayınlanır\n" +
     "• <b>Saatlik Akıllı Haber</b> — Günde 1–4 haber (3 rutin + 1 acil 9+) · ayrıca 09:17 ve 18:17 manuel öneriler\n" +
     "• <b>13:30</b> ve <b>21:30</b> — Sessiz kuyruk bakımı (hatırlatma YOK): 1 gün içinde yayınlanmayan içerik havuza döner, başka bir gün aynen yeniden önerilir\n\n" +
     "🤖 <i>Mod geçişi: <code>/onayli</code> ile yarı otomatik (onaylı) moda, <code>/otomatik</code> ile tam otomatik moda dilediğiniz an geçebilirsiniz.</i>\n\n" +

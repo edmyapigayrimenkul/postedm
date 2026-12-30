@@ -1,8 +1,8 @@
 """
-yayin/videolar.py — Dikey (9:16) video ve fon müziği/seslendirme hazırlığı (YouTube Shorts, Facebook Reels, TikTok, Reels teslimi).
+yayin/videolar.py — Dikey (9:16) video ve fon müziği/seslendirme hazırlığı (Shorts, FB Reels, TikTok, IG Reels).
 
-⚠️ INSTABOT STANDARDI: ONAYLANAN GÖRSEL YAYINA ÇIKAN GÖRSEL OLMALI. Video, kullanıcının Telegram'da görüp onayladığı slaytlardan
-derlenir; çalıştırıcıda slaytlar sıfırdan üretilmez (aksi halde Pexels'ten bambaşka stok görsel çekebilir).
+⚠️ INSTABOT STANDARDI: Video, kullanıcının Telegram'da görüp onayladığı slaytlardan derlenir.
+Düz "✅ Yayınla"da IG Reels fon müzikli (konuşmasız), YT Shorts & FB Reels ise her koşulda seslendirmeli üretilir.
 """
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import logging
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 from .. import ses, video
 from .baglam import YayinBaglami
@@ -19,30 +19,22 @@ from .sonuc import BILGI, Satir
 log = logging.getLogger(__name__)
 
 
-def _uret(b: YayinBaglami, slaytlar, veri=None):
-    """Düz yayında sessiz video; sesli yayında veya YouTube Shorts'ta seslendirme + kapanış çağrısı."""
-    if b.ses_modu or b.hedef_mi("yt", "youtube", "shorts"):
-        return ses.anlatimli_video_uret(slaytlar, veri=veri, muzik=(b.ses_modu != "muziksiz"), sonuc=b.ses_sonucu)
-    return video.slaytlardan_reels_uret(slaytlar, haber=veri)
-
-
 def _kayitli_video(b: YayinBaglami) -> Optional[Path]:
-    """Onay anında derlenmiş video taze ise o (seslendirmesiz); slaytlardan eskiyse yeniden üretilir."""
-    if not (b.haber and b.haber.get("video_yolu") and not b.ses_modu and not b.hedef_mi("yt", "youtube", "shorts")):  # onaydaki video seslendirmesiz
+    """Onay anında derlenmiş seslendirmesiz video taze ise onu döner."""
+    if not (b.haber and b.haber.get("video_yolu")):
         return None
     vy = Path(b.haber["video_yolu"])
-    if not (vy.exists() and vy.stat().st_size > 0):
+    if not (vy.exists() and vy.stat().st_size > 0) or "_sesli" in vy.stem:
         return None
-    # Tazelik kontrolü: Video, onaylanan slaytlardan eski mi?
     slayt_mtimes = [Path(p).stat().st_mtime for p in b.slayt_yollari if Path(p).exists()]
     if slayt_mtimes and vy.stat().st_mtime < max(slayt_mtimes):
-        log.warning("Kayıtlı video dosyası (%s) slaytlardan eski; onaylı slaytlara göre yeniden üretilecek.", vy.name)
+        log.warning("Kayıtlı video (%s) slaytlardan eski; yeniden üretilecek.", vy.name)
         return None
     return vy
 
 
 def _onayli_9_16_haber_slaytlari(b: YayinBaglami) -> List[str]:
-    """Haber onayda zaten 1080x1920 üretilmişse sıfırdan çizmek yerine doğrudan onaylı slaytları döner."""
+    """Haber onayda zaten 1080x1920 üretilmişse doğrudan onaylı slaytları döner."""
     from PIL import Image
     yerel = [str(p) for p in (b.slayt_yollari or []) if Path(p).exists()]
     if yerel:
@@ -77,14 +69,12 @@ def _onayli_9_16_haber_slaytlari(b: YayinBaglami) -> List[str]:
 
 
 def _dikey_slaytlar(b: YayinBaglami) -> List[str]:
-    """1. Öncelik: tam ekran native 9:16 slaytlar (1080x1920). Video asla 4:5 kırpılmış ve tepesi boş bırakılmış zeminle üretilmez."""
+    """1. öncelik: tam ekran native 9:16 slaytlar (1080x1920)."""
     from .. import make_image, yeni_formatlar
-    detay = b.detay
-    ref_id = b.ref_id
+    detay, ref_id = b.detay, b.ref_id
     fmt = detay.get("format_turu") if isinstance(detay, dict) else None
     bicim = detay.get("bicim") if isinstance(detay, dict) else None
-    etkin_fmt = (str(bicim or "").lower() if fmt == "reels" else str(fmt or "").lower())
-    dikey: List[str] = []
+    etkin_fmt = str(bicim or "").lower() if fmt == "reels" else str(fmt or "").lower()
     if etkin_fmt in ("dailybrief", "haber", "haber_dailybrief") or bicim in ("haber", "B5"):
         hazir_9_16 = _onayli_9_16_haber_slaytlari(b)
         if hazir_9_16:
@@ -92,118 +82,148 @@ def _dikey_slaytlar(b: YayinBaglami) -> List[str]:
     if detay and isinstance(detay, dict):
         try:
             if etkin_fmt in ("dailybrief", "haber", "haber_dailybrief") or bicim in ("haber", "B5"):
-                uretim = yeni_formatlar.slaytlari_uret(detay, format_turu="dailybrief", cikti_onek=f"reels_{ref_id}", olcu="story")
-                if uretim:
-                    dikey = [str(p) for p in uretim[:3]]
-            elif etkin_fmt in ("sozluk", "sozluk_uret"):
-                uretim = yeni_formatlar.slaytlari_uret(detay, format_turu="sozluk", cikti_onek=f"reels_{ref_id}", olcu="story")
-                if uretim:
-                    dikey = [str(p) for p in uretim]
-            elif etkin_fmt in ("nedir_dogrusu", "net_cevap", "vaka"):
-                uretim = yeni_formatlar.slaytlari_uret(detay, format_turu=etkin_fmt, cikti_onek=f"reels_{ref_id}", olcu="story")
-                if uretim:
-                    dikey = [str(uretim[0]), str(uretim[1]), str(uretim[-1])] if len(uretim) > 3 else [str(p) for p in uretim]
-            elif bicim in ("B1", "B2", "B3", "B4") or not etkin_fmt or etkin_fmt in ("otorite", "b1", "b2", "b3", "b4"):
-                detay_reels = dict(detay)
-                detay_reels["_video_modu"] = True
-                uretim = make_image.otorite_gonderi_slaytlari_uret(detay_reels, cikti_onek=f"reels_{ref_id}", olcu="story")
-                if uretim:
-                    # 3 kilit slayt: Kapak + Özet/Detay + Kapanış CTA (Asla 7 slayt boca edilmez)
-                    dikey = [str(uretim[0]), str(uretim[1]), str(uretim[-1])] if len(uretim) > 3 else [str(p) for p in uretim]
+                u = yeni_formatlar.slaytlari_uret(detay, format_turu="dailybrief", cikti_onek=f"reels_{ref_id}", olcu="story")
+                return [str(p) for p in u[:3]] if u else []
+            if etkin_fmt in ("sozluk", "sozluk_uret"):
+                u = yeni_formatlar.slaytlari_uret(detay, format_turu="sozluk", cikti_onek=f"reels_{ref_id}", olcu="story")
+                return [str(p) for p in u] if u else []
+            if etkin_fmt in ("nedir_dogrusu", "net_cevap", "vaka"):
+                u = yeni_formatlar.slaytlari_uret(detay, format_turu=etkin_fmt, cikti_onek=f"reels_{ref_id}", olcu="story")
+                return ([str(u[0]), str(u[1]), str(u[-1])] if len(u) > 3 else [str(p) for p in u]) if u else []
+            if bicim in ("B1", "B2", "B3", "B4") or not etkin_fmt or etkin_fmt in ("otorite", "b1", "b2", "b3", "b4"):
+                detay_r = {**detay, "_video_modu": True}
+                u = make_image.otorite_gonderi_slaytlari_uret(detay_r, cikti_onek=f"reels_{ref_id}", olcu="story")
+                return ([str(u[0]), str(u[1]), str(u[-1])] if len(u) > 3 else [str(p) for p in u]) if u else []
         except Exception as de:  # noqa: BLE001
             log.warning("Native 9:16 dikey slayt üretimi başarısız: %s", de)
-    return dikey
+    return []
 
 
-def _video_derle(b: YayinBaglami) -> Optional[Path]:
+def _kaynak_slaytlar(b: YayinBaglami) -> List[str]:
+    """Video üretimi için kullanılacak slaytları bir kez belirler."""
     from .. import make_image
-    haber, detay = b.haber, b.detay
-    haber_bilgi = {**(haber if isinstance(haber, dict) else {}), **(detay if isinstance(detay, dict) else {})}
-    v_yolu: Optional[Path] = None
-
-    # 1. Öncelik: tam ekran native 9:16 slaytlar
     b.dikey_slaytlar = _dikey_slaytlar(b)
     if b.dikey_slaytlar and all(Path(p).exists() for p in b.dikey_slaytlar):
-        try:
-            log.info("Native 9:16 slaytlardan (%d adet) dikey video derleniyor...", len(b.dikey_slaytlar))
-            v_yolu = _uret(b, b.dikey_slaytlar, haber_bilgi)
-        except Exception as ve:  # noqa: BLE001
-            log.warning("Native 9:16 slaytlardan video üretilemedi: %s", ve)
-
-    # 2. Öncelik: İlan postu
-    if (not v_yolu or not v_yolu.exists()) and b.tur == "ilan" and b.ilan:
+        return b.dikey_slaytlar
+    if b.tur == "ilan" and b.ilan:
         try:
             ik1 = make_image.ilan_kapak_slayti_ciz(b.ilan)
             ik2 = make_image.ilan_detay_slayti_ciz(b.ilan)
             ik3 = make_image.ilan_kapanis_slayti_ciz(b.ilan)
-            v_yolu = _uret(b, [str(ik1), str(ik2), str(ik3)])
+            return [str(ik1), str(ik2), str(ik3)]
         except Exception as ve:  # noqa: BLE001
-            log.warning("İlan slaytlarından video üretilemedi: %s", ve)
+            log.warning("İlan slaytlarından video hazırlanamadı: %s", ve)
+    kaynak: List[str] = []
+    if b.public_urller:
+        kaynak = [str(u) for u in b.public_urller]
+    elif b.haber and b.haber.get("slayt_urlleri"):
+        try:
+            db_u = json.loads(b.haber["slayt_urlleri"])
+            if isinstance(db_u, list) and db_u:
+                kaynak = [str(u) for u in db_u]
+        except Exception:  # noqa: BLE001
+            pass
+    if not kaynak and b.slayt_yollari:
+        kaynak = [str(p) for p in b.slayt_yollari if Path(p).exists()]
+    if len(kaynak) > 3:
+        kaynak = [kaynak[0], kaynak[1], kaynak[-1]]
+    return kaynak
 
-    # 3. Son Çare Fallback: Yalnızca native 9:16 üretilemezse mevcut onaylı slaytları kullan (en fazla 3 slayt)
-    if not v_yolu or not v_yolu.exists():
-        kaynak_slaytlar: List[str] = []
-        if b.public_urller and len(b.public_urller) > 0:
-            kaynak_slaytlar = [str(u) for u in b.public_urller]
-        elif haber and haber.get("slayt_urlleri"):
-            try:
-                db_urller = json.loads(haber["slayt_urlleri"])
-                if isinstance(db_urller, list) and len(db_urller) > 0:
-                    kaynak_slaytlar = [str(u) for u in db_urller]
-            except Exception:  # noqa: BLE001
-                pass
-        if not kaynak_slaytlar and b.slayt_yollari and any(Path(p).exists() for p in b.slayt_yollari):
-            kaynak_slaytlar = [str(p) for p in b.slayt_yollari if Path(p).exists()]
 
-        if kaynak_slaytlar:
-            if len(kaynak_slaytlar) > 3:
-                kaynak_slaytlar = [kaynak_slaytlar[0], kaynak_slaytlar[1], kaynak_slaytlar[-1]]
-            try:
-                log.info("Fallback onaylı slaytlardan (%d adet) video derleniyor...", len(kaynak_slaytlar))
-                v_yolu = _uret(b, kaynak_slaytlar, haber_bilgi)
-            except Exception as ve:  # noqa: BLE001
-                log.warning("Fallback onaylı slaytlardan video üretilemedi: %s", ve)
-    return v_yolu
+def _haber_bilgi(b: YayinBaglami) -> dict:
+    return {**(b.haber if isinstance(b.haber, dict) else {}), **(b.detay if isinstance(b.detay, dict) else {})}
+
+
+def _fon_muzigi_miksle(ham_video: Path, b: YayinBaglami, veri: dict) -> Path:
+    try:
+        if not b.ses_sonucu.get("fon_muzik_atif"):
+            m_sec = ses.fon_muzigi_sec(veri)
+            b.ses_sonucu.update(fon_muzik_anahtar=m_sec["anahtar"], fon_muzik_ad=m_sec["ad"], fon_muzik_atif=m_sec["atif"])
+        return ses.sesli_video_hazirla(ham_video, ses_seviyesi=0.20, muzik=True, veri=veri)
+    except Exception as se:  # noqa: BLE001
+        log.warning("Fon müziği mikslenemedi: %s", se)
+        return ham_video
+
+
+def _ham_video_uret(slaytlar: List[str], b: YayinBaglami, veri: dict) -> Optional[Path]:
+    kayitli = _kayitli_video(b)
+    if kayitli:
+        return kayitli
+    if not slaytlar:
+        return None
+    try:
+        log.info("Slaytlardan (%d adet) konuşmasız dikey video derleniyor...", len(slaytlar))
+        return video.slaytlardan_reels_uret(slaytlar, haber=veri)
+    except Exception as ve:  # noqa: BLE001
+        log.warning("Konuşmasız video üretilemedi: %s", ve)
+        return None
+
+
+def muzikli_video_hazirla(b: YayinBaglami) -> Optional[Path]:
+    """Manuel Paket ve düz IG Reels için konuşmasız, fon müzikli 9:16 MP4 üretir."""
+    if b.muzikli_video_yolu and b.muzikli_video_yolu.exists():
+        return b.muzikli_video_yolu
+    veri = _haber_bilgi(b)
+    slaytlar = _kaynak_slaytlar(b)
+    ham = _ham_video_uret(slaytlar, b, veri)
+    if ham and ham.exists():
+        b.v_yolu = ham
+        b.muzikli_video_yolu = _fon_muzigi_miksle(ham, b, veri)
+        return b.muzikli_video_yolu
+    return None
+
+
+def _ihtiyaclar(b: YayinBaglami) -> Tuple[bool, bool]:
+    fb_reels_aktif = b.fb_reels_mi() and b.hedef_mi("fb", "facebook", "facebook_reels", "fb_reels")
+    sesli_gerekli = bool(b.ses_modu) or b.hedef_mi("yt", "youtube", "shorts") or fb_reels_aktif
+    muzikli_gerekli = (b.paylas_reels and not b.ses_modu) or (b.video_lazim and not sesli_gerekli)
+    return muzikli_gerekli, sesli_gerekli
 
 
 def hazirla(b: YayinBaglami) -> List[Satir]:
-    """Video gerekiyorsa üretir (`b.v_yolu`, `b.sesli_video_yolu`, `b.dikey_slaytlar`); rapora eklenecek seslendirme notunu döner."""
+    """Video gerekiyorsa üretir; düz IG Reels fon müzikli, YT Shorts & FB Reels her koşulda seslendirmeli."""
     if not b.video_lazim:
         return []
+    veri = _haber_bilgi(b)
+    slaytlar = _kaynak_slaytlar(b)
+    muzikli_gerekli, sesli_gerekli = _ihtiyaclar(b)
 
-    log.info("Dikey video ve fon müziği hazırlanıyor (Shorts, Reels & Telegram video çıktısı)...")
-    b.v_yolu = _kayitli_video(b)
+    if muzikli_gerekli:
+        ham = _ham_video_uret(slaytlar, b, veri)
+        if ham and ham.exists():
+            b.v_yolu = ham
+            b.muzikli_video_yolu = _fon_muzigi_miksle(ham, b, veri)
 
-    if not b.v_yolu or not b.v_yolu.exists():
-        b.v_yolu = _video_derle(b)
-
-    if b.v_yolu and b.v_yolu.exists():
-        if "_sesli" in b.v_yolu.stem or b.ses_sonucu.get("anlatim"):
-            # Anlatımlı video zaten seslendirilmiş ve müzik mikslenmiştir; ffmpeg ile tekrar ezilmez
-            b.sesli_video_yolu = b.v_yolu
-        else:
+    if sesli_gerekli:
+        sesli: Optional[Path] = None
+        if slaytlar:
             try:
-                haber_bilgi = {**(b.haber if isinstance(b.haber, dict) else {}), **(b.detay if isinstance(b.detay, dict) else {})}
-                if not b.ses_sonucu.get("fon_muzik_atif") and b.ses_modu != "muziksiz":
-                    m_sec = ses.fon_muzigi_sec(haber_bilgi)
-                    b.ses_sonucu["fon_muzik_anahtar"] = m_sec["anahtar"]
-                    b.ses_sonucu["fon_muzik_ad"] = m_sec["ad"]
-                    b.ses_sonucu["fon_muzik_atif"] = m_sec["atif"]
-                b.sesli_video_yolu = ses.sesli_video_hazirla(
-                    b.v_yolu,
-                    ses_seviyesi=0.20,
-                    muzik=(b.ses_modu != "muziksiz"),
-                    veri=haber_bilgi,
-                )
-            except Exception as se:  # noqa: BLE001
-                log.warning("Fon müziği mikslenemedi: %s", se)
-                b.sesli_video_yolu = b.v_yolu
+                log.info("Seslendirmeli 9:16 video derleniyor (%d slayt)...", len(slaytlar))
+                sesli = ses.anlatimli_video_uret(slaytlar, veri=veri, muzik=(b.ses_modu != "muziksiz"), sonuc=b.ses_sonucu)
+            except Exception as ve:  # noqa: BLE001
+                log.warning("Seslendirmeli video üretilemedi: %s", ve)
+        if sesli and sesli.exists():
+            if "_sesli" in sesli.stem or b.ses_sonucu.get("anlatim"):
+                b.sesli_video_yolu = sesli
+            elif b.ses_modu == "muziksiz":
+                b.sesli_video_yolu = sesli
+            elif b.muzikli_video_yolu and b.muzikli_video_yolu.exists():
+                b.sesli_video_yolu = b.muzikli_video_yolu
+            else:
+                b.sesli_video_yolu = _fon_muzigi_miksle(sesli, b, veri)
+            if not b.v_yolu or not b.v_yolu.exists():
+                b.v_yolu = b.sesli_video_yolu
+        elif b.muzikli_video_yolu and b.muzikli_video_yolu.exists():
+            b.sesli_video_yolu = b.muzikli_video_yolu
+    elif b.muzikli_video_yolu and b.muzikli_video_yolu.exists():
+        b.sesli_video_yolu = b.muzikli_video_yolu
 
-    # Seslendirme durumu raporu
     notlar: List[Satir] = []
-    kip = "fon müziksiz" if b.ses_modu == "muziksiz" else "fon müzikli"
-    if b.ses_sonucu.get("anlatim"):
-        notlar.append(Satir(f"🎙️ <b>Seslendirme ({kip}):</b> Eklendi (Alex)", BILGI))
-    elif b.ses_modu:
-        notlar.append(Satir("⚠️ <b>Seslendirme:</b> Üretilemedi (ElevenLabs anahtarı/kotası) — videolar seslendirmesiz çıktı", BILGI))
+    if sesli_gerekli:
+        kip = "fon müziksiz" if b.ses_modu == "muziksiz" else "fon müzikli"
+        if b.ses_sonucu.get("anlatim"):
+            motor = str(b.ses_sonucu.get("tts_motoru") or "Gemini TTS")
+            notlar.append(Satir(f"🎙️ <b>Seslendirme ({kip}):</b> Eklendi ({motor})", BILGI))
+        elif b.ses_modu:
+            notlar.append(Satir("⚠️ <b>Seslendirme:</b> Üretilemedi (TTS anahtarı/kotası) — videolar seslendirmesiz çıktı", BILGI))
     return notlar

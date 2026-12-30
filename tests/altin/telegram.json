@@ -6200,7 +6200,7 @@
       "inline_keyboard": [
        [
         {
-         "callback_data": "onayla:haber:hepsi:86",
+         "callback_data": "onayla:haber:ig,story,th,fb,yt,li:86",
          "text": "▶️ Şimdi Yayınla"
         },
         {
@@ -6249,7 +6249,7 @@
       "inline_keyboard": [
        [
         {
-         "callback_data": "onayla:haber:hepsi:86",
+         "callback_data": "onayla:haber:ig,story,th,fb,yt,li:86",
          "text": "▶️ Şimdi Yayınla"
         },
         {
@@ -6291,7 +6291,7 @@
       "inline_keyboard": [
        [
         {
-         "callback_data": "onayla:haber:hepsi:86",
+         "callback_data": "onayla:haber:ig,story,th,fb,yt,li:86",
          "text": "▶️ Şimdi Yayınla"
         },
         {
@@ -6362,7 +6362,7 @@
       "inline_keyboard": [
        [
         {
-         "callback_data": "onayla:haber:hepsi:83",
+         "callback_data": "onayla:haber:ig,story,th,fb,yt,li:83",
          "text": "▶️ Şimdi Yayınla"
         },
         {
@@ -6441,7 +6441,7 @@
       "inline_keyboard": [
        [
         {
-         "callback_data": "onayla:haber:hepsi:85",
+         "callback_data": "onayla:haber:ig,story,th,fb,yt,li:85",
          "text": "▶️ Şimdi Yayınla"
         },
         {
@@ -7098,7 +7098,7 @@
     "inline_keyboard": [
      [
       {
-       "callback_data": "onayla:haber:hepsi:81",
+       "callback_data": "onayla:haber:ig,story,th,fb,yt,li:81",
        "text": "▶️ Şimdi Yayınla"
       },
       {
@@ -7228,7 +7228,7 @@
     "inline_keyboard": [
      [
       {
-       "callback_data": "onayla:haber:hepsi:80",
+       "callback_data": "onayla:haber:reels,story,th,fb,yt,li:80",
        "text": "▶️ Şimdi Yayınla"
       },
       {

@@ -83,7 +83,7 @@ def _telafi_dugmeleri(b: YayinBaglami, sonuc: DagitimSonucu) -> List[List[Dict[s
         d.append([{"text": "🔄 ▶️ Shorts'a Tekrar Yükle", "callback_data": f"retry_kanal:youtube:{ref}"}])
     if b.hedef_mi("tt", "tiktok") and not sonuc.tt_res.get("durum"):
         d.append([{"text": "🔄 🎵 TikTok'a Tekrar Yükle", "callback_data": f"retry_kanal:tiktok:{ref}"}])
-    if b.paylas_reels and not sonuc.ig_id:
+    if b.paylas_reels and not sonuc.ig_id and not sonuc.ham("reels").get("manuel_teslim"):
         d.append([{"text": "🔄 🎬 Reels'i Tekrar Gönder", "callback_data": f"retry_kanal:reels:{ref}"}])
     if linkedin_istendi(b.hedefler) and not sonuc.linkedin_id:
         d.append([{"text": "🔄 💼 LinkedIn'i Tekrar Dene", "callback_data": f"retry_kanal:linkedin:{ref}"}])
@@ -105,8 +105,13 @@ def gonder(b: YayinBaglami, sonuc: DagitimSonucu, gecen_sure: float) -> None:
     sonuc_metni, caption_ayri = _sonuc_metni(b, sonuc, gecen_sure, temiz_caption)
 
     kontrol_dugmesi = [[{"text": "🔍 Yayın durumunu kontrol et", "callback_data": f"yayin_kontrol:{ref_id}"}]]
+    manuel_tamam = (
+        [[{"text": "✅ IG Reels'i Paylaştım", "callback_data": f"onayla:{b.tur}:tamamla:{ref_id}"}]]
+        if sonuc.ham("reels").get("manuel_teslim") and not sonuc.herhangi_yayinda
+        else []
+    )
     silme_dugmesi = [[{"text": "🗑️ Bu Yayını Kaldır", "callback_data": f"kaldir:{b.tur}:{ref_id}"}]]
-    sonuc_tuslari = _canli_baglantilar(sonuc) + _telafi_dugmeleri(b, sonuc) + kontrol_dugmesi + silme_dugmesi
+    sonuc_tuslari = _canli_baglantilar(sonuc) + _telafi_dugmeleri(b, sonuc) + manuel_tamam + kontrol_dugmesi + silme_dugmesi
     reply_markup = {"inline_keyboard": sonuc_tuslari} if sonuc_tuslari else None
 
     try:
@@ -134,20 +139,40 @@ def gonder(b: YayinBaglami, sonuc: DagitimSonucu, gecen_sure: float) -> None:
         log.warning("Telegram sonuç bildirimi gönderilemedi: %s", bildirim_hatasi)
 
     # 7. Hazırlanan 9:16 Dikey Videoyu Telegram Grubuna İlet (Her yayında hazır video teslim edilir)
-    gonderilecek_video = b.sesli_video_yolu if (b.sesli_video_yolu and Path(b.sesli_video_yolu).exists()) else (
-        b.v_yolu if (b.v_yolu and Path(b.v_yolu).exists()) else None
+    reels_ham = sonuc.ham("reels")
+    gonderilen_reels = str(reels_ham.get("gonderilen_video") or "")
+    sesli_farkli = (
+        bool(reels_ham.get("manuel_teslim"))
+        and bool(b.sesli_video_yolu and Path(b.sesli_video_yolu).exists())
+        and str(b.sesli_video_yolu) != gonderilen_reels
     )
-    if gonderilecek_video and gonderilecek_video.exists() and not sonuc.video_telegrama_gitti:
+    if sesli_farkli:
         try:
-            log.info("Hazırlanan dikey video Telegram grubuna iletiliyor: %s", gonderilecek_video)
+            log.info("Seslendirmeli video (YT/FB) Telegram grubuna iletiliyor: %s", b.sesli_video_yolu)
             telegram_bot.video_gonder(
-                gonderilecek_video,
-                aciklama=f"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n"
-                         f"📌 <b>Konu:</b> {html_lib.escape(b.baslik)}\n\n"
-                         f"💡 <i>Videoyu cihazınıza kaydedip Instagram / TikTok uygulamasından doğrudan paylaşabilirsiniz.</i>",
+                b.sesli_video_yolu,
+                aciklama=(
+                    f"🎙️ <b>Seslendirmeli Video (YouTube Shorts & Facebook Reels)</b>\n\n"
+                    f"📌 <b>Konu:</b> {html_lib.escape(b.baslik)}"
+                ),
             )
         except Exception as ve:  # noqa: BLE001
-            log.warning("Telegram'a video iletilemedi: %s", ve)
+            log.warning("Seslendirmeli video Telegram'a iletilemedi: %s", ve)
+    else:
+        gonderilecek_video = b.sesli_video_yolu if (b.sesli_video_yolu and Path(b.sesli_video_yolu).exists()) else (
+            b.v_yolu if (b.v_yolu and Path(b.v_yolu).exists()) else None
+        )
+        if gonderilecek_video and gonderilecek_video.exists() and not sonuc.video_telegrama_gitti:
+            try:
+                log.info("Hazırlanan dikey video Telegram grubuna iletiliyor: %s", gonderilecek_video)
+                telegram_bot.video_gonder(
+                    gonderilecek_video,
+                    aciklama=f"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n"
+                             f"📌 <b>Konu:</b> {html_lib.escape(b.baslik)}\n\n"
+                             f"💡 <i>Videoyu cihazınıza kaydedip Instagram / TikTok uygulamasından doğrudan paylaşabilirsiniz.</i>",
+                )
+            except Exception as ve:  # noqa: BLE001
+                log.warning("Telegram'a video iletilemedi: %s", ve)
 
 
 def ham_hatayi_kaydet(sonuc: DagitimSonucu) -> None:

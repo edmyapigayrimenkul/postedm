@@ -120,7 +120,4 @@ def metin(istek: Istek) -> None:
     log.info("Metin eylemi (%s) uygulanıyor: #%s", hedef, ref_id)
     generate_text.haber_metinleri_uret(haber, ek_talimat=ek_talimat)
     db.haber_guncelle(int(ref_id), slayt_yollari=None, slayt_urlleri=None, video_yolu=None)
-    if tur == "reels":
-        telegram_bot.reels_hazirla_ve_sun()
-    else:
-        telegram_bot.haber_onayina_sun(int(ref_id))
+    telegram_bot.haber_onayina_sun(int(ref_id))

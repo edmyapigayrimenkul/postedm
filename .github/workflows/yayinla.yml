@@ -210,10 +210,11 @@ jobs:
           R2_PUBLIC_DOMAIN: ${{ secrets.R2_PUBLIC_DOMAIN }}
           # Telegram'dan gelen serbest metin ve görünen ad — asla run bloğuna gömülmez.
           MESAJ_ID: ${{ github.event.client_payload.mesaj_id }}
+          ICERIK_ID: ${{ github.event.client_payload.id || '' }}
           METIN: ${{ github.event.client_payload.metin }}
           BASAN: ${{ github.event.client_payload.gonderen || '' }}
         run: |
-          python scripts/metin_duzenle.py --mesaj-id "$MESAJ_ID" --metin "$METIN" --gonderen "$BASAN"
+          python scripts/metin_duzenle.py --mesaj-id "$MESAJ_ID" --metin "$METIN" --gonderen "$BASAN" ${ICERIK_ID:+--id "$ICERIK_ID"}
 
       - name: Özel İçerik Üretimi (/link veya /ozel)
         if: github.event.action == 'ozel_uret'

@@ -359,3 +359,65 @@ test("/haber <kelime> havuz araması, durum_mesaj_id ve slayt işleminde kanall�
   assert.ok(thBtn.text.startsWith("✅"));
   assert.ok(fbBtn.text.startsWith("⬜"));
 });
+
+test("manuel_paket onay kartını ezmez; onay_menu_don ID'yi slayt adedi sanmaz; slayt_elle #ID taşır; kurtar hedefi 'kurtar' gider", async () => {
+  // manuel_paket orijinal kartı editMessageText ile bozmamalı, yeni sendMessage atmalı
+  dispatchler = [];
+  telegramlar = [];
+  await tikla("manuel_paket", kanallar(["reels", "youtube"]), "📰 GÜNCEL HABER (#5961)");
+  assert.equal(telegramlar.filter((t) => t.yontem === "editMessageText").length, 0);
+  assert.ok(telegramlar.some((t) => t.yontem === "sendMessage" && /Manuel Paylaşım Paketi/.test(t.govde.text)));
+  assert.equal(dispatchler[0].event_type, "yayinla");
+  assert.equal(dispatchler[0].client_payload.hedef, "manuel_paket");
+  assert.equal(dispatchler[0].client_payload.id, "5961");
+
+  // onay_menu_don:1:r,s,t,f,y,l -> 1 slayt ve Reels seçili
+  telegramlar = [];
+  await tikla("onay_menu_don:1:r,s,t,f,y,l", []);
+  let k = sonKlavye().flat();
+  assert.ok(k.some((b) => b.callback_data === "slayt_menu:1" && b.text.includes("1 slayt")));
+  assert.ok(k.some((b) => b.callback_data === "kanal:reels" && b.text.startsWith("✅")));
+  assert.ok(k.some((b) => b.callback_data === "kanal:ig" && b.text.startsWith("⬜")));
+
+  // Eski onay_menu_don:5961 -> 5961 slayt değil, güvenli 2 slayt
+  telegramlar = [];
+  await tikla("onay_menu_don:5961", []);
+  k = sonKlavye().flat();
+  assert.ok(k.some((b) => b.callback_data === "slayt_menu:2" && b.text.includes("2 slayt")));
+
+  // Haber kartında Reels seçili olsa bile tur="haber" kalır
+  dispatchler = [];
+  await tikla("yayinla", kanallar(["reels", "story", "threads", "facebook", "youtube"]), "📰 GÜNCEL HABER BÜLTENİ ONAY BEKLİYOR (#5961)");
+  assert.equal(dispatchler[0].client_payload.tur, "haber");
+  assert.match(dispatchler[0].client_payload.hedef, /reels/);
+
+  // Bağımsız Reels kartında tur="reels"
+  dispatchler = [];
+  await tikla("yayinla", kanallar(["reels", "youtube"]), "🎬 GÜNCEL REELS İÇERİĞİ ONAY BEKLİYOR (#5962)");
+  assert.equal(dispatchler[0].client_payload.tur, "reels");
+
+  // kurtar:5961 ve /kurtar 5961 -> hedef "kurtar"
+  dispatchler = [];
+  await tikla("kurtar:5961", []);
+  await yaz("/kurtar 5961");
+  assert.deepEqual(dispatchler.map((d) => d.client_payload.hedef), ["kurtar", "kurtar"]);
+
+  // slayt_elle:1 mesajında #5961 olmalı; ona reply gelince metin_duzenle payload'ında id="5961"
+  telegramlar = [];
+  await tikla("slayt_elle:1", kanallar(["reels"]), "📰 GÜNCEL HABER (#5961)");
+  const rehber = telegramlar.find((t) => t.yontem === "sendMessage").govde.text;
+  assert.match(rehber, /#5961/);
+
+  dispatchler = [];
+  await worker.fetch(istek({
+    message: {
+      message_id: 99,
+      chat: { id: Number(GRUP) },
+      from: { id: 1, first_name: "Test" },
+      text: "1: Yeni başlık",
+      reply_to_message: { message_id: 88, from: { is_bot: true }, text: rehber },
+    },
+  }), ENV);
+  assert.equal(dispatchler[0].event_type, "metin_duzenle");
+  assert.equal(dispatchler[0].client_payload.id, "5961");
+});

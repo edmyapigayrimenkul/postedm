@@ -81,12 +81,23 @@ def kart_metni(haber_id: int, haber: Dict[str, Any], uyarilar: List[str], gorsel
         log.info("Denetim uyarıları (#%d): %s", haber_id, "; ".join(uyarilar))
 
     ham_caption = (haber.get("ig_caption") or haber.get("manset") or "").strip()
+    ek_kw: Dict[str, Any] = {}
+    if isinstance(haber.get("detay_metni"), str) and haber["detay_metni"].strip().startswith("{"):
+        try:
+            import json as _json_c
+            _det_c = _json_c.loads(haber["detay_metni"])
+            if isinstance(_det_c, dict) and str(_det_c.get("format_turu") or "").lower() not in ("sozluk", "sozluk_uret"):
+                if _det_c.get("etkilesim_sorusu"):
+                    ek_kw["etkilesim_sorusu"] = _det_c["etkilesim_sorusu"]
+        except Exception:
+            pass
     try:
         caption_metin = generate_text.caption_zenginlestir(
             ham_caption,
             kategori_kodu=haber.get("kategori"),
             platform="instagram",
             manset=haber.get("manset"),
+            **ek_kw,
         )
     except Exception as e:  # noqa: BLE001 — caption süsü yüzünden onay kartı (düğmeler) hiç gitmesin
         log.warning("Caption zenginleştirilemedi (#%d), ham metin kullanılıyor: %s", haber_id, e)

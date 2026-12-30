@@ -919,6 +919,7 @@ class TestInstabotTamParite(unittest.TestCase):
             caption="Açıklama",
             public_urller=["https://cdn.test/kapak_9_16.jpg"],
             detay={"format_turu": "dailybrief"},
+            ses_modu="muzikli",
             sesli_video_yolu=vid,
         )
         post_yanitlari = [

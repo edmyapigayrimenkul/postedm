@@ -188,28 +188,36 @@ def haber_metni_guncelle(
             caption=f"🎬 <b>EDM REELS SLAYTLARI (9:16 Dikey - Güncellendi)</b>\n📌 {yeni_baslik}",
         )
 
+        ek_soru = {}
+        if isinstance(otorite_verisi, dict) and otorite_verisi.get("etkilesim_sorusu"):
+            ek_soru["etkilesim_sorusu"] = otorite_verisi["etkilesim_sorusu"]
         caption_metin = generate_text.caption_zenginlestir(
             guncel_caption or yeni_baslik,
             kategori_kodu="REELS",
             platform="instagram",
             manset=yeni_baslik,
+            **ek_soru,
         )
         temiz_caption = html.escape(caption_metin.strip())
         mesaj_metni = (
-            f"🎬 <b>EDM REELS / VİDEO (GÜNCELLENDİ)</b>\n\n"
-            f"📌 <b>Başlık:</b> {html.escape(yeni_baslik)}\n\n"
+            f"🎬 <b>EDM REELS / VİDEO (GÜNCELLENDİ) (#{haber_id})</b>\n\n"
+            f"📌 <b>Başlık:</b> {html.escape(yeni_baslik)}\n"
+            f"<b>İçerik No:</b> #{haber_id}\n\n"
             f"<pre><code>{temiz_caption}</code></pre>\n\n"
-            f"💡 <i>'🚀 Seçili Kanallarda Yayınla' butonuna bastığınızda 1080x1920 MP4 dikey videosu derlenip gruba iletilecektir.</i>"
+            f"💡 <i>Düz ✅ Yayınla ile fon müzikli video Telegram'a teslim edilir; 🎙️ Sesli Yayınla ile tüm seçili kanallara sesli yayınlanır.</i>"
         )
-        reels_kanallari = {"ig": False, "reels": True, "story": True, "threads": True, "facebook": True, "youtube": True, "tiktok": True}
+        from src.telegram import ayarlar
+        reels_kanallari = dict(ayarlar.varsayilan_kanallar() or {})
+        reels_kanallari["ig"] = False
+        reels_kanallari["reels"] = True
         res = telegram_bot.mesaj_gonder(
             mesaj_metni,
-            reply_markup=telegram_bot.ana_menu(adet=len(slayt_yollari) if slayt_yollari else 7, kanallar=reels_kanallari),
+            reply_markup=telegram_bot.ana_menu(adet=len(slayt_yollari) if slayt_yollari else 3, kanallar=reels_kanallari),
         )
         if res and isinstance(res, dict) and "message_id" in res:
             token, chat_id = telegram_bot._bot_bilgileri()
             cid = int(str(chat_id).strip()) if str(chat_id).lstrip("-").isdigit() else None
-            db.onay_istegi_kaydet("reels", str(haber_id), res["message_id"], cid)
+            db.onay_istegi_kaydet("haber", str(haber_id), res["message_id"], cid)
         return True
     else:
         return telegram_bot.haber_onayina_sun(haber_id)

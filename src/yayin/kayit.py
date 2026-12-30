@@ -39,10 +39,14 @@ def site_taslagi_aktar(haber: Optional[dict]) -> str:
 def veritabanini_guncelle(b: YayinBaglami, sonuc: DagitimSonucu) -> None:
     """Haber/ilan durumunu ve kanal kimliklerini yazar, onay isteğini sonuçlandırır; site taslağı notunu rapora ekler."""
     basarili = sonuc.herhangi_yayinda
+    manuel_bekliyor = not basarili and not sonuc.hata_var and bool(sonuc.ham("reels").get("manuel_teslim"))
     haber = b.haber
     if b.haber_mi():
-        guncelleme = {"durum": durum_kurali.sonraki_durum(haber.get("durum") if haber else None, basarili),
-                      "planlanan_yayin": None}
+        if manuel_bekliyor:
+            yeni_durum = (haber.get("durum") if haber else None) or "onay_bekliyor"
+        else:
+            yeni_durum = durum_kurali.sonraki_durum(haber.get("durum") if haber else None, basarili)
+        guncelleme = {"durum": yeni_durum, "planlanan_yayin": None}
         if basarili and not (haber and haber.get("yayin_zamani")):
             guncelleme["yayin_zamani"] = datetime.now(timezone.utc).isoformat()
         if sonuc.ig_id:
@@ -71,5 +75,6 @@ def veritabanini_guncelle(b: YayinBaglami, sonuc: DagitimSonucu) -> None:
     elif b.tur == "ilan" and basarili:
         db.ilan_paylasildi_isaretle(b.ref_id)
 
-    db.onay_istegi_sonuclandir(b.tur, str(b.ref_id), "yayinlandi" if basarili else "hata")
+    if not manuel_bekliyor:
+        db.onay_istegi_sonuclandir(b.tur, str(b.ref_id), "yayinlandi" if basarili else "hata")
     db.wal_bosalt()

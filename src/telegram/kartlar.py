@@ -79,10 +79,25 @@ def icerik_incele_karti(ref_id: int) -> Tuple[str, Dict[str, Any]]:
             ]
         }
     else:
+        from . import ayarlar
+        fmt = str(detay.get("format_turu") or "").lower() if isinstance(detay, dict) else ""
+        bicim = str(detay.get("bicim") or "").strip() if isinstance(detay, dict) else ""
+        url_str = str(haber.get("orijinal_url") or "").strip().lower()
+        is_r = (
+            fmt in ("reels", "dailybrief", "haber", "haber_dailybrief")
+            or bicim in ("haber", "B5", "b5")
+            or str(haber.get("kategori") or "").upper() == "REELS"
+            or (
+                url_str.startswith(("http://", "https://"))
+                and fmt not in ("b1", "b2", "b3", "b4", "otorite", "nedir_dogrusu", "vaka", "net_cevap", "sozluk", "sozluk_uret")
+            )
+        )
+        baz = "reels,story,th,fb,yt,li" if is_r else "ig,story,th,fb,yt,li"
+        hedef_str = ayarlar.hedefleri_filtrele(baz, is_reels=is_r) or ("reels" if is_r else "ig")
         butonlar = {
             "inline_keyboard": [
                 [
-                    {"text": "▶️ Şimdi Yayınla", "callback_data": f"onayla:haber:hepsi:{ref_id}"},   # Worker `yayinla:<id>` işlemez
+                    {"text": "▶️ Şimdi Yayınla", "callback_data": f"onayla:haber:{hedef_str}:{ref_id}"},
                     {"text": "🔄 Yeniden Üret", "callback_data": f"yenile:{ref_id}"},
                 ],
                 [

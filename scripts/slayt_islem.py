@@ -290,21 +290,35 @@ def main():
     # DB güncelle
     db.haber_guncelle(
         haber_id,
+        manset=icerik.get("manset"),
         slayt_yollari=json.dumps(slayt_yollari, ensure_ascii=False),
         slayt_urlleri=json.dumps(slayt_urlleri) if slayt_urlleri else None,
         detay_metni=json.dumps(otorite_verisi, ensure_ascii=False) if otorite_verisi else None,
     )
 
-    # Telegram albüm ve onay kartını gönder
+    # Telegram albüm ve onay kartını gönder (format/kanal tercihi ve #ID korunur, DB'ye kaydedilir)
+    from src.telegram.akislar import onay_karti
+    fmt = str((otorite_verisi or {}).get("format_turu") or "").lower()
+    bicim = str((otorite_verisi or {}).get("bicim") or "").strip()
+    is_reels = (fmt == "reels") or (icerik.get("kategori") == "REELS") or (tur == "reels")
+    is_haber = (
+        fmt in ("dailybrief", "haber", "haber_dailybrief")
+        or bicim in ("haber", "B5", "b5")
+        or (not otorite_verisi and not is_reels)
+    )
     telegram_bot.medya_grubu_gonder(
         slayt_yollari,
         caption=f"🎨 <b>GÜNCELLENEN SLAYTLAR ({len(slayt_yollari)} Slayt)</b>\n📌 {icerik.get('manset')}",
     )
-    yeni_menu = telegram_bot.ana_menu(adet=len(slayt_yollari))
-    telegram_bot.mesaj_gonder(
-        f"{bildirim}\n\n<i>Slayt sıralaması ve görseller güncellendi. Yayına hazır olduğunda onaylayabilirsiniz:</i>",
+    yeni_menu = onay_karti.onay_butonlari(slayt_yollari, is_reels, is_haber)
+    kart_res = telegram_bot.mesaj_gonder(
+        f"{bildirim}\n\n<b>İçerik No:</b> #{haber_id}\n<i>Slayt sıralaması ve görseller güncellendi. Yayına hazır olduğunda onaylayabilirsiniz:</i>",
         reply_markup=yeni_menu,
     )
+    if kart_res and isinstance(kart_res, dict) and "message_id" in kart_res:
+        _, chat_id = telegram_bot._bot_bilgileri()
+        cid = int(str(chat_id).strip()) if str(chat_id).lstrip("-").isdigit() else None
+        db.onay_istegi_kaydet("haber", str(haber_id), kart_res["message_id"], cid)
 
     db_senkron.hemen_kaydet(f"db: slayt islemi {eylem} #{haber_id} (sira {sira})")
     log.info("Slayt işlemi başarıyla tamamlandı: %s", eylem)

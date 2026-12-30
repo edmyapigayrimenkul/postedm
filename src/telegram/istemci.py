@@ -178,6 +178,8 @@ def mesaj_gonder(
 ) -> Optional[Dict[str, Any]]:
     """Telegram grubuna metin mesajı gönderir (HTML parse hatası ve karakter taşma korumalı)."""
     markup = reply_markup or butonlar
+    if isinstance(markup, list):
+        markup = {"inline_keyboard": markup}
     ham = metin if isinstance(metin, str) else str(metin)
     guvenli_metin = html_guvenli_kisalt(ham, 4096) if html else ham[:4096]
     payload: Dict[str, Any] = {

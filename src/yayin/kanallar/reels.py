@@ -10,7 +10,7 @@ from typing import Optional
 from ... import instagram, telegram_bot, upload_image
 from ..baglam import YayinBaglami
 from ..ilerleme import Ilerleme
-from ..sonuc import HATA, YAYINDA, KanalSonucu
+from ..sonuc import BILGI, HATA, YAYINDA, KanalSonucu
 
 log = logging.getLogger(__name__)
 
@@ -38,6 +38,49 @@ def _kapak_url_sec(b: YayinBaglami) -> Optional[str]:
 def yayinla(b: YayinBaglami, ilerleme: Ilerleme) -> KanalSonucu:
     ilerleme.bildir(KANAL, "⏳ Yükleniyor...")
     s = KanalSonucu(KANAL, etiket="❌ Hata", ham={"video_telegrama_gitti": False})
+
+    reels_caption = b.caption
+    atif = str((b.ses_sonucu or {}).get("fon_muzik_atif") or "").strip()
+    if atif and atif not in reels_caption:
+        reels_caption = f"{reels_caption}\n\n{atif}".strip()
+
+    # Düz "✅ Yayınla" (ses_modu yok): Instagram Reels otomatik yayınlanmaz;
+    # fon müzikli konuşmasız video + kopyalanabilir açıklama Telegram'a teslim edilir.
+    if not b.ses_modu:
+        video_yolu = (
+            b.muzikli_video_yolu
+            if (b.muzikli_video_yolu and b.muzikli_video_yolu.exists())
+            else b.video_yolu_var()
+        )
+        if not (video_yolu and video_yolu.exists()):
+            s.ekle("🎬 <b>Instagram Reels:</b> Video üretilemedi ✗", HATA)
+            ilerleme.bildir(KANAL, s.etiket, increment=True)
+            return s
+        try:
+            telegram_bot.video_gonder(
+                video_yolu,
+                aciklama=(
+                    f"🎬 <b>Instagram Reels — Fon Müzikli Video (Manuel Yükleme)</b>\n\n"
+                    f"📌 <b>Konu:</b> {html_lib.escape(str(b.baslik or ''))}\n\n"
+                    f"💡 <i>Kendi müziğinizle veya hazır fon müziğiyle Instagram'a yükleyebilirsiniz. "
+                    f"Kopyalanabilir açıklama hemen aşağıda.</i>"
+                ),
+            )
+            telegram_bot.mesaj_gonder(
+                f"📝 <b>Instagram Reels Açıklaması (#{b.ref_id} — Kopyalamak İçin Dokunun):</b>\n\n"
+                f"<pre><code>{html_lib.escape(reels_caption.strip())}</code></pre>"
+            )
+            s.ham["video_telegrama_gitti"] = True
+            s.ham["manuel_teslim"] = True
+            s.ham["gonderilen_video"] = str(video_yolu)
+            s.etiket = "📲 Telegram'a Teslim"
+            s.ekle("🎬 <b>Instagram Reels:</b> Fon müzikli video + açıklama Telegram'a teslim edildi (manuel yükleme) 📲", BILGI)
+        except Exception as tg_e:  # noqa: BLE001
+            log.warning("Instagram Reels manuel paketi Telegram'a iletilemedi: %s", tg_e)
+            s.ekle(f"🎬 <b>Instagram Reels:</b> Telegram'a teslim edilemedi ({tg_e}) ✗", HATA)
+        ilerleme.bildir(KANAL, s.etiket, increment=True)
+        return s
+
     video_yolu = (
         b.sesli_video_yolu
         if (b.sesli_video_yolu and b.sesli_video_yolu.exists())
@@ -47,11 +90,6 @@ def yayinla(b: YayinBaglami, ilerleme: Ilerleme) -> KanalSonucu:
         s.ekle("🎬 <b>Instagram Reels:</b> Video üretilemedi ✗", HATA)
         ilerleme.bildir(KANAL, s.etiket, increment=True)
         return s
-
-    reels_caption = b.caption
-    atif = str((b.ses_sonucu or {}).get("fon_muzik_atif") or "").strip()
-    if atif and atif not in reels_caption:
-        reels_caption = f"{reels_caption}\n\n{atif}".strip()
 
     kapak_url = _kapak_url_sec(b)
     try:
@@ -88,10 +126,11 @@ def yayinla(b: YayinBaglami, ilerleme: Ilerleme) -> KanalSonucu:
             aciklama=(
                 f"🎬 <b>EDM Reels Videosu (1080x1920 MP4)</b>\n\n"
                 f"📌 <b>Konu:</b> {html_lib.escape(str(b.baslik or ''))}\n\n"
-                f"💡 <i>Instagram Reels yayını için hazırlanan fon müzikli dikey video.</i>"
+                f"💡 <i>Instagram Reels yayını için hazırlanan dikey video.</i>"
             ),
         )
         s.ham["video_telegrama_gitti"] = True
+        s.ham["gonderilen_video"] = str(video_yolu)
     except Exception as tg_e:  # noqa: BLE001
         log.warning("Instagram Reels videosu Telegram'a iletilemedi: %s", tg_e)
 

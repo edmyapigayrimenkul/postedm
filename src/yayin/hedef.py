@@ -21,8 +21,39 @@ def twitter_istendi(hedefler: set) -> bool:
     return ("x" in hedefler or "twitter" in hedefler) or ("hepsi" in hedefler and twitter.kullanilabilir_mi())
 
 
+def _kurtar_hedeflerini_genislet(b: YayinBaglami) -> None:
+    """`kurtar` hedefini içeriğin türüne (haber/reels vs 4:5 otorite) ve /ayar tercihlerine göre gerçek kanallara açar."""
+    from ..telegram import ayarlar
+
+    detay = b.detay if isinstance(b.detay, dict) else {}
+    haber = b.haber if isinstance(b.haber, dict) else {}
+    fmt = str(detay.get("format_turu") or "").lower()
+    bicim = str(detay.get("bicim") or "").strip()
+    kategori = str(haber.get("kategori") or "").upper()
+    url_str = str(haber.get("orijinal_url") or "").strip().lower()
+    is_reels = (
+        b.tur == "reels"
+        or fmt in ("reels", "dailybrief", "haber", "haber_dailybrief")
+        or bicim in ("haber", "B5", "b5")
+        or kategori == "REELS"
+        or (
+            url_str.startswith(("http://", "https://"))
+            and fmt not in ("b1", "b2", "b3", "b4", "otorite", "nedir_dogrusu", "vaka", "net_cevap", "sozluk", "sozluk_uret")
+        )
+    )
+    baz = "reels,story,threads,facebook,youtube,linkedin" if is_reels else "ig,story,threads,facebook,youtube,linkedin"
+    genis = ayarlar.hedefleri_filtrele(baz, is_reels=is_reels)
+    secilen = {p.strip().lower() for p in genis.split(",") if p.strip()}
+    if not secilen:
+        secilen = {"reels"} if is_reels else {"ig"}
+    b.istek.hedefler = secilen
+    b.istek.hedef = ",".join(sorted(secilen))
+
+
 def bayraklari_belirle(b: YayinBaglami) -> None:
     """Reels/Instagram/ses bayrakları ve video gerekip gerekmediği."""
+    if b.hedefler == {"kurtar"}:
+        _kurtar_hedeflerini_genislet(b)
     hedefler = b.hedefler
     b.reels_modu = ("reels" in hedefler) or (b.tur == "reels")
 

@@ -58,6 +58,30 @@ def _adaylari_sun(haber: Dict[str, Any], ref_id: str) -> bool:
     if not aday_slaytlari:
         return False
 
+    from ...telegram import ayarlar
+    _kk = {"ig": "i", "reels": "r", "story": "s", "threads": "t", "facebook": "f", "youtube": "y", "tiktok": "k", "linkedin": "l"}
+    detay_ham = haber.get("detay_metni")
+    try:
+        det_obj = json.loads(detay_ham) if isinstance(detay_ham, str) and detay_ham.strip().startswith("{") else {}
+    except Exception:
+        det_obj = {}
+    fmt = str(det_obj.get("format_turu") or "").lower()
+    bicim = str(det_obj.get("bicim") or "").strip()
+    is_r = fmt in ("reels", "dailybrief", "haber", "haber_dailybrief") or bicim in ("haber", "B5", "b5") or str(haber.get("kategori") or "").upper() == "REELS"
+    tercih = dict(ayarlar.varsayilan_kanallar() or {})
+    tercih["ig"] = not is_r
+    tercih["reels"] = is_r
+    k_kod = ",".join(_kk[k] for k in ("ig", "reels", "story", "threads", "facebook", "youtube", "tiktok", "linkedin") if tercih.get(k, k not in ("reels", "tiktok")))
+    adet = 2
+    if haber.get("slayt_yollari"):
+        try:
+            yollar = json.loads(haber["slayt_yollari"])
+            if isinstance(yollar, list) and yollar:
+                adet = min(max(len(yollar), 1), 10)
+        except Exception:
+            pass
+    kurtar_cb = f"kurtar_menu:{adet}:{k_kod}" if k_kod else f"kurtar_menu:{adet}"
+
     telegram_bot.slaytlari_gonder(aday_slaytlari, etiketler)
     secim_butonlari = [
         [
@@ -66,8 +90,8 @@ def _adaylari_sun(haber: Dict[str, Any], ref_id: str) -> bool:
             {"text": "3️⃣", "callback_data": f"gorsel_sec:3:{ref_id}"},
         ],
         [
-            {"text": "🔄 Başka adaylar", "callback_data": f"foto_adaylar:{ref_id}"},   # Worker `foto_degistir:<id>` işlemez
-            {"text": "↩️ Mevcut Görsel Kalsın", "callback_data": "kurtar_menu:2"},
+            {"text": "🔄 Başka adaylar", "callback_data": f"foto_adaylar:{ref_id}"},
+            {"text": "↩️ Mevcut Görsel Kalsın", "callback_data": kurtar_cb},
         ],
     ]
     telegram_bot.mesaj_gonder(
@@ -76,7 +100,7 @@ def _adaylari_sun(haber: Dict[str, Any], ref_id: str) -> bool:
         f"2️⃣ Mimari Stok Fotoğraf (Pexels)\n"
         f"3️⃣ EDM Kurumsal Pafta Tasarımı\n\n"
         f"Beğendiğin numaraya basarak tek tıkla uygulayabilirsin.",
-        butonlar=secim_butonlari,
+        reply_markup={"inline_keyboard": secim_butonlari},
     )
     return True
 
@@ -169,7 +193,4 @@ def foto(istek: Istek) -> None:
             telegram_bot.mesaji_sil(istek.mesaj_id)
         except Exception:
             pass
-    if tur == "reels":
-        telegram_bot.reels_hazirla_ve_sun()
-    else:
-        telegram_bot.haber_onayina_sun(int(ref_id))
+    telegram_bot.haber_onayina_sun(int(ref_id))

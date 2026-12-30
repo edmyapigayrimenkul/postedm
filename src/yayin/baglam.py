@@ -52,10 +52,14 @@ class YayinBaglami:
     # Video (yalnız video_lazim ise doldurulur)
     video_lazim: bool = False
     v_yolu: Optional[Path] = None
+    muzikli_video_yolu: Optional[Path] = None
     sesli_video_yolu: Optional[Path] = None
     dikey_slaytlar: List[str] = field(default_factory=list)
 
     # --- kısayollar ---------------------------------------------------------------------------------------------
+    def fb_reels_mi(self) -> bool:
+        return self.paylas_reels or (self.reels_modu and not self.paylas_ig) or bool({"facebook_reels", "fb_reels"} & self.hedefler)
+
     @property
     def tur(self) -> str:
         return self.istek.tur

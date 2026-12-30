@@ -167,7 +167,7 @@ class TestKanalStandartlari(unittest.TestCase):
             "slayt_urlleri": json.dumps(["https://cdn.com/1.jpg", "https://cdn.com/2.jpg"]),
         }
         with (
-            patch.object(yayinla.sys, "argv", ["yayinla.py", "--tur", "haber", "--id", "890", "--hedef", "reels,tiktok,facebook,youtube"]),
+            patch.object(yayinla.sys, "argv", ["yayinla.py", "--tur", "haber", "--id", "890", "--hedef", "reels,tiktok,facebook,youtube,ses_muzikli"]),
             patch.object(yayinla.db, "haber_getir", return_value=haber),
             patch.object(yayinla.db, "haber_guncelle"),
             patch.object(yayinla.db, "onay_istegi_sonuclandir"),
@@ -179,6 +179,7 @@ class TestKanalStandartlari(unittest.TestCase):
             patch.object(yayinla.tiktok, "video_yukle", return_value={"durum": True, "publish_id": "tt-vid-123"}) as tt_video,
             patch.object(yayinla.tiktok, "foto_yayinla") as tt_foto,
             patch.object(yayinla.video, "slaytlardan_reels_uret", return_value=self.dummy_video),
+            patch.object(yayinla.ses, "anlatimli_video_uret", return_value=self.dummy_video),
             patch.object(yayinla.ses, "sesli_video_hazirla", return_value=self.dummy_video),
             patch.object(yayinla.facebook, "video_yayinla", return_value="fb-v-reels") as fb_video,
             patch.object(yayinla.youtube, "shorts_yukle", return_value={"durum": True, "url": "https://youtu.be/z"}) as yt_shorts,

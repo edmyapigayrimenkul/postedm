@@ -116,7 +116,7 @@ def durum_raporu_gonder(mesaj_id: Optional[int] = None) -> Optional[Dict[str, An
     # Son yayınlanan post
     son_yayinlanan = None
     with db._baglanti_al() as conn:
-        row = conn.execute("SELECT id, orijinal_baslik, manset, yayin_tarihi FROM haberler WHERE durum = 'yayinlandi' ORDER BY id DESC LIMIT 1").fetchone()
+        row = conn.execute("SELECT id, orijinal_baslik, manset, yayin_zamani FROM haberler WHERE durum = 'yayinlandi' ORDER BY id DESC LIMIT 1").fetchone()
         if row:
             son_yayinlanan = dict(row)
 
