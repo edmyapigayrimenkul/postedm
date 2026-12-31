@@ -142,6 +142,41 @@ class TestUcYonluBirlestirme(unittest.TestCase):
         db_birlestir.birlestir(None, self.a, self.b, self.sonuc)
         self.assertEqual(self._oku("SELECT COUNT(*) FROM haberler")[0][0], 6)
 
+    def test_ayni_orijinal_url_iki_tarafta_eklenirse_unique_patlamaz(self):
+        """Eşzamanlı iki koşu aynı orijinal_url'yi farklı/aynı ID ile eklerse UNIQUE hatası vermemeli."""
+        d = Path(tempfile.mkdtemp())
+        try:
+            sema_u = """
+            CREATE TABLE haberler (id INTEGER PRIMARY KEY AUTOINCREMENT, orijinal_url TEXT UNIQUE NOT NULL,
+                                   manset TEXT, durum TEXT, instagram_post_id TEXT, onem_puani INTEGER);
+            CREATE TABLE onay_istekleri (id INTEGER PRIMARY KEY AUTOINCREMENT, tur TEXT, referans_id TEXT, durum TEXT);
+            """
+            taban, a, b, sonuc = d / "o.db", d / "a.db", d / "b.db", d / "s.db"
+            c = sqlite3.connect(taban); c.executescript(sema_u)
+            c.execute("INSERT INTO haberler (id, orijinal_url, manset, durum) VALUES (1, 'https://ornek.test/1', 'eski', 'yeni')")
+            c.commit(); c.close()
+            shutil.copy2(taban, a); shutil.copy2(taban, b)
+
+            # Aynı ID (6) ve aynı URL, A yayında / B'de ek puan
+            c = sqlite3.connect(a)
+            c.execute("INSERT INTO haberler (id, orijinal_url, manset, durum, instagram_post_id) VALUES (6, 'https://ornek.test/ayni', 'uzak', 'yayinlandi', 'ig6')")
+            c.commit(); c.close()
+            c = sqlite3.connect(b)
+            c.execute("INSERT INTO haberler (id, orijinal_url, manset, durum, onem_puani) VALUES (7, 'https://ornek.test/ayni', 'yerel', 'yeni', 8)")
+            c.execute("INSERT INTO onay_istekleri (id, tur, referans_id, durum) VALUES (1, 'haber', '7', 'bekliyor')")
+            c.commit(); c.close()
+
+            db_birlestir.birlestir(taban, a, b, sonuc)
+            c = sqlite3.connect(sonuc)
+            satirlar = c.execute("SELECT id, orijinal_url, durum, instagram_post_id, onem_puani FROM haberler WHERE orijinal_url='https://ornek.test/ayni'").fetchall()
+            onay = c.execute("SELECT referans_id FROM onay_istekleri WHERE id=1").fetchone()
+            c.close()
+            self.assertEqual(len(satirlar), 1)
+            self.assertEqual(satirlar[0], (6, "https://ornek.test/ayni", "yayinlandi", "ig6", 8))
+            self.assertEqual(onay[0], "6")
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

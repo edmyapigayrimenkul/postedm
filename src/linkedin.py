@@ -28,6 +28,17 @@ LINKEDIN_REST_BASE = "https://api.linkedin.com/rest"
 LINKEDIN_V2_BASE = "https://api.linkedin.com/v2"
 LINKEDIN_VERSION = "202602"
 GECICI_HATALAR = {429, 500, 502, 503, 504}
+_son_hata: str = ""
+
+
+def _hata_kaydet(mesaj: str) -> None:
+    global _son_hata
+    _son_hata = str(mesaj or "").strip()[:180]
+
+
+def son_hata_nedeni() -> str:
+    """Son LinkedIn paylaşım denemesinin kısa hata sebebini döner."""
+    return _son_hata
 
 def _hesap_bilgileri() -> Tuple[str, str]:
     """(access_token, organization_urn) döner. Kesinlikle yalnızca kurumsal şirket sayfası kullanılır."""
@@ -222,17 +233,22 @@ def paylas(
     LinkedIn üzerinde profesyonel gönderi yayınlar.
     Görsel varsa görselli gönderi, yoksa salt metin paylaşımı yapar.
     """
+    global _son_hata
+    _son_hata = ""
     token, author = _hesap_bilgileri()
     if not token or not author:
+        _hata_kaydet("LINKEDIN_ACCESS_TOKEN veya LINKEDIN_ORGANIZATION_URN eksik")
         log.warning("LinkedIn kimlik bilgileri eksik (LINKEDIN_ACCESS_TOKEN veya LINKEDIN_ORGANIZATION_URN).")
         return None
 
     if not author.startswith("urn:li:organization:"):
+        _hata_kaydet("LINKEDIN_ORGANIZATION_URN kurumsal sayfa olmalı")
         log.warning("LinkedIn paylaşımı yalnızca kurumsal sayfa (urn:li:organization:) adına yapılabilir.")
         return None
 
     temiz_metin = filtre.markdown_temizle(metin)
     if not temiz_metin:
+        _hata_kaydet("Paylaşılacak metin boş")
         log.warning("LinkedIn için paylaşılacak metin boş.")
         return None
 
@@ -284,6 +300,7 @@ def paylas(
             }
         }
 
+    jeton_yenilendi = False
     for deneme in range(1, 4):
         try:
             r = requests.post(post_url, headers=headers, json=payload, timeout=30)
@@ -292,14 +309,42 @@ def paylas(
                 log.info("LinkedIn yayını başarılı! ID: %s", post_id)
                 return post_id
 
+            if r.status_code == 401 and not jeton_yenilendi and not config.test_modu():
+                try:
+                    from . import refresh_token
+                    yeni_token = refresh_token.linkedin_token_yenile()
+                except Exception:
+                    yeni_token = None
+                if yeni_token:
+                    token = yeni_token
+                    headers["Authorization"] = f"Bearer {token}"
+                    jeton_yenilendi = True
+                    try:
+                        refresh_token.github_secret_guncelle(token, "LINKEDIN_ACCESS_TOKEN")
+                    except Exception:
+                        pass
+                    log.info("LinkedIn jetonu 401 sonrası yenilendi, yeniden deneniyor")
+                    continue
+                _hata_kaydet("HTTP 401 — jeton süresi dolmuş, LINKEDIN_ACCESS_TOKEN yenilenmeli")
+                log.error("LinkedIn API 401: jeton süresi dolmuş ve yenilenemedi")
+                break
+
             if r.status_code in GECICI_HATALAR:
+                _hata_kaydet(f"HTTP {r.status_code} geçici hata")
                 log.warning("LinkedIn geçici HTTP %d hatası, %d sn bekleniyor (deneme %d/3)", r.status_code, deneme * 2, deneme)
                 time.sleep(deneme * 2)
                 continue
 
-            log.error("LinkedIn API paylaşım hatası [%d]: %s", r.status_code, r.text[:200])
+            try:
+                govde = r.json()
+                ozet = str(govde.get("message") or govde.get("error_description") or r.text[:120]).strip()
+            except Exception:
+                ozet = (r.text or "").strip()[:120]
+            _hata_kaydet(f"HTTP {r.status_code}: {ozet}" if ozet else f"HTTP {r.status_code}")
+            log.error("LinkedIn API paylaşım hatası [%d]: %s", r.status_code, ozet)
             break
         except requests.RequestException as e:
+            _hata_kaydet(f"Ağ hatası: {type(e).__name__}")
             log.warning("LinkedIn ağ hatası (deneme %d/3): %s", deneme, e)
             time.sleep(deneme * 2)
 

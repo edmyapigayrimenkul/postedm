@@ -38,6 +38,19 @@ BASLIKLAR = {
 }
 KALICI_HTTP = {400, 401, 403, 404, 410, 451}
 _GNEWS_ONBELLEK: dict[str, str] = {}
+_WAF_ENGELLI_ALANLAR: set[str] = set()
+
+
+def waf_onbellek_temizle() -> None:
+    """Tur içi Cloudflare WAF alan adı önbelleğini sıfırlar."""
+    _WAF_ENGELLI_ALANLAR.clear()
+
+
+def _alan_adi(url: str) -> str:
+    try:
+        return urllib.parse.urlparse(str(url or "").strip()).netloc.lower().removeprefix("www.")
+    except Exception:
+        return ""
 
 AZAMI_UZUNLUK = 10000
 ASGARI_UZUNLUK = 180
@@ -156,6 +169,11 @@ def _sayfayi_getir(url: str, zaman_asimi: int = 15) -> Optional[requests.Respons
         if google_news_linki_mi(url):
             return None
 
+    alan = _alan_adi(url)
+    if alan and alan in _WAF_ENGELLI_ALANLAR:
+        log.debug("WAF önbelleği nedeniyle atlandı (%s): %s", alan, url[:90])
+        return None
+
     for deneme in range(1, 4):
         try:
             try:
@@ -164,11 +182,15 @@ def _sayfayi_getir(url: str, zaman_asimi: int = 15) -> Optional[requests.Respons
                 r = requests.get(url, headers=BASLIKLAR, timeout=zaman_asimi, verify=False)
             if r.status_code == 200:
                 return r
-            if r.status_code in KALICI_HTTP or r.status_code == 429:
-                if r.status_code in (403, 429):
+            if r.status_code in KALICI_HTTP or r.status_code in (429, 522):
+                if r.status_code in (403, 429, 522):
                     yedek = _curl_cffi_getir(url, zaman_asimi)
                     if yedek is not None:
                         return yedek
+                if r.status_code in (403, 522) and r.headers.get("cf-mitigated") and alan:
+                    _WAF_ENGELLI_ALANLAR.add(alan)
+                    log.warning("Sayfa alınamadı [HTTP %d (cf-mitigated)] — %s bu turda RSS özetiyle geçilecek: %s", r.status_code, alan, url)
+                    return None
                 if r.status_code in KALICI_HTTP:
                     cf_not = " (cf-mitigated)" if r.headers.get("cf-mitigated") else ""
                     log.warning("Sayfa alınamadı [HTTP %d%s]: %s", r.status_code, cf_not, url)

@@ -62,7 +62,9 @@ def yayinla(b: YayinBaglami, ilerleme: Ilerleme) -> KanalSonucu:
         if lid:
             s.ekle("💼 <b>LinkedIn:</b> Paylaşıldı ✓", YAYINDA)
         else:
-            s.ekle("💼 <b>LinkedIn:</b> Hata oluştu ✗", HATA)
+            neden = (linkedin.son_hata_nedeni() if hasattr(linkedin, "son_hata_nedeni") else "").strip()
+            mesaj = f"💼 <b>LinkedIn:</b> Hata ({neden}) ✗" if neden else "💼 <b>LinkedIn:</b> Hata oluştu ✗"
+            s.ekle(mesaj, HATA)
     except Exception as le:  # noqa: BLE001
         log.warning("LinkedIn paylaşım hatası: %s", le)
         s.ekle(f"💼 <b>LinkedIn:</b> Hata ({le}) ✗", HATA)

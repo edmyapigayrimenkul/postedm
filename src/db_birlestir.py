@@ -173,6 +173,12 @@ def _tablo_uygula(tablo, c_o, c_b, c_out, rapor: Rapor, haber_haritasi: Dict[Any
 
     # Bu tabloda B tarafında yeniden numaralanan haberlere başvuran satırlar
     basvuru = next(((s, k) for t, s, k in HABER_BASVURULARI if t == tablo), None)
+    mevcut_urller: Dict[str, Any] = {}
+    if tablo == "haberler":
+        for satir_a in A.values():
+            url_a = satir_a.get("orijinal_url")
+            if url_a:
+                mevcut_urller[url_a] = satir_a[pk[0]]
 
     for anahtar, b_satir in B.items():
         b_satir = dict(b_satir)
@@ -188,10 +194,43 @@ def _tablo_uygula(tablo, c_o, c_b, c_out, rapor: Rapor, haber_haritasi: Dict[Any
         a_satir = A.get(anahtar)
 
         if o_satir is None:
-            # B'de yeni satır
+            # B'de yeni satır — haberler.orijinal_url UNIQUE çakışmasını güvenli birleştir
+            if tablo == "haberler":
+                url_b = b_satir.get("orijinal_url")
+                if url_b and url_b in mevcut_urller:
+                    hedef_id = mevcut_urller[url_b]
+                    if anahtar[0] != hedef_id:
+                        haber_haritasi[anahtar[0]] = hedef_id
+                        haber_haritasi[str(anahtar[0])] = hedef_id
+                    a_mevcut = A.get((hedef_id,), {})
+                    uygulanacak_url: Dict[str, Any] = {}
+                    for k, b_v in b_satir.items():
+                        if k in pk or k == "orijinal_url":
+                            continue
+                        a_v = a_mevcut.get(k)
+                        if b_v in (None, "") or a_v == b_v:
+                            continue
+                        if k == "durum" and YAYINDA in (a_v, b_v):
+                            if a_v != YAYINDA:
+                                uygulanacak_url[k] = YAYINDA
+                        elif k.endswith(KIMLIK_SONEKLERI):
+                            if not a_v and b_v:
+                                uygulanacak_url[k] = b_v
+                        elif a_v is None or a_v == "":
+                            uygulanacak_url[k] = b_v
+                    if uygulanacak_url:
+                        _guncelle(c_out, tablo, pk, kosul, (hedef_id,), uygulanacak_url)
+                        A[(hedef_id,)].update(uygulanacak_url)
+                        rapor.guncellenen += 1
+                    log.info("db_birlestir: haberler #%s aynı orijinal_url ile zaten #%s olarak var, birleştirildi", anahtar[0], hedef_id)
+                    continue
+
             if a_satir is None:
                 _ekle(c_out, tablo, b_satir)
                 rapor.eklenen += 1
+                if tablo == "haberler" and b_satir.get("orijinal_url"):
+                    mevcut_urller[b_satir["orijinal_url"]] = b_satir[pk[0]]
+                    A[(b_satir[pk[0]],)] = dict(b_satir)
             elif _esit(a_satir, b_satir):
                 continue
             elif len(pk) == 1 and isinstance(anahtar[0], int):
@@ -204,6 +243,9 @@ def _tablo_uygula(tablo, c_o, c_b, c_out, rapor: Rapor, haber_haritasi: Dict[Any
                 b_satir[pk[0]] = yeni
                 _ekle(c_out, tablo, b_satir)
                 rapor.eklenen += 1
+                if tablo == "haberler" and b_satir.get("orijinal_url"):
+                    mevcut_urller[b_satir["orijinal_url"]] = b_satir[pk[0]]
+                    A[(b_satir[pk[0]],)] = dict(b_satir)
                 log.warning("db_birlestir: %s #%s iki tarafta da üretildi; B'ninki #%s oldu", tablo, anahtar[0], yeni)
             else:
                 # Metin anahtar (ör. ayarlar): B kazanır
