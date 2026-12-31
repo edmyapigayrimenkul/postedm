@@ -11,6 +11,7 @@ değil; "telifsiz" olduğu doğrulanamadı.
 from __future__ import annotations
 
 import base64
+import json
 import logging
 import os
 import random
@@ -779,7 +780,18 @@ def _kapak_seslendirme_listesi(veri: Optional[Dict[str, Any]]) -> List[str]:
     elif tur in ("vaka", "emsal_karar") or ("yargitay_hukmu" in veri and "cikarilacak_ders" in veri):
         parcalar = [manset, _ilk(veri.get("olay_detay"), veri.get("spot"))]
     else:
-        parcalar = [manset, _ilk(veri.get("spot"))]
+        from . import filtre
+        km = filtre.kapak_maddeler_coz(veri.get("kapak_maddeler"))
+        if km is None and veri.get("detay_metni"):
+            dm = veri.get("detay_metni")
+            try:
+                dm_d = json.loads(dm) if isinstance(dm, str) else (dm if isinstance(dm, dict) else {})
+                if isinstance(dm_d, dict):
+                    km = filtre.kapak_maddeler_coz(dm_d.get("kapak_maddeler"))
+            except Exception:
+                km = None
+        ikinci = filtre.markdown_temizle(km["sonuc"]) if (km and km.get("sonuc")) else _ilk(veri.get("spot"))
+        parcalar = [manset, ikinci]
 
     cumleler: List[str] = []
     for p in parcalar:

@@ -11,7 +11,9 @@ Görevleri:
 
 from __future__ import annotations
 
+import json
 import re
+from typing import Any, Dict, List, Optional
 def kucult(metin: str) -> str:
     """
     Türkçe İ ve I harflerini gözeterek güvenli küçük harfe dönüştürür.
@@ -154,3 +156,79 @@ def hashtaglari_ele(etiketler: List[str], yasakli: List[str]) -> List[str]:
         e for e in etiketler
         if e.casefold().lstrip("#") not in yasakli_kume
     ]
+
+
+_TEKRAR_DURAK = {
+    "için", "göre", "olarak", "daha", "sonra", "önce", "kadar", "olan", "oldu",
+    "olacak", "buna", "yeni", "ilgili", "ile", "bir", "bu", "ve", "veya",
+}
+
+
+def kok_kumesi(metin: str) -> set[str]:
+    """Türkçe kök/rakam kümesi (kapak-açıklama tekrar denetimi için)."""
+    temiz = markdown_temizle(metin or "").replace("İ", "i").replace("I", "ı").lower()
+    kelimeler = re.findall(r"[0-9a-zçğıöşü]+", temiz)
+    kokler: set[str] = set()
+    for k in kelimeler:
+        if k in _TEKRAR_DURAK or (len(k) < 3 and not k.isdigit()):
+            continue
+        kokler.add(k if k.isdigit() else k[:5])
+    return kokler
+
+
+def kapakla_tekrar_mi(metin: str, kapak_kokleri: set[str], esik: float = 0.72) -> bool:
+    """Paragraf veya satır, kapakta zaten yazan maddeleri büyük ölçüde tekrar ediyor mu?"""
+    if not metin or not kapak_kokleri:
+        return False
+    p_kokler = kok_kumesi(metin)
+    if len(p_kokler) < 4:
+        return False
+    return (len(p_kokler & kapak_kokleri) / len(p_kokler)) >= esik
+
+
+def kapak_maddeler_coz(ham: Any) -> Optional[Dict[str, Any]]:
+    """Tek sayfa kapak maddelerini (JSON str veya dict) doğrular ve temizler.
+
+    Sabit 'Ne oldu/Neden/Sonuç' şablonu dayatmaz; yalnızca 2-4 somut madde
+    içeriyorsa ``{"giris": str, "maddeler": list[str], "sonuc": str}`` döner.
+    Yetersiz veya bozuksa ``None`` döner.
+    """
+    if not ham:
+        return None
+    veri = ham
+    if isinstance(veri, str):
+        s = veri.strip()
+        if not s:
+            return None
+        try:
+            veri = json.loads(s)
+        except Exception:
+            return None
+    if not isinstance(veri, dict):
+        return None
+
+    def _temiz(v: Any, limit: int) -> str:
+        if not isinstance(v, str):
+            return ""
+        t = re.sub(r"\s+", " ", tipografi_temizle(kacislari_coz(v))).strip()
+        if len(t) > limit:
+            t = t[:limit].rsplit(" ", 1)[0].rstrip(" ,;:") + "…"
+        return t
+
+    giris = _temiz(veri.get("giris"), 80)
+    sonuc = _temiz(veri.get("sonuc"), 140)
+    ham_liste = veri.get("maddeler")
+    if not isinstance(ham_liste, list):
+        return None
+    maddeler: List[str] = []
+    for item in ham_liste:
+        if not isinstance(item, str):
+            continue
+        m = _temiz(re.sub(r"^\s*[-–—•*]+\s+", "", item.strip()), 140)
+        if m and len(m) >= 6:
+            maddeler.append(m)
+        if len(maddeler) >= 4:
+            break
+    if len(maddeler) < 2:
+        return None
+    return {"giris": giris, "maddeler": maddeler, "sonuc": sonuc}

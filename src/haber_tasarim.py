@@ -33,7 +33,7 @@ from typing import Any, Dict, List, Optional
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
-from . import config, fetch_flag, haber_alanlari
+from . import config, fetch_flag, filtre, haber_alanlari
 
 log = logging.getLogger(__name__)
 
@@ -364,10 +364,11 @@ def _formatli_satir_ciz(
     punto: int,
     spot: bool = False,
     varsayilan_renk: tuple[int, int, int] | None = None,
+    vurgu_rengi: tuple[int, int, int] | None = None,
 ) -> None:
     """
     Satırdaki metni çizer; vurgu ve tırnak işaretlerini tipografik olarak işler:
-      * Normal metinde **bold** vurgusu -> kalın ve parlak beyaz (veya altın rengi)
+      * Normal metinde **bold** vurgusu -> kalın ve parlak beyaz (veya özel vurgu rengi)
       * Spot (kalın) metinde **vurgu** -> normal/ince ağırlık (zıt ağırlık efekti)
       * Tırnak içindeki söylemler "..." veya “...” -> açık parlak beyaz
     """
@@ -378,7 +379,7 @@ def _formatli_satir_ciz(
     f_vurgu = _font(punto, [20.0, vurgu_wght])
 
     c_norm = varsayilan_renk or ((255, 255, 255) if spot else GOVDE)
-    c_vurgu = VURGU if spot else (255, 255, 255)
+    c_vurgu = vurgu_rengi if vurgu_rengi is not None else (VURGU if spot else (255, 255, 255))
     c_alinti = PARLAK
 
     desen = re.compile(r'(\*\*[^*]+\*\*|\"[^\"]+\"|“[^”]+”)')
@@ -623,7 +624,7 @@ def _yansima_ekle(canvas: Image.Image, foto: Image.Image,
 
 
 def fotograftan_arkaplan(
-    foto: Image.Image, genislik: int, yukseklik: int, odak_x_yuzde: int = 50
+    foto: Image.Image, genislik: int, yukseklik: int, odak_x_yuzde: int = 50, derin_kapak: bool = False
 ) -> Image.Image:
     """
     Ham haber veya basın fotoğrafını 1080x1920 dikey Story tuvaline akıllıca yerleştirir.
@@ -639,12 +640,19 @@ def fotograftan_arkaplan(
         kopya = foto.copy()
         kopya._arkaplan_islendi = True
         kopya.info["arkaplan_islendi"] = True
+        for anahtar in ("foto_alt_px", "derin_b_uygun"):
+            if anahtar in foto.info:
+                kopya.info[anahtar] = foto.info[anahtar]
         return kopya
 
     foto = ImageOps.exif_transpose(foto).convert("RGB")
     f_genislik, f_yukseklik = foto.size
     foto_oran = f_genislik / f_yukseklik
     odak_oran = max(0, min(100, int(odak_x_yuzde))) / 100.0
+    hedef_alt = yukseklik
+    derin_b_uygun = bool(
+        derin_kapak and (foto_oran <= 0.78 or (foto_oran <= 1.95 and f_yukseklik >= 600))
+    )
 
     canvas = Image.new("RGB", (genislik, yukseklik), ZEMIN)
 
@@ -671,14 +679,14 @@ def fotograftan_arkaplan(
         amb_draw.rectangle([0, 0, genislik, yukseklik], fill=(*ZEMIN, 150))
         canvas.paste(ambiyans, (0, 0))
 
-        # 2. Fotoğrafı başlığın başladığı yere KADAR indir.
-        #    Ölçekli tuvale oranla: 1920'lik tasarımda 1150.
-        hedef_alt = int(FOTO_HEDEF_ALT * yukseklik / 1920)
+        # 2. Fotoğrafı başlığın başladığı yere KADAR indir (klasik 1340, derin_b_uygun 1540).
         taban_alt = int(FOTO_ASGARI_ALT * yukseklik / 1920)
-
-        # ⚠️ BÜYÜTME TAVANI — bulanık basmaktansa daha kısa dur.
-        # Geniş fotoğrafta zoom = hedef_yukseklik / kaynak_yukseklik.
-        tavan_alt = int(f_yukseklik * FOTO_AZAMI_BUYUTME)
+        if derin_b_uygun:
+            hedef_alt = int(1540 * yukseklik / 1920)
+            tavan_alt = int(f_yukseklik * 2.48)
+        else:
+            hedef_alt = int(FOTO_HEDEF_ALT * yukseklik / 1920)
+            tavan_alt = int(f_yukseklik * FOTO_AZAMI_BUYUTME)
         hedef_alt = max(taban_alt, min(hedef_alt, tavan_alt))
 
         # Tuvali (genislik x hedef_alt) KAPLAYACAK şekilde kırp
@@ -696,12 +704,13 @@ def fotograftan_arkaplan(
         # Alt kenardaki keskin kesimi göl yansımasıyla yumuşat
         _yansima_ekle(canvas, foto, hedef_alt, yukseklik)
 
-    # 3. Fotoğraftan düz zemine YUMUŞAK geçiş.
-    #    Perde fotoğrafın bittiği yerin ÜSTÜNDE başlıyor ki fotoğrafın
-    #    alt kenarı düz bir çizgi olarak görünmesin — başlık zaten oraya
-    #    oturuyor ve okunması için karartma gerekiyor.
-    perde_bas = int(780 * yukseklik / 1920)
-    perde_son = int(1400 * yukseklik / 1920)
+    # 3. Fotoğraftan düz zemine YUMUŞAK smoothstep geçiş.
+    if derin_b_uygun:
+        perde_bas = max(int(1250 * yukseklik / 1920), hedef_alt - int(200 * yukseklik / 1920))
+        perde_son = min(yukseklik - int(120 * yukseklik / 1920), hedef_alt + int(20 * yukseklik / 1920))
+    else:
+        perde_bas = int(780 * yukseklik / 1920)
+        perde_son = int(1400 * yukseklik / 1920)
     mask = _perde_maskesi(genislik, yukseklik, perde_bas, perde_son)
 
     koyu_zemin = Image.new("RGB", (genislik, yukseklik), ZEMIN)
@@ -712,7 +721,42 @@ def fotograftan_arkaplan(
     res = gorsel_kalite.kristal_netlestir(canvas)
     res._arkaplan_islendi = True
     res.info["arkaplan_islendi"] = True
+    res.info["foto_alt_px"] = int(hedef_alt)
+    res.info["derin_b_uygun"] = bool(derin_b_uygun)
     return res
+
+
+def _cift_golge_metin_ciz(
+    gorsel: Image.Image,
+    satirlar: list[str],
+    x: int,
+    y_bas: int,
+    satir_h: int,
+    font,
+    renk: tuple[int, int, int] = (255, 255, 255),
+) -> Image.Image:
+    """Açık/parlak fotoğraf üstünde bile başlığın kristal gibi okunması için çift katmanlı gölge."""
+    w, h = gorsel.size
+    g1 = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d1 = ImageDraw.Draw(g1)
+    g2 = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d2 = ImageDraw.Draw(g2)
+    y = y_bas
+    for satir in satirlar:
+        txt = satir.replace("**", "")
+        d1.text((x, y + 3), txt, font=font, fill=(0, 0, 0, 225))
+        d2.text((x, y + 6), txt, font=font, fill=(0, 0, 0, 235))
+        y += satir_h
+    g1 = g1.filter(ImageFilter.GaussianBlur(4))
+    g2 = g2.filter(ImageFilter.GaussianBlur(18))
+    cikti = Image.alpha_composite(gorsel.convert("RGBA"), g2)
+    cikti = Image.alpha_composite(cikti, g1)
+    ciz = ImageDraw.Draw(cikti)
+    y = y_bas
+    for satir in satirlar:
+        ciz.text((x, y), satir.replace("**", ""), font=font, fill=renk)
+        y += satir_h
+    return cikti.convert("RGB")
 
 
 def _bayragi_bas(
@@ -901,6 +945,12 @@ def yaziyi_bas(
     # riskine karşı içeri alınıyor; yatayda böyle bir kırpma yok.
     dikey_kenar = max(kenar, g.get("dikey_guvenli_pay", kenar))
 
+    # .resize() PIL .info sözlüğünü düşürdüğü için fotoğraf geometrisini önceden oku
+    foto_alt_px = arkaplan.info.get("foto_alt_px")
+    if foto_alt_px is not None and arkaplan.height > 0:
+        foto_alt_px = int(foto_alt_px * yukseklik / arkaplan.height)
+    derin_b_uygun = bool(arkaplan.info.get("derin_b_uygun", False))
+
     gorsel = arkaplan.resize((genislik, yukseklik), Image.LANCZOS)
     ciz = ImageDraw.Draw(gorsel)
     kenar_sag = 150 if yukseklik >= 1800 else kenar
@@ -909,91 +959,247 @@ def yaziyi_bas(
     # --- 1) Ölçüm: bloklar nereye oturacak? (alttan yukarı doğru) ---
     alt_bilgi_y = yukseklik - dikey_kenar - 34
 
-    # Uzun başlıklarda (>2 satır veya >85 karakter) alt özet puntosunu adaptif
-    # olarak 34'ten 30'a çekerek üstteki kanca ve logoya ferah nefes alanı bırak.
-    ozet_punto = 30 if len(baslik or "") > 85 else 34
+    km = filtre.kapak_maddeler_coz(haber.get("kapak_maddeler")) if (yukseklik >= 1800 and isinstance(haber, dict)) else None
+    renk = serit_rengi(kategori, g)
 
-    ozet_font, ozet_satirlari, ozet_satir_y = None, [], 0
-    if ozet:
-        ozet_font, ozet_satirlari, ozet_satir_y = _ozeti_yerlestir(
-            ozet, ciz, alan_genislik, punto=ozet_punto
+    if km:
+        # --- 1B) Tek Sayfa Habere Özgü Detay Maddeleri (B / A Otomatik Adaptif Yerleşim) ---
+        giris_sat: list[str] = []
+        madde_sat_list: list[list[str]] = []
+        sonuc_sat: list[str] = []
+        punto_m, sat_h, giris_sat_h = 30, 42, 43
+        detay_blok_h = 0
+        madde_alt = alt_bilgi_y - 58
+        madde_ust = madde_alt
+        satirlar, font, satir_yuksekligi = [], None, 0
+        baslik_ust, baslik_alt, b_h = 0, 0, 0
+
+        tavan_ust = dikey_kenar + 390
+        for p_m, p_b in ((30, 60), (28, 56), (26, 52), (26, 46)):
+            punto_m = p_m
+            sat_h = int(p_m * 1.40)
+            giris_punto = p_m + 1
+            giris_sat_h = int(giris_punto * 1.38)
+            f_m = _font(p_m, EKSEN_OZET)
+            f_g = _font(giris_punto, [20.0, 750.0])
+
+            giris_sat = _satirlara_bol(km["giris"], f_g, alan_genislik, ciz) if km["giris"] else []
+            madde_sat_list = [_satirlara_bol(f"– {m}", f_m, alan_genislik, ciz) for m in km["maddeler"]]
+            sonuc_sat = _satirlara_bol(km["sonuc"], f_m, alan_genislik - 22, ciz) if km["sonuc"] else []
+
+            h_giris = (len(giris_sat) * giris_sat_h + 8) if giris_sat else 0
+            h_maddeler = sum(len(s) * sat_h + 6 for s in madde_sat_list)
+            h_sonuc_gap = 18 if sonuc_sat else 0
+            h_sonuc = len(sonuc_sat) * sat_h if sonuc_sat else 0
+            detay_blok_h = h_giris + h_maddeler + h_sonuc_gap + h_sonuc
+
+            font = _font(p_b, EKSEN_BASLIK)
+            satirlar = _satirlara_bol(baslik, font, alan_genislik, ciz)
+            satir_yuksekligi = int(p_b * 1.18)
+            b_h = len(satirlar) * satir_yuksekligi
+            madde_ust = madde_alt - detay_blok_h
+            baslik_alt = madde_ust - 26
+            baslik_ust = baslik_alt - b_h
+            if baslik_ust >= tavan_ust and len(satirlar) <= 3:
+                break
+
+        b_kipi = bool(
+            derin_b_uygun
+            and foto_alt_px is not None
+            and foto_alt_px >= baslik_ust + int(0.65 * b_h)
         )
-    ozet_yuksekligi = ozet_satir_y * len(ozet_satirlari)
 
-    # Özet varsa başlığa daha az yer kalıyor — sığdırma buna göre yapılmalı,
-    # yoksa ikisi üst üste biner.
-    baslik_alani = int(yukseklik * 0.42) - ozet_yuksekligi
-    font, satirlar, satir_yuksekligi = _basligi_yerlestir(
-        baslik, ciz, alan_genislik, baslik_alani
-    )
+        perde = Image.new("RGBA", (genislik, yukseklik), (0, 0, 0, 0))
+        perde_ciz = ImageDraw.Draw(perde)
+        for y in range(0, min(320, yukseklik)):
+            ust_alfa = int(115 * ((320 - y) / 320) ** 1.8)
+            perde_ciz.line([(0, y), (genislik, y)], fill=(*ZEMIN, ust_alfa))
 
-    # Eğer başlık 2 satırı aşıyorsa ve özet henüz küçültülmediyse adaptif esnet
-    if len(satirlar) > 2 and ozet_punto > 30 and ozet:
-        ozet_punto = 30
-        ozet_font, ozet_satirlari, ozet_satir_y = _ozeti_yerlestir(
-            ozet, ciz, alan_genislik, punto=ozet_punto
-        )
+        if b_kipi:
+            taban = _perde_taban_alfa(
+                gorsel, (kenar, max(0, baslik_ust - 20), genislik - kenar_sag, baslik_alt + 10)
+            )
+            baslik_ust_alfa = min(135, max(55, int(taban * 0.62) + 42))
+            scrim_bas = max(0, baslik_ust - 110)
+            scrim_mid = baslik_alt - 6
+            madde_giris_y = min(alt_bilgi_y - 24, madde_ust + 14)
+            madde_dolu_y = min(alt_bilgi_y - 12, madde_ust + int(detay_blok_h * 0.55))
+            alt_dolu_y = alt_bilgi_y + 8
+            for y in range(scrim_bas, yukseklik):
+                if y < scrim_mid:
+                    t = (y - scrim_bas) / max(1, scrim_mid - scrim_bas)
+                    alfa = int(baslik_ust_alfa * (t * t * (3 - 2 * t)))
+                elif y < madde_giris_y:
+                    t = (y - scrim_mid) / max(1, madde_giris_y - scrim_mid)
+                    hedef_alfa = max(baslik_ust_alfa, 212)
+                    alfa = int(baslik_ust_alfa + (hedef_alfa - baslik_ust_alfa) * (t * t * (3 - 2 * t)))
+                elif y < madde_dolu_y:
+                    t = (y - madde_giris_y) / max(1, madde_dolu_y - madde_giris_y)
+                    bas_m = max(baslik_ust_alfa, 212)
+                    alfa = int(bas_m + (246 - bas_m) * (t * t * (3 - 2 * t)))
+                elif y < alt_dolu_y:
+                    t = (y - madde_dolu_y) / max(1, alt_dolu_y - madde_dolu_y)
+                    alfa = int(246 + (255 - 246) * t)
+                else:
+                    alfa = 255
+                perde_ciz.line([(0, y), (genislik, y)], fill=renk + (alfa,))
+        else:
+            taban = _perde_taban_alfa(gorsel, (0, baslik_ust, genislik, yukseklik))
+            serit_ust = madde_ust - 30
+            if foto_alt_px is not None and foto_alt_px < serit_ust:
+                serit_ust = max(baslik_ust, min(serit_ust, foto_alt_px + 10))
+            serit_basi = max(0, serit_ust - (180 + taban))
+            gecis = max(1, serit_ust - serit_basi)
+            for y in range(serit_basi, yukseklik):
+                if y < serit_ust:
+                    t = (y - serit_basi) / gecis
+                    alfa = int(255 * (t * t * (3 - 2 * t)))
+                else:
+                    alfa = 255
+                perde_ciz.line([(0, y), (genislik, y)], fill=renk + (alfa,))
+
+        gorsel = Image.alpha_composite(gorsel.convert("RGBA"), perde).convert("RGB")
+        gorsel = _cift_golge_metin_ciz(gorsel, satirlar, kenar, baslik_ust, satir_yuksekligi, font)
+
+        if b_kipi:
+            sh_b = Image.new("RGBA", (genislik, yukseklik), (0, 0, 0, 0))
+            sdb = ImageDraw.Draw(sh_b)
+            f_m = _font(punto_m, EKSEN_OZET)
+            f_g = _font(punto_m + 1, [20.0, 750.0])
+            yy = madde_ust
+            if giris_sat:
+                for s in giris_sat:
+                    sdb.text((kenar, yy + 2), s.replace("**", ""), font=f_g, fill=(0, 0, 0, 175))
+                    yy += giris_sat_h
+                yy += 8
+            for sat_grp in madde_sat_list:
+                for s in sat_grp:
+                    sdb.text((kenar, yy + 2), s.replace("**", ""), font=f_m, fill=(0, 0, 0, 175))
+                    yy += sat_h
+                yy += 6
+            if sonuc_sat:
+                yy += 18
+                for s in sonuc_sat:
+                    sdb.text((kenar + 20, yy + 2), s.replace("**", ""), font=f_m, fill=(0, 0, 0, 175))
+                    yy += sat_h
+            sh_b = sh_b.filter(ImageFilter.GaussianBlur(4))
+            gorsel = Image.alpha_composite(gorsel.convert("RGBA"), sh_b).convert("RGB")
+
+        ciz = ImageDraw.Draw(gorsel)
+        y = madde_ust
+        if giris_sat:
+            for s in giris_sat:
+                _formatli_satir_ciz(
+                    ciz, kenar, y, s, punto=punto_m + 1, spot=True,
+                    varsayilan_renk=PARLAK, vurgu_rengi=VURGU,
+                )
+                y += giris_sat_h
+            y += 8
+        for sat_grp in madde_sat_list:
+            for s in sat_grp:
+                _formatli_satir_ciz(
+                    ciz, kenar, y, s, punto=punto_m, spot=False,
+                    varsayilan_renk=ACIK, vurgu_rengi=VURGU,
+                )
+                y += sat_h
+            y += 6
+        if sonuc_sat:
+            y += 18
+            sy_top = y
+            sy_bot = y + len(sonuc_sat) * sat_h - 6
+            ciz.rounded_rectangle([kenar, sy_top + 4, kenar + 5, sy_bot], radius=2, fill=VURGU)
+            for s in sonuc_sat:
+                _formatli_satir_ciz(
+                    ciz, kenar + 20, y, s, punto=punto_m, spot=False,
+                    varsayilan_renk=PARLAK, vurgu_rengi=VURGU,
+                )
+                y += sat_h
+    else:
+        # --- 1A) Klasik tek cümlelik özet düzeni ---
+        # Uzun başlıklarda (>2 satır veya >85 karakter) alt özet puntosunu adaptif
+        # olarak 34'ten 30'a çekerek üstteki kanca ve logoya ferah nefes alanı bırak.
+        ozet_punto = 30 if len(baslik or "") > 85 else 34
+
+        ozet_font, ozet_satirlari, ozet_satir_y = None, [], 0
+        if ozet:
+            ozet_font, ozet_satirlari, ozet_satir_y = _ozeti_yerlestir(
+                ozet, ciz, alan_genislik, punto=ozet_punto
+            )
         ozet_yuksekligi = ozet_satir_y * len(ozet_satirlari)
 
-    ozet_ust = alt_bilgi_y - (66 if son_slayt else 44) - ozet_yuksekligi
-    baslik_ust = ozet_ust - (26 if ozet else 0) - satir_yuksekligi * len(satirlar)
+        # Özet varsa başlığa daha az yer kalıyor — sığdırma buna göre yapılmalı,
+        # yoksa ikisi üst üste biner.
+        baslik_alani = int(yukseklik * 0.42) - ozet_yuksekligi
+        font, satirlar, satir_yuksekligi = _basligi_yerlestir(
+            baslik, ciz, alan_genislik, baslik_alani
+        )
 
-    # --- 2) Perde: Standart kurumsal kategori renk şeridi (özet ve alt bilgiyi tam opak korur) ---
-    taban = _perde_taban_alfa(gorsel, (0, baslik_ust, genislik, yukseklik))
-    renk = serit_rengi(kategori, g)
-    serit_ust = ozet_ust - 30 if ozet else alt_bilgi_y - 30
-    serit_basi = max(0, serit_ust - (150 + taban))
+        # Eğer başlık 2 satırı aşıyorsa ve özet henüz küçültülmediyse adaptif esnet
+        if len(satirlar) > 2 and ozet_punto > 30 and ozet:
+            ozet_punto = 30
+            ozet_font, ozet_satirlari, ozet_satir_y = _ozeti_yerlestir(
+                ozet, ciz, alan_genislik, punto=ozet_punto
+            )
+            ozet_yuksekligi = ozet_satir_y * len(ozet_satirlari)
 
-    perde = Image.new("RGBA", (genislik, yukseklik), (0, 0, 0, 0))
-    perde_ciz = ImageDraw.Draw(perde)
+        ozet_ust = alt_bilgi_y - (66 if son_slayt else 44) - ozet_yuksekligi
+        baslik_ust = ozet_ust - (26 if ozet else 0) - satir_yuksekligi * len(satirlar)
 
-    # Üst köşelere hafif netleştirici vignette (logo ve flama arkası)
-    for y in range(0, min(320, yukseklik)):
-        ust_alfa = int(115 * ((320 - y) / 320) ** 1.8)
-        perde_ciz.line([(0, y), (genislik, y)], fill=(*ZEMIN, ust_alfa))
+        # --- 2) Perde: Standart kurumsal kategori renk şeridi (özet ve alt bilgiyi tam opak korur) ---
+        taban = _perde_taban_alfa(gorsel, (0, baslik_ust, genislik, yukseklik))
+        serit_ust = ozet_ust - 30 if ozet else alt_bilgi_y - 30
+        serit_basi = max(0, serit_ust - (150 + taban))
 
-    gecis = max(1, serit_ust - serit_basi)
-    for y in range(serit_basi, yukseklik):
-        if y < serit_ust:
-            alfa = int(255 * ((y - serit_basi) / gecis) ** 1.6)
-        else:
-            alfa = 255
-        perde_ciz.line([(0, y), (genislik, y)], fill=renk + (alfa,))
+        perde = Image.new("RGBA", (genislik, yukseklik), (0, 0, 0, 0))
+        perde_ciz = ImageDraw.Draw(perde)
 
-    gorsel = Image.alpha_composite(gorsel.convert("RGBA"), perde).convert("RGB")
+        # Üst köşelere hafif netleştirici vignette (logo ve flama arkası)
+        for y in range(0, min(320, yukseklik)):
+            ust_alfa = int(115 * ((320 - y) / 320) ** 1.8)
+            perde_ciz.line([(0, y), (genislik, y)], fill=(*ZEMIN, ust_alfa))
 
-    # --- 3) Çok Katmanlı Difüzyon Gölgesi (Yazıyı arka plandan kristal gibi ayırır) ---
-    golge = Image.new("RGBA", (genislik, yukseklik), (0, 0, 0, 0))
-    golge_ciz = ImageDraw.Draw(golge)
-    y = baslik_ust
-    for satir in satirlar:
-        golge_ciz.text((kenar, y + 4), satir.replace("**", ""), font=font, fill=(0, 0, 0, 230))
-        y += satir_yuksekligi
-    golge = golge.filter(ImageFilter.GaussianBlur(13))
-    gorsel = Image.alpha_composite(gorsel.convert("RGBA"), golge).convert("RGB")
-    ciz = ImageDraw.Draw(gorsel)
+        gecis = max(1, serit_ust - serit_basi)
+        for y in range(serit_basi, yukseklik):
+            if y < serit_ust:
+                alfa = int(255 * ((y - serit_basi) / gecis) ** 1.6)
+            else:
+                alfa = 255
+            perde_ciz.line([(0, y), (genislik, y)], fill=renk + (alfa,))
 
-    y = baslik_ust
-    for satir in satirlar:
-        ciz.text((kenar, y), satir.replace("**", ""), font=font, fill=(255, 255, 255))
-        y += satir_yuksekligi
+        gorsel = Image.alpha_composite(gorsel.convert("RGBA"), perde).convert("RGB")
 
-    y = ozet_ust
-    for satir in ozet_satirlari:
-        _formatli_satir_ciz(ciz, kenar, y, satir, punto=ozet_punto, spot=True, varsayilan_renk=ACIK)
-        y += ozet_satir_y
+        # --- 3) Çok Katmanlı Difüzyon Gölgesi (Yazıyı arka plandan kristal gibi ayırır) ---
+        golge = Image.new("RGBA", (genislik, yukseklik), (0, 0, 0, 0))
+        golge_ciz = ImageDraw.Draw(golge)
+        y = baslik_ust
+        for satir in satirlar:
+            golge_ciz.text((kenar, y + 4), satir.replace("**", ""), font=font, fill=(0, 0, 0, 230))
+            y += satir_yuksekligi
+        golge = golge.filter(ImageFilter.GaussianBlur(13))
+        gorsel = Image.alpha_composite(gorsel.convert("RGBA"), golge).convert("RGB")
+        ciz = ImageDraw.Draw(gorsel)
 
-    # --- 3.5) Editoryal Hook (Kanca) Çizimi (Yalnızca 9:16 / 1080x1920 Kapak Slaytlarında) ---
-    # ⚠️ `kanca_ciz` ayarı: projedeki her özellik kapatılabiliyor
-    # (`web_gorsel_ara`, `threadse_de_at`…), kancanın anahtarı yoktu.
-    if haber and yukseklik >= 1800 and g.get("kanca_ciz", True):
-        try:
-            from . import hook_motoru
-            # EDM kancası kendi imzasını kullanıyor (renk/okunurluk: hook_motoru.py)
-            gorsel = hook_motoru.hook_uygula(gorsel, haber, baslik_ust, ust_y=dikey_kenar, olcu="story")
-            ciz = ImageDraw.Draw(gorsel)
-        except Exception as e:
-            log.warning("hook çiziminde hata: %s", e)
+        y = baslik_ust
+        for satir in satirlar:
+            ciz.text((kenar, y), satir.replace("**", ""), font=font, fill=(255, 255, 255))
+            y += satir_yuksekligi
+
+        y = ozet_ust
+        for satir in ozet_satirlari:
+            _formatli_satir_ciz(ciz, kenar, y, satir, punto=ozet_punto, spot=True, varsayilan_renk=ACIK)
+            y += ozet_satir_y
+
+        # --- 3.5) Editoryal Hook (Kanca) Çizimi (Yalnızca 9:16 / 1080x1920 Kapak Slaytlarında) ---
+        # ⚠️ `kanca_ciz` ayarı: projedeki her özellik kapatılabiliyor
+        # (`web_gorsel_ara`, `threadse_de_at`…), kancanın anahtarı yoktu.
+        if haber and yukseklik >= 1800 and g.get("kanca_ciz", True):
+            try:
+                from . import hook_motoru
+                # EDM kancası kendi imzasını kullanıyor (renk/okunurluk: hook_motoru.py)
+                gorsel = hook_motoru.hook_uygula(gorsel, haber, baslik_ust, ust_y=dikey_kenar, olcu="story")
+                ciz = ImageDraw.Draw(gorsel)
+            except Exception as e:
+                log.warning("hook çiziminde hata: %s", e)
 
     # Son slayt Call-To-Action (CTA) etkileşim rozeti veya kapak kaydırma köprüsü
     # 4) Alt Bilgi ve Slayt Köprüsü Yerleşimi (Düşeyde Logolarla Ortalanmış & Tam Çakışma Korumalı)
@@ -2362,8 +2568,9 @@ def ana_kareleri_ciz(haber: Dict[str, Any], foto: Any = None, kanca: bool = True
         odak_x = int(haber.get("odak_x_yuzde", 50) or 50)
     except (TypeError, ValueError):
         odak_x = 50
+    derin_kapak = bool(tek_sayfa and filtre.kapak_maddeler_coz(haber.get("kapak_maddeler")))
     if arka is not None:
-        arkaplan = fotograftan_arkaplan(arka, GENISLIK, YUKSEKLIK, odak_x_yuzde=odak_x)
+        arkaplan = fotograftan_arkaplan(arka, GENISLIK, YUKSEKLIK, odak_x_yuzde=odak_x, derin_kapak=derin_kapak)
     else:
         arkaplan = arkaplan_uret_yedek(g["kategori"], GENISLIK, YUKSEKLIK)
 
@@ -2372,7 +2579,7 @@ def ana_kareleri_ciz(haber: Dict[str, Any], foto: Any = None, kanca: bool = True
         arkaplan, g["baslik"], g["kaynak"], ayarlar,
         ozet=g["ozet"] or None,
         ulke_kodu=g["ulke_kodu"], ulke_adi=g["ulke_adi"],
-        kategori=g["kategori"], haber=kapak_haber if kanca else None,
+        kategori=g["kategori"], haber=kapak_haber,
         tek_sayfa=tek_sayfa,
     )
     yield kapak

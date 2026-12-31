@@ -512,7 +512,13 @@ ALANLAR:
     KÖTÜ: "[Kurum]'dan [Konu] Beklentisi"   (rakam yok, sonuç yok, Başlık Düzeni)
 - spot: TEK cümle, en fazla 18 kelime (en fazla %(spot)d karakter). Başlıkta OLMAYAN ikinci
   en somut bilgiyi ver (oran, tarih, kim söyledi, hangi şartla). Başlığı tekrarlama.
-  Kritik 1-2 veriyi **kalın** yazabilirsin.
+  Kritik 1-2 veriyi **kalın** yazabilirsin. (kapak_maddeler boşsa veya ses yedeği için kullanılır.)
+- kapak_maddeler: Tek sayfa kapak görseline basılacak, **O HABERE ÖZGÜ** ana detay bloğu.
+  * ⛔ SABİT ŞABLON YASAK: "Ne oldu:", "Neden:", "Sonuç:", "Detaylar:" gibi kalıp etiketleri KESİNLİKLE YAZMA.
+  * `giris`: Opsiyonel, 3-6 kelimelik doğal bağlam satırı (ör. "Metrekare başına belirlenen tutarlar:", "TOKİ başvuru takvimi:", "Askıya çıkan plan kapsamı:"). Gerekmiyorsa "".
+  * `maddeler`: Haberdeki en somut, en bilgilendirici **2 ila 4 madde** (dolgu yapma; 2 net bilgi varsa 2 madde yaz). Her madde tek kısa satır/cümle (en fazla 15 kelime). Önemli rakam, tutar, metrekare, tarih ve şartları **kalın** yap (ör. "Kaloriferli konutlar: **26,81 ₺/m²**", "Başvurular **e-Devlet** üzerinden alınacak").
+  * `sonuc`: Opsiyonel, tek vurucu çıkarım/son durum satırı (en fazla 16 kelime; kırmızı dikey çentikle öne çıkar ve seslendirmede başlığın ardından okunur). Başlığı veya maddeleri tekrarlama; ek anlam katmıyorsa "".
+  * Yeterli somut bilgi yoksa `maddeler: []` bırak.
 - detay_yazisi: 120-200 kelime, 4-5 PARAGRAF, her paragraf 28-40 kelime, paragraflar
   arasında BOŞ SATIR. 1. paragraf (spot): olayın ne, nerede, nasıl olduğu ve ana sonuç.
   2-5. paragraf: gelişme, rakamlar, taraflar, arka plan, etki; her paragraf YENİ bir bilgi
@@ -546,11 +552,13 @@ ALANLAR:
 - sirada_ne_var: TEK cümle. Haberde AÇIKÇA geçen sonraki resmi adım, duruşma, başvuru ya
   da yürürlük tarihi. Bilgi yoksa "".
 - etkilesim_sorusu: Haberin konusu okuyucunun gerçek tercih veya deneyimine açıksa
-  (ev/arsa alım kriteri, kira ilişkisi, kredi/taksit tercihi, kentsel dönüşüm) 2 saniyede
-  cevaplanabilecek, kutuplaştırmayan KISA ve ikili/rakamlı TEK soru cümlesi (en fazla 10-12
-  kelime; örn. "Şu an konut almak mı, beklemek mi mantıklı?" veya "Kira artışında anlaşma mı,
-  taşınmak mı?"). Saf takvim/duyuru, afet, can kaybı, adli soruşturma, dolandırıcılık/mağduriyet
-  veya tartışmaya kapalı tek taraflı zorunluluklarda KESİNLİKLE "".
+  (ev/arsa alım kriteri, kira ilişkisi, kredi/taksit tercihi, kentsel dönüşüm, kamu/piyasa
+  fiyat kıyası) 2 saniyede cevaplanabilecek, kutuplaştırmayan KISA ve ikili/rakamlı TEK soru
+  cümlesi (en fazla 10-12 kelime).
+  * KÖTÜ (kurumsal anket — KULLANMA): "Yeni kira düzenlemesi hakkında ne düşünüyorsunuz?", "Takvimi takip ediyor musunuz?"
+  * İYİ: "100 m² kamu lojman kirası 2.681 ₺ — piyasaya göre sizce adil mi?", "1 milyon 875 bin ₺ kentsel dönüşüm desteği yeterli mi?", "Şu an konut almak mı, beklemek mi mantıklı?"
+  Saf takvim/duyuru, afet, can kaybı, adli soruşturma, dolandırıcılık/mağduriyet veya
+  tartışmaya kapalı tek taraflı zorunluluklarda KESİNLİKLE "".
   ASLA klişe ("Siz bu konuda ne düşünüyorsunuz?", "Yorumlarda buluşalım") yazma; kaynakta
   olmayan rakam veya şehir adı ekleme.
 - youtube_baslik: (İsteğe bağlı) En fazla 80 karakter, YouTube aramasına uygun, cümle düzeninde
@@ -567,10 +575,12 @@ ALANLAR:
   bilmek isteme derecesi (etki, aciliyet, konuşulurluk). Açıklama haberi ile olay
   haberini ayır: bir yetkilinin bilinen bir konuda görüş bildirmesi 3-5; karar, düzenleme,
   somut imkan ya da son başvuru tarihi olan fırsat 7-9.
-- caption_instagram: 3-6 cümle, ferah ve bilgilendirici düz metin; görsel tek sayfa olduğu için
-  haberin somut verileri, arka planı, nedeni ve (kaynakta varsa) etkisi/sonraki adımı
-  açıklamada eksiksiz yer alsın. ** kullanma, kaynak adı yazma, soru sorma. Kapanış
-  çağrısını, hashtag'leri ve iletişim satırını SİSTEM ekler; yazma.
+- caption_instagram: Görsel tek sayfa ama kapakta `kapak_maddeler` doluysa ana detayları
+  zaten orası verir: başlığı ve kapak maddelerini tekrar etme; yalnızca görselde OLMAYAN ek
+  arka plan, önceki gelişme, hukuki süreç veya bağlamı taşıyan 1-2 FERAH PARAGRAF (60-110
+  kelime) yaz. `kapak_maddeler` boşsa 3-6 cümleyle somut verileri ve arka planı eksiksiz
+  anlat. ** kullanma, kaynak adı yazma, soru sorma. Kapanış çağrısını, hashtag'leri ve
+  iletişim satırını SİSTEM ekler; yazma.
 - caption_facebook: Instagram metniyle aynı bilgiler, bir iki cümle daha açıklayıcı.
 - caption_threads: en fazla %(threads)d karakter: en somut gelişme + tek rakam. Çağrı ve
   etiket yazma.
@@ -583,6 +593,7 @@ JSON:
   "baslik_alternatifleri": [],
   "manset": "",
   "spot": "",
+  "kapak_maddeler": {"giris": "", "maddeler": [], "sonuc": ""},
   "detay_yazisi": "",
   "kanca": "",
   "vurgu_sayi": "",
@@ -1129,6 +1140,7 @@ def caption_zenginlestir(
     platform: str = "instagram",
     manset: Optional[str] = None,
     etkilesim_sorusu: Optional[str] = None,
+    kapak_maddeler: Optional[Any] = None,
 ) -> str:
     """
     Açıklama metnini EDM caption standardına getirir:
@@ -1166,12 +1178,28 @@ def caption_zenginlestir(
     if satirlar and len(satirlar[0]) < 25 and manset and manset.strip() not in satirlar[0]:
         govde = f"{manset.strip()}\n\n{govde}"
 
-    # 3. Kapanış: metin sonuna sızmış klişe/ham soru paragrafı atılır; geçerli `etkilesim_sorusu`
-    #    varsa çağrının hemen üstüne (tek seferlik ve idempotent) eklenir.
+    # 3. Kapanış: metin sonuna sızmış klişe/ham soru paragrafı atılır; kapakta zaten
+    #    yazan maddelerle büyük ölçüde örtüşen paragraflar elenir (en az 1 özgün paragraf korunur);
+    #    geçerli `etkilesim_sorusu` varsa ilk ~125 karakterlik görünür alana yerleştirilir.
     paragraflar = [p.strip() for p in re.split(r"\n\s*\n", govde) if p.strip()]
     # "…yaşadınız mı? Yorumlarda buluşalım." kalıbı soruyla bitmiyor ama soru paragrafı
     if len(paragraflar) > 1 and "?" in paragraflar[-1] and len(paragraflar[-1]) < 250:
         paragraflar = paragraflar[:-1]
+    km = filtre.kapak_maddeler_coz(kapak_maddeler)
+    kapak_metni = " ".join([manset or "", km["giris"], *km["maddeler"], km["sonuc"]]) if km else ""
+    manset_temiz = _unlemleri_kaldir(filtre.markdown_temizle(manset)).strip() if manset else ""
+    if km and paragraflar:
+        kapak_kokleri = filtre.kok_kumesi(kapak_metni)
+        son_idx = len(paragraflar) - 1
+        ozgun = [
+            p for i, p in enumerate(paragraflar)
+            if (i == 0 and manset_temiz and p == manset_temiz)
+            or (p.endswith("?") and len(p) < 250)
+            or (i == son_idx and any(iz in filtre.kucult(p) for iz in _CAGRI_IZLERI))
+            or not filtre.kapakla_tekrar_mi(p, kapak_kokleri)
+        ]
+        if ozgun:
+            paragraflar = ozgun
     govde = "\n\n".join(paragraflar)
     kategori_ust = (kategori_kodu or "").upper()
     govde_kucuk = filtre.kucult(govde)
@@ -1182,7 +1210,7 @@ def caption_zenginlestir(
     soru_ek = ""
     if etkilesim_sorusu:
         aday_soru = _unlemleri_kaldir(filtre.markdown_temizle(str(etkilesim_sorusu))).strip()
-        baglam_tam = f"{manset or ''} {govde}"
+        baglam_tam = f"{manset or ''} {kapak_metni} {govde}".strip()
         zaten_sorulu = any(p.endswith("?") for p in paragraflar[:3]) or any(p.endswith("?") for p in paragraflar[-2:])
         if (
             aday_soru
@@ -1192,7 +1220,13 @@ def caption_zenginlestir(
         ):
             soru_ek = aday_soru
 
-    # Soruyu "Daha fazlası" altında kaybolmasın diye ilk paragrafın hemen altına yerleştir.
+    # Soruyu "Daha fazlası" altında kaybolmasın diye ilk paragrafın hemen altına yerleştir;
+    # IG/FB'de ilk paragraf uzunsa (>110 kr) ve kısa manşet varsa `manşet + soru`yu öne al.
+    platform_key = platform.lower()
+    if soru_ek and platform_key in ("instagram", "facebook") and paragraflar and len(paragraflar[0]) > 110 and manset:
+        manset_temiz = _unlemleri_kaldir(filtre.markdown_temizle(manset)).strip()
+        if manset_temiz and len(manset_temiz) <= 95 and filtre.kucult(manset_temiz) not in filtre.kucult(paragraflar[0]):
+            paragraflar = [manset_temiz] + paragraflar
     if cagri_mevcut:
         if soru_ek:
             govde = "\n\n".join([paragraflar[0], soru_ek] + paragraflar[1:]) if paragraflar else f"{soru_ek}\n\n{cagri}"
@@ -1202,7 +1236,6 @@ def caption_zenginlestir(
         govde = f"{govde}\n\n{cagri}"
 
     # 4. Etiketler: marka + bölge (config) + modelin özgül etiketleri + konu terimleri
-    platform_key = platform.lower()
     sabitler_ayar = config.ayar_al(f"sosyal.sabit_hashtagler.{platform_key}") or config.ayar_al("sosyal.sabit_hashtagler.instagram")
     sabit_liste = sabitler_ayar if (sabitler_ayar and isinstance(sabitler_ayar, list)) else ["#EDMYapıGayrimenkul", "#Silivri"]
     ozgul = [t for t in mevcut_etiketler if filtre.kucult(t) not in GENEL_ETIKETLER]
@@ -1300,19 +1333,22 @@ def _captionlari_zenginlestir(veri: Dict[str, Any]) -> Dict[str, Any]:
     man = manset_birlestir(veri)
     fmt = str(veri.get("format_turu") or veri.get("format") or "").lower()
     soru = None if fmt in ("sozluk", "sozluk_uret") else veri.get("etkilesim_sorusu")
+    if "kapak_maddeler" in veri:
+        veri["kapak_maddeler"] = filtre.kapak_maddeler_coz(veri.get("kapak_maddeler"))
+    km_kw = {"kapak_maddeler": veri["kapak_maddeler"]} if veri.get("kapak_maddeler") else {}
 
     if veri.get("caption_instagram"):
         veri["caption_instagram"] = caption_zenginlestir(
-            veri["caption_instagram"], kategori_kodu=kat, platform="instagram", manset=man, etkilesim_sorusu=soru
+            veri["caption_instagram"], kategori_kodu=kat, platform="instagram", manset=man, etkilesim_sorusu=soru, **km_kw
         )
 
     if veri.get("caption_facebook"):
         veri["caption_facebook"] = caption_zenginlestir(
-            veri["caption_facebook"], kategori_kodu=kat, platform="facebook", manset=man, etkilesim_sorusu=soru
+            veri["caption_facebook"], kategori_kodu=kat, platform="facebook", manset=man, etkilesim_sorusu=soru, **km_kw
         )
     elif veri.get("caption_instagram"):
         veri["caption_facebook"] = caption_zenginlestir(
-            veri["caption_instagram"], kategori_kodu=kat, platform="facebook", manset=man, etkilesim_sorusu=soru
+            veri["caption_instagram"], kategori_kodu=kat, platform="facebook", manset=man, etkilesim_sorusu=soru, **km_kw
         )
 
     if veri.get("caption_threads"):
@@ -1947,13 +1983,13 @@ Aşağıda numaralı haber başlıkları var. Her birine 1-10 arası ÖNEM PUANI
 
 1) puan (1-10) — Gayrimenkul, kiracı/ev sahibi, tapu/imar, konut kredisi, TOKİ, kentsel dönüşüm ve kesinleşmiş PPK faiz/vergi kararlarının emlak takipçisi için önemi:
   9-10 — ÇOK NADİR (günde en fazla 1-2 haber hak eder) · YALNIZCA KESİNLEŞMİŞ / RESMİ / YÜRÜRLÜĞE GİRMİŞ büyük karar: Resmi Gazete'de yayımlanan tapu/kira/imar değişikliği · AÇIKLANMIŞ TCMB PPK politika faizi kararı (oran belli) · Yargıtay/AYM emsal kararı · Türkiye, İstanbul veya yerel düzeyde askıya çıkan/onaylanan somut imar veya TOKİ başvuru açılışı · RESMEN AÇIKLANMIŞ kesin emlak vergisi/tapu harcı/kira artışı kararı.
-  7-8  — Yüksek somut gayrimenkul faydası: bankaların kesin konut kredisi faiz indirimi · askıya çıkan parsel/imar duyurusu · kesinleşen TOKİ/Emlak Konut projesi veya son başvuru günü yaklaşan resmi destek · TÜİK konut satış / inşaat maliyet istatistiği.
+  7-8  — Yüksek somut gayrimenkul faydası: bankaların kesin konut kredisi faiz indirimi · askıya çıkan parsel/imar duyurusu · kesinleşen TOKİ/Emlak Konut projesi veya son başvuru günü yaklaşan resmi destek · TÜİK konut satış / inşaat maliyet istatistiği · piyasa gerçeğiyle uçurum yaratan kamu lojman kirası / kira tarifesi / arsa rayiç / aidat kıyasları (ör. "100 m² kamu lojman kirası 2.681 ₺" -> okuyucunun kendi kirasıyla kıyaslayıp yorum yağdırdığı haber -> 8-9!) · şaşırtıcı gayrimenkul/yapı olayı (hatalı yıkım, bina çökmesi, tapu dolandırıcılığı, icra/haciz şoku, çarpıcı emlak cezası -> 7-8).
   5-6  — HENÜZ KARAR YOKSA 6'YI GEÇME: toplantı/görüşme başlangıcı ("görüşmeler yarın başlıyor", "ilk toplantı"), uzman/ekonomist tahmini, anket/beklenti/senaryo ("5 senaryo", "gözler kararda"), rutin belediye meclis gündemi veya bakım/yıkım/yapım ihale ilanı!
   1-4  — DOĞRUDAN GAYRİMENKULLE ALAKASIZ GENEL MAKRO/SEKTÖR HABERLERİ (cari denge, Fitch/Moody's büyüme tahmini, yabancı menkul kıymet/tahvil satışı, TCMB TL payı/zorunlu karşılık, mevduat reel getiri, pert araç/kasko/trafik sigortası, Rekabet Kurumu cezası, dış ticaret, genel bütçe sunumu) ile rutin demeç/özel proje reklamına DAİMA 1-4 VER!
 
 2) paylasim (1-10) — "CÜZDAN & HAK KAYBI ŞOKU: Okuyan bunu KAYDEDER ya da bir yakınına DM'den GÖNDERİR mi?"
-  9-10 — Kesinleşmiş kira, tahliye, tapu, 2B, TOKİ, Yarısı Bizden, konut kredisi, imar veya emlak vergisi kararı; son başvuru tarihli destek.
-  7-8  — TÜİK/TCMB konut satış ve fiyat verisi, EİDS/aidat/kat mülkiyeti kuralı, geniş kitleye dokunan mülkiyet/Yargıtay emsal kararı.
+  9-10 — Kesinleşmiş kira, tahliye, tapu, 2B, TOKİ, Yarısı Bizden, konut kredisi, imar veya emlak vergisi kararı; son başvuru tarihli destek; piyasa gerçeğiyle uçurum yaratan kamu lojman kirası / tarife kıyası.
+  7-8  — TÜİK/TCMB konut satış ve fiyat verisi, EİDS/aidat/kat mülkiyeti kuralı, geniş kitleye dokunan mülkiyet/Yargıtay emsal kararı; hatalı yıkım, bina çökmesi, tapu dolandırıcılığı veya icra/haciz şoku gibi yüksek yorum çeken gayrimenkul olayı.
   4-6  — Tek uzak ilçe istatistiği, OSB elektrik tarifesi, mutabakat zaptı, rutin belediye gündemi veya ihale duyurusu.
   1-3  — Gayrimenkul dışı genel ekonomi/kredi kartı/ticari taksi/evlilik kredisi/makine yatırımı/genel çevre cezası, demeç veya özel proje reklamı (ÖZEL FİRMA SATIŞ/KAMPANYA REKLAMINA DAİMA 1 VER!).
 

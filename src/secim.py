@@ -134,7 +134,9 @@ _ETKILESIM_BONUS_DESEN = re.compile(
     r"silivri|trakya|[cç]orlu|[cç]atalca|b[uü]y[uü]k[cç]ekmece|"
     r"konut|faiz|tcmb|bddk|enflasyon|vergi|har[cç]|rayi[cç]|ekspertiz|"
     r"asgari|maa[sş]|emekli|ikramiye|zam|indirim|deprem|belediye|altyap[iı]|"
-    r"eids|zilyetlik|[sş]ufa|[oö]nal[iı]m|miras|ipotek|kredi|b[uü]t[cç]e|ovp)\b",
+    r"eids|zilyetlik|[sş]ufa|[oö]nal[iı]m|miras|ipotek|kredi|b[uü]t[cç]e|ovp|"
+    r"lojman|kira\s+tarif|fahi[sş]\s+kira|hatal[iı]\s+y[iı]k|yanl[iı][sş]\s+bina|"
+    r"[cç][oö]kt[uü]|y[iı]k[iı]m|doland[iı]r|haciz|icra|tapu\s+iptal)\b",
     re.IGNORECASE,
 )
 
@@ -161,7 +163,9 @@ _KURU_BULTEN_DESEN = re.compile(
 
 _CUZDAN_SOKU_DESEN = re.compile(
     r"(?:kira|kiracı|tahliye|tapu|2/?b\b|toki|yarısı\s+bizden|konut\s+kredisi|"
-    r"emlak\s+vergisi|imar|kentsel\s+dönüşüm|yargıtay|resm[iî]\s+gazete|milli\s+emlak|eids)",
+    r"emlak\s+vergisi|imar|kentsel\s+dönüşüm|yargıtay|resm[iî]\s+gazete|milli\s+emlak|eids|"
+    r"lojman|kira\s+tarif|fahi[sş]\s+kira|hatal[iı]\s+y[iı]k|yanl[iı][sş]\s+bina|"
+    r"çöktü|yıkım|tapu\s+doland[ıi]r|doland[ıi]r|haciz|icra|tapu\s+iptal|rayi[cç])",
     re.IGNORECASE,
 )
 
